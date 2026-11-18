@@ -1,7 +1,6 @@
 ﻿__pycache__/
 *.pyc
 node_modules/
-*.db
 *.db-journal
 *.bak
 *.log
