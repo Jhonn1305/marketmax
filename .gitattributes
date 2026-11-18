@@ -1,3 +1,4 @@
 ﻿*.db binary
 *.jsonl binary
+* text=auto eol=lf
 
