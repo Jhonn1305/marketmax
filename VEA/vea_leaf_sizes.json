@@ -1,0 +1,2397 @@
+[
+  {
+    "name": "Aceites Comunes",
+    "id": 134,
+    "total": 0
+  },
+  {
+    "name": "Aceites Especiales",
+    "id": 135,
+    "total": 0
+  },
+  {
+    "name": "Acetos",
+    "id": 136,
+    "total": 0
+  },
+  {
+    "name": "Jugos de Limón",
+    "id": 137,
+    "total": 0
+  },
+  {
+    "name": "Vinagres",
+    "id": 138,
+    "total": 0
+  },
+  {
+    "name": "Mayonesas",
+    "id": 139,
+    "total": 0
+  },
+  {
+    "name": "Ketchup",
+    "id": 140,
+    "total": 0
+  },
+  {
+    "name": "Mostazas",
+    "id": 141,
+    "total": 0
+  },
+  {
+    "name": "Salsas Golf",
+    "id": 142,
+    "total": 0
+  },
+  {
+    "name": "Salsas Frías",
+    "id": 143,
+    "total": 0
+  },
+  {
+    "name": "Otros Condimentos",
+    "id": 144,
+    "total": 0
+  },
+  {
+    "name": "Arroz",
+    "id": 145,
+    "total": 0
+  },
+  {
+    "name": "Arroz Listos",
+    "id": 146,
+    "total": 0
+  },
+  {
+    "name": "Legumbres",
+    "id": 147,
+    "total": 0
+  },
+  {
+    "name": "Conservas de Carne",
+    "id": 148,
+    "total": 0
+  },
+  {
+    "name": "Conservas de Frutas",
+    "id": 149,
+    "total": 0
+  },
+  {
+    "name": "Conservas de Pescado",
+    "id": 150,
+    "total": 0
+  },
+  {
+    "name": "Conservas de Verduras y Legumbres",
+    "id": 152,
+    "total": 0
+  },
+  {
+    "name": "Azúcar y Edulcorantes",
+    "id": 153,
+    "total": 0
+  },
+  {
+    "name": "Bizcochuelos, Budines y Magdalenas",
+    "id": 154,
+    "total": 0
+  },
+  {
+    "name": "Cacao y Saborizantes",
+    "id": 155,
+    "total": 0
+  },
+  {
+    "name": "Cafés",
+    "id": 156,
+    "total": 0
+  },
+  {
+    "name": "Cereales",
+    "id": 157,
+    "total": 0
+  },
+  {
+    "name": "Galletitas Dulces",
+    "id": 158,
+    "total": 0
+  },
+  {
+    "name": "Galletitas Saladas",
+    "id": 159,
+    "total": 0
+  },
+  {
+    "name": "Leches",
+    "id": 160,
+    "total": 0
+  },
+  {
+    "name": "Mermeladas y Jaleas",
+    "id": 161,
+    "total": 0
+  },
+  {
+    "name": "Piononos",
+    "id": 162,
+    "total": 0
+  },
+  {
+    "name": "Tés",
+    "id": 163,
+    "total": 0
+  },
+  {
+    "name": "Yerbas",
+    "id": 164,
+    "total": 0
+  },
+  {
+    "name": "Alfajores",
+    "id": 165,
+    "total": 0
+  },
+  {
+    "name": "Bocaditos y Postres",
+    "id": 166,
+    "total": 0
+  },
+  {
+    "name": "Bombones",
+    "id": 167,
+    "total": 0
+  },
+  {
+    "name": "Caramelos y Chicles",
+    "id": 168,
+    "total": 0
+  },
+  {
+    "name": "Chocolates",
+    "id": 169,
+    "total": 0
+  },
+  {
+    "name": "Turrones y Grageas",
+    "id": 170,
+    "total": 0
+  },
+  {
+    "name": "Harinas",
+    "id": 171,
+    "total": 0
+  },
+  {
+    "name": "Avenas y Sémolas",
+    "id": 172,
+    "total": 0
+  },
+  {
+    "name": "Lacteados",
+    "id": 176,
+    "total": 0
+  },
+  {
+    "name": "Pan Para Hamburguesas y Panchos",
+    "id": 177,
+    "total": 0
+  },
+  {
+    "name": "Tostadas y Grisines",
+    "id": 178,
+    "total": 0
+  },
+  {
+    "name": "Pan Rallado y Rebozador",
+    "id": 179,
+    "total": 0
+  },
+  {
+    "name": "Integral y Salvado",
+    "id": 180,
+    "total": 0
+  },
+  {
+    "name": "Bizcochuelos, Brownies y Tortas",
+    "id": 181,
+    "total": 0
+  },
+  {
+    "name": "Comidas",
+    "id": 182,
+    "total": 0
+  },
+  {
+    "name": "Flanes",
+    "id": 183,
+    "total": 0
+  },
+  {
+    "name": "Gelatinas",
+    "id": 184,
+    "total": 0
+  },
+  {
+    "name": "Helados",
+    "id": 185,
+    "total": 0
+  },
+  {
+    "name": "Mousse",
+    "id": 186,
+    "total": 0
+  },
+  {
+    "name": "Pastelería",
+    "id": 187,
+    "total": 0
+  },
+  {
+    "name": "Postres",
+    "id": 188,
+    "total": 0
+  },
+  {
+    "name": "Pastas Secas Guiseras",
+    "id": 173,
+    "total": 0
+  },
+  {
+    "name": "Pastas Secas Largas",
+    "id": 174,
+    "total": 0
+  },
+  {
+    "name": "Pastas Listas",
+    "id": 175,
+    "total": 0
+  },
+  {
+    "name": "Salsas",
+    "id": 10001,
+    "total": 0
+  },
+  {
+    "name": "Sal",
+    "id": 189,
+    "total": 0
+  },
+  {
+    "name": "Especias",
+    "id": 190,
+    "total": 0
+  },
+  {
+    "name": "Frutas Secas y Disecadas",
+    "id": 191,
+    "total": 0
+  },
+  {
+    "name": "Maní",
+    "id": 192,
+    "total": 0
+  },
+  {
+    "name": "Nachos",
+    "id": 193,
+    "total": 0
+  },
+  {
+    "name": "Palitos de Maíz",
+    "id": 194,
+    "total": 0
+  },
+  {
+    "name": "Palitos Salados",
+    "id": 195,
+    "total": 0
+  },
+  {
+    "name": "Papas Fritas",
+    "id": 196,
+    "total": 0
+  },
+  {
+    "name": "Pochoclos",
+    "id": 197,
+    "total": 0
+  },
+  {
+    "name": "Snacks",
+    "id": 198,
+    "total": 0
+  },
+  {
+    "name": "Puré",
+    "id": 199,
+    "total": 0
+  },
+  {
+    "name": "Sopas",
+    "id": 200,
+    "total": 0
+  },
+  {
+    "name": "Caldos",
+    "id": 201,
+    "total": 0
+  },
+  {
+    "name": "Libre de Gluten",
+    "id": 30,
+    "total": 0
+  },
+  {
+    "name": "Importados",
+    "id": 31,
+    "total": 0
+  },
+  {
+    "name": "Mesa Dulce Navideña",
+    "id": 97,
+    "total": 0
+  },
+  {
+    "name": "Cajas Navidenas",
+    "id": 10034,
+    "total": 0
+  },
+  {
+    "name": "Vivi Saludable",
+    "id": 10042,
+    "total": 0
+  },
+  {
+    "name": "Aguas Sin Gas",
+    "id": 202,
+    "total": 0
+  },
+  {
+    "name": "Aguas Con Gas",
+    "id": 203,
+    "total": 0
+  },
+  {
+    "name": "Aguas Saborizadas",
+    "id": 204,
+    "total": 0
+  },
+  {
+    "name": "Cola",
+    "id": 205,
+    "total": 0
+  },
+  {
+    "name": "Lima Limón",
+    "id": 206,
+    "total": 0
+  },
+  {
+    "name": "Naranja",
+    "id": 207,
+    "total": 0
+  },
+  {
+    "name": "Pomelo",
+    "id": 208,
+    "total": 0
+  },
+  {
+    "name": "Tónica",
+    "id": 209,
+    "total": 0
+  },
+  {
+    "name": "Guaraná",
+    "id": 210,
+    "total": 0
+  },
+  {
+    "name": "En Polvo",
+    "id": 211,
+    "total": 0
+  },
+  {
+    "name": "Listos",
+    "id": 212,
+    "total": 0
+  },
+  {
+    "name": "Granadina",
+    "id": 213,
+    "total": 0
+  },
+  {
+    "name": "Frescos",
+    "id": 214,
+    "total": 0
+  },
+  {
+    "name": "A Base de Hierbas",
+    "id": 35,
+    "total": 0
+  },
+  {
+    "name": "Aperitivos",
+    "id": 36,
+    "total": 0
+  },
+  {
+    "name": "Bebidas Blancas",
+    "id": 37,
+    "total": 0
+  },
+  {
+    "name": "Cervezas",
+    "id": 38,
+    "total": 0
+  },
+  {
+    "name": "Chardonnay IV",
+    "id": 542,
+    "total": 0
+  },
+  {
+    "name": "Energizantes",
+    "id": 40,
+    "total": 0
+  },
+  {
+    "name": "Generosos",
+    "id": 41,
+    "total": 0
+  },
+  {
+    "name": "Isotónicas",
+    "id": 42,
+    "total": 0
+  },
+  {
+    "name": "Licores",
+    "id": 43,
+    "total": 0
+  },
+  {
+    "name": "Sidras",
+    "id": 44,
+    "total": 0
+  },
+  {
+    "name": "Vinos Blancos",
+    "id": 215,
+    "total": 0
+  },
+  {
+    "name": "Vinos Tintos",
+    "id": 216,
+    "total": 0
+  },
+  {
+    "name": "Vinos Rosados",
+    "id": 217,
+    "total": 0
+  },
+  {
+    "name": "Vinos Frizantes",
+    "id": 218,
+    "total": 0
+  },
+  {
+    "name": "Whiskys",
+    "id": 46,
+    "total": 0
+  },
+  {
+    "name": "Hielo",
+    "id": 47,
+    "total": 0
+  },
+  {
+    "name": "Sin Alcohol I",
+    "id": 534,
+    "total": 0
+  },
+  {
+    "name": "Ananá/Frutilla/Uva",
+    "id": 536,
+    "total": 0
+  },
+  {
+    "name": "Varios espumantes",
+    "id": 537,
+    "total": 0
+  },
+  {
+    "name": "Vodka ll",
+    "id": 540,
+    "total": 0
+  },
+  {
+    "name": "Habanos",
+    "id": 567,
+    "total": 0
+  },
+  {
+    "name": "Frutas Empaquetadas",
+    "id": 219,
+    "total": 0
+  },
+  {
+    "name": "Frutas Secas y Desecadas",
+    "id": 220,
+    "total": 0
+  },
+  {
+    "name": "Frutas Sueltas",
+    "id": 221,
+    "total": 0
+  },
+  {
+    "name": "Frutas Congeladas",
+    "id": 10043,
+    "total": 0
+  },
+  {
+    "name": "Hortalizas Livianas",
+    "id": 222,
+    "total": 0
+  },
+  {
+    "name": "Hortalizas Pesadas",
+    "id": 223,
+    "total": 0
+  },
+  {
+    "name": "Verduras Empaquetadas",
+    "id": 224,
+    "total": 0
+  },
+  {
+    "name": "Verduras Frescas de Hoja",
+    "id": 225,
+    "total": 0
+  },
+  {
+    "name": "Verduras Procesadas y Ensaladas Listas",
+    "id": 226,
+    "total": 0
+  },
+  {
+    "name": "Verduras Secas y Desecadas",
+    "id": 227,
+    "total": 0
+  },
+  {
+    "name": "Especias y Hierbas Aromáticas",
+    "id": 50,
+    "total": 0
+  },
+  {
+    "name": "Huevos",
+    "id": 51,
+    "total": 0
+  },
+  {
+    "name": "Legumbres, Granos y Semillas",
+    "id": 52,
+    "total": 0
+  },
+  {
+    "name": "Orgánicos",
+    "id": 10037,
+    "total": 0
+  },
+  {
+    "name": "Carne de Cerdo",
+    "id": 54,
+    "total": 0
+  },
+  {
+    "name": "Novillito",
+    "id": 228,
+    "total": 0
+  },
+  {
+    "name": "Novillito Especial",
+    "id": 229,
+    "total": 0
+  },
+  {
+    "name": "La Hacienda Premium",
+    "id": 230,
+    "total": 0
+  },
+  {
+    "name": "La Hacienda Kosher",
+    "id": 231,
+    "total": 0
+  },
+  {
+    "name": "Cordero, Lechón, Chivito y Conejo",
+    "id": 56,
+    "total": 0
+  },
+  {
+    "name": "Chorizos",
+    "id": 235,
+    "total": 0
+  },
+  {
+    "name": "Morcilla",
+    "id": 236,
+    "total": 0
+  },
+  {
+    "name": "Salchichas",
+    "id": 237,
+    "total": 0
+  },
+  {
+    "name": "Listos Para Cocinar",
+    "id": 58,
+    "total": 0
+  },
+  {
+    "name": "Menudencias",
+    "id": 59,
+    "total": 0
+  },
+  {
+    "name": "Pollos",
+    "id": 238,
+    "total": 0
+  },
+  {
+    "name": "Pavos",
+    "id": 239,
+    "total": 0
+  },
+  {
+    "name": "Carbón y Leña",
+    "id": 61,
+    "total": 0
+  },
+  {
+    "name": "Carnes Especiales",
+    "id": 543,
+    "total": 0
+  },
+  {
+    "name": "Pescados",
+    "id": 62,
+    "total": 0
+  },
+  {
+    "name": "Mariscos",
+    "id": 63,
+    "total": 0
+  },
+  {
+    "name": "Dulces",
+    "id": 64,
+    "total": 0
+  },
+  {
+    "name": "Encurtidos, Aceitunas y Pickles",
+    "id": 65,
+    "total": 0
+  },
+  {
+    "name": "Jamón Cocido y Crudo",
+    "id": 240,
+    "total": 0
+  },
+  {
+    "name": "Otros Fiambres",
+    "id": 241,
+    "total": 0
+  },
+  {
+    "name": "Quesos Untables",
+    "id": 242,
+    "total": 0
+  },
+  {
+    "name": "Queso Muzzarella",
+    "id": 243,
+    "total": 0
+  },
+  {
+    "name": "Quesos Port Salut y Cremosos",
+    "id": 244,
+    "total": 0
+  },
+  {
+    "name": "Quesos Semiblandos",
+    "id": 245,
+    "total": 0
+  },
+  {
+    "name": "Quesos Duros",
+    "id": 246,
+    "total": 0
+  },
+  {
+    "name": "Quesos Especiales e Importados",
+    "id": 247,
+    "total": 0
+  },
+  {
+    "name": "Quesos Rallados",
+    "id": 248,
+    "total": 0
+  },
+  {
+    "name": "Ricota",
+    "id": 263,
+    "total": 0
+  },
+  {
+    "name": "Salchichas",
+    "id": 69,
+    "total": 0
+  },
+  {
+    "name": "Picadas",
+    "id": 10012,
+    "total": 0
+  },
+  {
+    "name": "Cremas",
+    "id": 70,
+    "total": 0
+  },
+  {
+    "name": "Dulce de Leche",
+    "id": 71,
+    "total": 0
+  },
+  {
+    "name": "Leches Larga Vida",
+    "id": 250,
+    "total": 0
+  },
+  {
+    "name": "Leches Refrigeradas",
+    "id": 251,
+    "total": 0
+  },
+  {
+    "name": "Leches Saborizadas",
+    "id": 252,
+    "total": 0
+  },
+  {
+    "name": "Bebidas Vegetales",
+    "id": 10013,
+    "total": 0
+  },
+  {
+    "name": "Manteca",
+    "id": 253,
+    "total": 0
+  },
+  {
+    "name": "Margarinas",
+    "id": 254,
+    "total": 0
+  },
+  {
+    "name": "Fideos y Ñoquis",
+    "id": 255,
+    "total": 0
+  },
+  {
+    "name": "Grasas",
+    "id": 256,
+    "total": 0
+  },
+  {
+    "name": "Masas y Levaduras",
+    "id": 257,
+    "total": 0
+  },
+  {
+    "name": "Pastas Rellenas",
+    "id": 259,
+    "total": 0
+  },
+  {
+    "name": "Tapas",
+    "id": 260,
+    "total": 0
+  },
+  {
+    "name": "Postres",
+    "id": 75,
+    "total": 0
+  },
+  {
+    "name": "Yogures Descremados",
+    "id": 264,
+    "total": 0
+  },
+  {
+    "name": "Yogures Enteros",
+    "id": 265,
+    "total": 0
+  },
+  {
+    "name": "Cremas",
+    "id": 10018,
+    "total": 0
+  },
+  {
+    "name": "Dulce de leche",
+    "id": 10046,
+    "total": 0
+  },
+  {
+    "name": "Yogurt",
+    "id": 10047,
+    "total": 0
+  },
+  {
+    "name": "Manteca",
+    "id": 10048,
+    "total": 0
+  },
+  {
+    "name": "Postres vegetales",
+    "id": 10049,
+    "total": 0
+  },
+  {
+    "name": "Queso",
+    "id": 10051,
+    "total": 0
+  },
+  {
+    "name": "Embutido",
+    "id": 10052,
+    "total": 0
+  },
+  {
+    "name": "Hummus y Otros",
+    "id": 10053,
+    "total": 0
+  },
+  {
+    "name": "Pizzas",
+    "id": 266,
+    "total": 0
+  },
+  {
+    "name": "Empanadas y Tartas",
+    "id": 267,
+    "total": 0
+  },
+  {
+    "name": "Comidas Congeladas",
+    "id": 268,
+    "total": 0
+  },
+  {
+    "name": "Frutas",
+    "id": 79,
+    "total": 0
+  },
+  {
+    "name": "Hamburguesas y Milanesas",
+    "id": 80,
+    "total": 0
+  },
+  {
+    "name": "Helados",
+    "id": 269,
+    "total": 0
+  },
+  {
+    "name": "Postres",
+    "id": 270,
+    "total": 0
+  },
+  {
+    "name": "Papas",
+    "id": 82,
+    "total": 0
+  },
+  {
+    "name": "Pescados y Mariscos",
+    "id": 83,
+    "total": 0
+  },
+  {
+    "name": "Pollo y Carnes",
+    "id": 84,
+    "total": 0
+  },
+  {
+    "name": "Vegetales",
+    "id": 85,
+    "total": 0
+  },
+  {
+    "name": "verdura empaquetada",
+    "id": 10027,
+    "total": 0
+  },
+  {
+    "name": "Pizzas y Focaccias",
+    "id": 272,
+    "total": 0
+  },
+  {
+    "name": "Sandwiches de Miga",
+    "id": 273,
+    "total": 0
+  },
+  {
+    "name": "Galletas y Bizcochos",
+    "id": 525,
+    "total": 0
+  },
+  {
+    "name": "Panificados",
+    "id": 10054,
+    "total": 0
+  },
+  {
+    "name": "Tortas y Tartas",
+    "id": 529,
+    "total": 0
+  },
+  {
+    "name": "Medialunas",
+    "id": 526,
+    "total": 0
+  },
+  {
+    "name": "Galletitas y Alfajores",
+    "id": 527,
+    "total": 0
+  },
+  {
+    "name": "Budines",
+    "id": 528,
+    "total": 0
+  },
+  {
+    "name": "Facturas",
+    "id": 533,
+    "total": 0
+  },
+  {
+    "name": "Panaderia SIN TACC",
+    "id": 10055,
+    "total": 0
+  },
+  {
+    "name": "Carnes",
+    "id": 462,
+    "total": 0
+  },
+  {
+    "name": "Minutas",
+    "id": 532,
+    "total": 0
+  },
+  {
+    "name": "Ensaladas",
+    "id": 530,
+    "total": 0
+  },
+  {
+    "name": "Guarniciones",
+    "id": 531,
+    "total": 0
+  },
+  {
+    "name": "Postres",
+    "id": 89,
+    "total": 0
+  },
+  {
+    "name": "Coloración",
+    "id": 278,
+    "total": 0
+  },
+  {
+    "name": "Acondicionador",
+    "id": 279,
+    "total": 0
+  },
+  {
+    "name": "Fijación",
+    "id": 280,
+    "total": 0
+  },
+  {
+    "name": "Pediculosis",
+    "id": 281,
+    "total": 0
+  },
+  {
+    "name": "Reparación y Tratamientos",
+    "id": 282,
+    "total": 0
+  },
+  {
+    "name": "Shampoo",
+    "id": 283,
+    "total": 0
+  },
+  {
+    "name": "Cepillos para Pelo",
+    "id": 520,
+    "total": 0
+  },
+  {
+    "name": "Cepillos y Esponjas",
+    "id": 284,
+    "total": 0
+  },
+  {
+    "name": "Depilación",
+    "id": 285,
+    "total": 0
+  },
+  {
+    "name": "Desodorantes de Hombres",
+    "id": 286,
+    "total": 0
+  },
+  {
+    "name": "Desodorantes de Mujer",
+    "id": 287,
+    "total": 0
+  },
+  {
+    "name": "Desodorantes y Polvos Pédicos",
+    "id": 288,
+    "total": 0
+  },
+  {
+    "name": "Geles de Ducha",
+    "id": 289,
+    "total": 0
+  },
+  {
+    "name": "Jabones",
+    "id": 290,
+    "total": 0
+  },
+  {
+    "name": "Pañales Para Adultos e Incontinencia",
+    "id": 291,
+    "total": 0
+  },
+  {
+    "name": "Protección Femenina",
+    "id": 292,
+    "total": 0
+  },
+  {
+    "name": "Productos Para Afeitarse",
+    "id": 293,
+    "total": 0
+  },
+  {
+    "name": "Esmaltes y Quitaesmaltes",
+    "id": 294,
+    "total": 0
+  },
+  {
+    "name": "Perfumes y Fragancias",
+    "id": 10026,
+    "total": 0
+  },
+  {
+    "name": "Cremas Corporales",
+    "id": 295,
+    "total": 0
+  },
+  {
+    "name": "Cremas Desmaquillantes",
+    "id": 296,
+    "total": 0
+  },
+  {
+    "name": "Cremas Faciales",
+    "id": 297,
+    "total": 0
+  },
+  {
+    "name": "Solares y Post-Solares",
+    "id": 298,
+    "total": 0
+  },
+  {
+    "name": "Pastas Dentales",
+    "id": 299,
+    "total": 0
+  },
+  {
+    "name": "Cepillos Dentales",
+    "id": 300,
+    "total": 0
+  },
+  {
+    "name": "Enjuagues Bucales",
+    "id": 301,
+    "total": 0
+  },
+  {
+    "name": "Accesorios Dentales",
+    "id": 302,
+    "total": 0
+  },
+  {
+    "name": "Algodón",
+    "id": 303,
+    "total": 0
+  },
+  {
+    "name": "Alcohol",
+    "id": 304,
+    "total": 0
+  },
+  {
+    "name": "Apósitos",
+    "id": 305,
+    "total": 0
+  },
+  {
+    "name": "Bienestar Sexual",
+    "id": 306,
+    "total": 0
+  },
+  {
+    "name": "Otros",
+    "id": 10003,
+    "total": 0
+  },
+  {
+    "name": "Ojos",
+    "id": 276,
+    "total": 0
+  },
+  {
+    "name": "Rostro",
+    "id": 277,
+    "total": 0
+  },
+  {
+    "name": "Cuidado de Uñas",
+    "id": 515,
+    "total": 0
+  },
+  {
+    "name": "Labios",
+    "id": 516,
+    "total": 0
+  },
+  {
+    "name": "Accesorios",
+    "id": 517,
+    "total": 0
+  },
+  {
+    "name": "Baldes y Mopas",
+    "id": 307,
+    "total": 0
+  },
+  {
+    "name": "Bolsas",
+    "id": 308,
+    "total": 0
+  },
+  {
+    "name": "Broches y Ganchos",
+    "id": 309,
+    "total": 0
+  },
+  {
+    "name": "Escobas y Escobillones",
+    "id": 310,
+    "total": 0
+  },
+  {
+    "name": "Escobillas",
+    "id": 311,
+    "total": 0
+  },
+  {
+    "name": "Esponjas y Guantes",
+    "id": 312,
+    "total": 0
+  },
+  {
+    "name": "Palas y Cabos",
+    "id": 313,
+    "total": 0
+  },
+  {
+    "name": "Paños Multiusos",
+    "id": 314,
+    "total": 0
+  },
+  {
+    "name": "Secadores y Cepillos",
+    "id": 315,
+    "total": 0
+  },
+  {
+    "name": "Trapos de Piso",
+    "id": 316,
+    "total": 0
+  },
+  {
+    "name": "Brillos y Revividores",
+    "id": 317,
+    "total": 0
+  },
+  {
+    "name": "Limpiadores",
+    "id": 318,
+    "total": 0
+  },
+  {
+    "name": "Pomadas Para Calzado",
+    "id": 319,
+    "total": 0
+  },
+  {
+    "name": "Aprestos y Blanqueadores",
+    "id": 320,
+    "total": 0
+  },
+  {
+    "name": "Cepillo Para Ropa",
+    "id": 321,
+    "total": 0
+  },
+  {
+    "name": "Jabón en Pan",
+    "id": 322,
+    "total": 0
+  },
+  {
+    "name": "Detergente Para Ropa",
+    "id": 323,
+    "total": 0
+  },
+  {
+    "name": "Quitamanchas",
+    "id": 324,
+    "total": 0
+  },
+  {
+    "name": "Suavizantes",
+    "id": 325,
+    "total": 0
+  },
+  {
+    "name": "Perfumantes",
+    "id": 10025,
+    "total": 0
+  },
+  {
+    "name": "Absorbe Humedad",
+    "id": 326,
+    "total": 0
+  },
+  {
+    "name": "Aromatizantes",
+    "id": 327,
+    "total": 0
+  },
+  {
+    "name": "Desodorantes y Desinfectantes",
+    "id": 328,
+    "total": 0
+  },
+  {
+    "name": "Aerosoles",
+    "id": 329,
+    "total": 0
+  },
+  {
+    "name": "Aparatos",
+    "id": 330,
+    "total": 0
+  },
+  {
+    "name": "Cebos, Bolillas y Pastillas",
+    "id": 331,
+    "total": 0
+  },
+  {
+    "name": "Polvos y Líquidos",
+    "id": 332,
+    "total": 0
+  },
+  {
+    "name": "Repelentes",
+    "id": 333,
+    "total": 0
+  },
+  {
+    "name": "Tabletas y Difusores",
+    "id": 334,
+    "total": 0
+  },
+  {
+    "name": "Lavandina",
+    "id": 104,
+    "total": 0
+  },
+  {
+    "name": "Desinfectantes",
+    "id": 335,
+    "total": 0
+  },
+  {
+    "name": "Destapa Cañerías",
+    "id": 336,
+    "total": 0
+  },
+  {
+    "name": "Pastillas y Bloques",
+    "id": 337,
+    "total": 0
+  },
+  {
+    "name": "Detergentes",
+    "id": 338,
+    "total": 0
+  },
+  {
+    "name": "Escarbadientes",
+    "id": 339,
+    "total": 0
+  },
+  {
+    "name": "Fósforos",
+    "id": 340,
+    "total": 0
+  },
+  {
+    "name": "Limpiadores",
+    "id": 341,
+    "total": 0
+  },
+  {
+    "name": "Limpiavidrios",
+    "id": 342,
+    "total": 0
+  },
+  {
+    "name": "Productos Para Lavavajillas",
+    "id": 343,
+    "total": 0
+  },
+  {
+    "name": "Ceras y Autobrillos",
+    "id": 344,
+    "total": 0
+  },
+  {
+    "name": "Limpiadores de Pisos",
+    "id": 345,
+    "total": 0
+  },
+  {
+    "name": "Lustramuebles",
+    "id": 346,
+    "total": 0
+  },
+  {
+    "name": "Pañuelos",
+    "id": 347,
+    "total": 0
+  },
+  {
+    "name": "Papel Higiénico",
+    "id": 348,
+    "total": 0
+  },
+  {
+    "name": "Rollos de Cocina",
+    "id": 349,
+    "total": 0
+  },
+  {
+    "name": "Servilletas",
+    "id": 350,
+    "total": 0
+  },
+  {
+    "name": "Secos",
+    "id": 351,
+    "total": 0
+  },
+  {
+    "name": "Húmedos",
+    "id": 352,
+    "total": 0
+  },
+  {
+    "name": "Secos",
+    "id": 353,
+    "total": 0
+  },
+  {
+    "name": "Húmedos",
+    "id": 354,
+    "total": 0
+  },
+  {
+    "name": "Otros Animales",
+    "id": 111,
+    "total": 0
+  },
+  {
+    "name": "Accesorios para Mascotas",
+    "id": 112,
+    "total": 0
+  },
+  {
+    "name": "Televisores",
+    "id": 355,
+    "total": 0
+  },
+  {
+    "name": "Reproductores",
+    "id": 356,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de TV y Video",
+    "id": 357,
+    "total": 0
+  },
+  {
+    "name": "Cámaras de Seguridad",
+    "id": 10039,
+    "total": 0
+  },
+  {
+    "name": "Aire Acondicionado",
+    "id": 358,
+    "total": 0
+  },
+  {
+    "name": "Ventilación",
+    "id": 359,
+    "total": 0
+  },
+  {
+    "name": "Audio",
+    "id": 115,
+    "total": 0
+  },
+  {
+    "name": "Calefacción",
+    "id": 365,
+    "total": 0
+  },
+  {
+    "name": "Calefones",
+    "id": 366,
+    "total": 0
+  },
+  {
+    "name": "Termotanques",
+    "id": 367,
+    "total": 0
+  },
+  {
+    "name": "Anafes",
+    "id": 368,
+    "total": 0
+  },
+  {
+    "name": "Cocinas",
+    "id": 369,
+    "total": 0
+  },
+  {
+    "name": "Hornos",
+    "id": 370,
+    "total": 0
+  },
+  {
+    "name": "Microondas",
+    "id": 371,
+    "total": 0
+  },
+  {
+    "name": "Purificadores",
+    "id": 372,
+    "total": 0
+  },
+  {
+    "name": "Consolas",
+    "id": 373,
+    "total": 0
+  },
+  {
+    "name": "Videojuegos",
+    "id": 374,
+    "total": 0
+  },
+  {
+    "name": "Heladera No Frost",
+    "id": 379,
+    "total": 0
+  },
+  {
+    "name": "Heladera Cíclica",
+    "id": 380,
+    "total": 0
+  },
+  {
+    "name": "Freezers",
+    "id": 381,
+    "total": 0
+  },
+  {
+    "name": "Heladeras Cavas",
+    "id": 382,
+    "total": 0
+  },
+  {
+    "name": "Tablets",
+    "id": 386,
+    "total": 0
+  },
+  {
+    "name": "Lavarropas",
+    "id": 388,
+    "total": 0
+  },
+  {
+    "name": "Secarropas",
+    "id": 389,
+    "total": 0
+  },
+  {
+    "name": "Lavavajillas",
+    "id": 390,
+    "total": 0
+  },
+  {
+    "name": "Procesadoras",
+    "id": 67,
+    "total": 0
+  },
+  {
+    "name": "Licuadoras",
+    "id": 76,
+    "total": 0
+  },
+  {
+    "name": "Aspiradoras",
+    "id": 128,
+    "total": 0
+  },
+  {
+    "name": "Batidoras",
+    "id": 274,
+    "total": 0
+  },
+  {
+    "name": "Cuidado Personal",
+    "id": 391,
+    "total": 0
+  },
+  {
+    "name": "Pequeños Electros de Cocina",
+    "id": 392,
+    "total": 0
+  },
+  {
+    "name": "Pequeños Electros de Hogar",
+    "id": 394,
+    "total": 0
+  },
+  {
+    "name": "Salud",
+    "id": 395,
+    "total": 0
+  },
+  {
+    "name": "Cafeteras y Molinillos",
+    "id": 521,
+    "total": 0
+  },
+  {
+    "name": "Celulares",
+    "id": 396,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Celulares",
+    "id": 398,
+    "total": 0
+  },
+  {
+    "name": "Accesorios para el Auto",
+    "id": 409,
+    "total": 0
+  },
+  {
+    "name": "Cubiertas",
+    "id": 410,
+    "total": 0
+  },
+  {
+    "name": "Lubricantes y Refrigerantes",
+    "id": 412,
+    "total": 0
+  },
+  {
+    "name": "Repuestos",
+    "id": 413,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Electricidad",
+    "id": 424,
+    "total": 0
+  },
+  {
+    "name": "Adhesivos, Cintas y Sogas",
+    "id": 425,
+    "total": 0
+  },
+  {
+    "name": "Escaleras",
+    "id": 426,
+    "total": 0
+  },
+  {
+    "name": "Herramientas",
+    "id": 427,
+    "total": 0
+  },
+  {
+    "name": "Herramientas Eléctricas",
+    "id": 428,
+    "total": 0
+  },
+  {
+    "name": "Lámparas",
+    "id": 429,
+    "total": 0
+  },
+  {
+    "name": "Pilas",
+    "id": 430,
+    "total": 0
+  },
+  {
+    "name": "Candados",
+    "id": 10006,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Cocina",
+    "id": 471,
+    "total": 0
+  },
+  {
+    "name": "Accesorios Plásticos",
+    "id": 472,
+    "total": 0
+  },
+  {
+    "name": "Artículos para Horno y Fuego",
+    "id": 473,
+    "total": 0
+  },
+  {
+    "name": "Bolsa para Horno y Freezer",
+    "id": 474,
+    "total": 0
+  },
+  {
+    "name": "Infusiones",
+    "id": 475,
+    "total": 0
+  },
+  {
+    "name": "Manoplas y Delantales",
+    "id": 476,
+    "total": 0
+  },
+  {
+    "name": "Repasadores",
+    "id": 477,
+    "total": 0
+  },
+  {
+    "name": "Almohadas",
+    "id": 479,
+    "total": 0
+  },
+  {
+    "name": "Colchones",
+    "id": 480,
+    "total": 0
+  },
+  {
+    "name": "Cotillón",
+    "id": 469,
+    "total": 0
+  },
+  {
+    "name": "Adornos",
+    "id": 98,
+    "total": 0
+  },
+  {
+    "name": "Portaretratos",
+    "id": 258,
+    "total": 0
+  },
+  {
+    "name": "Plantas, Flores y Floreros",
+    "id": 261,
+    "total": 0
+  },
+  {
+    "name": "Cestería y Cajas Deco",
+    "id": 378,
+    "total": 0
+  },
+  {
+    "name": "Decoración de Pared",
+    "id": 481,
+    "total": 0
+  },
+  {
+    "name": "Alfombras",
+    "id": 482,
+    "total": 0
+  },
+  {
+    "name": "Almohadones",
+    "id": 483,
+    "total": 0
+  },
+  {
+    "name": "Aromatizadores, Velas y Accesorios",
+    "id": 484,
+    "total": 0
+  },
+  {
+    "name": "Manteles e Individuales",
+    "id": 485,
+    "total": 0
+  },
+  {
+    "name": "Bowls, Ensaladeras, Fuentes y Bandejas",
+    "id": 486,
+    "total": 0
+  },
+  {
+    "name": "Cubiertos",
+    "id": 487,
+    "total": 0
+  },
+  {
+    "name": "Frascos, Botellas y Jarras",
+    "id": 488,
+    "total": 0
+  },
+  {
+    "name": "Jarros y Tazas",
+    "id": 489,
+    "total": 0
+  },
+  {
+    "name": "Vajilla",
+    "id": 490,
+    "total": 0
+  },
+  {
+    "name": "Vajilla Descartable",
+    "id": 491,
+    "total": 0
+  },
+  {
+    "name": "Vasos y Copas",
+    "id": 492,
+    "total": 0
+  },
+  {
+    "name": "Pinzas y Cucharas para servir II",
+    "id": 535,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Mesa",
+    "id": 10004,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Baño y Lavadero",
+    "id": 132,
+    "total": 0
+  },
+  {
+    "name": "Muebles Multiuso",
+    "id": 133,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Living",
+    "id": 151,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Comedor",
+    "id": 232,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Dormitorio",
+    "id": 233,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Cocina",
+    "id": 234,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Exterior y Jardín",
+    "id": 493,
+    "total": 0
+  },
+  {
+    "name": "Muebles de Oficina",
+    "id": 494,
+    "total": 0
+  },
+  {
+    "name": "Baldes y Cestos de Basura",
+    "id": 495,
+    "total": 0
+  },
+  {
+    "name": "Carros de Compra",
+    "id": 496,
+    "total": 0
+  },
+  {
+    "name": "Cajas Organizadoras",
+    "id": 497,
+    "total": 0
+  },
+  {
+    "name": "Perchas y Organizacion de Placard",
+    "id": 498,
+    "total": 0
+  },
+  {
+    "name": "Lavado y Planchado",
+    "id": 499,
+    "total": 0
+  },
+  {
+    "name": "Acolchados, Mantas y Frazadas",
+    "id": 500,
+    "total": 0
+  },
+  {
+    "name": "Sábanas",
+    "id": 501,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Baño",
+    "id": 414,
+    "total": 0
+  },
+  {
+    "name": "Toallas y Toallones",
+    "id": 423,
+    "total": 0
+  },
+  {
+    "name": "Niños",
+    "id": 376,
+    "total": 0
+  },
+  {
+    "name": "Medias",
+    "id": 377,
+    "total": 0
+  },
+  {
+    "name": "Adultos",
+    "id": 436,
+    "total": 0
+  },
+  {
+    "name": "Bebés",
+    "id": 502,
+    "total": 0
+  },
+  {
+    "name": "Pijamas",
+    "id": 505,
+    "total": 0
+  },
+  {
+    "name": "Ropa Interior",
+    "id": 10011,
+    "total": 0
+  },
+  {
+    "name": "Trajes de Baño",
+    "id": 10015,
+    "total": 0
+  },
+  {
+    "name": "Indumentaria Escolar",
+    "id": 10024,
+    "total": 0
+  },
+  {
+    "name": "Calzado",
+    "id": 10028,
+    "total": 0
+  },
+  {
+    "name": "Accesorios",
+    "id": 10029,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Librería",
+    "id": 569,
+    "total": 0
+  },
+  {
+    "name": "Arte",
+    "id": 570,
+    "total": 0
+  },
+  {
+    "name": "Carpetas",
+    "id": 571,
+    "total": 0
+  },
+  {
+    "name": "Cuadernos",
+    "id": 572,
+    "total": 0
+  },
+  {
+    "name": "Lapices, Lapiceras y Marcadores",
+    "id": 573,
+    "total": 0
+  },
+  {
+    "name": "Mochilas",
+    "id": 574,
+    "total": 0
+  },
+  {
+    "name": "Paraguas",
+    "id": 575,
+    "total": 0
+  },
+  {
+    "name": "Higiene del Bebé",
+    "id": 96,
+    "total": 0
+  },
+  {
+    "name": "Ropa de Cama y Baño",
+    "id": 249,
+    "total": 0
+  },
+  {
+    "name": "Alimentación",
+    "id": 506,
+    "total": 0
+  },
+  {
+    "name": "Bañaderas, Cambiadores y Pelelas",
+    "id": 507,
+    "total": 0
+  },
+  {
+    "name": "Muebles",
+    "id": 509,
+    "total": 0
+  },
+  {
+    "name": "Cochecitos, Butacas y Sillitas",
+    "id": 511,
+    "total": 0
+  },
+  {
+    "name": "Seguridad",
+    "id": 513,
+    "total": 0
+  },
+  {
+    "name": "Indumentaria",
+    "id": 514,
+    "total": 0
+  },
+  {
+    "name": "Pañales",
+    "id": 10014,
+    "total": 0
+  },
+  {
+    "name": "Bicicletas y Accesorios",
+    "id": 399,
+    "total": 0
+  },
+  {
+    "name": "Mesas",
+    "id": 400,
+    "total": 0
+  },
+  {
+    "name": "Deportes y Fitness",
+    "id": 401,
+    "total": 0
+  },
+  {
+    "name": "Jardín",
+    "id": 402,
+    "total": 0
+  },
+  {
+    "name": "Máquinas y Herramientas de Jardín",
+    "id": 403,
+    "total": 0
+  },
+  {
+    "name": "Gazebos, Pérgolas y Sombrillas",
+    "id": 404,
+    "total": 0
+  },
+  {
+    "name": "Parrillas y Accesorios",
+    "id": 405,
+    "total": 0
+  },
+  {
+    "name": "Piletas y Accesorios",
+    "id": 406,
+    "total": 0
+  },
+  {
+    "name": "Sillas y Reposeras",
+    "id": 407,
+    "total": 0
+  },
+  {
+    "name": "Set de Muebles",
+    "id": 408,
+    "total": 0
+  },
+  {
+    "name": "Cloro",
+    "id": 518,
+    "total": 0
+  },
+  {
+    "name": "Ensambles y Rompecabezas",
+    "id": 431,
+    "total": 0
+  },
+  {
+    "name": "Juegos de Mesa",
+    "id": 432,
+    "total": 0
+  },
+  {
+    "name": "Juguetes de Playa y Agua",
+    "id": 433,
+    "total": 0
+  },
+  {
+    "name": "Juguetes para Bebés",
+    "id": 434,
+    "total": 0
+  },
+  {
+    "name": "Juguetes",
+    "id": 435,
+    "total": 0
+  },
+  {
+    "name": "Muñecas y Muñecos",
+    "id": 437,
+    "total": 0
+  },
+  {
+    "name": "Peluches",
+    "id": 438,
+    "total": 0
+  },
+  {
+    "name": "Disfraces",
+    "id": 503,
+    "total": 0
+  },
+  {
+    "name": "Vehículos y Pistas",
+    "id": 10005,
+    "total": 0
+  },
+  {
+    "name": "Abrochadoras y Perforadoras",
+    "id": 439,
+    "total": 0
+  },
+  {
+    "name": "Agendas",
+    "id": 440,
+    "total": 0
+  },
+  {
+    "name": "Bolígrafos, Lápices y Marcadores",
+    "id": 441,
+    "total": 0
+  },
+  {
+    "name": "Cajas",
+    "id": 442,
+    "total": 0
+  },
+  {
+    "name": "Carpetas Escolares",
+    "id": 443,
+    "total": 0
+  },
+  {
+    "name": "Papeles, Tijeras, Geometría, Adhesivos y Artística",
+    "id": 449,
+    "total": 0
+  },
+  {
+    "name": "Repuestos de Hojas y Blocks",
+    "id": 450,
+    "total": 0
+  },
+  {
+    "name": "Resmas",
+    "id": 451,
+    "total": 0
+  },
+  {
+    "name": "Para Colorear",
+    "id": 262,
+    "total": 0
+  },
+  {
+    "name": "Libros y Novelas",
+    "id": 452,
+    "total": 0
+  },
+  {
+    "name": "Infantiles",
+    "id": 453,
+    "total": 0
+  },
+  {
+    "name": "Más Vendidos",
+    "id": 468,
+    "total": 0
+  },
+  {
+    "name": "Suplementos",
+    "id": 519,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Viaje",
+    "id": 546,
+    "total": 0
+  },
+  {
+    "name": "Luncheras y Botellas",
+    "id": 547,
+    "total": 0
+  },
+  {
+    "name": "Valijas",
+    "id": 548,
+    "total": 0
+  },
+  {
+    "name": "Bolsas de Dormir",
+    "id": 550,
+    "total": 0
+  },
+  {
+    "name": "Carpas",
+    "id": 551,
+    "total": 0
+  },
+  {
+    "name": "Conservadoras y Accesorios",
+    "id": 552,
+    "total": 0
+  },
+  {
+    "name": "Accesorios de Bicicleta",
+    "id": 554,
+    "total": 0
+  },
+  {
+    "name": "Bicicletas",
+    "id": 555,
+    "total": 0
+  },
+  {
+    "name": "Fitness",
+    "id": 556,
+    "total": 0
+  },
+  {
+    "name": "Futbol",
+    "id": 557,
+    "total": 0
+  },
+  {
+    "name": "Otros Deportes",
+    "id": 558,
+    "total": 0
+  },
+  {
+    "name": "Suplementos",
+    "id": 559,
+    "total": 0
+  },
+  {
+    "name": "Fertilizantes y Sustratos",
+    "id": 563,
+    "total": 0
+  },
+  {
+    "name": "Herramientas de Jardín",
+    "id": 564,
+    "total": 0
+  },
+  {
+    "name": "Macetas",
+    "id": 565,
+    "total": 0
+  },
+  {
+    "name": "Mangueras y Accesorios de Riego",
+    "id": 566,
+    "total": 0
+  },
+  {
+    "name": "Repuestos",
+    "id": 577,
+    "total": 0
+  },
+  {
+    "name": "Lubricantes y Refrigerantes",
+    "id": 578,
+    "total": 0
+  },
+  {
+    "name": "Limpieza",
+    "id": 579,
+    "total": 0
+  },
+  {
+    "name": "Cubiertas",
+    "id": 580,
+    "total": 0
+  },
+  {
+    "name": "Accesorios para el Auto",
+    "id": 581,
+    "total": 0
+  },
+  {
+    "name": "Inflables y Juegos",
+    "id": 544,
+    "total": 0
+  },
+  {
+    "name": "Limpieza y Mantenimiento",
+    "id": 560,
+    "total": 0
+  },
+  {
+    "name": "Piletas",
+    "id": 561,
+    "total": 0
+  },
+  {
+    "name": "Sin Categoría",
+    "id": 9999,
+    "total": 16818
+  },
+  {
+    "name": "Muñecos y Deco del Hogar",
+    "id": 10017,
+    "total": 0
+  },
+  {
+    "name": "Luces de Navidad",
+    "id": 10019,
+    "total": 0
+  },
+  {
+    "name": "Esferas y Adornos",
+    "id": 10020,
+    "total": 0
+  },
+  {
+    "name": "Árboles y Coronas Navideñas",
+    "id": 10023,
+    "total": 0
+  },
+  {
+    "name": "Panadería",
+    "id": 271,
+    "total": 1609
+  },
+  {
+    "name": "Huevos de pascua",
+    "id": 510,
+    "total": 431
+  },
+  {
+    "name": "Simples",
+    "id": 464,
+    "total": 0
+  },
+  {
+    "name": "Rellenas",
+    "id": 522,
+    "total": 0
+  },
+  {
+    "name": "Salsas y Quesos",
+    "id": 523,
+    "total": 0
+  },
+  {
+    "name": "Luces c/toma",
+    "id": 541,
+    "total": 0
+  }
+]

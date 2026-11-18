@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MarketMax</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;padding:20px;background:#f4f6f8;color:#333;}
+  
+  .health-widget { position: fixed; top: 20px; right: 20px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 12px; z-index: 100; }
+  .health-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 10px; }
+  .health-row:last-child { margin-bottom: 0; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot-ok { background: #2ecc71; box-shadow: 0 0 5px #2ecc71; }
+  .dot-warning { background: #f1c40f; box-shadow: 0 0 5px #f1c40f; }
+  .dot-error { background: #e74c3c; box-shadow: 0 0 5px #e74c3c; }
+  
+  h1{margin:0 0 4px;color:#111}
+  .stats{color:#666;font-size:14px;margin-bottom:20px}
+  .filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;background:#fff;padding:15px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+  .filters input,.filters select{padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px;outline:none}
+  
+  /* Botón Watchlist */
+  .watchlist-btn {
+    padding: 10px 15px; border: 1px solid #ccc; border-radius: 6px; background: #fff;
+    cursor: pointer; font-size: 14px; transition: all 0.1s; font-weight: bold; color: #333;
+  }
+  .watchlist-btn:hover { background: #e0e0e0; border-color: #999; }
+  .watchlist-btn:active { transform: scale(0.96); box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+  .watchlist-btn.active { background: #f1c40f; border-color: #d4ac0d; }
+
+  /* Tabla */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+  th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #eee}
+  th{background:#222;color:#fff;font-size:13px;text-transform:uppercase;white-space:nowrap;} 
+  tr:hover{background:#f9f9f9}
+  .price{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .no-stock { color: #999; text-decoration: line-through; font-weight: normal; font-size: 13px; }
+  
+  /* 🔥 Badge de Supermercado (Ahora rectangular con borde) */
+  .winner{
+      padding: 4px 10px; 
+      border-radius: 4px; 
+      font-size: 12px; 
+      font-weight: bold; 
+      white-space: nowrap; 
+      display: inline-block;
+      border: 1px solid transparent;
+  }
+  .w-vea{ background:#d4f4dd; color:#0a6630; border-color:#b2e5c3; }
+  .w-coto{ background:#fff2d4; color:#7a5a00; border-color:#ffe399; }
+  .w-tie{ background:#eee; color:#666; border-color:#ddd; }
+  .w-ban { background: #ffcdd2; color: #b71c1c; border-color: #ef9a9a; }
+  
+  .star { cursor: pointer; font-size: 20px; color: #ccc; transition: all 0.1s; display: inline-block; }
+  .star.active { color: #f1c40f; }
+  .star:active { transform: scale(0.8); }
+
+  .text-center { text-align: center !important; }
+
+  /* Botón Detalles */
+  .btn-details {
+    background: #f0f0f0; border: 1px solid #ccc; padding: 5px 10px; border-radius: 4px;
+    cursor: pointer; font-size: 12px; font-weight: bold; transition: background 0.1s;
+  }
+  .btn-details:hover { background: #e0e0e0; }
+
+    /*🔥 Botón Link (Azul) */
+  .super-link {
+    display: inline-block; 
+    padding: 4px 15px; 
+    background: #06c; /* <-- Mismo color que + Producto Manual */
+    color: #ffffff; 
+    border-radius: 20px; 
+    font-weight: bold; 
+    font-size: 12px; 
+    text-decoration: none;
+    border: 1px solid #0050a3; /* <-- Borde un poco más oscuro para que resalte */
+    transition: all 0.1s;
+  }
+  .super-link:hover { background: #0050a3; text-decoration: none; } /* <-- Efecto al pasar el mouse */
+
+  /* 🔥 Botón Reportar (Borde 10% más fino) */
+  .btn-report {
+    background: #fff; border: 1.5px solid #e74c3c; color: #e74c3c;
+    border-radius: 4px; cursor: pointer; padding: 4px 8px; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center; transition: background 0.1s;
+  }
+  .btn-report:hover { background: #fadbd8; }
+  
+  /* Modales */
+  dialog { border: none; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); width: 90%; max-width: 800px; padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,0.5); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .close-btn { background: #ff5252; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+  
+  /* Controles del gráfico */
+  .chart-controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+  .chart-controls select, .chart-controls input { padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+  
+  /* Tabla de métricas del Historial */
+  .metrics-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; background: #f9f9f9; }
+  .metrics-table th { background: #222; color: #fff; padding: 8px; font-size: 13px; text-transform: uppercase; }
+  .metrics-table td { padding: 8px; border: 1px solid #ddd; font-size: 14px; }
+  .metrics-table td:first-child { font-weight: bold; text-align: left; color: #444; }
+
+  /* Formularios */
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+  .btn-submit { background: #06c; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 16px; }
+  .btn-submit:hover { background: #0050a3; }
+</style>
+</head>
+<body>
+
+<div class="health-widget">
+  <div class="health-row"><span>VEA</span> <span id="health-vea" class="dot dot-warning"></span></div>
+  <div class="health-row"><span>COTO</span> <span id="health-coto" class="dot dot-warning"></span></div>
+</div>
+
+<h1 id="main-title">MarketMax <span style="font-size:14px;font-weight:normal;color:#888">| Mendoza</span></h1>
+<div class="stats" id="stats">Cargando estadísticas...</div>
+
+<div class="filters">
+  <input id="q" placeholder="Buscar producto o marca..." style="flex:1;min-width:250px">
+  <select id="cat"><option value="">Todas las categorías</option></select>
+  <select id="winner">
+    <option value="">Cualquier ganador</option>
+    <option value="vea">Gana VEA</option>
+    <option value="coto">Gana COTO</option>
+    <option value="tie">Empate</option>
+  </select>
+  <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Watchlist</button>
+  <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="document.getElementById('manual-modal').showModal()">+ Producto Manual</button>
+  <button id="auth-btn" class="watchlist-btn" onclick="openAuth('')">👤 Ingresar</button>
+</div>
+
+<table>
+  <thead><tr>
+    <th style="width: 40px;" class="text-center">⭐</th>
+    <th>Producto</th>
+    <th class="text-center">Detalles</th>
+    <th class="price" style="white-space: nowrap;">Menor Precio</th>
+    <th class="text-center">Supermercado</th>
+    <th class="text-center">Diferencia</th>
+    <th class="text-center">Link</th>
+    <th class="text-center" style="white-space: normal; line-height: 1.2;">Reportar<br>Producto</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<!-- Modal de Detalles e Historial -->
+<dialog id="details-modal">
+  <div class="modal-header">
+    <h2 id="modal-title">Detalles</h2>
+    <button class="close-btn" onclick="document.getElementById('details-modal').close()">Cerrar</button>
+  </div>
+  
+  <div class="chart-controls">
+    <select id="chart-period" onchange="updateChartPeriod()">
+      <option value="30">Últimos 30 días</option>
+      <option value="7">Últimos 7 días</option>
+      <option value="90">Últimos 90 días</option>
+      <option value="custom">Personalizado...</option>
+    </select>
+    <div id="custom-date-inputs" style="display:none;">
+      <input type="date" id="date-from"> hasta <input type="date" id="date-to">
+      <button onclick="updateChartPeriod()">Aplicar</button>
+    </div>
+  </div>
+
+  <div style="height: 250px; width: 100%;">
+    <canvas id="history-chart"></canvas>
+  </div>
+  
+  <table class="metrics-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>VEA</th>
+        <th>COTO</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Var:</td><td id="m-var-vea">-</td><td id="m-var-coto">-</td><td>-</td></tr>
+      <tr><td>Mín:</td><td id="m-min-vea">-</td><td id="m-min-coto">-</td><td>-</td></tr>
+      <tr><td>Máx:</td><td id="m-max-vea">-</td><td id="m-max-coto">-</td><td>-</td></tr>
+      <tr><td>Act:</td><td id="m-act-vea">-</td><td id="m-act-coto">-</td><td>-</td></tr>
+      <tr><td>Link:</td><td id="m-link-vea" class="text-center">-</td><td id="m-link-coto" class="text-center">-</td><td>-</td></tr>
+    </tbody>
+  </table>
+</dialog>
+
+<!-- Modal de Reporte -->
+<dialog id="report-modal">
+  <div class="modal-header">
+    <h2>Reportar Problema</h2>
+    <button class="close-btn" onclick="document.getElementById('report-modal').close()">Cerrar</button>
+  </div>
+  <form id="report-form">
+    <input type="hidden" id="report-ean">
+    <input type="hidden" id="report-name">
+    
+    <div class="form-group">
+      <label>Motivo:</label>
+      <select id="report-reason" required>
+        <option value="No está en la góndola">El producto no está en la góndola</option>
+        <option value="Precio incorrecto">El precio es incorrecto</option>
+        <option value="Link no funciona">El link no funciona o lleva al home</option>
+        <option value="Producto descatalogado">El producto ya no se vende</option>
+        <option value="Otro">Otro (especificar abajo)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Detalles adicionales (opcional):</label>
+      <textarea id="report-details" rows="3" placeholder="¿Qué precio esperabas ver? ¿A qué link te redirigió?"></textarea>
+    </div>
+    <button type="submit" class="btn-submit">Enviar Reporte</button>
+  </form>
+</dialog>
+
+<!-- Modal de Producto Manual -->
+<dialog id="manual-modal">
+  <div class="modal-header">
+    <h2>Agregar Producto Manual</h2>
+    <button class="close-btn" onclick="document.getElementById('manual-modal').close()">Cerrar</button>
+  </div>
+  <form id="manual-form">
+    <div class="form-group">
+      <label>Nombre del Producto:</label>
+      <input type="text" id="manual-name" required placeholder="Ej: Fideos Oscar David">
+    </div>
+    <div class="form-group">
+      <label>Marca (opcional):</label>
+      <input type="text" id="manual-brand" placeholder="Ej: Oscar David">
+    </div>
+    <div class="form-group">
+      <label>EAN / Código de barras (opcional si no lo tienes):</label>
+      <input type="text" id="manual-ean" placeholder="Ej: 7791234567890">
+    </div>
+    <div class="form-group">
+      <label>Supermercado:</label>
+      <select id="manual-super">
+        <option value="vea">VEA</option>
+        <option value="coto">COTO</option>
+        <option value="otro">Otro supermercado</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Precio ($):</label>
+      <input type="number" id="manual-price" required step="0.01" placeholder="Ej: 1500.50">
+    </div>
+    <button type="submit" class="btn-submit">Guardar Producto</button>
+  </form>
+</dialog>
+
+<dialog id="auth-modal">
+  <div class="modal-header">
+    <h2>Mi cuenta</h2>
+    <button class="close-btn" onclick="closeAuth()">Cerrar</button>
+  </div>
+  <div style="padding:16px; display:flex; flex-direction:column; gap:10px; min-width:300px;">
+    <input id="auth-user" placeholder="Usuario" autocomplete="username" style="padding:8px">
+    <input id="auth-pass" type="password" placeholder="Contraseña" autocomplete="current-password" style="padding:8px">
+    <div id="auth-msg" style="color:#c0392b; font-size:13px; min-height:16px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="watchlist-btn" style="flex:1" onclick="submitAuth('login')">Ingresar</button>
+      <button class="watchlist-btn" style="flex:1" onclick="submitAuth('register')">Crear cuenta</button>
+    </div>
+    <small style="color:#666">Cada cuenta tiene su propia watchlist.</small>
+  </div>
+</dialog>
+
+<script>
+const isQuarantine = new URLSearchParams(window.location.search).get('quarantine') === '1';
+let currentChart = null;
+let currentHistoryData = null;
+let showWatchlistOnly = false;
+
+const fmt = n => n == null ? '-' : '$' + n.toLocaleString('es-AR', { maximumFractionDigits: 0 });
+
+// --- AUTH ---
+const TOKEN_KEY = 'marketmax_token';
+const USER_KEY = 'marketmax_user';
+const authToken = () => localStorage.getItem(TOKEN_KEY) || '';
+const currentUser = () => localStorage.getItem(USER_KEY) || '';
+function authHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  if (authToken()) h['Authorization'] = 'Bearer ' + authToken();
+  return h;
+}
+
+function openAuth(msg) {
+  document.getElementById('auth-msg').textContent = msg || '';
+  document.getElementById('auth-modal').showModal();
+}
+function closeAuth() { document.getElementById('auth-modal').close(); }
+
+async function submitAuth(mode) {
+  const username = document.getElementById('auth-user').value.trim();
+  const password = document.getElementById('auth-pass').value;
+  const out = document.getElementById('auth-msg');
+  out.textContent = '';
+  try {
+    const res = await fetch(mode === 'register' ? '/api/register' : '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) { out.textContent = data.error || 'Error'; return; }
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(USER_KEY, data.username);
+    document.getElementById('auth-pass').value = '';
+    closeAuth();
+    renderAuth();
+    await refreshWatchlist();
+    loadProducts();
+  } catch (e) {
+    out.textContent = 'No se pudo conectar con el servidor';
+  }
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  watchlistCache = [];
+  renderAuth();
+  loadProducts();
+}
+
+function renderAuth() {
+  const btn = document.getElementById('auth-btn');
+  if (!btn) return;
+  if (currentUser()) {
+    btn.textContent = '👤 ' + currentUser() + ' · Salir';
+    btn.onclick = logout;
+  } else {
+    btn.textContent = '👤 Ingresar';
+    btn.onclick = () => openAuth('');
+  }
+}
+
+async function initAuth() {
+  renderAuth();
+  if (authToken()) {
+    try {
+      const res = await fetch('/api/me', { headers: authHeaders() });
+      const me = res.ok ? await res.json() : null;
+      if (me && me.username) localStorage.setItem(USER_KEY, me.username);
+      else { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
+    } catch (e) { /* offline: seguimos con lo que haya */ }
+    renderAuth();
+  }
+  await refreshWatchlist();
+}
+
+// --- WATCHLIST (por usuario, guardada en el servidor) ---
+let watchlistCache = [];
+
+async function refreshWatchlist() {
+  if (!authToken()) { watchlistCache = []; return watchlistCache; }
+  try {
+    const res = await fetch('/api/watchlist', { headers: authHeaders() });
+    const rows = res.ok ? await res.json() : [];
+    watchlistCache = Array.isArray(rows) ? rows.map(r => r.ean) : [];
+  } catch (e) {
+    watchlistCache = [];
+  }
+  return watchlistCache;
+}
+
+async function toggleWatchlist(ean) {
+  if (!authToken()) { openAuth('Ingresá para guardar tus productos'); return; }
+  const inList = watchlistCache.includes(ean);
+  try {
+    const res = await fetch(
+      inList ? '/api/watchlist/' + encodeURIComponent(ean) : '/api/watchlist',
+      {
+        method: inList ? 'DELETE' : 'POST',
+        headers: authHeaders(inList ? {} : { 'Content-Type': 'application/json' }),
+        body: inList ? undefined : JSON.stringify({ ean }),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'No se pudo guardar');
+      return;
+    }
+  } catch (e) {
+    alert('No se pudo conectar con el servidor');
+    return;
+  }
+  await refreshWatchlist();
+  loadProducts();
+}
+
+function toggleWatchlistFilter() {
+  showWatchlistOnly = !showWatchlistOnly;
+  document.getElementById('watchlist-btn').classList.toggle('active', showWatchlistOnly);
+  loadProducts();
+}
+
+// --- HEALTH CHECK ---
+async function checkHealth() {
+  try {
+    const h = await (await fetch('/api/health')).json();
+    document.getElementById('health-vea').className = `dot dot-${h.vea.status}`;
+    document.getElementById('health-coto').className = `dot dot-${h.coto.status}`;
+  } catch (e) {
+    document.getElementById('health-vea').className = 'dot dot-error';
+    document.getElementById('health-coto').className = 'dot dot-error';
+  }
+}
+
+// --- GRÁFICO E HISTORIAL ---
+async function openDetails(ean, name, veaLink, cotoLink) {
+  document.getElementById('modal-title').textContent = name;
+  document.getElementById('details-modal').showModal();
+  document.getElementById('chart-period').value = "30";
+  document.getElementById('custom-date-inputs').style.display = 'none';
+  
+  document.getElementById('m-link-vea').innerHTML = veaLink ? `<a href="${veaLink}" target="_blank" class="super-link">VEA</a>` : '-';
+  document.getElementById('m-link-coto').innerHTML = cotoLink ? `<a href="${cotoLink}" target="_blank" class="super-link">COTO</a>` : '-';
+
+  currentHistoryData = await (await fetch(`/api/history/${ean}`)).json();
+  renderChart();
+}
+
+function calcMetrics(data) {
+  const valid = data.filter(p => p != null && p > 0);
+  if (valid.length === 0) return { var: '-', min: '-', max: '-', act: '-' };
+  const min = Math.min(...valid);
+  const max = Math.max(...valid);
+  const first = valid[0];
+  const last = valid[valid.length - 1];
+  const varPct = first > 0 ? ((last - first) / first) * 100 : 0;
+  return {
+    var: `${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%`,
+    min: `$${min.toLocaleString('es-AR')}`,
+    max: `$${max.toLocaleString('es-AR')}`,
+    act: `$${last.toLocaleString('es-AR')}`
+  };
+}
+
+function renderChart() {
+  if (!currentHistoryData) return;
+  const period = document.getElementById('chart-period').value;
+  let filteredData = [...currentHistoryData];
+  
+  if (period === 'custom') {
+    const from = document.getElementById('date-from').value;
+    const to = document.getElementById('date-to').value;
+    if (from && to) filteredData = filteredData.filter(d => d.date >= from && d.date <= to);
+  } else {
+    const daysAgo = new Date();
+    daysAgo.setDate(new Date().getDate() - parseInt(period));
+    const dateStr = daysAgo.toISOString().split('T')[0];
+    filteredData = filteredData.filter(d => d.date >= dateStr);
+  }
+
+  const labels = filteredData.map(h => h.date);
+  const veaData = filteredData.map(h => h.vea_price);
+  const cotoData = filteredData.map(h => h.coto_price);
+
+  const mVea = calcMetrics(veaData);
+  const mCoto = calcMetrics(cotoData);
+
+  document.getElementById('m-var-vea').textContent = mVea.var;
+  document.getElementById('m-min-vea').textContent = mVea.min;
+  document.getElementById('m-max-vea').textContent = mVea.max;
+  document.getElementById('m-act-vea').textContent = mVea.act;
+
+  document.getElementById('m-var-coto').textContent = mCoto.var;
+  document.getElementById('m-min-coto').textContent = mCoto.min;
+  document.getElementById('m-max-coto').textContent = mCoto.max;
+  document.getElementById('m-act-coto').textContent = mCoto.act;
+
+  if (currentChart) currentChart.destroy();
+  const ctx = document.getElementById('history-chart').getContext('2d');
+  currentChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'VEA', data: veaData, borderColor: '#0a6630', backgroundColor: '#0a6630', tension: 0.2 },
+      { label: 'COTO', data: cotoData, borderColor: '#7a5a00', backgroundColor: '#7a5a00', tension: 0.2 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false } } }
+  });
+}
+
+function updateChartPeriod() {
+  const period = document.getElementById('chart-period').value;
+  document.getElementById('custom-date-inputs').style.display = period === 'custom' ? 'block' : 'none';
+  renderChart();
+}
+
+// --- SISTEMA DE REPORTES ---
+function openReportModal(ean, name) {
+  document.getElementById('report-ean').value = ean;
+  document.getElementById('report-name').value = name;
+  document.getElementById('report-modal').showModal();
+}
+document.getElementById('report-modal').addEventListener('click', function(e) {
+  if (e.target === this) this.close();
+});
+
+document.getElementById('report-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const ean = document.getElementById('report-ean').value;
+  const name = document.getElementById('report-name').value;
+  const reason = document.getElementById('report-reason').value;
+  const details = document.getElementById('report-details').value;
+
+  try {
+    const res = await fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ean, name, reason, details })
+    });
+    if (res.ok) {
+      alert('¡Reporte enviado con éxito! Gracias por tu ayuda.');
+      this.reset();
+      document.getElementById('report-modal').close();
+    } else { alert('Hubo un error al enviar el reporte.'); }
+  } catch (err) { alert('Error de conexión al enviar el reporte.'); }
+});
+
+// --- PRODUCTO MANUAL ---
+document.getElementById('manual-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const body = {
+    name: document.getElementById('manual-name').value,
+    brand: document.getElementById('manual-brand').value,
+    ean: document.getElementById('manual-ean').value,
+    supermarket: document.getElementById('manual-super').value,
+    price: parseFloat(document.getElementById('manual-price').value)
+  };
+  try {
+    const res = await fetch('/api/manual_product', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (res.ok) {
+      alert('Producto manual guardado con éxito.');
+      this.reset();
+      document.getElementById('manual-modal').close();
+      loadProducts();
+    } else { alert('Error al guardar el producto.'); }
+  } catch (err) { alert('Error de conexión.'); }
+});
+
+// --- CARGA DE PRODUCTOS ---
+async function loadStats() {
+  const s = await (await fetch('/api/stats')).json();
+  document.getElementById('stats').textContent = `${s.total.toLocaleString()} productos · ${s.comparables.toLocaleString()} comparables · Actualizado: ${s.updated_at ? s.updated_at.slice(0,10) : 'N/A'}`;
+}
+
+async function loadCategories() {
+  const cats = await (await fetch('/api/categories')).json();
+  const sel = document.getElementById('cat');
+  for (const [name, n] of cats) {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = `${name} (${n})`;
+    sel.appendChild(o);
+  }
+}
+
+async function loadProducts() {
+  const q = document.getElementById('q').value.trim();
+  const cat = document.getElementById('cat').value;
+  const winner = document.getElementById('winner').value;
+  await refreshWatchlist();
+  const watchlist = watchlistCache;
+  
+  let url = '/api/products?limit=100';
+  if (showWatchlistOnly) {
+    if (watchlist.length === 0) {
+      document.getElementById('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888">Tu Watchlist está vacía. Marcá algunos productos con la ⭐</td></tr>';
+      return;
+    }
+    url += `&eans=${watchlist.join(',')}`;
+  } else {
+    if (q) url += `&q=${encodeURIComponent(q)}`;
+    if (cat) url += `&cat=${encodeURIComponent(cat)}`;
+    if (winner) url += `&winner=${encodeURIComponent(winner)}`;
+    if (isQuarantine) url += '&quarantine=1';
+  }
+  
+  const data = await (await fetch(url)).json();
+  const tb = document.getElementById('rows');
+  tb.innerHTML = '';
+  
+  if (data.rows.length === 0) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888">No se encontraron productos.</td></tr>';
+    return;
+  }
+
+  for (const r of data.rows) {
+    let menorPrecio = null, ganador = '-', difPct = 0;
+    let linkUrl = null;
+
+    if (r.vea_available && r.coto_available) {
+      const minP = Math.min(r.vea_price, r.coto_price);
+      const maxP = Math.max(r.vea_price, r.coto_price);
+      menorPrecio = minP;
+      ganador = r.vea_price < r.coto_price ? 'VEA' : (r.coto_price < r.vea_price ? 'COTO' : 'Empate');
+      if (maxP > 0) difPct = Math.round(((maxP - minP) / maxP) * 100);
+      linkUrl = r.vea_price < r.coto_price ? r.vea_link : r.coto_link;
+    } else if (r.vea_available) {
+      menorPrecio = r.vea_price;
+      ganador = 'VEA';
+      linkUrl = r.vea_link;
+    } else if (r.coto_available) {
+      menorPrecio = r.coto_price;
+      ganador = 'COTO';
+      linkUrl = r.coto_link;
+    }
+
+    let menorHtml = menorPrecio ? fmt(menorPrecio) : '-';
+    if (ganador === 'VEA' && r.vea_discount) {
+        menorHtml += ` <span style="background:#0a6630;color:white;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px;font-weight:bold;">${r.vea_discount}</span>`;
+    }
+
+    let ganadorHtml = `<span class="winner w-${ganador.toLowerCase()}">${ganador}</span>`;
+    if (ganador === 'Empate') ganadorHtml = `<span class="winner w-tie">Empate</span>`;
+    
+    let difHtml = difPct > 0 ? `<span class="winner w-${ganador.toLowerCase()}">-${difPct}%</span>` : '-';
+    let linkHtml = linkUrl ? `<a href="${linkUrl}" target="_blank" class="super-link">${ganador}</a>` : '-';
+
+    if (isQuarantine) {
+        menorHtml = `<span class="winner w-ban">${r.quarantine_reason}</span>`;
+        ganadorHtml = '-'; difHtml = '-'; linkHtml = '-';
+    }
+
+    const isFav = watchlist.includes(r.ean);
+    const safeName = r.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="text-center"><span class="star ${isFav ? 'active' : ''}" onclick="toggleWatchlist('${r.ean}')">${isFav ? '★' : '☆'}</span></td>
+      <td><strong>${r.name}</strong><br><small style="color:#666">${r.brand || ''}</small></td>
+      <td class="text-center"><button class="btn-details" onclick="openDetails('${r.ean}', '${safeName}', '${r.vea_link || ''}', '${r.coto_link || ''}')">Ver más</button></td>
+      <td class="price">${menorHtml}</td>
+      <td class="text-center">${ganadorHtml}</td>
+      <td class="text-center">${difHtml}</td>
+      <td class="text-center">${linkHtml}</td>
+      <td class="text-center"><button class="btn-report" onclick="openReportModal('${r.ean}', '${safeName}')" title="Reportar problema">🚩</button></td>
+    `;
+    tb.appendChild(tr);
+  }
+}
+
+function debounce(fn, ms) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+document.getElementById('q').addEventListener('input', debounce(loadProducts, 300));
+document.getElementById('cat').addEventListener('change', loadProducts);
+document.getElementById('winner').addEventListener('change', loadProducts);
+
+initAuth();
+checkHealth();
+loadStats(); 
+loadCategories(); 
+loadProducts();
+</script>
+</body>
+</html>

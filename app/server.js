@@ -1,0 +1,309 @@
+const express = require('express');
+const Database = require('better-sqlite3');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+
+const DEFAULT_DB = path.join(__dirname, '..', 'db', 'marketmax.db');
+const DB_PATH = path.resolve(process.env.MARKETMAX_DB || DEFAULT_DB);
+const LOGS_DIR = path.join(__dirname, '..', 'logs');
+
+if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR);
+
+let db;
+try {
+  db = new Database(DB_PATH, { readonly: false, fileMustExist: true });
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ean TEXT, name TEXT, reason TEXT, details TEXT, created_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS custom_products (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, brand TEXT, ean TEXT, supermarket TEXT, price REAL, created_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS watchlist (
+      user_id INTEGER NOT NULL,
+      ean TEXT NOT NULL,
+      list_name TEXT NOT NULL DEFAULT 'General',
+      note TEXT,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, list_name, ean)
+    );
+    CREATE INDEX IF NOT EXISTS idx_watchlist_user ON watchlist(user_id);
+  `);
+} catch (err) {
+  console.error(`No se pudo abrir ${DB_PATH}: ${err.message}`);
+  process.exit(1);
+}
+
+const app = express();
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------------- AUTH ----------------
+const now = () => new Date().toISOString();
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const [salt, hash] = String(stored).split(':');
+  if (!salt || !hash) return false;
+  const test = crypto.scryptSync(password, salt, 64);
+  const expected = Buffer.from(hash, 'hex');
+  return test.length === expected.length && crypto.timingSafeEqual(test, expected);
+}
+
+function newToken() {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+function userFromRequest(req) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) return null;
+  const session = db.prepare('SELECT user_id FROM sessions WHERE token = ?').get(token);
+  if (!session) return null;
+  return db.prepare('SELECT id, username FROM users WHERE id = ?').get(session.user_id) || null;
+}
+
+function requireUser(req, res, next) {
+  const user = userFromRequest(req);
+  if (!user) return res.status(401).json({ error: 'No autenticado' });
+  req.user = user;
+  next();
+}
+
+app.post('/api/register', (req, res) => {
+  const username = String(req.body.username || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (username.length < 3 || username.length > 32) {
+    return res.status(400).json({ error: 'El usuario debe tener entre 3 y 32 caracteres' });
+  }
+  if (!/^[a-z0-9._-]+$/.test(username)) {
+    return res.status(400).json({ error: 'Solo letras, números, punto, guion y guion bajo' });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
+  }
+  try {
+    const info = db.prepare('INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)')
+      .run(username, hashPassword(password), now());
+    const token = newToken();
+    db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, info.lastInsertRowid, now());
+    res.json({ token, username });
+  } catch (err) {
+    if (String(err.message).includes('UNIQUE')) return res.status(409).json({ error: 'Ese usuario ya existe' });
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/login', (req, res) => {
+  const username = String(req.body.username || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  if (!user || !verifyPassword(password, user.password_hash)) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  }
+  const token = newToken();
+  db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, user.id, now());
+  res.json({ token, username: user.username });
+});
+
+app.post('/api/logout', (req, res) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+  res.json({ success: true });
+});
+
+app.get('/api/me', requireUser, (req, res) => {
+  res.json({ username: req.user.username });
+});
+
+// ---------------- WATCHLIST ----------------
+app.get('/api/watchlist', requireUser, (req, res) => {
+  const rows = db.prepare(`
+    SELECT w.ean, w.list_name, w.note, w.created_at,
+           p.name, p.brand, p.vea_price, p.vea_link, p.vea_available, p.vea_discount,
+           p.coto_price, p.coto_link, p.coto_available
+    FROM watchlist w
+    LEFT JOIN products p ON p.ean = w.ean
+    WHERE w.user_id = ?
+    ORDER BY w.created_at DESC
+  `).all(req.user.id);
+  res.json(rows);
+});
+
+app.post('/api/watchlist', requireUser, (req, res) => {
+  const ean = String(req.body.ean || '').trim();
+  const listName = String(req.body.list_name || 'General').trim() || 'General';
+  const note = req.body.note == null ? null : String(req.body.note);
+  if (!ean) return res.status(400).json({ error: 'Falta el EAN' });
+  db.prepare(`
+    INSERT INTO watchlist (user_id, ean, list_name, note, created_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(user_id, list_name, ean) DO UPDATE SET note = excluded.note
+  `).run(req.user.id, ean, listName, note, now());
+  res.json({ success: true });
+});
+
+app.delete('/api/watchlist/:ean', requireUser, (req, res) => {
+  const listName = req.query.list_name ? String(req.query.list_name) : null;
+  if (listName) {
+    db.prepare('DELETE FROM watchlist WHERE user_id = ? AND ean = ? AND list_name = ?')
+      .run(req.user.id, req.params.ean, listName);
+  } else {
+    db.prepare('DELETE FROM watchlist WHERE user_id = ? AND ean = ?').run(req.user.id, req.params.ean);
+  }
+  res.json({ success: true });
+});
+
+// ---------------- DATOS ----------------
+app.get('/api/stats', (req, res) => {
+  const total = db.prepare('SELECT COUNT(*) c FROM products').get().c;
+  const comp = db.prepare('SELECT COUNT(*) c FROM products WHERE vea_price IS NOT NULL AND coto_price IS NOT NULL').get().c;
+  const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
+  res.json({ total, comparables: comp, updated_at: upd });
+});
+
+app.get('/api/health', (req, res) => {
+  const totalVea = db.prepare('SELECT COUNT(*) c FROM products WHERE vea_available = 1').get().c;
+  const totalCoto = db.prepare('SELECT COUNT(*) c FROM products WHERE coto_available = 1').get().c;
+  res.json({ 
+    vea: { status: totalVea > 1000 ? 'ok' : (totalVea > 0 ? 'warning' : 'error'), total: totalVea }, 
+    coto: { status: totalCoto > 1000 ? 'ok' : (totalCoto > 0 ? 'warning' : 'error'), total: totalCoto } 
+  });
+});
+
+app.get('/api/history/:ean', (req, res) => {
+  const history = db.prepare(`SELECT date, vea_price, coto_price FROM price_history WHERE ean = ? ORDER BY date ASC`).all(req.params.ean);
+  res.json(history);
+});
+
+app.post('/api/report', (req, res) => {
+  const { ean, name, reason, details } = req.body;
+  try {
+    db.prepare(`INSERT INTO reports (ean, name, reason, details, created_at) VALUES (?, ?, ?, ?, ?)`).run(ean, name, reason, details || '', now());
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Endpoint para agregar producto manual (ej. Oscar David)
+app.post('/api/manual_product', (req, res) => {
+  const { name, brand, ean, supermarket, price } = req.body;
+  const finalEan = ean || `manual_${Date.now()}`;
+  
+  try {
+    const exists = db.prepare('SELECT ean FROM products WHERE ean = ?').get(finalEan);
+    if (exists) {
+      const col = supermarket === 'vea' ? 'vea_price' : 'coto_price';
+      db.prepare(`UPDATE products SET ${col} = ?, updated_at = ? WHERE ean = ?`).run(price, now(), finalEan);
+    } else {
+      const col = supermarket === 'vea' ? 'vea_price' : 'coto_price';
+      const availCol = supermarket === 'vea' ? 'vea_available' : 'coto_available';
+      db.prepare(`INSERT INTO products (ean, name, brand, ${col}, ${availCol}, updated_at) VALUES (?, ?, ?, ?, 1, ?)`).run(finalEan, name, brand, price, now());
+    }
+    
+    // Historial
+    const today = now().split('T')[0];
+    const hExists = db.prepare('SELECT 1 FROM price_history WHERE ean = ? AND date = ?').get(finalEan, today);
+    if (!hExists) {
+      const vPrice = supermarket === 'vea' ? price : null;
+      const cPrice = supermarket === 'coto' ? price : null;
+      const vAvail = supermarket === 'vea' ? 1 : 0;
+      const cAvail = supermarket === 'coto' ? 1 : 0;
+      db.prepare('INSERT INTO price_history (ean, date, vea_price, coto_price, vea_available, coto_available) VALUES (?, ?, ?, ?, ?, ?)').run(finalEan, today, vPrice, cPrice, vAvail, cAvail);
+    }
+    
+    res.json({ success: true, ean: finalEan });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/categories', (req, res) => {
+  const rows = db.prepare("SELECT cats FROM products WHERE cats IS NOT NULL AND cats != '[]'").all();
+  const counts = {};
+  for (const r of rows) {
+    try {
+      const cats = JSON.parse(r.cats);
+      const top = (cats[cats.length - 1] || '').replace(/^\/|\/$/g, '').split('/')[0];
+      if (top) counts[top] = (counts[top] || 0) + 1;
+    } catch {}
+  }
+  res.json(Object.entries(counts).sort((a, b) => b[1] - a[1]));
+});
+
+app.get('/api/products', (req, res) => {
+  const q = (req.query.q || '').trim();
+  const cat = (req.query.cat || '').trim();
+  const winner = req.query.winner || '';
+  const audit = req.query.quarantine === '1'; 
+  const eans = req.query.eans ? req.query.eans.split(',') : null;
+  const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+  const offset = parseInt(req.query.offset) || 0;
+
+  // 🔥 Si viene una lista de EANs (Watchlist), los buscamos a todos sin límite
+  if (eans && eans.length > 0) {
+    const placeholders = eans.map(() => '?').join(',');
+    const rows = db.prepare(`
+      SELECT ean, name, brand, cats, vea_price, vea_unit_price, vea_link, vea_available, 
+             coto_price, coto_unit_price, coto_link, coto_available, quarantine_reason, updated_at, vea_discount
+      FROM products WHERE ean IN (${placeholders})
+    `).all(eans);
+    return res.json({ total: rows.length, rows });
+  }
+
+  const where = ['(vea_price IS NOT NULL OR coto_price IS NOT NULL)'];
+  
+  if (audit) {
+    where.push('quarantine = 1');
+  } else {
+    where.push('quarantine = 0');
+    where.push('(vea_available = 1 OR coto_available = 1)');
+  }
+
+  const params = { limit, offset };
+  
+  if (winner === 'vea') where.push('vea_available = 1 AND coto_available = 1 AND vea_price < coto_price');
+  if (winner === 'coto') where.push('vea_available = 1 AND coto_available = 1 AND coto_price < vea_price');
+  if (winner === 'tie') where.push('vea_available = 1 AND coto_available = 1 AND vea_price = coto_price');
+  
+  if (q) { where.push('(name LIKE @q OR brand LIKE @q)'); params.q = `%${q}%`; }
+  if (cat) { where.push('cats LIKE @cat'); params.cat = `%${cat}%`; }
+
+  const whereSql = 'WHERE ' + where.join(' AND ');
+  const total = db.prepare(`SELECT COUNT(*) c FROM products ${whereSql}`).get(params).c;
+  
+  const rows = db.prepare(`
+    SELECT ean, name, brand, cats, 
+           vea_price, vea_unit_price, vea_link, vea_available, 
+           coto_price, coto_unit_price, coto_link, coto_available, 
+           quarantine_reason, updated_at, vea_discount
+    FROM products ${whereSql}
+    ORDER BY 
+      CASE 
+        WHEN vea_price IS NOT NULL AND coto_price IS NOT NULL 
+        THEN ABS(coto_price - vea_price) * 1.0 / MAX(vea_price, coto_price) 
+        ELSE -1 
+      END DESC
+    LIMIT @limit OFFSET @offset
+  `).all(params);
+  
+  res.json({ total, rows });
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`\n🚀 MarketMax corriendo en http://localhost:${port}\n`));
