@@ -23,15 +23,13 @@ if not exist "%CFG%" (
 :: Leemos los datos de conexion
 set "IP_TU_PC="
 set "PUERTO_PIDE="
-set "USUARIO="
-set "CLAVE="
+set "ACCESO="
 for /f "usebackq tokens=1,* delims==" %%a in ("%CFG%") do (
     set "k=%%a"
     set "v=%%b"
     if /i "!k!"=="IP" set "IP_TU_PC=!v!"
     if /i "!k!"=="PUERTO" set "PUERTO_PIDE=!v!"
-    if /i "!k!"=="USUARIO" set "USUARIO=!v!"
-    if /i "!k!"=="CLAVE" set "CLAVE=!v!"
+    if /i "!k!"=="ACCESO" set "ACCESO=!v!"
 )
 set "URL_SERVIDOR=http://%IP_TU_PC%:3000"
 
@@ -133,7 +131,13 @@ echo    !URL!
 echo  =====================================================
 echo.
 echo  Abriendo la pagina...
-start "" "!URL!"
+if defined ACCESO (
+    :: El codigo entra como sesion: no hay que escribir la clave.
+    start "" "!URL!/?acceso=!ACCESO!"
+) else (
+    echo     (Va a pedir usuario y clave)
+    start "" "!URL!"
+)
 timeout /t 8 /nobreak >nul
 exit /b 0
 

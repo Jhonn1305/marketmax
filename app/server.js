@@ -41,6 +41,13 @@ try {
     );
     CREATE INDEX IF NOT EXISTS idx_watchlist_user ON watchlist(user_id);
   `);
+
+  // Migracion: columna para el auto-login por codigo (ver /api/acceso).
+  // SQLite no tiene "ADD COLUMN IF NOT EXISTS", asi que comprobamos antes.
+  const cols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!cols.includes('access_hash')) {
+    db.exec('ALTER TABLE users ADD COLUMN access_hash TEXT');
+  }
 } catch (err) {
   console.error(`No se pudo abrir ${DB_PATH}: ${err.message}`);
   process.exit(1);
@@ -173,6 +180,38 @@ app.post('/api/logout', (req, res) => {
 
 app.get('/api/me', requireUser, (req, res) => {
   res.json({ username: req.user.username });
+});
+
+// ---------------- AUTO-LOGIN POR CODIGO ----------------
+// La URL del tunel cambia todos los dias, y el navegador guarda la sesion
+// por dominio: con la URL cambiando, habria que loguearse cada vez.
+// Solucion: el .bat abre la pagina con ?acceso=<codigo>. La pagina canjea el
+// codigo por un token y lo guarda. El codigo sale del config.txt de cada
+// persona y no reemplaza a la contraseña: es un atajo para esa PC.
+function codigoValido(codigo) {
+  if (!codigo || typeof codigo !== 'string') return null;
+  // El codigo es "<usuario>-<secreto>". El secreto se guarda hasheado.
+  const i = codigo.lastIndexOf('-');
+  if (i <= 0) return null;
+  const username = codigo.slice(0, i);
+  const secreto = codigo.slice(i + 1);
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  if (!user || !user.access_hash) return null;
+  const intento = crypto.createHash('sha256').update(secreto).digest('hex');
+  const guardado = Buffer.from(user.access_hash, 'hex');
+  const calculado = Buffer.from(intento, 'hex');
+  if (guardado.length !== calculado.length) return null;
+  if (!crypto.timingSafeEqual(guardado, calculado)) return null;
+  return user;
+}
+
+app.post('/api/acceso', (req, res) => {
+  const user = codigoValido(String(req.body.codigo || ''));
+  if (!user) return res.status(401).json({ error: 'Código de acceso inválido' });
+  const token = newToken();
+  db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)')
+    .run(token, user.id, now());
+  res.json({ token, username: user.username });
 });
 
 // ---------------- WATCHLIST ----------------

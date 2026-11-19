@@ -121,33 +121,61 @@ otro precio.
 
 ## Acceso de otras personas
 
-En vez de un script por persona, hay **un solo `MarketMax.bat`** que lee un
-`config.txt` de su misma carpeta. Eso permite dar acceso a cualquiera sin
-tocar código.
+Hay **un solo `MarketMax.bat`** que lee un `config.txt` de su misma carpeta.
+Eso permite dar acceso a cualquiera sin tocar código.
 
 ### Generar la carpeta para una persona
 
 ```powershell
-.\preparar_acceso.bat
+.\preparar_acceso.bat <usuario>
 ```
 
-Pregunta el nombre, el usuario y la clave del sitio, y crea
-`para_<Nombre>\` con:
+Pide el nombre del usuario (debe existir en la web) y crea
+`para_<usuario>\` con:
 
 ```
-para_Mama/
+para_raderlycampos/
 ├── MarketMax.bat    (el mismo para todos)
-├── config.txt       (IP, MAC, usuario y clave de ESA persona)
+├── config.txt       (IP, MAC y el código de acceso de ESA persona)
 └── LEEME.txt
 ```
 
 Se copia esa carpeta a la PC de la persona. Doble clic en `MarketMax.bat` y
-listo: la página se abre sola con la URL del día.
+listo: se abre la página **ya con su sesión**, sin escribir usuario ni clave.
+
+### Por qué hace falta el código de acceso
+
+La URL del túnel cambia todos los días, y el navegador guarda la sesión **por
+dominio**. Sin el código, la persona tendría que escribir su clave en cada
+arranque. El `.bat` abre la página con `?acceso=<código>`, la página lo canjea
+en `/api/acceso` y guarda el token.
+
+- El código se guarda **hasheado** (SHA-256) en la columna `users.access_hash`.
+- No reemplaza a la contraseña: sirve sólo como atajo para esa PC.
+- Se puede invalidar regenerándolo (`db/generar_acceso.py <usuario>`), y en
+  ese momento todas las PCs con el código viejo dejan de entrar solas.
+
+### Cuentas: cuántas y con qué límites
+
+**No hay tope total de usuarios.** El límite es de *registro por hora*:
+
+| Regla | Valor actual |
+|---|---|
+| Registros por IP | **5 por hora** (el 6º da 429) |
+| Intentos de login por IP | 10 cada 15 minutos |
+| API de productos por IP | 300 por minuto |
+| Usuarios totales | **sin límite** (SQLite aguanta miles) |
+
+> **Ojo con el límite de 5 por hora:** es por IP, y toda la casa sale al mundo
+> con la misma IP pública. Si en algún momento se crean varias cuentas juntas,
+> hay que esperar la hora. Para 3-4 personas no es problema.
+
+Cambiar los límites: líneas 90-92 de `app/server.js`.
 
 ### Qué hace `MarketMax.bat`
 
 1. Lee `config.txt`.
-2. ¿El servidor responde? → obtiene la URL y **abre el navegador**.
+2. ¿El servidor responde? → obtiene la URL y **abre el navegador** con el código.
 3. ¿El guardián responde? → PC suspendida, la despierta.
 4. ¿La PC contesta al ping? → está encendida, pero el servidor no responde
    (avisa del firewall en vez de mandar un WoL inútil).
@@ -155,6 +183,12 @@ listo: la página se abre sola con la URL del día.
 
 Si falta el túnel, le pide al guardián que lo levante y espera la URL nueva.
 En todos los casos la página se abre automáticamente.
+
+### La página pide login al entrar
+
+Si no hay sesión, la web abre el diálogo de usuario y contraseña apenas carga.
+Así cada persona ve **su propia watchlist** y no la de quien usó la PC antes.
+Con un `config.txt` válido la sesión se restablece sola y el diálogo no aparece.
 
 ### Requisito una sola vez: abrir puertos
 

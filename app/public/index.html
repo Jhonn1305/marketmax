@@ -347,6 +347,31 @@ function renderAuth() {
 
 async function initAuth() {
   renderAuth();
+
+  // --- Auto-login por codigo ---
+  // El .bat abre la pagina con ?acceso=<codigo>. Asi no hay que escribir la
+  // clave cada dia (la URL del tunel cambia y la sesion se pierde con ella).
+  const params = new URLSearchParams(location.search);
+  const codigo = params.get('acceso');
+  if (codigo) {
+    try {
+      const res = await fetch('/api/acceso', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem(TOKEN_KEY, data.token);
+        localStorage.setItem(USER_KEY, data.username);
+      }
+    } catch (e) { /* si falla, cae al login manual */ }
+    // Sacamos el codigo de la barra de direcciones para que no quede a la vista.
+    params.delete('acceso');
+    const limpia = location.pathname + (params.toString() ? '?' + params : '');
+    history.replaceState(null, '', limpia);
+  }
+
   if (authToken()) {
     try {
       const res = await fetch('/api/me', { headers: authHeaders() });
@@ -356,6 +381,13 @@ async function initAuth() {
     } catch (e) { /* offline: seguimos con lo que haya */ }
     renderAuth();
   }
+
+  // Pedimos sesión al entrar. Asi cada persona ve SU watchlist y no la de
+  // quien usó la PC antes. Es obligatorio, no opcional.
+  if (!currentUser()) {
+    openAuth('Ingresá para ver tus precios y guardar tu lista');
+  }
+
   await refreshWatchlist();
 }
 
