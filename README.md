@@ -141,19 +141,48 @@ levanta `cloudflared` solo, espera la URL nueva y se la devuelve.
 | Estado de la PC | ¿Lo despierta `MiMama.bat`? |
 |---|---|
 | Encendida | Sí — al toque |
-| Suspendida (S3) | Sí, si las dos PCs están en la misma red |
-| Apagada, misma red de casa | **Puede** — depende del router |
-| Apagada, desde otra red | **No**, salvo configurar acceso remoto al router |
+| **Suspendida (S3)** | **Sí** — probado de punta a punta |
+| Apagada, misma red de casa | No — el router no tiene Wake-on-LAN |
+| Apagada, desde otra red | No |
 
 Esta PC soporta **S3** (no S0), así que el Wake-on-LAN clásico es viable.
 La placa (ASRock A320M-HDV R4.0) tiene Wake-on-LAN activado en la placa de red
 Realtek, con "Descarga ARP" y "Reactivar en Magic Packet" encendidos.
 
-**El límite real** es el router (Askey RTF8225VW de Movistar): un paquete
-Wake-on-LAN sólo se puede mandar desde *dentro* de la red. Desde internet hace
-falta que el router lo reenvíe, y eso hay que configurarlo a mano en el panel
-del router (`https://192.168.1.1:8000`, usuario `Support` + la clave de la
-etiqueta). No está garantizado que ese firmware lo permita.
+**La PC está configurada para suspenderse a los 30 minutos** (`powercfg`).
+Antes nunca lo hacía, así que el escenario remoto no se daba nunca.
+
+### El límite es el router
+
+El Askey RTF8225VW de Movistar **no tiene Wake-on-LAN**. Se revisaron las 41
+páginas del firmware (`/monu.asp`) y no hay ninguna opción de WOL. Lo que sí
+tiene:
+
+- `dhcp.asp` con reservas estáticas (`reserved_ipv4_addr`)
+- `natportmap.asp` con redirección de puertos (incluye UDP)
+
+Para encender una PC **apagada desde fuera de casa** haría falta abrir UDP 9 al
+internet y usar un servicio externo que mande el magic packet. Abre un puerto y
+depende de un tercero, así que se descartó.
+
+**Alternativas si algún día hace falta:** router propio con WOL remoto
+(~$40-60) o un relé Shelly en el botón de encendido (~$15).
+
+### Acceso al panel del router
+
+El panel web falla por HTTPS (certificado viejo). Usar HTTP plano:
+
+```
+http://192.168.1.1:8000/avanzada.asp      usuario admin
+http://192.168.1.1:8000/avanzado.asp      usuario admin
+```
+
+Ambos usuarios existen según el propio `login.asp` del firmware. La clave es la
+de la etiqueta. El login se puede probar por consola:
+
+```powershell
+D:\Python\python.exe utils\probar_login_router.py admin <clave>
+```
 
 ### Instalar el guardián
 
