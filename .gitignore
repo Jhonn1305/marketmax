@@ -29,4 +29,9 @@ Dockerfile
 para_*/
 config.txt
 
+# Ejecutables generados: llevan embebido el acceso de cada persona.
+# El codigo fuente (exe/MarketMax.cs y exe/build_exe.bat) SI se versiona.
+exe/*.exe
+exe/*.pdb
+
 tests/**/__pycache__/

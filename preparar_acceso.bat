@@ -105,4 +105,13 @@ echo.
 echo  Copia esta carpeta a la PC de esa persona:
 echo      %DEST%
 echo.
+
+:: ---- Extra: generar tambien el .exe de un solo archivo ----
+echo  Tambien puedo generar un solo archivo .exe (sin carpeta).
+set /p "HACER_EXE=Generar el .exe ahora? [s/N]: "
+if /i "!HACER_EXE!"=="s" (
+    echo.
+    call "%APP%exe\build_exe.bat" %USUARIO%
+)
+echo.
 pause

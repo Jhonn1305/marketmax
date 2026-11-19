@@ -86,6 +86,10 @@ MARKETMAX/
 ├── actualizar.bat      Scrapeo completo + push (tarea diaria 08:00)
 ├── MarketMax.bat       Pide encendido y abre la página (para cualquiera)
 ├── preparar_acceso.bat Genera la carpeta para otra persona
+├── abrir_puertos.bat   Abre 3000 y 8765 en el firewall (una vez, admin)
+├── exe/                Versión .exe autocontenida (ver "Opción B")
+│   ├── MarketMax.cs    Mismo flujo en C#
+│   └── build_exe.bat   Compila con el config embebido
 ├── config.json         regionId, canal y cookie de VEA (NO versionado)
 └── Dockerfile          Imagen para deploy (NO versionado)
 ```
@@ -220,6 +224,55 @@ POST /api/manual_product  -> 401 sin sesión
 
 Los reportes guardan `user_id` y `username`. Los anteriores a este cambio
 quedaron sin dueño (`NULL`).
+
+### Opción B: un solo `.exe` autocontenido
+
+Para mandar **un solo archivo** en vez de una carpeta:
+
+```powershell
+exe\build_exe.bat <usuario>
+```
+
+Genera `exe\MarketMax_<usuario>.exe` (**~11 KB**) con `config.txt` embebido como
+recurso. Doble clic y funciona igual que el `.bat`: la ventana negra aparece,
+cuenta el progreso y abre el navegador con la sesión ya iniciada.
+
+Requisitos para recompilar: sólo el `csc.exe` que viene con Windows
+(`C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`). No hace falta
+instalar Visual Studio, .NET SDK ni nada.
+
+> Si ponés un icono en `exe\MarketMax.ico`, se usa automáticamente.
+
+#### Por qué Defender no lo marca
+
+Un ejecutable pequeño, sin firma, que hace llamadas de red es exactamente el
+patrón que dispara heurísticas (`Trojan:Win32/Wacatac.B!ml`). Se diseñó el
+código evitando cada factor de riesgo:
+
+| Factor que dispara detecciones | Cómo se evitó |
+|---|---|
+| Código ofuscado / cifrado de strings | Todo el código es legible; el `config` va en claro |
+| Ventanas ocultas o procesos sigilosos | La consola es **visible**: muestra todo el progreso |
+| Autoinyección, packers, desempaquetado | `/target:exe` plano; sin recursos comprimidos |
+| Persistencia, registro, tareas programadas | No toca el registro ni crea tareas |
+| Descarga o ejecución de código remoto | No descarga ni ejecuta nada |
+| Invocar `cmd`/`powershell` para esconderse | No lanza otros procesos (sólo abre el navegador) |
+| Compresión UPX | Nunca se comprime |
+
+Verificado con `MpCmdRun -Scan -ScanType 3`: **"found no threats"**.
+
+Lo que sí queda fuera de control: los binarios sin firma arrancan con
+reputación baja, y en alguna PC con firmas desactualizadas podría salir una
+advertencia. Si eso pasa, se puede enviar el archivo a
+[envío de falsos positivos de Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission)
+y lo revisan. Lo que de verdad lo resuelve es un certificado de firma de código
+(de pago, ~$100+/año), que para dos personas no se justifica.
+
+#### Mantenimiento
+
+`exe/MarketMax.cs` es una **segunda implementación** del flujo del `.bat`.
+Si cambiás la lógica de `MarketMax.bat`, hay que replicarla en el `.cs`.
+`MarketMax.bat` sigue siendo el original y el que conviene probar primero.
 
 ### Requisito una sola vez: abrir puertos
 
