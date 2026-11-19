@@ -406,6 +406,26 @@ Si la URL que devuelve no abre, el túnel murió pero `url_publica.txt` quedó
 viejo. `MarketMax.exe` y `MarketMax.bat` ya lo detectan y piden una nueva
 (`/tunel`); abrir a mano la URL vieja no.
 
+**El caso más engañoso: cloudflared zombi.** El proceso sigue vivo (`tasklist`
+lo lista), `/quicktunnel` devuelve una URL vieja, y el `.exe` falla igual. En
+ese estado el guardián viejo respondía "El túnel ya estaba corriendo" y no
+hacía nada. Se arregló: ahora consulta `/ready`, y solo si responde **200**
+considera que hay túnel. Si no, mata el proceso y levanta uno nuevo.
+
+Para comprobarlo a mano:
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:20241/ready -SkipHttpErrorCheck |
+    Select-Object StatusCode
+```
+
+- `200` → conectado, la URL sirve.
+- `503` → cloudflared está sordo. Matarlo (`taskkill /F /IM cloudflared.exe`)
+  y pedir `/tunel` de nuevo.
+
+Nunca confíes en que "el proceso exista": es exactamente lo que hace fallar
+todo sin dar una pista clara.
+
 ### 5. ¿Se está abriendo desde la misma red?
 
 El `.exe` lleva una IP privada (`192.168.1.46`). **Solo funciona dentro de la

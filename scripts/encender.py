@@ -99,13 +99,44 @@ def cloudflared_corriendo():
         return False
 
 
+def tunel_conectado():
+    """True solo si cloudflared esta REALMENTE conectado a Cloudflare.
+
+    Estar vivo no alcanza: el proceso puede quedar zombi (conexion caida,
+    hostname ya borrado por Cloudflare, PC que desperto mal). En ese estado
+    tasklist lo ve, /quicktunnel devuelve una URL vieja, y el .exe falla
+    igual. /ready es el unico que dice la verdad: 200 = conectado, 503 = no.
+    """
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:20241/ready", timeout=3) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def matar_cloudflared():
+    """Termina todos los cloudflared vivos (para reemplazarlos por uno sano)."""
+    try:
+        subprocess.run(["taskkill", "/F", "/IM", "cloudflared.exe"],
+                       capture_output=True, timeout=15)
+        time.sleep(1)
+        return True
+    except Exception:
+        return False
+
+
 def levantar_tunel():
     """Arranca cloudflared y espera a que publique una URL nueva."""
     if cloudflared_corriendo():
         url = url_publica_actual()
-        if url:
-            log("El tunel ya estaba corriendo.")
+        if url and tunel_conectado():
+            log("El tunel ya estaba corriendo y responde.")
             return {"estado": "ya-estaba", "url": url}
+        # Proceso vivo pero sordo: hay que matarlo, si no el puerto 20241
+        # queda tomado por el zombi y el nuevo cloudflared no puede publicar.
+        log("cloudflared esta vivo pero NO conectado. Reiniciandolo...")
+        matar_cloudflared()
 
     cf = localizar_cloudflared()
     if not cf:
