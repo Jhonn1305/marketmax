@@ -10,7 +10,7 @@ Comparador de precios de supermercados entre **VEA** y **COTO**.
 
 Levanta el servidor en `http://localhost:3000` y el túnel público de Cloudflare.
 La URL pública cambia en cada arranque y queda en `logs\url_publica.txt`.
-El servidor también la expone en `GET /api/ping`, así `MiMama.bat` la puede leer
+El servidor también la expone en `GET /api/ping`, así `MarketMax.bat` la puede leer
 por red sin adivinar.
 
 ## Actualizar precios
@@ -84,8 +84,8 @@ MARKETMAX/
 ├── logs/               Logs, URL del túnel (no versionado)
 ├── arrancar.bat        Servidor + túnel (manual)
 ├── actualizar.bat      Scrapeo completo + push (tarea diaria 08:00)
-├── MiMama.bat          Pide encendido y muestra la URL del día
-├── preparar_mama.bat   Genera la carpeta para la PC de mamá
+├── MarketMax.bat       Pide encendido y abre la página (para cualquiera)
+├── preparar_acceso.bat Genera la carpeta para otra persona
 ├── config.json         regionId, canal y cookie de VEA (NO versionado)
 └── Dockerfile          Imagen para deploy (NO versionado)
 ```
@@ -119,14 +119,78 @@ otro precio.
 
 ## Encendido remoto
 
-`MiMama.bat` corre en la PC de mamá y hace tres intentos, en orden:
+## Acceso de otras personas
 
-1. **¿El servidor responde?** → muestra la URL y abre el navegador.
-2. **¿El guardián responde?** (PC suspendida) → le pide que despierte y levante el servidor.
-3. **¿Nadie responde?** (PC apagada) → manda un paquete Wake-on-LAN.
+En vez de un script por persona, hay **un solo `MarketMax.bat`** que lee un
+`config.txt` de su misma carpeta. Eso permite dar acceso a cualquiera sin
+tocar código.
 
-Si el servidor está arriba pero el túnel no, llama a `/tunel` y el guardián
-levanta `cloudflared` solo, espera la URL nueva y se la devuelve.
+### Generar la carpeta para una persona
+
+```powershell
+.\preparar_acceso.bat
+```
+
+Pregunta el nombre, el usuario y la clave del sitio, y crea
+`para_<Nombre>\` con:
+
+```
+para_Mama/
+├── MarketMax.bat    (el mismo para todos)
+├── config.txt       (IP, MAC, usuario y clave de ESA persona)
+└── LEEME.txt
+```
+
+Se copia esa carpeta a la PC de la persona. Doble clic en `MarketMax.bat` y
+listo: la página se abre sola con la URL del día.
+
+### Qué hace `MarketMax.bat`
+
+1. Lee `config.txt`.
+2. ¿El servidor responde? → obtiene la URL y **abre el navegador**.
+3. ¿El guardián responde? → PC suspendida, la despierta.
+4. ¿La PC contesta al ping? → está encendida, pero el servidor no responde
+   (avisa del firewall en vez de mandar un WoL inútil).
+5. Nada contesta → manda Wake-on-LAN y espera.
+
+Si falta el túnel, le pide al guardián que lo levante y espera la URL nueva.
+En todos los casos la página se abre automáticamente.
+
+### Requisito una sola vez: abrir puertos
+
+Windows bloquea las conexiones de la red local por defecto. Sin esto, las
+otras PCs no pueden conectarse aunque el servidor esté andando:
+
+```powershell
+.\abrir_puertos.bat      (pide permisos de administrador)
+```
+
+Abre el 3000 y el 8765 **solo para la red privada**. Desde internet sigue todo
+cerrado: se usa el túnel de Cloudflare.
+
+Equivalente en PowerShell: `scripts\configurar_firewall.ps1`.
+
+## Anuncios: por qué no dan plata hoy
+
+La página es **pública sin login** para leer precios (`/api/products`,
+`/api/categories`, `/api/history` no piden token; solo la watchlist lo pide).
+Eso técnicamente permite mostrar anuncios. Pero monetizar no se sostiene:
+
+- **El tráfico es de dos personas.** AdSense pide tráfico real y sostenido;
+  con 2 visitas diarias el ingreso es literalmente cero.
+- **La URL cambia todos los días.** Los anunciantes necesitan un dominio
+  estable. Aprobar un sitio `*.trycloudflare.com` que cambia a diario no pasa
+  la revisión.
+- **La PC se apaga.** Los anuncios necesitan disponibilidad continua; un
+  servidor dormido el 80% del día no califica.
+- **Contenido de terceros.** Scrapeamos precios de VEA y COTO. Mostrar
+  anuncios en una página con catálogos ajenos puede chocar con sus términos.
+
+**Si algún día el objetivo es monetizar**, el camino sería otro, en este orden:
+dominio propio (para el túnel con nombre y una URL fija) → hosting 24/7 →
+tráfico real → recién ahí anuncios. No al revés.
+
+Documentado como intención, no como plan.
 
 ### Endpoints del guardián (puerto 8765)
 
@@ -138,7 +202,7 @@ levanta `cloudflared` solo, espera la URL nueva y se la devuelve.
 
 ### Lo que funciona y lo que no
 
-| Estado de la PC | ¿Lo despierta `MiMama.bat`? |
+| Estado de la PC | ¿Lo despierta `MarketMax.bat`? |
 |---|---|
 | Encendida | Sí — al toque |
 | **Suspendida (S3)** | **Sí** — probado de punta a punta |
@@ -193,19 +257,20 @@ powershell -ExecutionPolicy Bypass -File scripts\configurar_guardian.ps1
 Crea la tarea "MarketMax - Guardian", que arranca `encender.py` al iniciar
 sesión y queda escuchando en el puerto 8765. No necesita administrador.
 
-### Preparar la PC de mamá
+### Preparar el acceso de una persona
 
 ```powershell
-.\preparar_mama.bat
+.\preparar_acceso.bat
 ```
 
-Hace todo de una vez: programa la tarea diaria, instala el guardián y genera
-la carpeta `para_mama\` con `MiMama.bat` y `LEEME.txt` ya configurados con la
-IP y MAC de esta PC. Se copia esa carpeta a la otra PC.
+Pregunta nombre, usuario y clave, y genera `para_<Nombre>\` con `MarketMax.bat`,
+`config.txt` y `LEEME.txt`. Antes hay que haber corrido `abrir_puertos.bat`
+una vez, como administrador.
 
 > **Si cambia la IP de esta PC** (el router la reasigna), hay que volver a
-> correr `preparar_mama.bat` y copiar la carpeta de nuevo. Para evitarlo,
+> correr `preparar_acceso.bat` y copiar la carpeta de nuevo. Para evitarlo,
 > reservar la IP en el router (`192.168.1.46` para la MAC `70:85:c2:c7:d5:43`).
+> El panel abre por HTTP: `http://192.168.1.1:8000`.
 
 ### Tareas programadas que quedan instaladas
 

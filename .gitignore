@@ -25,7 +25,8 @@ config.json
 Dockerfile
 .dockerignore
 
-# Carpeta generada por preparar_mama.bat (lleva la IP de esta PC)
-para_mama/
+# Carpetas generadas por preparar_acceso.bat (llevan la IP y claves de cada persona)
+para_*/
+config.txt
 
 tests/**/__pycache__/
