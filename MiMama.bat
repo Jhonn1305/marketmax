@@ -26,8 +26,9 @@ echo.
 :: Si curl no esta instalado, Windows no muestra nada util: avisamos.
 where curl >nul 2>&1
 if errorlevel 1 (
-    echo  [X] Este Windows no tiene "curl" (viene con Windows 10
-    echo      version 1803 o mas nueva). Avisale a Juan.
+    echo  [X] Este Windows no tiene "curl".
+    echo      Viene con Windows 10 version 1803 o mas nueva.
+    echo      Avisale a Juan.
     echo.
     pause
     exit /b 1
@@ -49,7 +50,8 @@ if not errorlevel 1 (
 )
 
 :: ---- PRUEBA 3: PC apagada del todo ----
-echo  [..] La PC parece estar apagada.
+echo  [...]
+echo  La PC parece estar apagada.
 echo.
 echo  Voy a intentar despertarla por la red (Wake-on-LAN).
 echo  Esto solo funciona si la PC esta SUSPENDIDA o si el router
@@ -138,7 +140,7 @@ exit /b 1
 
 
 :: =============================================================
-:  Envia el paquete magico de Wake-on-LAN
+::  Envia el paquete magico de Wake-on-LAN
 :: =============================================================
 :wake_on_lan
 powershell -NoProfile -Command ^
