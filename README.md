@@ -87,6 +87,7 @@ MARKETMAX/
 ├── MarketMax.bat       Pide encendido y abre la página (para cualquiera)
 ├── preparar_acceso.bat Genera la carpeta para otra persona
 ├── abrir_puertos.bat   Abre 3000 y 8765 en el firewall (una vez, admin)
+├── revertir_ip.bat     Deshace la IP fija y vuelve a DHCP (admin)
 ├── exe/                Versión .exe autocontenida (ver "Opción B")
 │   ├── MarketMax.cs    Mismo flujo en C#
 │   └── build_exe.bat   Compila con el config embebido
@@ -306,6 +307,36 @@ Abre el 3000 y el 8765 **solo para la red privada**. Desde internet sigue todo
 cerrado: se usa el túnel de Cloudflare.
 
 Equivalente en PowerShell: `scripts\configurar_firewall.ps1`.
+
+### Requisito una sola vez: IP fija en la PC
+
+El `.exe` de `MarketMax` lleva grabada la IP `192.168.1.46`. Si el router le
+asigna otra, el `.exe` deja de encontrar la PC y no hay forma de que lo sepa.
+
+Por eso la IP está fijada **en Windows**, no pedida por DHCP:
+
+```
+Origen: Manual
+DHCP:   Disabled
+```
+
+El router de Movistar (Askey RTF8225VW) **no permite reservar la IP**: sus
+CGIs (`cbGetLanHostList.xml`, `cbGetDhcpv4ServerPool`, `cbDhcpV4SvrPoolGetStatic`)
+se cuelgan y nunca responden. La tabla ARP del panel tampoco sirve sin sesión.
+Por eso la reserva se hace del lado del cliente.
+
+DNS de Movistar queda fijo a mano (`186.130.128.250`, `186.130.129.250`):
+al desactivar DHCP se pierden si no se declaran explícitamente.
+
+Para deshacerlo (conflicto de IP, cambio de router o de red):
+
+```powershell
+.\revertir_ip.bat        (pide permisos de administrador)
+```
+
+Vuelve a DHCP y muestra la IP resultante. Si el router devuelve `.46`, el
+`.exe` sigue funcionando sin recompilar. Si devuelve otra, hay que recompilar.
+
 
 ## Anuncios: por qué no dan plata hoy
 
