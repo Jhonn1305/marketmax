@@ -48,6 +48,15 @@ try {
   if (!cols.includes('access_hash')) {
     db.exec('ALTER TABLE users ADD COLUMN access_hash TEXT');
   }
+
+  // Migracion: autor del reporte. Los reportes viejos quedan sin dueno.
+  const rcols = db.prepare('PRAGMA table_info(reports)').all().map(c => c.name);
+  if (!rcols.includes('user_id')) {
+    db.exec('ALTER TABLE reports ADD COLUMN user_id INTEGER');
+  }
+  if (!rcols.includes('username')) {
+    db.exec('ALTER TABLE reports ADD COLUMN username TEXT');
+  }
 } catch (err) {
   console.error(`No se pudo abrir ${DB_PATH}: ${err.message}`);
   process.exit(1);
@@ -285,16 +294,21 @@ app.get('/api/history/:ean', (req, res) => {
   res.json(history);
 });
 
-app.post('/api/report', (req, res) => {
+// Reportes: requieren sesion. Cada reporte queda asociado a quien lo mando,
+// asi un invitado no puede escribir en la base.
+app.post('/api/report', requireUser, (req, res) => {
   const { ean, name, reason, details } = req.body;
   try {
-    db.prepare(`INSERT INTO reports (ean, name, reason, details, created_at) VALUES (?, ?, ?, ?, ?)`).run(ean, name, reason, details || '', now());
+    db.prepare(`INSERT INTO reports (ean, name, reason, details, created_at, user_id, username)
+                VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .run(ean, name, reason, details || '', now(), req.user.id, req.user.username);
     res.json({ success: true });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // Endpoint para agregar producto manual (ej. Oscar David)
-app.post('/api/manual_product', (req, res) => {
+// Producto manual: tambien escribe en la base, asi que requiere sesion.
+app.post('/api/manual_product', requireUser, (req, res) => {
   const { name, brand, ean, supermarket, price } = req.body;
   const finalEan = ean || `manual_${Date.now()}`;
   

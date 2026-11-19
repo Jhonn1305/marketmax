@@ -186,9 +186,40 @@ En todos los casos la página se abre automáticamente.
 
 ### La página pide login al entrar
 
-Si no hay sesión, la web abre el diálogo de usuario y contraseña apenas carga.
-Así cada persona ve **su propia watchlist** y no la de quien usó la PC antes.
+Si no hay sesión, la web abre el diálogo de usuario y contraseña. Así cada
+persona ve **su propia watchlist** y no la de quien usó la PC antes.
 Con un `config.txt` válido la sesión se restablece sola y el diálogo no aparece.
+
+### Modo invitado
+
+Cerrar el diálogo (con el botón "Cerrar", la tecla Esc o un clic afuera)
+equivale a **entrar como invitado**:
+
+| | Invitado | Con cuenta |
+|---|---|---|
+| Ver productos, precios, gráficos | Sí | Sí |
+| Búsqueda y filtros | Sí | Sí |
+| Ver historial ("Ver más") | Sí | Sí |
+| Guardar en watchlist | No (pide cuenta) | Sí |
+| Reportar un error | No (pide cuenta) | Sí |
+| Agregar producto manual | No (pide cuenta) | Sí |
+| Escribe algo en la base | **Nunca** | Sí |
+
+La primera vez aparece un aviso amarillo: *"Estás como invitado. Podés ver y
+comparar todo, pero nada se guarda"*, con un botón para ingresar. El diálogo
+**no vuelve a aparecer solo** en esa PC; para revertirlo, el botón "Ingresar"
+o `localStorage.removeItem('marketmax_invitado')` en la consola.
+
+En el servidor, los tres endpoints que escriben exigen sesión:
+
+```
+POST /api/watchlist       -> 401 sin sesión
+POST /api/report          -> 401 sin sesión  (guarda quién lo envió)
+POST /api/manual_product  -> 401 sin sesión
+```
+
+Los reportes guardan `user_id` y `username`. Los anteriores a este cambio
+quedaron sin dueño (`NULL`).
 
 ### Requisito una sola vez: abrir puertos
 

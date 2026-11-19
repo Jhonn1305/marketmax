@@ -133,8 +133,17 @@
     <option value="tie">Empate</option>
   </select>
   <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Watchlist</button>
-  <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="document.getElementById('manual-modal').showModal()">+ Producto Manual</button>
+  <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="openManualModal()">+ Producto Manual</button>
   <button id="auth-btn" class="watchlist-btn" onclick="openAuth('')">👤 Ingresar</button>
+</div>
+
+<!-- Aviso de modo invitado: se muestra si la persona cerró el diálogo -->
+<div id="guest-bar" style="display:none; align-items:center; gap:10px;
+     background:#fff8e1; border:1px solid #f0d58c; color:#7a5a00;
+     padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px;">
+  <span>👋 Estás como <b>invitado</b>. Podés ver y comparar todo, pero nada se guarda.</span>
+  <button class="watchlist-btn" style="margin-left:auto"
+          onclick="openAuth('Ingresá para guardar tu lista')">Ingresar</button>
 </div>
 
 <table>
@@ -261,8 +270,7 @@
   <div class="modal-header">
     <h2>Mi cuenta</h2>
     <button class="close-btn" onclick="closeAuth()">Cerrar</button>
-  </div>
-  <div style="padding:16px; display:flex; flex-direction:column; gap:10px; min-width:300px;">
+  </div>  <div style="padding:16px; display:flex; flex-direction:column; gap:10px; min-width:300px;">
     <input id="auth-user" placeholder="Usuario" autocomplete="username" style="padding:8px">
     <input id="auth-pass" type="password" placeholder="Contraseña" autocomplete="current-password" style="padding:8px">
     <div id="auth-msg" style="color:#c0392b; font-size:13px; min-height:16px;"></div>
@@ -285,8 +293,11 @@ const fmt = n => n == null ? '-' : '$' + n.toLocaleString('es-AR', { maximumFrac
 // --- AUTH ---
 const TOKEN_KEY = 'marketmax_token';
 const USER_KEY = 'marketmax_user';
+const GUEST_KEY = 'marketmax_invitado';
 const authToken = () => localStorage.getItem(TOKEN_KEY) || '';
 const currentUser = () => localStorage.getItem(USER_KEY) || '';
+// Modo invitado: navegó sin cuenta (cerró el diálogo o no la creó).
+const esInvitado = () => !currentUser() && localStorage.getItem(GUEST_KEY) === '1';
 function authHeaders(extra) {
   const h = Object.assign({}, extra || {});
   if (authToken()) h['Authorization'] = 'Bearer ' + authToken();
@@ -297,7 +308,20 @@ function openAuth(msg) {
   document.getElementById('auth-msg').textContent = msg || '';
   document.getElementById('auth-modal').showModal();
 }
-function closeAuth() { document.getElementById('auth-modal').close(); }
+function closeAuth() {
+  document.getElementById('auth-modal').close();
+}
+
+// El diálogo también se cierra con Esc o clic afuera. En todos los casos
+// cuenta como "elegí navegar como invitado".
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('auth-modal');
+  if (!modal) return;
+  modal.addEventListener('close', () => {
+    if (!currentUser()) localStorage.setItem(GUEST_KEY, '1');
+    renderAuth();
+  });
+});
 
 async function submitAuth(mode) {
   const username = document.getElementById('auth-user').value.trim();
@@ -314,8 +338,9 @@ async function submitAuth(mode) {
     if (!res.ok) { out.textContent = data.error || 'Error'; return; }
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(USER_KEY, data.username);
+    localStorage.removeItem(GUEST_KEY);   // ya no es invitado
     document.getElementById('auth-pass').value = '';
-    closeAuth();
+    document.getElementById('auth-modal').close();
     renderAuth();
     await refreshWatchlist();
     loadProducts();
@@ -328,6 +353,7 @@ async function logout() {
   await fetch('/api/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(GUEST_KEY);
   watchlistCache = [];
   renderAuth();
   loadProducts();
@@ -335,13 +361,18 @@ async function logout() {
 
 function renderAuth() {
   const btn = document.getElementById('auth-btn');
+  const bar = document.getElementById('guest-bar');
   if (!btn) return;
+
   if (currentUser()) {
     btn.textContent = '👤 ' + currentUser() + ' · Salir';
     btn.onclick = logout;
+    if (bar) bar.style.display = 'none';
   } else {
     btn.textContent = '👤 Ingresar';
     btn.onclick = () => openAuth('');
+    // La barra sólo aparece si YA eligió navegar sin cuenta.
+    if (bar) bar.style.display = esInvitado() ? 'flex' : 'none';
   }
 }
 
@@ -379,15 +410,15 @@ async function initAuth() {
       if (me && me.username) localStorage.setItem(USER_KEY, me.username);
       else { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
     } catch (e) { /* offline: seguimos con lo que haya */ }
-    renderAuth();
   }
 
-  // Pedimos sesión al entrar. Asi cada persona ve SU watchlist y no la de
-  // quien usó la PC antes. Es obligatorio, no opcional.
-  if (!currentUser()) {
-    openAuth('Ingresá para ver tus precios y guardar tu lista');
+  // Sugerimos iniciar sesión UNA vez. Si la persona cierra el diálogo, queda
+  // como invitado y no la volvemos a molestar en esa PC.
+  if (!currentUser() && !esInvitado()) {
+    openAuth('Ingresá para guardar tu lista, o cerrá para ver como invitado');
   }
 
+  renderAuth();
   await refreshWatchlist();
 }
 
@@ -530,8 +561,23 @@ function updateChartPeriod() {
   renderChart();
 }
 
+// --- PRODUCTO MANUAL ---
+function openManualModal() {
+  // Escribe en la base: un invitado no puede.
+  if (!currentUser()) {
+    openAuth('Ingresá o creá una cuenta para agregar productos');
+    return;
+  }
+  document.getElementById('manual-modal').showModal();
+}
+
 // --- SISTEMA DE REPORTES ---
 function openReportModal(ean, name) {
+  // Un invitado no puede reportar: cada reporte queda asociado a una cuenta.
+  if (!currentUser()) {
+    openAuth('Ingresá o creá una cuenta para enviar un reporte');
+    return;
+  }
   document.getElementById('report-ean').value = ean;
   document.getElementById('report-name').value = name;
   document.getElementById('report-modal').showModal();
@@ -550,13 +596,16 @@ document.getElementById('report-form').addEventListener('submit', async function
   try {
     const res = await fetch('/api/report', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ ean, name, reason, details })
     });
     if (res.ok) {
       alert('¡Reporte enviado con éxito! Gracias por tu ayuda.');
       this.reset();
       document.getElementById('report-modal').close();
+    } else if (res.status === 401) {
+      document.getElementById('report-modal').close();
+      openAuth('Tu sesión venció: ingresá de nuevo para reportar');
     } else { alert('Hubo un error al enviar el reporte.'); }
   } catch (err) { alert('Error de conexión al enviar el reporte.'); }
 });
@@ -574,7 +623,7 @@ document.getElementById('manual-form').addEventListener('submit', async function
   try {
     const res = await fetch('/api/manual_product', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body)
     });
     if (res.ok) {
