@@ -38,12 +38,22 @@ def main():
     con.close()
 
     tmp = OUT_FILE.with_suffix(".gz.tmp")
-    with gzip.open(tmp, "wt", encoding="utf-8", compresslevel=9) as f:
+    with gzip.GzipFile(tmp, "wb", compresslevel=9, mtime=0) as gz:
         for ean, date, v, c, _, _ in rows:
-            f.write(json.dumps(
+            gz.write((json.dumps(
                 {"ean": ean, "d": date, "v": v, "c": c},
                 ensure_ascii=False, separators=(",", ":"),
-            ) + "\n")
+            ) + "\n").encode("utf-8"))
+
+    # gzip guarda la fecha de modificacion en su cabecera. Con mtime=0 el
+    # archivo sale identico byte a byte si los datos no cambiaron, y git no
+    # registra un commit inutil todos los dias.
+    nuevo = tmp.read_bytes()
+    if OUT_FILE.exists() and OUT_FILE.read_bytes() == nuevo:
+        tmp.unlink()
+        print(f"[OK] Historial sin cambios ({len(rows)} puntos). No se reescribe.")
+        return 0
+
     tmp.replace(OUT_FILE)
 
     fechas = sorted({r[1] for r in rows})
