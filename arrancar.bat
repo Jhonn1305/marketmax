@@ -54,7 +54,7 @@ echo        OK
 
 (
     echo @echo off
-    echo "%CF%" tunnel --url http://localhost:3000 --no-autoupdate --logfile "%LOG%\cloudflared.log"
+    echo "%CF%" tunnel --url http://localhost:3000 --no-autoupdate --metrics 127.0.0.1:20241 --logfile "%LOG%\cloudflared.log"
 ) > "%RUNTUNNEL%"
 
 echo [2/3] Iniciando servidor Node...
@@ -77,11 +77,14 @@ echo [3/3] Levantando tunel...
 start "MarketMax Tunel" /min cmd /c "%RUNTUNNEL%"
 
 set "PUBLIC="
+:: cloudflared publica la URL en su endpoint de metricas (JSON). Es mas
+:: confiable que leer el log, que cambia de formato entre versiones.
+:: El catch vacio no imprime nada: si aun no esta lista, PUBLIC sigue vacio.
 for /l %%i in (1,1,30) do (
     if not defined PUBLIC (
         call :esperar
-        if exist "%LOG%\cloudflared.log" (
-            for /f "delims=" %%U in ('powershell -NoProfile -Command "(Select-String -Path '%LOG%\cloudflared.log' -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches | Select-Object -First 1 | ForEach-Object { $_.Matches[0].Value })"') do set "PUBLIC=%%U"
+        for /f "delims=" %%U in ('powershell -NoProfile -Command "try { $h=(Invoke-RestMethod -Uri 'http://127.0.0.1:20241/quicktunnel' -TimeoutSec 2).hostname; if ($h) { $h } } catch { }"') do (
+            if not "%%U"=="" set "PUBLIC=https://%%U"
         )
     )
 )

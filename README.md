@@ -2,7 +2,7 @@
 
 Comparador de precios de supermercados entre **VEA** y **COTO**.
 
-## Arrancar
+## Arrancar (manual)
 
 ```powershell
 .\arrancar.bat
@@ -10,49 +10,84 @@ Comparador de precios de supermercados entre **VEA** y **COTO**.
 
 Levanta el servidor en `http://localhost:3000` y el túnel público de Cloudflare.
 La URL pública cambia en cada arranque y queda en `logs\url_publica.txt`.
+El servidor también la expone en `GET /api/ping`, así `MiMama.bat` la puede leer
+por red sin adivinar.
 
 ## Actualizar precios
 
-```powershell
-.\update_and_restart.bat
+Automático: todos los días a las **08:00** corre `actualizar.bat`
+(tarea programada "MarketMax - Actualizar"):
+
+```
+VEA.py → VEA_promotions.py → COTO.py --walk → load.py → export_history.py → push
 ```
 
-Corre `db/load.py` sobre los JSONL existentes y después arranca server + túnel.
-Para precios nuevos de verdad hay que correr antes los scrapers:
+Si la PC está apagada a esa hora, la tarea arranca sola al encenderla.
+El log de cada corrida queda en `logs\actualizacion.log`.
+
+Manual, cuando la PC ya está encendida:
 
 ```powershell
-D:\Python\python.exe VEA\VEA.py              # catálogo (9 min)
-D:\Python\python.exe VEA_promotions.py       # descuentos
-D:\Python\python.exe COTO\COTO.py            # COTO
-D:\Python\python.exe db\load.py              # recarga la base
+.\actualizar.bat
+```
+
+Solo recargar la base desde los JSONL ya descargados (sin scrapear):
+
+```powershell
+D:\Python\python.exe db\load.py
+```
+
+## Lo que va al repositorio
+
+El repo es un **respaldo**, no la fuente de verdad. Guarda código y lo mínimo
+irrecuperable:
+
+| Se versiona | Por qué |
+|---|---|
+| Código (`app/`, `VEA/`, `COTO/`, `db/*.py`, `scripts/`, `tests/`, `utils/`) | Es lo que hay que recuperar si se rompe algo |
+| `db/history/price_history.jsonl.gz` | ~430 KB. Los puntos que usa el gráfico "Ver más". No se puede reconstruir |
+| `README.md`, `.bat` | Documentación y operación |
+
+| NO se versiona | Por qué |
+|---|---|
+| `db/marketmax.db` (17 MB) | Cambia todos los días; llenaría el repo. La base se reconstruye con `load.py` |
+| `VEA/*.jsonl`, `COTO/*.jsonl` | ~21 MB, se regeneran con los scrapers |
+| `config.json`, `VEA/vea_session.json` | Contienen cookies de VEA |
+
+**Regenerar el historial** (si se necesita):
+
+```powershell
+D:\Python\python.exe db\export_history.py
 ```
 
 ## Estructura
 
 ```
 MARKETMAX/
-├── app/                Servidor Node + frontend
-│   ├── server.js       API (Express + better-sqlite3)
-│   └── public/         index.html
+├── app/                Servidor Node + frontend (server.js, public/)
 ├── db/
 │   ├── load.py         Carga los JSONL a SQLite
-│   └── marketmax.db    Base de datos
+│   ├── export_history.py  Exporta el historial de gráficos
+│   ├── history/        price_history.jsonl.gz (versionado)
+│   └── marketmax.db    Base de datos (NO versionada)
 ├── VEA/
 │   ├── VEA.py          Scraper del catálogo
-│   └── vea_catalogo_v4.jsonl
+│   └── vea_catalogo_v4.jsonl (NO versionado)
 ├── COTO/
 │   ├── COTO.py         Scraper del catálogo
-│   └── coto_catalogo_v1.jsonl
+│   └── coto_catalogo_v1.jsonl (NO versionado)
 ├── VEA_promotions.py   Aplica descuentos vía /_v/search-promotions
-├── scripts/            Utilidades de operación (sesión, config)
+├── scripts/            encender.py, estado_red.py, instalar_guardian.bat
 ├── utils/              Mantenimiento manual (ver utils/README.md)
 ├── tests/              Pruebas y diagnósticos (ver tests/README.md)
-├── archive/            Código viejo, no se usa (ver archive/README.md)
-├── logs/               Logs y URL del túnel (no versionado)
-├── arrancar.bat        Servidor + túnel
-├── update_and_restart.bat
-├── config.json         regionId, canal y cookie de VEA
-└── Dockerfile          Imagen para deploy
+├── archive/            Código viejo, no se usa
+├── logs/               Logs, URL del túnel (no versionado)
+├── arrancar.bat        Servidor + túnel (manual)
+├── actualizar.bat      Scrapeo completo + push (tarea diaria 08:00)
+├── MiMama.bat          Pide encendido y muestra la URL del día
+├── preparar_mama.bat   Genera la carpeta para la PC de mamá
+├── config.json         regionId, canal y cookie de VEA (NO versionado)
+└── Dockerfile          Imagen para deploy (NO versionado)
 ```
 
 ## Cómo funciona el precio
@@ -80,6 +115,52 @@ otro precio.
 - `ListPrice` viene con los decimales corridos: hay que dividir por 100.
 - Los descuentos **no** están en `teasers` (siempre vacíos). Están sólo en
   `/_v/search-promotions`.
+- `COTO.py` necesita el flag `--walk` para recorrer todas las categorías.
+
+## Encendido remoto
+
+`MiMama.bat` corre en la PC de mamá y hace tres intentos, en orden:
+
+1. **¿El servidor responde?** → muestra la URL y abre el navegador.
+2. **¿El guardián responde?** (PC suspendida) → le pide que despierte y levante el servidor.
+3. **¿Nadie responde?** (PC apagada) → manda un paquete Wake-on-LAN.
+
+### Lo que funciona y lo que no
+
+| Estado de la PC | ¿Lo despierta `MiMama.bat`? |
+|---|---|
+| Encendida | Sí — al toque |
+| Suspendida (S3) | Sí, si las dos PCs están en la misma red |
+| Apagada, misma red de casa | **Puede** — depende del router |
+| Apagada, desde otra red | **No**, salvo configurar acceso remoto al router |
+
+Esta PC soporta **S3** (no S0), así que el Wake-on-LAN clásico es viable.
+La placa (ASRock A320M-HDV R4.0) tiene Wake-on-LAN activado en la placa de red
+Realtek, con "Descarga ARP" y "Reactivar en Magic Packet" encendidos.
+
+**El límite real** es el router (Askey RTF8225VW de Movistar): un paquete
+Wake-on-LAN sólo se puede mandar desde *dentro* de la red. Desde internet hace
+falta que el router lo reenvíe, y eso hay que configurarlo a mano en el panel
+del router (`https://192.168.1.1:8000`, usuario `Support` + la clave de la
+etiqueta). No está garantizado que ese firmware lo permita.
+
+### Instalar el guardián
+
+```powershell
+scripts\instalar_guardian.bat   (como administrador)
+```
+
+Crea la tarea "MarketMax - Guardian" que arranca `encender.py` con Windows y
+queda escuchando en el puerto 8765.
+
+### Preparar la PC de mamá
+
+```powershell
+.\preparar_mama.bat
+```
+
+Genera la carpeta `para_mama\` con el `MiMama.bat` ya configurado con la IP y
+MAC de esta PC. Se copia esa carpeta a la otra PC y se ejecuta `MiMama.bat`.
 
 ## Stack
 

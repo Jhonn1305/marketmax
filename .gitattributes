@@ -1,4 +1,8 @@
-﻿*.db binary
+*.db binary
 *.jsonl binary
+*.gz binary
 * text=auto eol=lf
 
+# Los .bat/.cmd DEBEN quedar con CRLF: con LF se rompen en Windows.
+*.bat text eol=crlf
+*.cmd text eol=crlf

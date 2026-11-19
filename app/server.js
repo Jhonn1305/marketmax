@@ -230,6 +230,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// URL publica del tunel. arrancar.bat la deja en logs/url_publica.txt,
+// asi MiMama.bat puede pedirla por red sin adivinar.
+app.get('/api/ping', (req, res) => {
+  let url = null;
+  try {
+    const f = path.join(LOGS_DIR, 'url_publica.txt');
+    if (fs.existsSync(f)) url = fs.readFileSync(f, 'utf8').trim() || null;
+  } catch (err) { url = null; }
+  res.json({ ok: true, url, local: 'http://localhost:3000' });
+});
+
 app.get('/api/history/:ean', (req, res) => {
   const history = db.prepare(`SELECT date, vea_price, coto_price FROM price_history WHERE ean = ? ORDER BY date ASC`).all(req.params.ean);
   res.json(history);
