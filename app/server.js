@@ -47,8 +47,49 @@ try {
 }
 
 const app = express();
-app.use(express.json());
+// Cloudflare Tunnel adelante: confiamos en el proxy para leer la IP real.
+app.set('trust proxy', true);
+app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------------- RATE LIMITING ----------------
+// Ventana deslizante en memoria: alcanza para un server de una sola instancia.
+const buckets = new Map();
+
+function rateLimit({ windowMs, max, key }) {
+  return (req, res, next) => {
+    const nowMs = Date.now();
+    const id = `${key}:${req.ip}`;
+    let hits = buckets.get(id);
+
+    if (!hits || nowMs - hits.start > windowMs) {
+      hits = { start: nowMs, count: 0 };
+      buckets.set(id, hits);
+    }
+
+    hits.count += 1;
+
+    if (hits.count > max) {
+      const retry = Math.ceil((hits.start + windowMs - nowMs) / 1000);
+      res.set('Retry-After', String(Math.max(retry, 1)));
+      return res.status(429).json({ error: 'Demasiados intentos. Esperá un minuto.' });
+    }
+
+    next();
+  };
+}
+
+// Limpieza periódica para que el Map no crezca sin límite.
+setInterval(() => {
+  const nowMs = Date.now();
+  for (const [id, hits] of buckets) {
+    if (nowMs - hits.start > 60 * 60 * 1000) buckets.delete(id);
+  }
+}, 10 * 60 * 1000).unref();
+
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, key: 'login' });
+const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, key: 'register' });
+const apiLimiter = rateLimit({ windowMs: 60 * 1000, max: 300, key: 'api' });
 
 // ---------------- AUTH ----------------
 const now = () => new Date().toISOString();
@@ -87,7 +128,7 @@ function requireUser(req, res, next) {
   next();
 }
 
-app.post('/api/register', (req, res) => {
+app.post('/api/register', registerLimiter, (req, res) => {
   const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   if (username.length < 3 || username.length > 32) {
@@ -111,7 +152,7 @@ app.post('/api/register', (req, res) => {
   }
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', loginLimiter, (req, res) => {
   const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
@@ -246,7 +287,7 @@ app.get('/api/categories', (req, res) => {
   res.json(Object.entries(counts).sort((a, b) => b[1] - a[1]));
 });
 
-app.get('/api/products', (req, res) => {
+app.get('/api/products', apiLimiter, (req, res) => {
   const q = (req.query.q || '').trim();
   const cat = (req.query.cat || '').trim();
   const winner = req.query.winner || '';

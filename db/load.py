@@ -1,16 +1,32 @@
 import sqlite3
 import json
 import re
+import time
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 VEA_FILE = BASE_DIR / "VEA" / "vea_catalogo_v4.jsonl"
 COTO_FILE = BASE_DIR / "COTO" / "coto_catalogo_v1.jsonl"
+CFG_FILE = BASE_DIR / "config.json"
 DB_FILE = Path(__file__).resolve().parent / "marketmax.db"
 
 MIN_LINES_VEA = 500
 MIN_LINES_COTO = 1000
+
+# --- VEA: para reconsultar productos que desaparecieron del JSONL ---
+_CFG = json.loads(CFG_FILE.read_text(encoding="utf-8")) if CFG_FILE.exists() else {}
+_VEA_SC = _CFG.get("vea_salesChannel", "34")
+_VEA_REGION = _CFG.get("vea_regionId", "")
+_VEA_SEGMENT = _CFG.get("vea_segment_cookie", "")
+_VEA_HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+if _VEA_SEGMENT:
+    _VEA_HEADERS["Cookie"] = f"vtex_segment={_VEA_SEGMENT}"
+VEARCH = "https://www.vea.com.ar/api/catalog_system/pub/products/search"
+VEA_WORKERS = 8
 
 # 🔥 SCHEMA CORREGIDO: Tablas separadas para productos e historial
 SCHEMA_SQL = """
@@ -50,6 +66,86 @@ def is_valid_ean(ean):
     p = int(ean[:3])
     if 200 <= p <= 299 or 978 <= p <= 979: return False
     return True
+
+
+def vea_lookup_ean(ean):
+    """Consulta VEA por EAN. Devuelve {price, available, link, cats, name} o None.
+
+    catalog_system ignora el stock salvo que se filtre: devuelve igual el producto
+    con su precio real, así podemos recuperar los que desaparecieron del JSONL.
+    """
+    url = f"{VEARCH}?fq=alternateIds_Ean:{ean}&sc={_VEA_SC}"
+    if _VEA_REGION:
+        url += "&regionId=" + urllib.parse.quote(_VEA_REGION, safe="")
+
+    for intento in range(3):
+        try:
+            with urllib.request.urlopen(
+                urllib.request.Request(url, headers=_VEA_HEADERS), timeout=25
+            ) as r:
+                data = json.loads(r.read())
+            break
+        except Exception:
+            if intento == 2:
+                return None
+            time.sleep(2)
+    else:
+        return None
+
+    if not data:
+        return None
+
+    prod = data[0]
+    mejor = None
+    for item in prod.get("items") or []:
+        for s in item.get("sellers") or []:
+            if str(s.get("sellerId")) != "1":
+                continue
+            off = s.get("commertialOffer") or {}
+            precio = off.get("Price")
+            if not precio or precio <= 0:
+                continue
+            cand = {
+                "price": float(precio),
+                "list_price": round(float(off["ListPrice"]) / 100, 2) if off.get("ListPrice") else None,
+                "available": off.get("IsAvailable") is True,
+                "item_id": item.get("itemId"),
+            }
+            if mejor is None or (cand["available"], -cand["price"]) > (mejor["available"], -mejor["price"]):
+                mejor = cand
+
+    if mejor is None:
+        return None
+
+    mejor["link"] = prod.get("link")
+    mejor["cats"] = prod.get("categories", [])
+    mejor["name"] = prod.get("productName")
+    mejor["brand"] = prod.get("brand")
+    return mejor
+
+
+def recuperar_desaparecidos(eans):
+    """Reconsulta en VEA los EANs que ya no vinieron en el JSONL.
+
+    Devuelve {ean: info} sólo para los que VEA sigue conociendo.
+    """
+    if not eans:
+        return {}
+
+    encontrados = {}
+    with ThreadPoolExecutor(max_workers=VEA_WORKERS) as ex:
+        futuros = {ex.submit(vea_lookup_ean, ean): ean for ean in eans}
+        for i, fut in enumerate(futuros, 1):
+            ean = futuros[fut]
+            try:
+                info = fut.result()
+            except Exception:
+                info = None
+            if info:
+                encontrados[ean] = info
+    return encontrados
+
+
 
 def load_jsonl(filepath, source_name, min_lines):
     if not filepath.exists(): return {}
@@ -164,6 +260,61 @@ def main():
             vea_discount=excluded.vea_discount
     """, rows_to_upsert)
     
+    # 🚩 PRODUCTOS QUE SALIERON DEL CATÁLOGO.
+    # Antes de flaggearlos, se reconsultan contra VEA: puede que el scrape no los
+    # haya traído (sin stock al momento, cambio de categoría) y sigan existiendo
+    # con otro precio. Si VEA los conoce, se usan esos datos en lugar del dato viejo.
+    vigentes = {r[0] for r in rows_to_upsert}
+    desaparecidos = [
+        ean for (ean,) in con.execute(
+            "SELECT ean FROM products WHERE vea_available = 1 OR coto_available = 1"
+        ).fetchall()
+        if ean not in vigentes
+    ]
+
+    recuperados = {}
+    if desaparecidos:
+        print(f"[*] {len(desaparecidos)} productos fuera del JSONL: reconsultando VEA...")
+        recuperados = recuperar_desaparecidos(desaparecidos)
+        print(f"[*] recuperados desde VEA: {len(recuperados)}")
+
+    fantasma = 0
+    for ean in desaparecidos:
+        info = recuperados.get(ean)
+        if info and not info["available"]:
+            # Existe en VEA pero sin stock: se guarda el precio real y se flaggea.
+            con.execute(
+                "UPDATE products SET vea_price = ?, vea_unit_price = ?, "
+                "vea_available = 0, vea_discount = NULL, quarantine = 1, "
+                "quarantine_reason = ? WHERE ean = ?",
+                (info["price"], info["price"],
+                 f"Flag: sin stock en VEA (${info['price']:,.0f})".replace(",", "."), ean),
+            )
+            fantasma += 1
+        elif info:
+            # Existe y tiene stock: vuelve a la lista sin flag.
+            con.execute(
+                "UPDATE products SET vea_price = ?, vea_unit_price = ?, "
+                "vea_available = 1, vea_available = 1, vea_discount = NULL, "
+                "quarantine = 0, quarantine_reason = NULL, "
+                "vea_link = COALESCE(?, vea_link), "
+                "cats = CASE WHEN ? != '[]' THEN ? ELSE cats END "
+                "WHERE ean = ?",
+                (info["price"], info["price"], info["link"],
+                 json.dumps(info["cats"], ensure_ascii=False),
+                 json.dumps(info["cats"], ensure_ascii=False), ean),
+            )
+        else:
+            # VEA ya no lo conoce: se flaggea sin tocar el precio viejo.
+            con.execute(
+                "UPDATE products SET vea_available = 0, coto_available = 0, "
+                "quarantine = 1, "
+                "quarantine_reason = 'Flag: ya no existe en VEA' "
+                "WHERE ean = ?",
+                (ean,),
+            )
+            fantasma += 1
+    
     # 📈 GUARDAR HISTORIAL (Solo si al menos uno tiene stock)
     con.execute("DELETE FROM price_history WHERE date = date('now')") 
     historial_rows = []
@@ -188,7 +339,8 @@ def main():
     comp = con.execute("SELECT COUNT(*) FROM products WHERE vea_price IS NOT NULL AND coto_price IS NOT NULL AND quarantine=0").fetchone()[0]
     baneados = con.execute("SELECT COUNT(*) FROM products WHERE quarantine=1").fetchone()[0]
     
-    print(f"[OK] Carga finalizada. Comparables: {comp} | Baneados: {baneados}")
+    print(f"[OK] Carga finalizada. Comparables: {comp} | Baneados: {baneados} | "
+          f"Fuera de catálogo: {fantasma} | Recuperados de VEA: {len(recuperados)}")
     con.close()
 
 if __name__ == "__main__":

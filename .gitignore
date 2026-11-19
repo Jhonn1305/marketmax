@@ -1,4 +1,4 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 node_modules/
 *.db-journal
@@ -6,7 +6,7 @@ node_modules/
 *.log
 *.tmp
 logs/
-debug_errors/
 app/node_modules/
 VEA/vea_session.json
 app/marketmax.db
+tests/**/__pycache__/
