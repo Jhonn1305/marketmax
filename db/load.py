@@ -222,16 +222,31 @@ def main():
                 quarantine = 1
                 quarantine_reason = f"Diferencia extrema ({ratio:.1f}x)"
 
-        # 🚨 DETECTOR DE FALSOS POSITIVOS (Relajado para evitar falsos baneos masivos)
+        # 🚨 DETECTOR DE EAN CRUZADO
+        # Compara las primeras palabras IGNORANDO EL ORDEN: VEA y COTO a veces
+        # las escriben al reves ("Aceituna Verde" vs "Aceitunas Verdes"). Mirar
+        # solo las 2 primeras en orden marcaba miles de productos validos.
         if v and c:
-            name_vea = v.get("name", "").lower()
-            name_coto = c.get("name", "").lower()
-            
-            # Solo baneamos si las primeras 2 palabras son completamente distintas
-            words_vea = set(name_vea.split()[:2])
-            words_coto = set(name_coto.split()[:2])
-            
-            if not words_vea.intersection(words_coto) and len(words_vea) > 0 and len(words_coto) > 0:
+            import unicodedata
+
+            def _palabras(nombre):
+                # Sin acentos, sin plurales simples: "aceitunas" == "aceituna"
+                s = unicodedata.normalize("NFKD", nombre.lower())
+                s = "".join(ch for ch in s if not unicodedata.combining(ch))
+                out = []
+                for w in s.split()[:4]:
+                    w = w.strip(",.-()")
+                    if len(w) > 3 and w.endswith("s"):
+                        w = w[:-1]
+                    if w:
+                        out.append(w)
+                return set(out)
+
+            words_vea = _palabras(v.get("name", ""))
+            words_coto = _palabras(c.get("name", ""))
+
+            # Solo se marca si NO comparten NINGUNA palabra (error de EAN real)
+            if words_vea and words_coto and not words_vea.intersection(words_coto):
                 quarantine = 1
                 quarantine_reason = "Posible error de EAN (Nombres incompatibles)"
                 

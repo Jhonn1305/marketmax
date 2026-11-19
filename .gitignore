@@ -21,8 +21,11 @@ COTO/*.jsonl
 VEA/vea_session.json
 config.json
 
-# Imagenes de deploy: dependen de GitHub
+# Imagenes de deploy: depende de un hosting, que ya no se usa
 Dockerfile
 .dockerignore
+
+# Carpeta generada por preparar_mama.bat (lleva la IP de esta PC)
+para_mama/
 
 tests/**/__pycache__/

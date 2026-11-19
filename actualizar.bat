@@ -35,8 +35,10 @@ if errorlevel 1 (
 )
 
 :: ---- 3. COTO: catalogo ----
+:: SIN --walk: la categoria raiz ya devuelve los ~38k productos. El --walk
+:: recorre despues 5000+ subcategorias vacias y tarda horas sin agregar nada.
 echo [3/5] Catalogo COTO... >> "%SALIDA%"
-"%PY%" -u "%APP%COTO\COTO.py" --walk >> "%SALIDA%" 2>&1
+"%PY%" -u "%APP%COTO\COTO.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] COTO.py - no se sigue. >> "%SALIDA%"
     goto :fin_error

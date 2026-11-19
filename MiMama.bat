@@ -9,8 +9,8 @@ color 0B
 :: ---------------------------------------------------------------
 
 :: ==== DATOS DE TU PC (los completa preparar_mama.bat) ====
-set "IP_TU_PC=192.168.1.46"
-set "MAC=70:85:c2:c7:d5:43"
+set "IP_TU_PC=IP_TU_PC_PLACEHOLDER"
+set "MAC=MAC_PLACEHOLDER"
 set "PUERTO_PIDE=8765"
 set "URL_SERVIDOR=http://%IP_TU_PC%:3000"
 :: =========================================================
@@ -22,6 +22,16 @@ echo  =====================================================
 echo.
 echo  Buscando la PC de Juan...
 echo.
+
+:: Si curl no esta instalado, Windows no muestra nada util: avisamos.
+where curl >nul 2>&1
+if errorlevel 1 (
+    echo  [X] Este Windows no tiene "curl" (viene con Windows 10
+    echo      version 1803 o mas nueva). Avisale a Juan.
+    echo.
+    pause
+    exit /b 1
+)
 
 :: ---- PRUEBA 1: el servidor ya esta corriendo? ----
 curl -s -m 3 -o nul "%URL_SERVIDOR%/api/stats"
@@ -53,21 +63,46 @@ goto :esperar_servidor
 echo.
 set "URL="
 for /f "delims=" %%U in ('powershell -NoProfile -Command "try { (Invoke-RestMethod -Uri '%URL_SERVIDOR%/api/ping' -TimeoutSec 5).url } catch { }"') do set "URL=%%U"
-if defined URL (
-    echo  =====================================================
-    echo    URL DE HOY:
-    echo.
-    echo    !URL!
-    echo  =====================================================
-    start "" "!URL!"
-) else (
-    echo  El servidor esta encendido pero el tunel no.
-    echo  Juan tiene que ejecutar arrancar.bat.
-    echo.
-    echo  Mientras tanto podes usar en la red de casa:
-    echo    %URL_SERVIDOR%
-)
+if defined URL goto :mostrar_url
+
+:: El servidor corre pero el tunel no: se le pide que lo levante.
+echo  El servidor esta encendido pero falta el tunel publico.
+echo  Pidiendole a la PC de Juan que lo levante...
 echo.
+curl -s -m 5 -o nul "http://%IP_TU_PC%:%PUERTO_PIDE%/tunel"
+set /a INTENTOS=0
+:tunel_loop
+set /a INTENTOS+=1
+if !INTENTOS! gtr 30 goto :sin_tunel
+timeout /t 2 /nobreak >nul
+set "URL="
+for /f "delims=" %%U in ('powershell -NoProfile -Command "try { (Invoke-RestMethod -Uri '%URL_SERVIDOR%/api/ping' -TimeoutSec 5).url } catch { }"') do set "URL=%%U"
+if defined URL goto :mostrar_url
+<nul set /p "=."
+goto :tunel_loop
+
+:sin_tunel
+echo.
+echo.
+echo  No pude levantar el tunel publico.
+echo  Probablemente haya que revisar el router o cloudflared.
+echo.
+echo  Mientras tanto podes usar en la red de casa:
+echo    %URL_SERVIDOR%
+echo.
+pause
+exit /b 1
+
+
+:mostrar_url
+echo.
+echo  =====================================================
+echo    URL DE HOY:
+echo.
+echo    !URL!
+echo  =====================================================
+echo.
+start "" "!URL!"
 pause
 exit /b 0
 

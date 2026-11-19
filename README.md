@@ -125,6 +125,17 @@ otro precio.
 2. **¿El guardián responde?** (PC suspendida) → le pide que despierte y levante el servidor.
 3. **¿Nadie responde?** (PC apagada) → manda un paquete Wake-on-LAN.
 
+Si el servidor está arriba pero el túnel no, llama a `/tunel` y el guardián
+levanta `cloudflared` solo, espera la URL nueva y se la devuelve.
+
+### Endpoints del guardián (puerto 8765)
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /ping` | Estado: `{ok, servidor, host}` |
+| `GET /encender` | Levanta el servidor Node si no corre |
+| `GET /tunel` | Levanta `cloudflared` y devuelve la URL nueva |
+
 ### Lo que funciona y lo que no
 
 | Estado de la PC | ¿Lo despierta `MiMama.bat`? |
@@ -147,11 +158,11 @@ etiqueta). No está garantizado que ese firmware lo permita.
 ### Instalar el guardián
 
 ```powershell
-scripts\instalar_guardian.bat   (como administrador)
+powershell -ExecutionPolicy Bypass -File scripts\configurar_guardian.ps1
 ```
 
-Crea la tarea "MarketMax - Guardian" que arranca `encender.py` con Windows y
-queda escuchando en el puerto 8765.
+Crea la tarea "MarketMax - Guardian", que arranca `encender.py` al iniciar
+sesión y queda escuchando en el puerto 8765. No necesita administrador.
 
 ### Preparar la PC de mamá
 
@@ -159,8 +170,22 @@ queda escuchando en el puerto 8765.
 .\preparar_mama.bat
 ```
 
-Genera la carpeta `para_mama\` con el `MiMama.bat` ya configurado con la IP y
-MAC de esta PC. Se copia esa carpeta a la otra PC y se ejecuta `MiMama.bat`.
+Hace todo de una vez: programa la tarea diaria, instala el guardián y genera
+la carpeta `para_mama\` con `MiMama.bat` y `LEEME.txt` ya configurados con la
+IP y MAC de esta PC. Se copia esa carpeta a la otra PC.
+
+> **Si cambia la IP de esta PC** (el router la reasigna), hay que volver a
+> correr `preparar_mama.bat` y copiar la carpeta de nuevo. Para evitarlo,
+> reservar la IP en el router (`192.168.1.46` para la MAC `70:85:c2:c7:d5:43`).
+
+### Tareas programadas que quedan instaladas
+
+| Tarea | Cuándo | Qué hace |
+|---|---|---|
+| `MarketMax - Actualizar` | Diario 08:00, despierta la PC | Scrapeo completo + push |
+| `MarketMax - Guardian` | Al iniciar sesión | Escucha el puerto 8765 |
+
+Se pueden ver con `schtasks /Query /TN "MarketMax - Actualizar" /FO LIST`.
 
 ## Stack
 

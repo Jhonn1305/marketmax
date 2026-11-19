@@ -1,0 +1,54 @@
+MARKETMAX - Como usarlo
+=======================
+
+QUE HACE
+--------
+Muestra cuantos guarda la PC de Juan y te da la direccion
+para entrar desde cualquier lugar.
+
+
+COMO USARLO
+-----------
+Doble clic en MiMama.bat
+
+
+Espera un momento. Aparece una ventana negra con un mensaje:
+
+    URL DE HOY:
+    https://algo-algo-algo.trycloudflare.com
+
+Cuando termine, se abre sola la pagina en tu navegador.
+
+Si no se abre sola, copia esa direccion y pegala arriba
+en el navegador (donde escribis las paginas web).
+
+
+QUE PUEDE SALIR
+---------------
+
+1) "El servidor ya estaba encendido"
+   Todo listo. Te muestra la URL.
+
+2) "La PC esta suspendida. Despertandola..."
+   Espera. Puede tardar hasta 1 minuto.
+   Si despues no aparece nada, avisale a Juan.
+
+3) "No pude encender la PC automaticamente."
+   La PC estaba apagada del todo. Esto solo funciona
+   automaticamente si esta en casa, en la misma red.
+   Si Juan no esta, hay que esperar a que alguien la prenda.
+
+
+COSAS IMPORTANTES
+-----------------
+- La direccion CAMBIA cada dia. Por eso hay que abrir
+  este archivo, no guardar el link de antes.
+- Necesitas internet para usarlo.
+- Si Windows pregunta si permitir la conexion, dale
+  "Permitir". Es normal.
+
+
+SI ALGO NO ANDA
+---------------
+Mandale a Juan una foto de la ventana negra. Con eso
+alcanza para que sepa que paso.

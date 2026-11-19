@@ -23,6 +23,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -76,6 +77,92 @@ def levantar_servidor():
     return "fallo"
 
 
+def url_publica_actual():
+    """Lee la URL del tunel publicada por arrancar.bat. None si no hay."""
+    f = BASE_DIR / "logs" / "url_publica.txt"
+    try:
+        texto = f.read_text(encoding="utf-8").strip()
+        return texto or None
+    except Exception:
+        return None
+
+
+def cloudflared_corriendo():
+    """True si el proceso cloudflared esta vivo."""
+    try:
+        out = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq cloudflared.exe", "/NH"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.lower()
+        return "cloudflared.exe" in out
+    except Exception:
+        return False
+
+
+def levantar_tunel():
+    """Arranca cloudflared y espera a que publique una URL nueva."""
+    if cloudflared_corriendo():
+        url = url_publica_actual()
+        if url:
+            log("El tunel ya estaba corriendo.")
+            return {"estado": "ya-estaba", "url": url}
+
+    cf = localizar_cloudflared()
+    if not cf:
+        log("[ERROR] No encuentro cloudflared.exe")
+        return {"estado": "sin-cloudflared", "url": None}
+
+    log("Levantando tunel...")
+    logs = BASE_DIR / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    urlfile = logs / "url_publica.txt"
+
+    # Borramos la URL vieja para no devolver una que ya no sirve
+    try:
+        urlfile.unlink()
+    except FileNotFoundError:
+        pass
+
+    with open(logs / "cloudflared-descartado.log", "a", encoding="utf-8") as out:
+        subprocess.Popen(
+            [cf, "tunnel", "--url", "http://localhost:3000", "--no-autoupdate",
+             "--metrics", "127.0.0.1:20241"],
+            stdout=out, stderr=out,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+
+    # cloudflared publica la URL en su endpoint de metricas
+    import json as _json
+    import urllib.request
+    for _ in range(40):
+        time.sleep(2)
+        try:
+            with urllib.request.urlopen(
+                "http://127.0.0.1:20241/quicktunnel", timeout=2
+            ) as r:
+                host = _json.loads(r.read()).get("hostname")
+            if host:
+                url = f"https://{host}"
+                urlfile.write_text(url, encoding="utf-8")
+                log(f"Tunel arriba: {url}")
+                return {"estado": "levantado", "url": url}
+        except Exception:
+            continue
+
+    log("[AVISO] cloudflared no publico URL en 80s.")
+    return {"estado": "timeout", "url": None}
+
+
+def localizar_cloudflared():
+    for p in (
+        r"C:\Program Files (x86)\cloudflared\cloudflared.exe",
+        r"C:\Program Files\cloudflared\cloudflared.exe",
+    ):
+        if Path(p).exists():
+            return p
+    return None
+
+
 class Handler(BaseHTTPRequestHandler):
     def _responder(self, codigo, payload):
         cuerpo = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -107,15 +194,38 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
 
+        if self.path.startswith("/tunel"):
+            log(f"Peticion de tunel desde {origen}")
+            info = levantar_tunel()
+            self._responder(200, {"ok": info["url"] is not None, **info})
+            return
+
         self._responder(404, {"ok": False, "error": "ruta desconocida"})
 
     def log_message(self, fmt, *args):
         pass  # silencio: ya logueamos nosotros
 
 
+def puerto_ocupado():
+    """True si otra instancia ya esta escuchando en PUERTO."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", PUERTO)) == 0
+
+
 def main():
+    # Si ya hay un guardian corriendo, no arrancamos otro: dos instancias
+    # pelearian por el puerto y la segunda quedaria colgada.
+    if puerto_ocupado():
+        log(f"Ya hay un guardian escuchando en {PUERTO}. Salgo.")
+        return 0
+
     log(f"Escuchando en el puerto {PUERTO}...")
-    srv = ThreadingHTTPServer(("0.0.0.0", PUERTO), Handler)
+    try:
+        srv = ThreadingHTTPServer(("0.0.0.0", PUERTO), Handler)
+    except OSError as e:
+        log(f"No pude abrir el puerto {PUERTO}: {e}. Salgo.")
+        return 1
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
