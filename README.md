@@ -303,8 +303,20 @@ otras PCs no pueden conectarse aunque el servidor esté andando:
 .\abrir_puertos.bat      (pide permisos de administrador)
 ```
 
-Abre el 3000 y el 8765 **solo para la red privada**. Desde internet sigue todo
-cerrado: se usa el túnel de Cloudflare.
+Abre el 3000 y el 8765 en **Dominio, Privada y Pública**. Desde internet sigue
+todo cerrado: se usa el túnel de Cloudflare.
+
+Los tres perfiles se abren a propósito. Windows puede reclasificar la red de
+casa como *Pública* al cambiar de router o al reinstalar, y si la regla no
+cubre ese perfil el `.exe` deja de encontrar la PC **sin ningún aviso**.
+Verificalo con:
+
+```powershell
+netsh advfirewall firewall show rule name="MarketMax 3000"
+```
+
+Debe decir `Perfiles: Dominio,Privada,Pública`. Si dice solo `Dominio,Privada`,
+volvé a correr `abrir_puertos.bat`.
 
 Equivalente en PowerShell: `scripts\configurar_firewall.ps1`.
 
@@ -336,6 +348,91 @@ Para deshacerlo (conflicto de IP, cambio de router o de red):
 
 Vuelve a DHCP y muestra la IP resultante. Si el router devuelve `.46`, el
 `.exe` sigue funcionando sin recompilar. Si devuelve otra, hay que recompilar.
+
+## Qué revisar si deja de funcionar
+
+Ordenado de lo más probable a lo menos. Parar en el primer paso que falla.
+
+### 1. ¿La PC tiene la IP grabada en el `.exe`?
+
+```powershell
+Get-NetIPAddress -InterfaceAlias "Ethernet" -AddressFamily IPv4
+```
+
+Debe decir `192.168.1.46` con `PrefixOrigin = Manual`.
+
+- **Otra IP, origen `Dhcp`** → el DHCP la pisó. Volver a fijarla (ver
+  "IP fija en la PC") o correr `revertir_ip.bat` y recompilar el `.exe`.
+- **Sin IP** → problema de cable o de router, no de MarketMax.
+
+### 2. ¿El firewall deja entrar en el perfil actual?
+
+```powershell
+Get-NetConnectionProfile | Select-Object InterfaceAlias, NetworkCategory
+netsh advfirewall firewall show rule name="MarketMax 3000"
+```
+
+La categoría de la red puede ser `Private` o `Public`, pero la regla debe
+decir `Perfiles: Dominio,Privada,Pública`. Si no, correr `abrir_puertos.bat`.
+
+Este es el fallo **más silencioso** de todos: si Windows pasa la red a
+`Pública` y la regla no la cubre, el `.exe` dice "La PC no responde" aunque
+esté encendida. Antes de sospechar de otra cosa, mirar acá.
+
+### 3. ¿El guardián y el servidor están arriba?
+
+En la PC anfitriona:
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:8765/ping
+Invoke-WebRequest http://127.0.0.1:3000/api/stats
+```
+
+- **8765 no responde** → el guardián no está corriendo. Reinstalarlo con
+  `scripts\instalar_guardian.bat`, o revisar la tarea "MarketMax - Guardian".
+- **8765 sí, 3000 no** → el guardián está pero Node se cayó. Abrir
+  `/encender` en el navegador (`http://127.0.0.1:8765/encender`) lo levanta.
+
+### 4. ¿La URL del túnel sigue viva?
+
+El túnel de Cloudflare cambia de dirección **cada vez que arranca**. Una URL
+guardada de ayer da `530` o `1033`.
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:3000/api/ping
+```
+
+Si la URL que devuelve no abre, el túnel murió pero `url_publica.txt` quedó
+viejo. `MarketMax.exe` y `MarketMax.bat` ya lo detectan y piden una nueva
+(`/tunel`); abrir a mano la URL vieja no.
+
+### 5. ¿Se está abriendo desde la misma red?
+
+El `.exe` lleva una IP privada (`192.168.1.46`). **Solo funciona dentro de la
+red de casa.** Desde otra casa o con datos móviles no llega nunca.
+
+Para otras casas usar la URL del túnel, no el `.exe`.
+
+### 6. ¿Windows Defender bloqueó el `.exe`?
+
+El `.exe` es nuevo y no está firmado. La primera vez que se ejecuta en una PC
+ajena, SmartScreen puede frenarlo. Es un clic en **Más información → Ejecutar
+de todas formas**; no vuelve a aparecer. Si Defender lo marca como amenaza,
+es un falso positivo de heurística — verificar el hash
+(`Get-FileHash exe\MarketMax.exe`) contra el del repositorio.
+
+### Prueba rápida de punta a punta
+
+Desde otra PC de la red, sin abrir el `.exe`:
+
+```powershell
+Test-NetConnection 192.168.1.46 -Port 3000
+Test-NetConnection 192.168.1.46 -Port 8765
+```
+
+Ambos deben dar `TcpTestSucceeded : True`. Si fallan, el problema es de red
+(pasos 1, 2 o 3), no del `.exe`. Si pasan y el `.exe` igual no abre, el
+problema es del túnel (paso 4).
 
 
 ## Anuncios: por qué no dan plata hoy

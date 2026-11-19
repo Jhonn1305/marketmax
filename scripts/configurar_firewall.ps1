@@ -36,10 +36,10 @@ foreach ($r in $reglas) {
         -Protocol TCP `
         -LocalPort $r.Puerto `
         -Action Allow `
-        -Profile Private, Domain `
+        -Profile Any `
         -Description "MarketMax - acceso desde la red local" | Out-Null
 
-    Write-Host "[OK] Puerto $($r.Puerto) abierto (solo red privada)"
+    Write-Host "[OK] Puerto $($r.Puerto) abierto (todos los perfiles)"
 }
 
 Write-Host ""
