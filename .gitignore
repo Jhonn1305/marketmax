@@ -6,7 +6,23 @@ node_modules/
 *.log
 *.tmp
 logs/
-app/node_modules/
-VEA/vea_session.json
+
+# --- Lo que NO va al repo ---
+# La base completa: pesa ~17 MB y cambia todos los dias.
+db/marketmax.db
 app/marketmax.db
+
+# Catalogos scrapeados: se regeneran solos con la tarea diaria.
+# Lo que importa para los graficos vive en db/history/ (ver README).
+VEA/*.jsonl
+COTO/*.jsonl
+
+# Datos de sesion y configuracion (contienen cookies de VEA)
+VEA/vea_session.json
+config.json
+
+# Imagenes de deploy: dependen de GitHub
+Dockerfile
+.dockerignore
+
 tests/**/__pycache__/
