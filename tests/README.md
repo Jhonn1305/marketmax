@@ -63,6 +63,7 @@ y comparan el JSONL contra VEA en vivo.
 | `captura_red_vea.py` | Capturó el tráfico del navegador para ver qué pedía la web. |
 | `captura_teaser.py` | Lo mismo, apuntando a los `teaser`. |
 | `probe2.py`, `probe_vea_velocidad.py` | Midieron latencia para elegir `MAX_WORKERS`. |
+| `benchmark_workers_vea.py` | Comparó 8/16/32/64 workers. Ganó 32 (7,68 s para 51 páginas). |
 | `bruteforce.py` | Intentó adivinar el endpoint de promos antes de encontrarlo. |
 | `debug_bloqueo_ip_vea.py` | Diagnosticó un bloqueo por exceso de requests. |
 | `test_vea_masivo.py`, `test_vea_precio.py`, `test_alfajor_proceso.py` | Pruebas de volumen con un producto de referencia. |
