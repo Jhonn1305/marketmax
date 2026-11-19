@@ -225,23 +225,25 @@ POST /api/manual_product  -> 401 sin sesión
 Los reportes guardan `user_id` y `username`. Los anteriores a este cambio
 quedaron sin dueño (`NULL`).
 
-### Opción B: un solo `.exe` autocontenido
+### Opción B: un solo `.exe` para todos
 
 Para mandar **un solo archivo** en vez de una carpeta:
 
 ```powershell
-exe\build_exe.bat <usuario>
+exe\build_exe.bat
 ```
 
-Genera `exe\MarketMax_<usuario>.exe` (**~11 KB**) con `config.txt` embebido como
-recurso. Doble clic y funciona igual que el `.bat`: la ventana negra aparece,
-cuenta el progreso y abre el navegador con la sesión ya iniciada.
+Genera `exe\MarketMax.exe` (**~11 KB**). Es el **mismo archivo para cualquier
+persona**: sólo lleva la IP y la MAC de esta PC, **nunca usuarios ni claves**.
 
-Requisitos para recompilar: sólo el `csc.exe` que viene con Windows
-(`C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`). No hace falta
-instalar Visual Studio, .NET SDK ni nada.
+Doble clic y funciona igual que el `.bat`: aparece la ventana negra, cuenta el
+progreso y abre la página. Cada persona escribe ahí su usuario y clave (o se
+registra), y elige si quiere que la sesión se recuerde.
 
 > Si ponés un icono en `exe\MarketMax.ico`, se usa automáticamente.
+
+Requisitos para recompilar: sólo el `csc.exe` que viene con Windows. No hace
+falta instalar Visual Studio ni el .NET SDK.
 
 #### Por qué Defender no lo marca
 
@@ -261,18 +263,35 @@ código evitando cada factor de riesgo:
 
 Verificado con `MpCmdRun -Scan -ScanType 3`: **"found no threats"**.
 
-Lo que sí queda fuera de control: los binarios sin firma arrancan con
-reputación baja, y en alguna PC con firmas desactualizadas podría salir una
-advertencia. Si eso pasa, se puede enviar el archivo a
-[envío de falsos positivos de Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission)
-y lo revisan. Lo que de verdad lo resuelve es un certificado de firma de código
-(de pago, ~$100+/año), que para dos personas no se justifica.
+Lo que queda fuera de control: los binarios sin firma arrancan con reputación
+baja, y en alguna PC con firmas desactualizadas podría salir una advertencia
+(se resuelve con "Más información → Ejecutar de todas formas", o enviándolo a
+[envío de falsos positivos de Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission)).
+Lo que de verdad lo resuelve es un certificado de firma de código (de pago),
+que para dos personas no se justifica.
 
 #### Mantenimiento
 
 `exe/MarketMax.cs` es una **segunda implementación** del flujo del `.bat`.
-Si cambiás la lógica de `MarketMax.bat`, hay que replicarla en el `.cs`.
+Si cambiás la lógica de `MarketMax.bat`, replicála en el `.cs`.
 `MarketMax.bat` sigue siendo el original y el que conviene probar primero.
+
+### Recordar este dispositivo
+
+El diálogo de login tiene una casilla **"Recordar este dispositivo"**:
+
+| Casilla | El navegador guarda la sesión en | Dura el token en el servidor |
+|---|---|---|
+| Tildada | `localStorage` (sobrevive al cierre) | **30 días** |
+| Sin tildar | `sessionStorage` (muere al cerrar pestaña) | 1 día |
+
+Aunque el navegador conserve el token, un token vencido deja de valer y el
+servidor lo borra. Configurable en `app/server.js`:
+
+```js
+const DIAS_SESION  = 1;   // sin recordar
+const DIAS_RECORDAR = 30; // con "recordar este dispositivo"
+```
 
 ### Requisito una sola vez: abrir puertos
 

@@ -49,6 +49,14 @@ try {
     db.exec('ALTER TABLE users ADD COLUMN access_hash TEXT');
   }
 
+  // Migracion: vencimiento de sesion (ver DIAS_SESION / DIAS_RECORDAR).
+  const scols = db.prepare('PRAGMA table_info(sessions)').all().map(c => c.name);
+  if (!scols.includes('expires_at')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN expires_at TEXT');
+    // Las sesiones que ya existian se les da el plazo largo.
+    db.exec("UPDATE sessions SET expires_at = datetime('now', '+30 days') WHERE expires_at IS NULL");
+  }
+
   // Migracion: autor del reporte. Los reportes viejos quedan sin dueno.
   const rcols = db.prepare('PRAGMA table_info(reports)').all().map(c => c.name);
   if (!rcols.includes('user_id')) {
@@ -132,8 +140,13 @@ function userFromRequest(req) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   if (!token) return null;
-  const session = db.prepare('SELECT user_id FROM sessions WHERE token = ?').get(token);
+  const session = db.prepare('SELECT user_id, expires_at FROM sessions WHERE token = ?').get(token);
   if (!session) return null;
+  // Sesion vencida: se descarta y se borra.
+  if (session.expires_at && session.expires_at < new Date().toISOString()) {
+    db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+    return null;
+  }
   return db.prepare('SELECT id, username FROM users WHERE id = ?').get(session.user_id) || null;
 }
 
@@ -159,8 +172,7 @@ app.post('/api/register', registerLimiter, (req, res) => {
   try {
     const info = db.prepare('INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)')
       .run(username, hashPassword(password), now());
-    const token = newToken();
-    db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, info.lastInsertRowid, now());
+    const { token } = crearSesion(info.lastInsertRowid, req.body.recordar === true);
     res.json({ token, username });
   } catch (err) {
     if (String(err.message).includes('UNIQUE')) return res.status(409).json({ error: 'Ese usuario ya existe' });
@@ -168,16 +180,44 @@ app.post('/api/register', registerLimiter, (req, res) => {
   }
 });
 
+
+// ---------------- SESIONES ----------------
+// "Recordar este dispositivo": si el usuario tilda la casilla, la sesion dura
+// DIAS_RECORDAR; si no, DIAS_SESION. El navegador ademas decide donde guardar
+// el token (localStorage vs sessionStorage), pero el servidor es quien manda:
+// un token vencido deja de valer aunque el navegador lo conserve.
+const DIAS_SESION = 1;
+const DIAS_RECORDAR = 30;
+const MS_DIA = 24 * 60 * 60 * 1000;
+
+function crearSesion(userId, recordar) {
+  const token = newToken();
+  const dias = recordar ? DIAS_RECORDAR : DIAS_SESION;
+  const expira = new Date(Date.now() + dias * MS_DIA).toISOString();
+  db.prepare(
+    'INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+  ).run(token, userId, now(), expira);
+  return { token, expira };
+}
+
+// Borra sesiones vencidas. Se llama seguido; es barato.
+function limpiarSesionesVencidas() {
+  try {
+    db.prepare("DELETE FROM sessions WHERE expires_at IS NOT NULL AND expires_at < ?")
+      .run(new Date().toISOString());
+  } catch (err) { /* la tabla puede no tener la columna aun */ }
+}
+
 app.post('/api/login', loginLimiter, (req, res) => {
   const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
+  const recordar = req.body.recordar === true;
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
   if (!user || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
   }
-  const token = newToken();
-  db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, user.id, now());
-  res.json({ token, username: user.username });
+  const { token } = crearSesion(user.id, recordar);
+  res.json({ token, username: user.username, recordar });
 });
 
 app.post('/api/logout', (req, res) => {
@@ -217,9 +257,7 @@ function codigoValido(codigo) {
 app.post('/api/acceso', (req, res) => {
   const user = codigoValido(String(req.body.codigo || ''));
   if (!user) return res.status(401).json({ error: 'Código de acceso inválido' });
-  const token = newToken();
-  db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)')
-    .run(token, user.id, now());
+  const { token } = crearSesion(user.id, req.body.recordar !== false);
   res.json({ token, username: user.username });
 });
 

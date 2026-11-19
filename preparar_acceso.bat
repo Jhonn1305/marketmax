@@ -106,12 +106,13 @@ echo  Copia esta carpeta a la PC de esa persona:
 echo      %DEST%
 echo.
 
-:: ---- Extra: generar tambien el .exe de un solo archivo ----
-echo  Tambien puedo generar un solo archivo .exe (sin carpeta).
+:: ---- Extra: generar el .exe (uno solo, igual para todos) ----
+echo  Tambien puedo generar el .exe unico de acceso.
+echo  Ese archivo sirve para cualquier persona: no lleva usuarios.
 set /p "HACER_EXE=Generar el .exe ahora? [s/N]: "
 if /i "!HACER_EXE!"=="s" (
     echo.
-    call "%APP%exe\build_exe.bat" %USUARIO%
+    call "%APP%exe\build_exe.bat"
 )
 echo.
 pause

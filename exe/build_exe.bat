@@ -2,9 +2,11 @@
 setlocal enabledelayedexpansion
 title MarketMax - Generar EXE
 
-:: Compila MarketMax.cs en un .exe con el config dentro.
-:: Uso:  build_exe.bat <usuario>
-::       build_exe.bat                    (pregunta el usuario)
+:: Compila MarketMax.cs en UN solo .exe valido para cualquier persona.
+:: Solo lleva la IP y la MAC de esta PC. No lleva usuario ni claves:
+:: cada quien escribe su usuario y clave en la pagina.
+::
+:: Uso:  build_exe.bat
 
 :: %~dp0 termina en "\" (carpeta exe). Subimos un nivel y conservamos la barra:
 ::   APP = carpeta raiz + "\"
@@ -20,65 +22,44 @@ if not exist "%CSC%" (
     exit /b 1
 )
 
-set "USUARIO=%~1"
-if not defined USUARIO (
-    echo Usuarios disponibles:
-    D:\Python\python.exe "%APP%db\generar_acceso.py" --listar
-    echo.
-    set /p "USUARIO=Usuario para el exe: "
-)
-if not defined USUARIO (
-    echo [ERROR] Hace falta un usuario.
-    pause
-    exit /b 1
-)
-
 echo.
 echo ===================================================
-echo    GENERANDO EXE PARA: %USUARIO%
+echo    GENERANDO EXE
 echo ===================================================
 echo.
 
 :: ---- 1. Datos de red ----
-echo [1/5] Leyendo datos de red...
+echo [1/4] Leyendo datos de red...
 for /f "tokens=1,* delims==" %%a in ('D:\Python\python.exe "%APP%scripts\estado_red.py" 2^>nul') do set "%%a=%%b"
 echo        IP:  %IP_LOCAL%
 echo        MAC: %MAC%
-
-:: ---- 2. Codigo de acceso ----
-echo.
-echo [2/5] Generando codigo de acceso...
-set "ACCESO="
-for /f "usebackq delims=" %%C in (`D:\Python\python.exe "%APP%db\generar_acceso.py" --solo-codigo %USUARIO%`) do set "ACCESO=%%C"
-if not defined ACCESO (
-    echo        [ERROR] No se pudo generar. Verifica que el usuario exista.
+if not defined IP_LOCAL (
+    echo        [ERROR] No pude leer la IP.
     pause
     exit /b 1
 )
 
-:: ---- 3. config.txt temporal (se embebe, no se distribuye) ----
+:: ---- 2. config.txt temporal (se embebe, no se distribuye) ----
 echo.
-echo [3/5] Preparando configuracion interna...
+echo [2/4] Preparando configuracion interna...
 set "TMPDIR=%TEMP%\mm_build"
 if exist "%TMPDIR%" rmdir /s /q "%TMPDIR%"
 mkdir "%TMPDIR%"
 
 (
-    echo # Generado automaticamente - no editar
+    echo # Generado automaticamente - datos de red de la PC de Juan
     echo IP=%IP_LOCAL%
     echo PUERTO=8765
     echo MAC=%MAC%
-    echo ACCESO=%ACCESO%
 ) > "%TMPDIR%\config.txt"
 
-:: ---- 4. Icono (opcional, ayuda a que se vea "normal") ----
+:: ---- 3. Compilar ----
 set "ICONO="
 if exist "%APP%exe\MarketMax.ico" set "ICONO=/win32icon:%APP%exe\MarketMax.ico"
 
-:: ---- 5. Compilar ----
 echo.
-echo [4/5] Compilando...
-set "SALIDA=%APP%exe\MarketMax_%USUARIO%.exe"
+echo [3/4] Compilando...
+set "SALIDA=%APP%exe\MarketMax.exe"
 if exist "%SALIDA%" del "%SALIDA%"
 
 :: /target:exe = aplicacion de consola: muestra la ventana negra con el
@@ -110,9 +91,9 @@ if not exist "%SALIDA%" (
 
 rmdir /s /q "%TMPDIR%"
 
-:: ---- 6. Verificar ----
+:: ---- 4. Verificar ----
 echo.
-echo [5/5] Verificando...
+echo [4/4] Verificando...
 for %%F in ("%SALIDA%") do echo        Archivo: %%~nxF  ^(%%~zF bytes^)
 
 echo.
@@ -123,7 +104,8 @@ echo.
 echo  Archivo generado:
 echo      %SALIDA%
 echo.
-echo  Ese unico archivo ya lleva los datos adentro.
-echo  Se puede mandar solo, sin la carpeta.
+echo  Es el MISMO para todas las personas: solo lleva la
+echo  IP de esta PC. Cada uno escribe su usuario y clave
+echo  en la pagina la primera vez.
 echo.
 pause

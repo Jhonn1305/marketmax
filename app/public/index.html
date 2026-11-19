@@ -274,6 +274,10 @@
     <input id="auth-user" placeholder="Usuario" autocomplete="username" style="padding:8px">
     <input id="auth-pass" type="password" placeholder="Contraseña" autocomplete="current-password" style="padding:8px">
     <div id="auth-msg" style="color:#c0392b; font-size:13px; min-height:16px;"></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#333; cursor:pointer;">
+      <input type="checkbox" id="auth-recordar" style="width:16px; height:16px; cursor:pointer;">
+      Recordar este dispositivo
+    </label>
     <div style="display:flex; gap:8px;">
       <button class="watchlist-btn" style="flex:1" onclick="submitAuth('login')">Ingresar</button>
       <button class="watchlist-btn" style="flex:1" onclick="submitAuth('register')">Crear cuenta</button>
@@ -291,11 +295,37 @@ let showWatchlistOnly = false;
 const fmt = n => n == null ? '-' : '$' + n.toLocaleString('es-AR', { maximumFractionDigits: 0 });
 
 // --- AUTH ---
+// La sesión vive en dos lugares según "Recordar este dispositivo":
+//   localStorage   -> sobrevive al cierre del navegador (días)
+//   sessionStorage -> se borra al cerrar la pestaña (por defecto)
 const TOKEN_KEY = 'marketmax_token';
 const USER_KEY = 'marketmax_user';
 const GUEST_KEY = 'marketmax_invitado';
-const authToken = () => localStorage.getItem(TOKEN_KEY) || '';
-const currentUser = () => localStorage.getItem(USER_KEY) || '';
+
+// Lee primero la persistente, después la de sesión.
+function leer(clave) {
+  return localStorage.getItem(clave) || sessionStorage.getItem(clave) || '';
+}
+function guardarSesion(clave, valor, recordar) {
+  if (recordar) {
+    localStorage.setItem(clave, valor);
+    sessionStorage.removeItem(clave);
+  } else {
+    sessionStorage.setItem(clave, valor);
+    localStorage.removeItem(clave);
+  }
+}
+function borrarSesion() {
+  for (const k of [TOKEN_KEY, USER_KEY]) {
+    localStorage.removeItem(k);
+    sessionStorage.removeItem(k);
+  }
+}
+
+const authToken = () => leer(TOKEN_KEY);
+const currentUser = () => leer(USER_KEY);
+// Saber si esta sesión es "recordada" sirve para restaurarla del servidor.
+const esRecordada = () => !!localStorage.getItem(TOKEN_KEY);
 // Modo invitado: navegó sin cuenta (cerró el diálogo o no la creó).
 const esInvitado = () => !currentUser() && localStorage.getItem(GUEST_KEY) === '1';
 function authHeaders(extra) {
@@ -326,18 +356,25 @@ document.addEventListener('DOMContentLoaded', () => {
 async function submitAuth(mode) {
   const username = document.getElementById('auth-user').value.trim();
   const password = document.getElementById('auth-pass').value;
+  const recordar = document.getElementById('auth-recordar').checked;
   const out = document.getElementById('auth-msg');
   out.textContent = '';
   try {
     const res = await fetch(mode === 'register' ? '/api/register' : '/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({
+        username,
+        password,
+        // El servidor ajusta cuánto dura la sesión según esto.
+        recordar,
+      }),
     });
     const data = await res.json();
     if (!res.ok) { out.textContent = data.error || 'Error'; return; }
-    localStorage.setItem(TOKEN_KEY, data.token);
-    localStorage.setItem(USER_KEY, data.username);
+
+    guardarSesion(TOKEN_KEY, data.token, recordar);
+    guardarSesion(USER_KEY, data.username, recordar);
     localStorage.removeItem(GUEST_KEY);   // ya no es invitado
     document.getElementById('auth-pass').value = '';
     document.getElementById('auth-modal').close();
@@ -351,9 +388,9 @@ async function submitAuth(mode) {
 
 async function logout() {
   await fetch('/api/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
+  borrarSesion();
   localStorage.removeItem(GUEST_KEY);
+  sessionStorage.removeItem(GUEST_KEY);
   watchlistCache = [];
   renderAuth();
   loadProducts();
@@ -379,9 +416,10 @@ function renderAuth() {
 async function initAuth() {
   renderAuth();
 
-  // --- Auto-login por codigo ---
-  // El .bat abre la pagina con ?acceso=<codigo>. Asi no hay que escribir la
-  // clave cada dia (la URL del tunel cambia y la sesion se pierde con ella).
+  // --- Auto-login por codigo (opcional) ---
+  // Si la URL trae ?acceso=<codigo>, se canjea por una sesión. El .exe deja
+  // de usar esto (es único para todos), pero se mantiene por compatibilidad
+  // con carpetas ya repartidas.
   const params = new URLSearchParams(location.search);
   const codigo = params.get('acceso');
   if (codigo) {
@@ -389,12 +427,12 @@ async function initAuth() {
       const res = await fetch('/api/acceso', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codigo }),
+        body: JSON.stringify({ codigo, recordar: true }),
       });
       if (res.ok) {
         const data = await res.json();
-        localStorage.setItem(TOKEN_KEY, data.token);
-        localStorage.setItem(USER_KEY, data.username);
+        guardarSesion(TOKEN_KEY, data.token, true);
+        guardarSesion(USER_KEY, data.username, true);
       }
     } catch (e) { /* si falla, cae al login manual */ }
     // Sacamos el codigo de la barra de direcciones para que no quede a la vista.
@@ -407,8 +445,10 @@ async function initAuth() {
     try {
       const res = await fetch('/api/me', { headers: authHeaders() });
       const me = res.ok ? await res.json() : null;
-      if (me && me.username) localStorage.setItem(USER_KEY, me.username);
-      else { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
+      if (me && me.username) {
+        // Mantenemos la sesión donde estaba (recordada o de pestaña).
+        guardarSesion(USER_KEY, me.username, esRecordada());
+      } else { borrarSesion(); }
     } catch (e) { /* offline: seguimos con lo que haya */ }
   }
 

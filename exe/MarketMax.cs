@@ -34,7 +34,6 @@ namespace MarketMax
 
         private static string _ip;
         private static string _mac;
-        private static string _acceso;
 
         private static int Main()
         {
@@ -106,7 +105,7 @@ namespace MarketMax
         {
             string texto = null;
 
-            // Primero el recurso embebido (lo normal en el .exe)
+            // Primero el recurso embebido (lo normal en el .exe).
             try
             {
                 Assembly asm = Assembly.GetExecutingAssembly();
@@ -121,8 +120,8 @@ namespace MarketMax
             }
             catch { texto = null; }
 
-            // Respaldo: config.txt al lado del exe. Asi el mismo binario sirve
-            // para varias personas sin recompilar.
+            // Respaldo: config.txt al lado del exe. Permite cambiar la IP sin
+            // recompilar si algun dia la red cambia.
             if (string.IsNullOrEmpty(texto))
             {
                 try
@@ -135,8 +134,8 @@ namespace MarketMax
 
             if (string.IsNullOrEmpty(texto))
             {
-                Console.WriteLine("  [X] Este archivo no tiene sus datos de conexion.");
-                Console.WriteLine("      Pedile a Juan que te mande el archivo completo.");
+                Console.WriteLine("  [X] Este archivo esta danado: no tiene sus datos de red.");
+                Console.WriteLine("      Pedile a Juan una copia nueva.");
                 return false;
             }
 
@@ -150,7 +149,8 @@ namespace MarketMax
                 string v = linea.Substring(i + 1).Trim();
                 if (k == "IP") _ip = v;
                 else if (k == "MAC") _mac = v;
-                else if (k == "ACCESO") _acceso = v;
+                // ACCESO ya no se usa: el .exe es el mismo para todos y cada
+                // persona escribe su usuario y clave en la pagina.
             }
 
             if (string.IsNullOrEmpty(_ip))
@@ -310,22 +310,19 @@ namespace MarketMax
             Console.WriteLine("  =====================================================");
             Console.WriteLine();
 
-            // El codigo de acceso va en la URL: la pagina restablece la sesion.
-            string destino = string.IsNullOrEmpty(_acceso)
-                ? url
-                : url + "/?acceso=" + Uri.EscapeDataString(_acceso);
-
+            // Abrimos la pagina normal: la sesion la resuelve el login.
             Console.WriteLine("  Abriendo la pagina...");
+            Console.WriteLine("     (la primera vez hay que poner usuario y clave)");
             try
             {
                 // UsoShellExecute: abre el navegador predeterminado.
-                Process.Start(new ProcessStartInfo(destino) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
                 Console.WriteLine("  No pude abrir el navegador: " + ex.Message);
                 Console.WriteLine("  Copia esta direccion a mano:");
-                Console.WriteLine("    " + destino);
+                Console.WriteLine("    " + url);
                 Pausar();
                 return 1;
             }
