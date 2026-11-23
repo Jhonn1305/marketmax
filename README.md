@@ -562,9 +562,52 @@ una vez, como administrador.
 | Tarea | Cuándo | Qué hace |
 |---|---|---|
 | `MarketMax - Actualizar` | Diario 08:00, despierta la PC | Scrapeo completo + push |
-| `MarketMax - Guardian` | Al iniciar sesión | Escucha el puerto 8765 |
+| `MarketMax - Guardian` | Al iniciar sesión | Escucha el puerto 8765 (modo `--para-siempre`) |
+| `MarketMax - Asegurar guardian` | Cada 10 minutos | Relanza el guardián si no está escuchando |
 
 Se pueden ver con `schtasks /Query /TN "MarketMax - Actualizar" /FO LIST`.
+
+### Por qué hacen falta tres tareas y no una
+
+Windows **mata los procesos sin ventana al suspender la PC** (código
+`0xC000013A`). Eso rompía dos cosas a la vez:
+
+1. **El guardián** moría a las pocas horas. Sin guardián nadie puede pedir el
+   túnel, y el `.exe` de la familia decía "No pude levantar el túnel".
+2. **La actualización diaria** moría a los 2-4 minutos, antes de terminar el
+   scrape de VEA (~8-9 minutos). El historial de precios se quedó congelado
+   del 19 al 23 de noviembre.
+
+Los arreglos:
+
+- **`sin_dormir.py`**: `actualizar.bat` crea `logs\actualizando.lock` y lanza
+  este script, que pide a Windows no suspender mientras el archivo exista. Al
+  terminar, el `.bat` lo borra. Vigila un **archivo y no un PID** porque
+  averiguar el PID del `cmd` desde un `.bat` es frágil.
+- **`--para-siempre`**: el guardián corre como hijo de sí mismo; si el hijo
+  muere, el supervisor lo revive en 10 segundos.
+- **Tarea de refuerzo**: cada 10 minutos comprueba si el puerto 8765 escucha.
+  Si no, levanta el guardián. Cubre el caso de que muera también el supervisor.
+
+**Cómo verificar que la actualización corre** (no mirar la tarea: mirar el
+historial):
+
+```powershell
+python -c "
+import gzip, json, collections
+c = collections.Counter()
+with gzip.open(r'db/history/price_history.jsonl.gz','rt',encoding='utf-8') as f:
+    for l in f:
+        c[json.loads(l)['d']] += 1
+for d in sorted(c): print(d, c[d])
+"
+```
+
+Debe aparecer la fecha de hoy. Si la última fecha es vieja, la actualización
+está fallando. `logs\actualizacion.log` muestra dónde se quedó: cada corrida
+abre con `INICIO` y debe cerrar con `FIN`. Si hay `INICIO` sin `FIN`, la PC se
+suspendió o el proceso se cortó.
+
 
 ## Stack
 

@@ -16,6 +16,16 @@ echo =================================================== >> "%SALIDA%"
 echo INICIO %DATE% %TIME% >> "%SALIDA%"
 echo =================================================== >> "%SALIDA%"
 
+:: La PC se suspende a los 30 min de inactividad. La cadena tarda ~15 min, pero
+:: las corridas diarias morian a los 2-4 minutos (0xC000013A) y el historial de
+:: precios se quedaba congelado.
+::
+:: En vez de adivinar un PID (fragil), se deja un archivo marcador: mientras
+:: exista, sin_dormir.py mantiene la PC despierta. Se borra en el FIN.
+set "MARCADOR=%LOG%\actualizando.lock"
+echo %DATE% %TIME% > "%MARCADOR%"
+start "" /b "%PY%" "%APP%scripts\sin_dormir.py" --archivo "%MARCADOR%" >nul 2>&1
+
 cd /d "%APP%"
 
 :: ---- 1. VEA: catalogo ----
@@ -73,8 +83,11 @@ if errorlevel 1 (
 )
 
 echo FIN %DATE% %TIME% >> "%SALIDA%"
+:: Borrar el marcador libera la PC para que pueda volver a suspenderse.
+del "%MARCADOR%" >nul 2>&1
 exit /b 0
 
 :fin_error
 echo FIN CON ERROR %DATE% %TIME% >> "%SALIDA%"
+del "%MARCADOR%" >nul 2>&1
 exit /b 1

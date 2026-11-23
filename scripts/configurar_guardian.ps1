@@ -22,7 +22,7 @@ if (-not (Test-Path $python)) {
 
 Unregister-ScheduledTask -TaskName $nombre -Confirm:$false -ErrorAction SilentlyContinue
 
-$accion = New-ScheduledTaskAction -Execute $python -Argument "`"$script`"" -WorkingDirectory $APP
+$accion = New-ScheduledTaskAction -Execute $python -Argument "`"$script`" --para-siempre" -WorkingDirectory $APP
 
 # Arranca al iniciar sesion. (Un disparador "al arrancar Windows" necesita
 # permisos de administrador; con inicio de sesion alcanza: la PC siempre

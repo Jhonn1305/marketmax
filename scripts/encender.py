@@ -264,5 +264,40 @@ def main():
         return 0
 
 
+# ---------------------------------------------------------------------------
+#  Modo superviviente: envuelve al guardian y lo relanza si muere.
+#
+#  La PC se suspende por inactividad y al despertar Windows cierra los procesos
+#  sin ventana (0xC000013A). El guardian moria a las pocas horas y ahi quedaba:
+#  nadie podia pedir el tunel hasta el proximo inicio de sesion.
+#
+#  Este bucle corre al guardian como hijo y lo levanta de nuevo si desaparece.
+# ---------------------------------------------------------------------------
+
+def vigilar_para_siempre():
+    """Corre el guardian y lo relanza cada vez que muere."""
+    log("Modo superviviente activo.")
+    while True:
+        try:
+            p = subprocess.Popen(
+                [sys.executable, str(Path(__file__).resolve())],
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            p.wait()
+        except Exception as e:
+            log(f"[AVISO] No pude lanzar el guardian: {e}")
+
+        # Si murio otro guardian sano (salio con 0 porque el puerto ya estaba
+        # tomado), esperar mucho mas: no tiene sentido reintentar seguido.
+        log(f"El guardian termino (codigo {p.returncode}). Relanzando en 10s...")
+        time.sleep(10)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if "--para-siempre" in sys.argv:
+        try:
+            raise SystemExit(vigilar_para_siempre())
+        except KeyboardInterrupt:
+            pass
+    else:
+        raise SystemExit(main())
