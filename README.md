@@ -608,6 +608,59 @@ está fallando. `logs\actualizacion.log` muestra dónde se quedó: cada corrida
 abre con `INICIO` y debe cerrar con `FIN`. Si hay `INICIO` sin `FIN`, la PC se
 suspendió o el proceso se cortó.
 
+### Una fuente caída no puede vaciar la base
+
+El 23/11/2026 COTO devolvió **86 productos** en vez de 38.000 y los
+comparables se derrumbaron de 6.643 a **317**. La guardia `min_lines` descartó
+el JSONL corto (bien), pero `load.py` igual escribía `coto_available=0` y
+`coto_price=NULL` en todos los productos, y después los mandaba a cuarentena
+por "sin stock en ambos súper".
+
+**Una fuente ausente no es una fuente vacía.** Ahora `load.py` distingue los
+dos casos:
+
+| Situación | Qué hace |
+|---|---|
+| COTO trae < 1000 líneas | Conserva precio y stock anteriores (no los pisa) |
+| COTO trae datos normales | Actualiza como siempre |
+| Falta cualquier fuente | **No guarda el historial del día** (sería un punto falso) |
+| Faltan ambos datos | No juzga "sin stock": ese juicio necesita las dos fuentes |
+
+Esa última fila es la importante: si un día VEA falla, el gráfico "Ver más" no
+muestra una caída que nunca existió.
+
+### COTO ya no tiene una categoría raíz
+
+El scrape pedía `catalogo-almacen/_/N-m17c6b` asumiendo que era el catálogo
+completo. COTO reasignó ese id a **"Comidas Congeladas"**: devolvía 86
+productos y el resto desaparecía.
+
+Ahora se pide **sin categoría**, que sí pagina el catálogo entero:
+
+```
+https://www.cotodigital3.com.ar/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=100&No=0
+```
+
+Verificado: 38.458 productos en 88 segundos. Si algún día vuelve a salir corto,
+la guardia `MIN_LINES_COTO` lo frena y ahora la base no se daña.
+
+### Recuperar la base si se daña
+
+El JSONL de COTO **se sobrescribe en cada corrida**, así que un scrape malo
+destruye también la copia buena. Si los contadores se derrumban:
+
+1. **Parar antes de que corra la tarea diaria** (o desactivarla).
+2. Sacar el JSONL bueno del backup más reciente:
+   `D:\Backups\marketmax_YYYY-MM-DD_*.zip` → `COTO\coto_catalogo_v1.jsonl`.
+3. Restaurar la base desde el mismo backup (`db\marketmax.db`).
+4. Re-correr `COTO.py` y `load.py`.
+
+Los **precios** sobreviven a un scrape corto (no se tocan); lo que se pierde
+es el flag de stock. El historial de otros días nunca se toca: cada fecha es
+un `INSERT` separado.
+
+
+
 
 ## Stack
 

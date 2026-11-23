@@ -35,3 +35,7 @@ exe/*.exe
 exe/*.pdb
 
 tests/**/__pycache__/
+
+db/*.db
+db/*.bak*
+db/*roto*

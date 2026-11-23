@@ -125,7 +125,12 @@ def slim(attrs):
 def _url(nav_id=None, term=None, offset=0):
     if term is not None:
         return f"{BASE}?Ntt={quote(term)}&format=json&Nrpp={NRPP}&No={offset}"
-    return f"{BASE}/catalogo-almacen/_/{nav_id}?format=json&Nrpp={NRPP}&No={offset}"
+    # Sin nav_id se pide el catalogo completo. Antes se usaba la "raiz"
+    # N-m17c6b, pero COTO la reasigno a "Comidas Congeladas": devolvia 86
+    # productos y el resto del catalogo desaparecia (23/11/2026).
+    if nav_id:
+        return f"{BASE}/catalogo-almacen/_/{nav_id}?format=json&Nrpp={NRPP}&No={offset}"
+    return f"{BASE}/catalogo-almacen?format=json&Nrpp={NRPP}&No={offset}"
 
 # --- TRABAJADOR PARALELO PARA PAGINACIÓN ---
 
@@ -180,7 +185,7 @@ def paginate_concurrent(nav_id, seen_eans, f):
                 if has_more:
                     any_has_more = True
                     
-            log(f"  {nav_id} - Bloque No={offset}: +{added} (avanzando...)")
+            log(f"  {nav_id or 'catalogo'} - Bloque No={offset}: +{added} (avanzando...)")
             
             if not any_has_more:
                 keep_going = False
@@ -235,12 +240,13 @@ def walk(seeds, max_navs=5000):
     return total
 
 def main(nav_args):
-    if not nav_args: nav_args = ["N-m17c6b"]
-    nav_ids = [normalize_nav(a) for a in nav_args]
+    # Sin argumentos se pide el catalogo entero (pagina desde la raiz real).
+    # Con argumentos, se recorren esas categorias puntuales.
+    nav_ids = [normalize_nav(a) for a in nav_args] if nav_args else [None]
     seen_eans, total = set(), 0
     with OUT.open("w", encoding="utf-8") as f:
         for nav_id in nav_ids:
-            log(f"=== {nav_id} ===")
+            log(f"=== {nav_id or 'catalogo completo'} ===")
             total += paginate_concurrent(nav_id, seen_eans, f)
     log(f"FINAL: {total} productos en {OUT}")
 

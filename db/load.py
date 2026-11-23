@@ -167,6 +167,18 @@ def main():
     
     vea_data = load_jsonl(VEA_FILE, "VEA", MIN_LINES_VEA)
     coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
+
+    # Si una fuente fallo (JSONL corto por sitio caido), su dict viene vacio.
+    # ANTES eso se escribia como "sin precio y sin stock" en TODOS los
+    # productos: COTO devolvio 86 en vez de 38k el 23/11 y la base quedo con
+    # 317 comparables de 6.643. Una fuente ausente no es una fuente vacia:
+    # hay que dejar los datos viejos intactos.
+    vea_ok = bool(vea_data)
+    coto_ok = bool(coto_data)
+    if not vea_ok:
+        print("[AVISO] VEA no trajo datos: se conservan los valores anteriores.")
+    if not coto_ok:
+        print("[AVISO] COTO no trajo datos: se conservan los valores anteriores.")
     
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows_to_upsert = []
@@ -205,10 +217,12 @@ def main():
                 coto_link = f"https://www.coto.com.ar/productos/_/R-{record_id}"
         
         # --- CUARENTENA ---
+        # Solo se puede concluir "sin stock" si AMBAS fuentes trajeron datos.
+        # Con una caida, ese juicio seria falso y mandaria todo a cuarentena.
         quarantine = 0
         quarantine_reason = None
         
-        if not vea_avail and not coto_avail:
+        if vea_ok and coto_ok and not vea_avail and not coto_avail:
             quarantine = 1
             quarantine_reason = "Sin stock en ambos súper"
             
@@ -257,7 +271,25 @@ def main():
             ahora, quarantine, quarantine_reason, vea_discount
         ))
         
-    con.executemany("""
+    # Una fuente caida no puede borrar lo que ya estaba guardado: si VEA no
+    # trajo datos, sus columnas no se tocan (COALESCE deja el valor previo).
+    set_vea = (
+        "vea_price=excluded.vea_price, vea_unit_price=excluded.vea_unit_price, "
+        "vea_link=excluded.vea_link, vea_available=excluded.vea_available, "
+        "vea_discount=excluded.vea_discount"
+    ) if vea_ok else (
+        "vea_price=COALESCE(products.vea_price, excluded.vea_price), "
+        "vea_available=products.vea_available"
+    )
+    set_coto = (
+        "coto_price=excluded.coto_price, coto_unit_price=excluded.coto_unit_price, "
+        "coto_link=excluded.coto_link, coto_available=excluded.coto_available"
+    ) if coto_ok else (
+        "coto_price=COALESCE(products.coto_price, excluded.coto_price), "
+        "coto_available=products.coto_available"
+    )
+
+    con.executemany(f"""
         INSERT INTO products (
             ean, name, brand, cats, 
             vea_price, vea_unit_price, vea_link, vea_available, 
@@ -266,21 +298,21 @@ def main():
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(ean) DO UPDATE SET
             name=excluded.name, brand=excluded.brand, cats=excluded.cats,
-            vea_price=excluded.vea_price, vea_unit_price=excluded.vea_unit_price,
-            vea_link=excluded.vea_link, vea_available=excluded.vea_available,
-            coto_price=excluded.coto_price, coto_unit_price=excluded.coto_unit_price,
-            coto_link=excluded.coto_link, coto_available=excluded.coto_available,
+            {set_vea},
+            {set_coto},
             updated_at=excluded.updated_at,
-            quarantine=excluded.quarantine, quarantine_reason=excluded.quarantine_reason,
-            vea_discount=excluded.vea_discount
+            quarantine=excluded.quarantine, quarantine_reason=excluded.quarantine_reason
     """, rows_to_upsert)
     
     # 🚩 PRODUCTOS QUE SALIERON DEL CATÁLOGO.
     # Antes de flaggearlos, se reconsultan contra VEA: puede que el scrape no los
     # haya traído (sin stock al momento, cambio de categoría) y sigan existiendo
     # con otro precio. Si VEA los conoce, se usan esos datos en lugar del dato viejo.
+    #
+    # Si VEA fallo, "salio del catalogo" es mentira: no hay nada que comparar.
+    # Se saltea el bloque entero para no flaggear todo el catalogo de una vez.
     vigentes = {r[0] for r in rows_to_upsert}
-    desaparecidos = [
+    desaparecidos = [] if not vea_ok else [
         ean for (ean,) in con.execute(
             "SELECT ean FROM products WHERE vea_available = 1 OR coto_available = 1"
         ).fetchall()
@@ -321,9 +353,11 @@ def main():
             )
         else:
             # VEA ya no lo conoce: se flaggea sin tocar el precio viejo.
+            # coto_available solo se pisa si COTO trajo datos de verdad.
             con.execute(
-                "UPDATE products SET vea_available = 0, coto_available = 0, "
-                "quarantine = 1, "
+                "UPDATE products SET vea_available = 0, "
+                + ("coto_available = 0, " if coto_ok else "")
+                + "quarantine = 1, "
                 "quarantine_reason = 'Flag: ya no existe en VEA' "
                 "WHERE ean = ?",
                 (ean,),
@@ -331,24 +365,27 @@ def main():
             fantasma += 1
     
     # 📈 GUARDAR HISTORIAL (Solo si al menos uno tiene stock)
-    con.execute("DELETE FROM price_history WHERE date = date('now')") 
-    historial_rows = []
-    for row in rows_to_upsert:
-        ean, _, _, _, vea_price, _, _, vea_avail, coto_price, _, _, coto_avail, _, _, _, _ = row
-        if vea_avail == 1 or coto_avail == 1:
-            historial_rows.append((
-                ean, datetime.now(timezone.utc).strftime('%Y-%m-%d'),
-                vea_price, coto_price, vea_avail, coto_avail
-            ))
-    
-    con.executemany("""
-        INSERT INTO price_history (ean, date, vea_price, coto_price, vea_available, coto_available)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(ean, date) DO UPDATE SET
-            vea_price=excluded.vea_price, coto_price=excluded.coto_price,
-            vea_available=excluded.vea_available, coto_available=excluded.coto_available
-    """, historial_rows)
-    
+    # Con una fuente caida, el punto de hoy quedaria con ese super en NULL y el
+    # grafico "Ver mas" mostraria una caida que nunca existio.
+    if vea_ok and coto_ok:
+        con.execute("DELETE FROM price_history WHERE date = date('now')") 
+        historial_rows = []
+        for row in rows_to_upsert:
+            ean, _, _, _, vea_price, _, _, vea_avail, coto_price, _, _, coto_avail, _, _, _, _ = row
+            if vea_avail == 1 or coto_avail == 1:
+                historial_rows.append((
+                    ean, datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+                    vea_price, coto_price, vea_avail, coto_avail
+                ))
+        
+        con.executemany("""
+            INSERT INTO price_history (ean, date, vea_price, coto_price, vea_available, coto_available)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(ean, date) DO UPDATE SET
+                vea_price=excluded.vea_price, coto_price=excluded.coto_price,
+                vea_available=excluded.vea_available, coto_available=excluded.coto_available
+        """, historial_rows)
+        
     con.commit()
     
     comp = con.execute("SELECT COUNT(*) FROM products WHERE vea_price IS NOT NULL AND coto_price IS NOT NULL AND quarantine=0").fetchone()[0]
@@ -356,6 +393,8 @@ def main():
     
     print(f"[OK] Carga finalizada. Comparables: {comp} | Baneados: {baneados} | "
           f"Fuera de catálogo: {fantasma} | Recuperados de VEA: {len(recuperados)}")
+    if not (vea_ok and coto_ok):
+        print("[AVISO] No se guardo el historial de hoy: faltaron datos de una fuente.")
     con.close()
 
 if __name__ == "__main__":
