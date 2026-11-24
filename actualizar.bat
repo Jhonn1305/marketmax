@@ -85,9 +85,22 @@ if errorlevel 1 (
 echo FIN %DATE% %TIME% >> "%SALIDA%"
 :: Borrar el marcador libera la PC para que pueda volver a suspenderse.
 del "%MARCADOR%" >nul 2>&1
-exit /b 0
+goto :apagar_todo
 
 :fin_error
 echo FIN CON ERROR %DATE% %TIME% >> "%SALIDA%"
 del "%MARCADOR%" >nul 2>&1
-exit /b 1
+
+:apagar_todo
+:: La actualizacion no debe dejar NADA corriendo: ni servidor, ni tunel, ni
+:: el bloqueo de suspension. El guardian lo levanta todo cuando tu mama abre
+:: su archivo. Asi la PC puede volver a dormirse y no queda nada de fondo.
+::
+:: Solo se mata el node que corre server.js de MarketMax: un taskkill /IM
+:: node.exe se llevaria por delante cualquier otro proyecto Node de la maquina.
+echo [FIN] Cerrando servidor y tunel... >> "%SALIDA%"
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'server\.js' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >> "%SALIDA%" 2>&1
+taskkill /F /IM cloudflared.exe >nul 2>&1
+if exist "%APP%logs\url_publica.txt" del "%APP%logs\url_publica.txt" >nul 2>&1
+echo [FIN] Todo cerrado. La PC ya puede suspenderse. >> "%SALIDA%"
+exit /b 0

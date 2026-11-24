@@ -275,22 +275,35 @@ def main():
 # ---------------------------------------------------------------------------
 
 def vigilar_para_siempre():
-    """Corre el guardian y lo relanza cada vez que muere."""
+    """Corre el guardian y lo relanza cada vez que muere.
+
+    Un solo proceso: si el hijo muere, se levanta otro. Si este proceso muriera
+    (Windows lo cierra al suspender la PC), la tarea "MarketMax - Guardian" lo
+    vuelve a arrancar en el proximo inicio de sesion.
+
+    Se espera mas si el hijo salio con 0 (puerto ya tomado por otro sano):
+    reintentar rapido solo consumiria CPU y llenaria el log.
+    """
     log("Modo superviviente activo.")
     while True:
+        espera = 10
         try:
             p = subprocess.Popen(
                 [sys.executable, str(Path(__file__).resolve())],
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             )
             p.wait()
+            codigo = p.returncode
         except Exception as e:
             log(f"[AVISO] No pude lanzar el guardian: {e}")
+            codigo = -1
 
-        # Si murio otro guardian sano (salio con 0 porque el puerto ya estaba
-        # tomado), esperar mucho mas: no tiene sentido reintentar seguido.
-        log(f"El guardian termino (codigo {p.returncode}). Relanzando en 10s...")
-        time.sleep(10)
+        if codigo == 0:
+            # Otro guardian ya estaba sano escuchando. No competimos: esperamos
+            # a que ese muera (o a que Windows cierre todo al suspender).
+            espera = 60
+        log(f"El guardian termino (codigo {codigo}). Reintento en {espera}s...")
+        time.sleep(espera)
 
 
 if __name__ == "__main__":

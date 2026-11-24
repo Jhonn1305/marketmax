@@ -563,9 +563,34 @@ una vez, como administrador.
 |---|---|---|
 | `MarketMax - Actualizar` | Diario 08:00, despierta la PC | Scrapeo completo + push |
 | `MarketMax - Guardian` | Al iniciar sesión | Escucha el puerto 8765 (modo `--para-siempre`) |
-| `MarketMax - Asegurar guardian` | Cada 10 minutos | Relanza el guardián si no está escuchando |
 
 Se pueden ver con `schtasks /Query /TN "MarketMax - Actualizar" /FO LIST`.
+
+**Ya no hay tarea cada 10 minutos.** Existía una `MarketMax - Asegurar
+guardian` que se ejecutaba 96 veces al día, y cada vez abría un **terminal
+PowerShell que parpadeaba un segundo**. Se eliminó: el modo `--para-siempre`
+del guardián ya se auto-recupera, y `-WindowStyle Hidden` no oculta nada
+cuando la tarea corre en la sesión del usuario.
+
+> Si algún día hace falta revivirla sin parpadeo, la tarea tiene que correr
+> como **SYSTEM** (requiere administrador), porque una tarea en la sesión del
+> usuario siempre puede mostrar consola.
+
+### Qué queda corriendo y qué no
+
+| Momento | Procesos vivos |
+|---|---|
+| Normal (PC en reposo) | Guardián + supervisor (2 python). Nada más |
+| Tu mamá abre su archivo | + `node server.js` + `cloudflared` |
+| Durante la actualización | Scrapeando; al terminar **cierra todo** |
+| Al terminar la actualización | Solo el guardián; node y cloudflared se matan |
+
+El final de `actualizar.bat` mata el servidor y el túnel a propósito: si
+quedaran vivos, la PC nunca volvería a suspenderse y el túnel quedaría con una
+URL que ya no sirve al día siguiente. El guardián los levanta cuando hace falta.
+
+Solo se mata el `node` que corre `server.js`, no cualquier Node de la máquina.
+
 
 ### Por qué hacen falta tres tareas y no una
 
