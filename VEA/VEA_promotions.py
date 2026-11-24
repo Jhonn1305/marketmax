@@ -14,7 +14,9 @@ import time
 from pathlib import Path
 from curl_cffi import requests
 
-BASE_DIR = Path(__file__).resolve().parent
+# Vive en VEA\, pero los datos y el config estan en la raiz del proyecto
+# (igual que VEA.py). Si se calcula solo con .parent, busca VEA\VEA\.
+BASE_DIR = Path(__file__).resolve().parent.parent
 SESSION_FILE = BASE_DIR / "VEA" / "vea_session.json"
 JSONL_FILE = BASE_DIR / "VEA" / "vea_catalogo_v4.jsonl"
 JSONL_TMP = BASE_DIR / "VEA" / "vea_catalogo_v4.tmp"

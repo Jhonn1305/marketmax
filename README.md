@@ -72,22 +72,23 @@ MARKETMAX/
 │   └── marketmax.db    Base de datos (NO versionada)
 ├── VEA/
 │   ├── VEA.py          Scraper del catálogo
+│   ├── VEA_promotions.py  Aplica descuentos vía /_v/search-promotions
 │   └── vea_catalogo_v4.jsonl (NO versionado)
 ├── COTO/
 │   ├── COTO.py         Scraper del catálogo
 │   └── coto_catalogo_v1.jsonl (NO versionado)
-├── VEA_promotions.py   Aplica descuentos vía /_v/search-promotions
 ├── scripts/            encender.py, estado_red.py, instalar_guardian.bat
 ├── utils/              Mantenimiento manual (ver utils/README.md)
 ├── tests/              Pruebas y diagnósticos (ver tests/README.md)
-├── archive/            Código viejo, no se usa
+├── archive/            Código viejo y backups, no se usa
 ├── logs/               Logs, URL del túnel (no versionado)
 ├── arrancar.bat        Servidor + túnel (manual)
 ├── actualizar.bat      Scrapeo completo + push (tarea diaria 08:00)
-├── MarketMax.bat       Pide encendido y abre la página (para cualquiera)
-├── preparar_acceso.bat Genera la carpeta para otra persona
 ├── abrir_puertos.bat   Abre 3000 y 8765 en el firewall (una vez, admin)
-├── revertir_ip.bat     Deshace la IP fija y vuelve a DHCP (admin)
+├── cliente/            Lo que se le entrega a otras personas
+│   ├── MarketMax.bat   Pide encendido y abre la página
+│   ├── preparar_acceso.bat  Genera para_<usuario>/ lista para copiar
+│   └── revertir_ip.bat/.ps1 Deshace la IP fija (admin)
 ├── exe/                Versión .exe autocontenida (ver "Opción B")
 │   ├── MarketMax.cs    Mismo flujo en C#
 │   └── build_exe.bat   Compila con el config embebido

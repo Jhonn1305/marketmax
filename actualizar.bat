@@ -38,7 +38,7 @@ if errorlevel 1 (
 
 :: ---- 2. VEA: promociones (descuentos reales) ----
 echo [2/5] Promociones VEA... >> "%SALIDA%"
-"%PY%" -u "%APP%VEA_promotions.py" >> "%SALIDA%" 2>&1
+"%PY%" -u "%APP%VEA\VEA_promotions.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] VEA_promotions.py - no se sigue. >> "%SALIDA%"
     goto :fin_error

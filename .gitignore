@@ -39,3 +39,6 @@ tests/**/__pycache__/
 db/*.db
 db/*.bak*
 db/*roto*
+
+# Archivos que se copian a la PC de otra persona
+cliente/config.txt

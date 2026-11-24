@@ -2,7 +2,10 @@
 setlocal enabledelayedexpansion
 title MarketMax - Preparar acceso para una persona
 
-set "APP=%~dp0"
+:: Vive en cliente\, pero los scripts y la base estan en la raiz del proyecto.
+:: APP = raiz; CLIENTE = esta carpeta.
+set "APP=%~dp0..\"
+set "CLIENTE=%~dp0"
 cd /d "%APP%"
 
 echo ===================================================
@@ -55,7 +58,7 @@ set "DEST=%APP%para_%USUARIO%"
 if exist "%DEST%" rmdir /s /q "%DEST%"
 mkdir "%DEST%"
 
-copy /y "%APP%MarketMax.bat" "%DEST%\MarketMax.bat" >nul
+copy /y "%CLIENTE%MarketMax.bat" "%DEST%\MarketMax.bat" >nul
 
 (
     echo # Datos de conexion para MarketMax
