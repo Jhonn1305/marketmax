@@ -54,7 +54,7 @@ echo        OK
 
 (
     echo @echo off
-    echo "%CF%" tunnel --url http://localhost:3000 --no-autoupdate --metrics 127.0.0.1:20241 --logfile "%LOG%\cloudflared.log"
+    echo "%CF%" tunnel --url http://127.0.0.1:3000 --no-autoupdate --metrics 127.0.0.1:20241 --logfile "%LOG%\cloudflared.log"
 ) > "%RUNTUNNEL%"
 
 echo [2/3] Iniciando servidor Node...

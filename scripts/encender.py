@@ -17,6 +17,7 @@ Uso:
 Queda escuchando en el puerto 8765. Probar desde otra PC de la red:
     curl http://192.168.1.46:8765/ping
 """
+import http.client
 import json
 import os
 import socket
@@ -32,14 +33,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PUERTO = 8765
 LOG_FILE = BASE_DIR / "logs" / "encender.log"
 APP_DIR = BASE_DIR / "app"
+METRICAS = ("127.0.0.1", 20241)
 
 
 def log(msg):
+    """Escribe en logs/encender.log. NUNCA levanta excepcion.
+
+    Este proceso corre con pythonw.exe (sin consola), asi que sys.stdout es
+    None. Un print() ahi explota con AttributeError y se lleva puesto al
+    guardian entero. El archivo es lo que importa; la consola es un extra.
+    """
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     linea = f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {msg}"
-    print(linea, flush=True)
-    with open(LOG_FILE, "a", encoding="utf-8") as f:
-        f.write(linea + "\n")
+    try:
+        if sys.stdout is not None:
+            print(linea, flush=True)
+    except Exception:
+        pass
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(linea + "\n")
+    except Exception:
+        pass
 
 
 def servidor_activo():
@@ -106,13 +121,22 @@ def tunel_conectado():
     hostname ya borrado por Cloudflare, PC que desperto mal). En ese estado
     tasklist lo ve, /quicktunnel devuelve una URL vieja, y el .exe falla
     igual. /ready es el unico que dice la verdad: 200 = conectado, 503 = no.
+
+    Se llama de vez en cuando, no en bucle: el socket se cierra siempre abajo.
     """
-    import urllib.request
+    conn = None
     try:
-        with urllib.request.urlopen("http://127.0.0.1:20241/ready", timeout=3) as r:
-            return r.status == 200
+        conn = http.client.HTTPConnection(*METRICAS, timeout=3)
+        conn.request("GET", "/ready")
+        return conn.getresponse().status == 200
     except Exception:
         return False
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 def matar_cloudflared():
@@ -155,33 +179,84 @@ def levantar_tunel():
         pass
 
     with open(logs / "cloudflared-descartado.log", "a", encoding="utf-8") as out:
+        # 127.0.0.1 y NO localhost: en Windows, localhost resuelve primero a
+        # ::1 (IPv6). Node escucha solo en IPv4, asi que cloudflared intentaba
+        # [::1]:3000, fallaba, y el tunel devolvia 502 aunque estuviera sano.
         subprocess.Popen(
-            [cf, "tunnel", "--url", "http://localhost:3000", "--no-autoupdate",
+            [cf, "tunnel", "--url", "http://127.0.0.1:3000", "--no-autoupdate",
              "--metrics", "127.0.0.1:20241"],
             stdout=out, stderr=out,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
 
-    # cloudflared publica la URL en su endpoint de metricas
-    import json as _json
-    import urllib.request
-    for _ in range(40):
-        time.sleep(2)
-        try:
-            with urllib.request.urlopen(
-                "http://127.0.0.1:20241/quicktunnel", timeout=2
-            ) as r:
-                host = _json.loads(r.read()).get("hostname")
-            if host:
-                url = f"https://{host}"
-                urlfile.write_text(url, encoding="utf-8")
-                log(f"Tunel arriba: {url}")
-                return {"estado": "levantado", "url": url}
-        except Exception:
-            continue
+    # cloudflared publica la URL en su endpoint de metricas. Se le pregunta
+    # hasta que responde, pero de a UNA conexion por vez y cerrándola siempre.
+    # El bucle viejo quedaba con sockets colgados y se comia los errores.
+    t0 = time.time()
+    intentos = 0
+    ultimo_error = None
+    while time.time() - t0 < 80:
+        if cloudflared_murio():
+            log("[AVISO] cloudflared se cerro solo. Revisar logs/cloudflared-descartado.log")
+            return {"estado": "cloudflared-murio", "url": None}
 
-    log("[AVISO] cloudflared no publico URL en 80s.")
+        intentos += 1
+        host, error = _preguntar_metricas("/quicktunnel")
+        if host:
+            url = f"https://{host}"
+            urlfile.write_text(url, encoding="utf-8")
+            log(f"Tunel arriba: {url} (intento {intentos})")
+            return {"estado": "levantado", "url": url}
+
+        # Un error distinto al de "todavia no esta" merece quedar en el log:
+        # antes se perdia y parecia que el tunel no habia arrancado.
+        if error != ultimo_error:
+            log(f"[INFO] cloudflared todavia no publico la URL ({error})")
+            ultimo_error = error
+        time.sleep(2)
+
+    log(f"[AVISO] cloudflared no publico URL en 80s ({intentos} intentos, ultimo error: {ultimo_error}).")
     return {"estado": "timeout", "url": None}
+
+
+def cloudflared_murio():
+    """True si cloudflared ya no esta vivo (no tiene sentido seguir esperando)."""
+    return not cloudflared_corriendo()
+
+
+def _preguntar_metricas(ruta):
+    """Pide una ruta al servidor de metricas de cloudflared. (dato, error).
+
+    Usa http.client y cierra la conexion SIEMPRE en finally. Con
+    urllib.request.urlopen dentro de un bucle, Windows acumula sockets sin
+    cerrar hasta agotar los handles, y entonces todo falla en silencio.
+    """
+    conn = None
+    try:
+        conn = http.client.HTTPConnection(*METRICAS, timeout=3)
+        conn.request("GET", ruta)
+        r = conn.getresponse()
+        if r.status != 200:
+            return None, f"HTTP {r.status}"
+        datos = json.loads(r.read().decode("utf-8", "replace"))
+        if not isinstance(datos, dict):
+            return None, "respuesta no es un objeto JSON"
+        return datos.get("hostname"), None
+    except ConnectionRefusedError:
+        # Lo normal los primeros segundos: cloudflared todavia no abrio el puerto.
+        return None, "puerto de metricas cerrado"
+    except (TimeoutError, socket.timeout):
+        return None, "sin respuesta (timeout)"
+    except json.JSONDecodeError:
+        return None, "respuesta no es JSON"
+    except OSError as e:
+        return None, f"error de red: {e}"
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 def localizar_cloudflared():
@@ -264,53 +339,13 @@ def main():
         return 0
 
 
-# ---------------------------------------------------------------------------
-#  Modo superviviente: envuelve al guardian y lo relanza si muere.
-#
-#  La PC se suspende por inactividad y al despertar Windows cierra los procesos
-#  sin ventana (0xC000013A). El guardian moria a las pocas horas y ahi quedaba:
-#  nadie podia pedir el tunel hasta el proximo inicio de sesion.
-#
-#  Este bucle corre al guardian como hijo y lo levanta de nuevo si desaparece.
-# ---------------------------------------------------------------------------
-
-def vigilar_para_siempre():
-    """Corre el guardian y lo relanza cada vez que muere.
-
-    Un solo proceso: si el hijo muere, se levanta otro. Si este proceso muriera
-    (Windows lo cierra al suspender la PC), la tarea "MarketMax - Guardian" lo
-    vuelve a arrancar en el proximo inicio de sesion.
-
-    Se espera mas si el hijo salio con 0 (puerto ya tomado por otro sano):
-    reintentar rapido solo consumiria CPU y llenaria el log.
-    """
-    log("Modo superviviente activo.")
-    while True:
-        espera = 10
-        try:
-            p = subprocess.Popen(
-                [sys.executable, str(Path(__file__).resolve())],
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
-            p.wait()
-            codigo = p.returncode
-        except Exception as e:
-            log(f"[AVISO] No pude lanzar el guardian: {e}")
-            codigo = -1
-
-        if codigo == 0:
-            # Otro guardian ya estaba sano escuchando. No competimos: esperamos
-            # a que ese muera (o a que Windows cierre todo al suspender).
-            espera = 60
-        log(f"El guardian termino (codigo {codigo}). Reintento en {espera}s...")
-        time.sleep(espera)
-
-
 if __name__ == "__main__":
-    if "--para-siempre" in sys.argv:
-        try:
-            raise SystemExit(vigilar_para_siempre())
-        except KeyboardInterrupt:
-            pass
-    else:
-        raise SystemExit(main())
+    # Un solo proceso, sin supervisor. Se probo que el guardian sobrevive a la
+    # suspension (14 reanudaciones seguidas), asi que no hay nada que vigilar.
+    #
+    # El viejo modo --para-siempre lanzaba al guardian como hijo y lo relanzaba
+    # si moria, pero: (1) abria una ventana de consola, (2) si el padre moria
+    # dejaba al hijo huerfano sin supervisor, y (3) no resolvia nada, porque el
+    # proceso nunca muere. La tarea "MarketMax - Guardian" lo arranca al iniciar
+    # sesion y con eso alcanza.
+    raise SystemExit(main())

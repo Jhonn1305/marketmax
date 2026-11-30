@@ -22,7 +22,9 @@ if (-not (Test-Path $python)) {
 
 Unregister-ScheduledTask -TaskName $nombre -Confirm:$false -ErrorAction SilentlyContinue
 
-$accion = New-ScheduledTaskAction -Execute $python -Argument "`"$script`" --para-siempre" -WorkingDirectory $APP
+# Sin --para-siempre: un solo proceso. El supervisor se saco porque abria una
+# ventana de consola y, si moria, dejaba al guardian huerfano y sin vigilancia.
+$accion = New-ScheduledTaskAction -Execute $python -Argument "`"$script`"" -WorkingDirectory $APP
 
 # Arranca al iniciar sesion. (Un disparador "al arrancar Windows" necesita
 # permisos de administrador; con inicio de sesion alcanza: la PC siempre
@@ -30,11 +32,15 @@ $accion = New-ScheduledTaskAction -Execute $python -Argument "`"$script`" --para
 $disparador = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $disparador.Delay = "PT15S"
 
+# WakeToRun + StartWhenAvailable: si la PC se despierta sola (por red o por la
+# tarea de las 08:00), el guardian tiene que estar. Sin esto, un inicio de
+# sesion perdido dejaba la PC sin guardian hasta que Juan cerrara sesion.
 $ajustes = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
     -ExecutionTimeLimit (New-TimeSpan -Days 0) `
-    -MultipleInstances IgnoreNew
+    -MultipleInstances IgnoreNew `
+    -StartWhenAvailable
 
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" `
     -LogonType Interactive -RunLevel Limited

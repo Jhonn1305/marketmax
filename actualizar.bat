@@ -85,22 +85,25 @@ if errorlevel 1 (
 echo FIN %DATE% %TIME% >> "%SALIDA%"
 :: Borrar el marcador libera la PC para que pueda volver a suspenderse.
 del "%MARCADOR%" >nul 2>&1
-goto :apagar_todo
+goto :cerrar
 
 :fin_error
 echo FIN CON ERROR %DATE% %TIME% >> "%SALIDA%"
 del "%MARCADOR%" >nul 2>&1
 
-:apagar_todo
-:: La actualizacion no debe dejar NADA corriendo: ni servidor, ni tunel, ni
-:: el bloqueo de suspension. El guardian lo levanta todo cuando tu mama abre
-:: su archivo. Asi la PC puede volver a dormirse y no queda nada de fondo.
+:cerrar
+:: Se cerraba el servidor y el tunel al terminar, con la idea de "no dejar
+:: nada de fondo". Eso asumia que la PC se iba a suspender enseguida, y era
+:: falso: si la PC seguia despierta (la estas usando) o despertaba sola por
+:: la red a media manana, quedaba SIN servidor y SIN tunel por horas, y el
+:: archivo de la mama no conectaba aunque todo estuviera "bien".
 ::
-:: Solo se mata el node que corre server.js de MarketMax: un taskkill /IM
-:: node.exe se llevaria por delante cualquier otro proyecto Node de la maquina.
-echo [FIN] Cerrando servidor y tunel... >> "%SALIDA%"
-powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'server\.js' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >> "%SALIDA%" 2>&1
-taskkill /F /IM cloudflared.exe >nul 2>&1
-if exist "%APP%logs\url_publica.txt" del "%APP%logs\url_publica.txt" >nul 2>&1
-echo [FIN] Todo cerrado. La PC ya puede suspenderse. >> "%SALIDA%"
+:: El servidor Node no impide que Windows suspenda: el unico que lo hacia
+:: era sin_dormir.py, y ya se apaga solo borrando el marcador de arriba.
+:: Asi que la actualizacion deja la PC como estaba: todo arriba.
+::
+:: Lo unico que se cierra es el cloudflared que pueda quedar ZOMBI (un tunel
+:: que Cloudflare ya borro de su lado). Un tunel sano no se toca: la mama lo
+:: va a necesitar en unos minutos.
+echo [FIN] La PC puede suspenderse. Servidor y tunel quedan arriba. >> "%SALIDA%"
 exit /b 0

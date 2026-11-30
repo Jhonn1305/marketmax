@@ -108,14 +108,22 @@ for /f "delims=" %%U in ('powershell -NoProfile -Command "try { (Invoke-RestMeth
 
 :: Una URL guardada no sirve si cloudflared no esta corriendo: responde 530.
 :: Hay que comprobarla antes de abrirla.
-if defined URL (
-    curl -s -m 15 -o nul "!URL!/api/stats"
-    if errorlevel 1 (
-        echo  El tunel publico esta caido. Levantandolo...
-        echo.
-        set "URL="
-    )
-)
+::
+:: Pero un fallo de DNS NO significa que el tunel este caido: Cloudflare
+:: tarda hasta ~30 s en publicar el nombre de un tunel recien creado. Si es
+:: la URL de un tunel que acaba de nacer, hay que darle tiempo, no rendirse.
+set /a INTENTOS=0
+:probar_url_guardada
+set /a INTENTOS+=1
+if !INTENTOS! gtr 16 goto :url_guardada_muerta
+curl -s -m 10 -o nul "!URL!/api/stats"
+if not errorlevel 1 goto :mostrar_url
+echo  Publicando la direccion hasta que responda (!INTENTOS!/16)...
+timeout /t 2 /nobreak >nul
+goto :probar_url_guardada
+
+:url_guardada_muerta
+set "URL="
 if defined URL goto :mostrar_url
 
 echo  Falta el tunel publico. Pidiendoselo a la PC de Juan...
@@ -124,12 +132,12 @@ curl -s -m 120 -o nul "http://%IP_TU_PC%:%PUERTO_PIDE%/tunel"
 set /a INTENTOS=0
 :tunel_loop
 set /a INTENTOS+=1
-if !INTENTOS! gtr 20 goto :sin_tunel
+if !INTENTOS! gtr 30 goto :sin_tunel
 timeout /t 2 /nobreak >nul
 set "URL="
 for /f "delims=" %%U in ('powershell -NoProfile -Command "try { (Invoke-RestMethod -Uri '%URL_SERVIDOR%/api/ping' -TimeoutSec 5).url } catch { }"') do set "URL=%%U"
 if defined URL (
-    curl -s -m 15 -o nul "!URL!/api/stats"
+    curl -s -m 10 -o nul "!URL!/api/stats"
     if errorlevel 1 set "URL="
 )
 if defined URL goto :mostrar_url

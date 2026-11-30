@@ -209,6 +209,10 @@ namespace MarketMax
 
         // La URL del tunel sirve solo si responde de verdad (200-399).
         // Un 530 de Cloudflare = cloudflared no esta conectado.
+        //
+        // OJO: un fallo de DNS NO significa que el tunel este caido. Cloudflare
+        // tarda hasta ~30 s en publicar el nombre de un tunel recien creado
+        // (medido el 30/11). Por eso hay que reintentar, no rendirse.
         private static bool UrlViva(string url)
         {
             using (HttpWebResponse r = Pedir(url + "/api/stats", 15000))
@@ -217,6 +221,20 @@ namespace MarketMax
                 int c = (int)r.StatusCode;
                 return c >= 200 && c < 400;
             }
+        }
+
+        // Comprueba la URL hasta que responda o se acabe el plazo.
+        // 30 intentos x 2 s = 60 s: alcanza para la propagacion de Cloudflare.
+        private static bool EsperarUrlViva(string url, int intentos)
+        {
+            for (int i = 0; i < intentos; i++)
+            {
+                if (UrlViva(url)) return true;
+                if (i == 0) Console.WriteLine("  Publicando la direccion (hasta 60 segundos)...");
+                Console.Write(".");
+                Thread.Sleep(2000);
+            }
+            return false;
         }
 
         private static string LeerUrl(string urlServidor)
@@ -264,8 +282,12 @@ namespace MarketMax
             // esta corriendo, esa URL quedó vieja y no responde. Hay que
             // comprobarla de verdad antes de abrirla.
             string url = LeerUrl(urlServidor);
-            if (url != null && !UrlViva(url))
+            if (url != null && !EsperarUrlViva(url, 8))
             {
+                // Ocho intentos: o estaba caida de verdad, o acaba de nacer y
+                // todavia no propago. En el segundo caso, /tunel devuelve la
+                // misma URL y el bucle de abajo le da el tiempo que falta.
+                Console.WriteLine();
                 Console.WriteLine("  El tunel publico esta caido. Levantandolo...");
                 Console.WriteLine();
                 url = null;
@@ -276,10 +298,11 @@ namespace MarketMax
                 // Pedimos al guardian que levante cloudflared y espere.
                 Pedir("http://" + _ip + ":" + PuertoGuardian + "/tunel", 120000);
 
-                for (int i = 0; i < 20; i++)
+                // 25 x 2,5 s = ~62 s para que Cloudflare publique el nombre.
+                for (int i = 0; i < 25; i++)
                 {
                     string candidata = LeerUrl(urlServidor);
-                    if (candidata != null && UrlViva(candidata))
+                    if (candidata != null && EsperarUrlViva(candidata, 1))
                     {
                         url = candidata;
                         break;
