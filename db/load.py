@@ -11,11 +11,13 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 VEA_FILE = BASE_DIR / "VEA" / "vea_catalogo_v4.jsonl"
 COTO_FILE = BASE_DIR / "COTO" / "coto_catalogo_v1.jsonl"
+JUMBO_FILE = BASE_DIR / "JUMBO" / "jumbo_catalogo_v1.jsonl"
 CFG_FILE = BASE_DIR / "config.json"
 DB_FILE = Path(__file__).resolve().parent / "marketmax.db"
 
 MIN_LINES_VEA = 500
 MIN_LINES_COTO = 1000
+MIN_LINES_JUMBO = 1000
 
 # --- VEA: para reconsultar productos que desaparecieron del JSONL ---
 _CFG = json.loads(CFG_FILE.read_text(encoding="utf-8")) if CFG_FILE.exists() else {}
@@ -28,37 +30,61 @@ if _VEA_SEGMENT:
 VEARCH = "https://www.vea.com.ar/api/catalog_system/pub/products/search"
 VEA_WORKERS = 8
 
-# 🔥 SCHEMA CORREGIDO: Tablas separadas para productos e historial
+# 🔥 SCHEMA MULTI-SUPER: los precios viven por producto+supermercado.
+# Agregar Jumbo/Carrefour/Átomo es meter filas en `stores`, nada mas:
+# no hay que crear columnas ni tocar el servidor.
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS products (
     ean            TEXT PRIMARY KEY,
     name           TEXT NOT NULL,
     brand          TEXT,
     cats           TEXT,
-    vea_price      REAL,
-    vea_unit_price REAL,
-    vea_link       TEXT,
-    vea_available  INTEGER,
-    coto_price     REAL,
-    coto_unit_price REAL,
-    coto_link      TEXT,
-    coto_available INTEGER,
     updated_at     TEXT NOT NULL,
     quarantine        INTEGER DEFAULT 0,
-    quarantine_reason TEXT,
-    vea_discount   TEXT
+    quarantine_reason TEXT
+);
+
+CREATE TABLE IF NOT EXISTS stores (
+    id        TEXT PRIMARY KEY,
+    nombre    TEXT NOT NULL,
+    color     TEXT,
+    orden     INTEGER NOT NULL DEFAULT 0,
+    activo    INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS store_prices (
+    ean            TEXT NOT NULL,
+    store_id       TEXT NOT NULL,
+    price          REAL,
+    unit_price     REAL,
+    link           TEXT,
+    available      INTEGER DEFAULT 0,
+    discount       TEXT,
+    updated_at     TEXT,
+    PRIMARY KEY (ean, store_id)
 );
 
 CREATE TABLE IF NOT EXISTS price_history (
-    ean             TEXT,
-    date            TEXT,
-    vea_price       REAL,
-    coto_price      REAL,
-    vea_available   INTEGER,
-    coto_available  INTEGER,
-    PRIMARY KEY (ean, date)
+    ean         TEXT NOT NULL,
+    date        TEXT NOT NULL,
+    store_id    TEXT NOT NULL,
+    price       REAL,
+    unit_price  REAL,
+    available   INTEGER,
+    base        REAL,
+    list        REAL,
+    PRIMARY KEY (ean, date, store_id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_sp_ean   ON store_prices(ean);
+CREATE INDEX IF NOT EXISTS idx_sp_store ON store_prices(store_id);
+CREATE INDEX IF NOT EXISTS idx_ph_ean   ON price_history(ean);
+CREATE INDEX IF NOT EXISTS idx_ph_date  ON price_history(date);
 """
+
+# Los supers que hoy tienen scraper. Para sumar uno nuevo: agregarlo aca y a
+# `stores` (que ya trae los 5 preparados).
+SUPERS_ACTIVOS = ("vea", "coto")
 
 def is_valid_ean(ean):
     if not ean or not isinstance(ean, str) or not ean.isdigit(): return False
@@ -167,6 +193,7 @@ def main():
     
     vea_data = load_jsonl(VEA_FILE, "VEA", MIN_LINES_VEA)
     coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
+    jumbo_data = load_jsonl(JUMBO_FILE, "JUMBO", MIN_LINES_JUMBO)
 
     # Si una fuente fallo (JSONL corto por sitio caido), su dict viene vacio.
     # ANTES eso se escribia como "sin precio y sin stock" en TODOS los
@@ -175,6 +202,7 @@ def main():
     # hay que dejar los datos viejos intactos.
     vea_ok = bool(vea_data)
     coto_ok = bool(coto_data)
+    jumbo_ok = bool(jumbo_data)
     if not vea_ok:
         print("[AVISO] VEA no trajo datos: se conservan los valores anteriores.")
     if not coto_ok:
@@ -187,10 +215,19 @@ def main():
     for ean in all_eans:
         v = vea_data.get(ean)
         c = coto_data.get(ean)
+        j = jumbo_data.get(ean)
         
-        name = (v or {}).get("name") or (c or {}).get("name") or "Sin nombre"
-        brand = (v or {}).get("brand") or (c or {}).get("brand") or ""
-        cats = (v or {}).get("cats") or (c or {}).get("cats") or []
+        # COTO manda ~1400 nombres con \r\n al principio y al final. Si eso llega
+        # a la pagina, el nombre se mete en un atributo onclick y el salto de
+        # linea CORTA el atributo: el boton deja de existir y la fila queda muerta.
+        # Se limpia aca, en el origen.
+        name = (v or {}).get("name") or (c or {}).get("name") or (j or {}).get("name") or "Sin nombre"
+        name = " ".join(str(name).split())
+        brand = ((v or {}).get("brand") or (c or {}).get("brand")
+                 or (j or {}).get("brand") or "")
+        brand = " ".join(str(brand).split())
+        cats = ((v or {}).get("cats") or (c or {}).get("cats")
+                or (j or {}).get("cats") or [])
         cats_json = json.dumps(cats, ensure_ascii=False)
         
         # price_final = precio con promo aplicada; price = precio de lista del catalog_system
@@ -206,6 +243,22 @@ def main():
         vea_discount = v.get("discount") if v else None
         
         coto_price = c.get("price") if c else None
+        # Texto de la oferta: "-25%Dto", "3x2", "70% 2da", "1 Pago 20%".
+        # El carrito decide que hacer con cada formato.
+        coto_discount = c.get("discount") if c else None
+
+        # Jumbo: igual que VEA. `price` es el precio de LISTA y `price_final`
+        # el precio con la promo aplicada (Jumbo_promotions.py).
+        jumbo_price = None
+        if j:
+            jumbo_price = j.get("price_final")
+            if jumbo_price is None:
+                jumbo_price = j.get("price")
+        jumbo_avail = 1 if j and j.get("available") else 0
+        jumbo_qty = j.get("unit_multiplier", 1) if j else 1
+        jumbo_unit_price = (jumbo_price / jumbo_qty) if jumbo_price and jumbo_qty > 0 else None
+        jumbo_discount = j.get("discount") if j else None
+        jumbo_link = j.get("link") if j else None
         coto_avail = 1 if c and c.get("available") else 0
         coto_qty = c.get("unit_multiplier", 1) if c else 1
         coto_unit_price = (coto_price / coto_qty) if coto_price and coto_qty > 0 else None
@@ -244,11 +297,14 @@ def main():
             import unicodedata
 
             def _palabras(nombre):
-                # Sin acentos, sin plurales simples: "aceitunas" == "aceituna"
+                # Sin acentos, sin plurales simples: "aceitunas" == "aceituna".
+                # TODO el nombre, no las 4 primeras palabras: VEA pone la marca
+                # al final y COTO al principio, asi que cortar en 4 hacia que
+                # dos productos iguales nunca compartieran nada.
                 s = unicodedata.normalize("NFKD", nombre.lower())
                 s = "".join(ch for ch in s if not unicodedata.combining(ch))
                 out = []
-                for w in s.split()[:4]:
+                for w in s.split():
                     w = w.strip(",.-()")
                     if len(w) > 3 and w.endswith("s"):
                         w = w[:-1]
@@ -256,53 +312,95 @@ def main():
                         out.append(w)
                 return set(out)
 
+            def _medidas(nombre):
+                # Numeros y medidas ("500 ml", "3 un", "370 gr"): dos productos
+                # pueden llamarse distinto y ser el mismo si comparten la medida.
+                s = unicodedata.normalize("NFKD", nombre.lower())
+                s = "".join(ch for ch in s if not unicodedata.combining(ch))
+                return set(re.findall(r"\d+(?:[.,]\d+)?", s.replace(",", ".")))
+
             words_vea = _palabras(v.get("name", ""))
             words_coto = _palabras(c.get("name", ""))
 
-            # Solo se marca si NO comparten NINGUNA palabra (error de EAN real)
-            if words_vea and words_coto and not words_vea.intersection(words_coto):
+            # CRITERIO: se marca "posible error de EAN" solo si los nombres son
+            # realmente incompatibles. Tres casos, de mas confiable a menos:
+            #
+            #   2+ palabras en comun                 -> es el mismo producto
+            #   1 palabra + la misma medida           -> es el mismo producto
+            #   1 palabra sola (normalmente la marca)  -> DUDA, se deja marcado
+            #   ninguna palabra                       -> DUDA, se deja marcado
+            #
+            # Los casos dudosos NO son un error: son "sin confirmar". El
+            # validador semanal contra SEPA es el que los resuelve con datos.
+            letras = {w for w in (words_vea & words_coto) if not w.isdigit()}
+            misma_medida = bool(_medidas(v.get("name", "")) & _medidas(c.get("name", "")))
+            coinciden = len(letras) >= 2 or (len(letras) == 1 and misma_medida)
+
+            if words_vea and words_coto and not coinciden:
                 quarantine = 1
-                quarantine_reason = "Posible error de EAN (Nombres incompatibles)"
+                quarantine_reason = "Sin confirmar (nombres distintos entre supers)"
                 
         rows_to_upsert.append((
             ean, name, brand, cats_json,
             vea_price, vea_unit_price, vea_link, vea_avail,
             coto_price, coto_unit_price, coto_link, coto_avail,
-            ahora, quarantine, quarantine_reason, vea_discount
+            ahora, quarantine, quarantine_reason, vea_discount,
+            coto_discount,
+            jumbo_price, jumbo_unit_price, jumbo_link, jumbo_avail, jumbo_discount
         ))
         
-    # Una fuente caida no puede borrar lo que ya estaba guardado: si VEA no
-    # trajo datos, sus columnas no se tocan (COALESCE deja el valor previo).
-    set_vea = (
-        "vea_price=excluded.vea_price, vea_unit_price=excluded.vea_unit_price, "
-        "vea_link=excluded.vea_link, vea_available=excluded.vea_available, "
-        "vea_discount=excluded.vea_discount"
-    ) if vea_ok else (
-        "vea_price=COALESCE(products.vea_price, excluded.vea_price), "
-        "vea_available=products.vea_available"
-    )
-    set_coto = (
-        "coto_price=excluded.coto_price, coto_unit_price=excluded.coto_unit_price, "
-        "coto_link=excluded.coto_link, coto_available=excluded.coto_available"
-    ) if coto_ok else (
-        "coto_price=COALESCE(products.coto_price, excluded.coto_price), "
-        "coto_available=products.coto_available"
-    )
+    # Una fuente caida no puede borrar lo que ya estaba guardado: las filas de
+    # store_prices se insertan solo para los supers que SI trajeron datos, asi
+    # que el super caido conserva sus precios anteriores sin hacer nada.
 
-    con.executemany(f"""
-        INSERT INTO products (
-            ean, name, brand, cats, 
-            vea_price, vea_unit_price, vea_link, vea_available, 
-            coto_price, coto_unit_price, coto_link, coto_available, 
-            updated_at, quarantine, quarantine_reason, vea_discount
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    con.executemany("""
+        INSERT INTO products (ean, name, brand, cats, updated_at, quarantine, quarantine_reason)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(ean) DO UPDATE SET
             name=excluded.name, brand=excluded.brand, cats=excluded.cats,
-            {set_vea},
-            {set_coto},
             updated_at=excluded.updated_at,
             quarantine=excluded.quarantine, quarantine_reason=excluded.quarantine_reason
-    """, rows_to_upsert)
+    """, [(r[0], r[1], r[2], r[3], r[12], r[13], r[14]) for r in rows_to_upsert])
+
+    # Precios por super: una fila por (producto, super).
+    # Si una fuente fallo, SUS filas no se tocan: se filtra por store_id.
+    filas_precio = []
+    if vea_ok:
+        for r in rows_to_upsert:
+            ean, _n, _b, _c, vea_price, vea_unit, vea_link, vea_avail, *_ = r
+            if vea_price is not None or vea_link is not None:
+                filas_precio.append((ean, "vea", vea_price, vea_unit, vea_link,
+                                     vea_avail, r[15], ahora))
+    if coto_ok:
+        for r in rows_to_upsert:
+            # El tuple se desarma ENTERO: si falta un campo, los siguientes se
+            # corren de lugar y el descuento se lee de la columna equivocada.
+            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
+             coto_price, coto_unit, coto_link, coto_avail,
+             _ahora, _cuarentena, _motivo, _vea_dto, coto_dto, *_jumbo) = r
+            if coto_price is not None or coto_link is not None:
+                filas_precio.append((ean, "coto", coto_price, coto_unit, coto_link,
+                                     coto_avail, coto_dto, ahora))
+    if jumbo_ok:
+        for r in rows_to_upsert:
+            # El tuple se desarma ENTERO (ver nota de COTO arriba): son 21 campos.
+            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
+             _cp, _cu, _cl, _ca,
+             _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
+             jumbo_price, jumbo_unit, jumbo_link, jumbo_avail, jumbo_dto) = r
+            if jumbo_price is not None or jumbo_link is not None:
+                filas_precio.append((ean, "jumbo", jumbo_price, jumbo_unit, jumbo_link,
+                                     jumbo_avail, jumbo_dto, ahora))
+
+    if filas_precio:
+        con.executemany("""
+            INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(ean, store_id) DO UPDATE SET
+                price=excluded.price, unit_price=excluded.unit_price,
+                link=excluded.link, available=excluded.available,
+                discount=excluded.discount, updated_at=excluded.updated_at
+        """, filas_precio)
     
     # 🚩 PRODUCTOS QUE SALIERON DEL CATÁLOGO.
     # Antes de flaggearlos, se reconsultan contra VEA: puede que el scrape no los
@@ -314,7 +412,7 @@ def main():
     vigentes = {r[0] for r in rows_to_upsert}
     desaparecidos = [] if not vea_ok else [
         ean for (ean,) in con.execute(
-            "SELECT ean FROM products WHERE vea_available = 1 OR coto_available = 1"
+            "SELECT DISTINCT ean FROM store_prices WHERE available = 1"
         ).fetchall()
         if ean not in vigentes
     ]
@@ -331,64 +429,77 @@ def main():
         if info and not info["available"]:
             # Existe en VEA pero sin stock: se guarda el precio real y se flaggea.
             con.execute(
-                "UPDATE products SET vea_price = ?, vea_unit_price = ?, "
-                "vea_available = 0, vea_discount = NULL, quarantine = 1, "
-                "quarantine_reason = ? WHERE ean = ?",
-                (info["price"], info["price"],
-                 f"Flag: sin stock en VEA (${info['price']:,.0f})".replace(",", "."), ean),
+                "INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at) "
+                "VALUES (?, 'vea', ?, ?, NULL, 0, NULL, ?) "
+                "ON CONFLICT(ean, store_id) DO UPDATE SET "
+                "price=excluded.price, unit_price=excluded.unit_price, "
+                "available=0, discount=NULL, updated_at=excluded.updated_at",
+                (ean, info["price"], info["price"], ahora),
+            )
+            con.execute(
+                "UPDATE products SET quarantine = 1, quarantine_reason = ? WHERE ean = ?",
+                (f"Flag: sin stock en VEA (${info['price']:,.0f})".replace(",", "."), ean),
             )
             fantasma += 1
         elif info:
             # Existe y tiene stock: vuelve a la lista sin flag.
             con.execute(
-                "UPDATE products SET vea_price = ?, vea_unit_price = ?, "
-                "vea_available = 1, vea_available = 1, vea_discount = NULL, "
-                "quarantine = 0, quarantine_reason = NULL, "
-                "vea_link = COALESCE(?, vea_link), "
-                "cats = CASE WHEN ? != '[]' THEN ? ELSE cats END "
-                "WHERE ean = ?",
-                (info["price"], info["price"], info["link"],
-                 json.dumps(info["cats"], ensure_ascii=False),
+                "INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at) "
+                "VALUES (?, 'vea', ?, ?, ?, 1, NULL, ?) "
+                "ON CONFLICT(ean, store_id) DO UPDATE SET "
+                "price=excluded.price, unit_price=excluded.unit_price, "
+                "link=COALESCE(excluded.link, store_prices.link), available=1, "
+                "discount=NULL, updated_at=excluded.updated_at",
+                (ean, info["price"], info["price"], info["link"], ahora),
+            )
+            con.execute(
+                "UPDATE products SET quarantine = 0, quarantine_reason = NULL, "
+                "cats = CASE WHEN ? != '[]' THEN ? ELSE cats END WHERE ean = ?",
+                (json.dumps(info["cats"], ensure_ascii=False),
                  json.dumps(info["cats"], ensure_ascii=False), ean),
             )
         else:
             # VEA ya no lo conoce: se flaggea sin tocar el precio viejo.
-            # coto_available solo se pisa si COTO trajo datos de verdad.
+            # El stock de COTO solo se pisa si COTO trajo datos de verdad.
             con.execute(
-                "UPDATE products SET vea_available = 0, "
-                + ("coto_available = 0, " if coto_ok else "")
-                + "quarantine = 1, "
-                "quarantine_reason = 'Flag: ya no existe en VEA' "
-                "WHERE ean = ?",
+                "UPDATE store_prices SET available = 0 "
+                "WHERE ean = ? AND store_id IN ('vea'" + (", 'coto'" if coto_ok else "") + (", 'jumbo'" if jumbo_ok else "") + ")",
+                (ean,),
+            )
+            con.execute(
+                "UPDATE products SET quarantine = 1, "
+                "quarantine_reason = 'Flag: ya no existe en VEA' WHERE ean = ?",
                 (ean,),
             )
             fantasma += 1
-    
-    # 📈 GUARDAR HISTORIAL (Solo si al menos uno tiene stock)
+
+    # 📈 GUARDAR HISTORIAL (una fila por ean+super del dia)
     # Con una fuente caida, el punto de hoy quedaria con ese super en NULL y el
     # grafico "Ver mas" mostraria una caida que nunca existio.
     if vea_ok and coto_ok:
-        con.execute("DELETE FROM price_history WHERE date = date('now')") 
+        con.execute("DELETE FROM price_history WHERE date = date('now')")
+        hoy = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         historial_rows = []
-        for row in rows_to_upsert:
-            ean, _, _, _, vea_price, _, _, vea_avail, coto_price, _, _, coto_avail, _, _, _, _ = row
-            if vea_avail == 1 or coto_avail == 1:
-                historial_rows.append((
-                    ean, datetime.now(timezone.utc).strftime('%Y-%m-%d'),
-                    vea_price, coto_price, vea_avail, coto_avail
-                ))
-        
+        for fila in filas_precio:
+            ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila
+            if avail == 1:
+                historial_rows.append((ean, hoy, store_id, price, unit_price, avail))
+
         con.executemany("""
-            INSERT INTO price_history (ean, date, vea_price, coto_price, vea_available, coto_available)
+            INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
             VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(ean, date) DO UPDATE SET
-                vea_price=excluded.vea_price, coto_price=excluded.coto_price,
-                vea_available=excluded.vea_available, coto_available=excluded.coto_available
+            ON CONFLICT(ean, date, store_id) DO UPDATE SET
+                price=excluded.price, unit_price=excluded.unit_price,
+                available=excluded.available
         """, historial_rows)
-        
+
     con.commit()
-    
-    comp = con.execute("SELECT COUNT(*) FROM products WHERE vea_price IS NOT NULL AND coto_price IS NOT NULL AND quarantine=0").fetchone()[0]
+
+    comp = con.execute("""
+        SELECT COUNT(*) FROM (
+            SELECT ean FROM store_prices WHERE price IS NOT NULL
+            GROUP BY ean HAVING COUNT(*) >= 2)
+    """).fetchone()[0]
     baneados = con.execute("SELECT COUNT(*) FROM products WHERE quarantine=1").fetchone()[0]
     
     print(f"[OK] Carga finalizada. Comparables: {comp} | Baneados: {baneados} | "

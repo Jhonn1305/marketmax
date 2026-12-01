@@ -8,7 +8,9 @@
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{margin:0;padding:20px;background:#f4f6f8;color:#333;}
   
-  .health-widget { position: fixed; top: 20px; right: 20px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 12px; z-index: 100; }
+  /* z-index 10: por debajo de la barra fija (50) y del panel del carrito (70),
+     asi nunca queda flotando encima de nada. */
+  .health-widget { position: fixed; top: 20px; right: 20px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 12px; z-index: 10; }
   .health-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 10px; }
   .health-row:last-child { margin-bottom: 0; }
   .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
@@ -21,7 +23,7 @@
   .filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;background:#fff;padding:15px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
   .filters input,.filters select{padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px;outline:none}
   
-  /* Botón Watchlist */
+  /* Botón Favoritos */
   .watchlist-btn {
     padding: 10px 15px; border: 1px solid #ccc; border-radius: 6px; background: #fff;
     cursor: pointer; font-size: 14px; transition: all 0.1s; font-weight: bold; color: #333;
@@ -111,6 +113,344 @@
   .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
   .btn-submit { background: #06c; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 16px; }
   .btn-submit:hover { background: #0050a3; }
+
+  /* Barra de filtros pegada arriba: sigue al usuario mientras scrollea, asi
+     puede buscar o cambiar el filtro sin volver al principio de la lista. */
+  .filters {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    padding: 10px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 8px;
+  }
+
+  /* El semaforo vive detras de la barra fija y del panel del carrito.
+     z-index bajo + fijo: la barra (50) y el carrito (70) lo tapan. */
+  .health-widget { z-index: 10; }
+
+  /* ---- COLOR POR SUPERMERCADO ----
+     Sin patrones ni estampados: cada fila toma un fondo liso y el texto lleva
+     un RESALTADO alrededor de las letras (text-shadow, que dibuja por fuera y
+     no toca el trazo de la letra).
+
+       VEA : fondo verde claro, caracteres oscuros, resaltado amarillo.
+       COTO: fondo blanco, caracteres blancos, resaltado rojo.
+
+     Todo el estilo va en el <td>, como corresponde en una tabla HTML: no hay
+     capas absolutas ni celdas-fantasma que puedan descuadrar las columnas.
+     Sin color-mix(), sin filtros y sin opacity: solo hex fijos. */
+  /* Aclaracion del badge SEPA, en la barra de supers. */
+  .sepa-nota { font-size: 11px; color: #777; font-style: italic; }
+  /* Barra de supers activos + modo de promos. */
+  .barra-supers { display: flex; flex-wrap: wrap; align-items: center;
+    gap: 16px; padding: 8px 0 4px; }
+  .modo-promos { display: inline-flex; border: 1px solid #c8c8c8;
+    border-radius: 6px; overflow: hidden; margin-left: auto; }
+  .modo-promos button {
+    border: none; background: #fff; padding: 6px 12px; font-size: 12px;
+    font-weight: 600; color: #555; cursor: pointer;
+    border-right: 1px solid #ddd;
+  }
+  .modo-promos button:last-child { border-right: none; }
+  .modo-promos button:hover { background: #f0f0f0; }
+  .modo-promos button.activo { background: #06c; color: #fff; }
+
+  /* Opcion del carrito: incluir variaciones. */
+  .cart-opcion { display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #444; margin-bottom: 10px; cursor: pointer; }
+  .cart-opcion input { cursor: pointer; }
+  /* Badge de certificacion SEPA, junto al nombre del producto. */
+  .sepa-badge {
+    display: inline-block; width: 15px; height: 15px; line-height: 15px;
+    text-align: center; border-radius: 50%; font-size: 10px; font-weight: 900;
+    vertical-align: super; margin-left: 4px; cursor: help;
+    color: #fff; text-shadow: none;
+  }
+  /* Solo rojo: verde y gris no se muestran (ver badgeSepa). */
+  .sepa-dif { background: #c62828; }
+  /* Etiqueta de variacion de precio: verde si bajo, roja si subio. */
+  .var-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; white-space: nowrap; color: #fff;
+  }
+  .var-badge.baja { background: #0a7d32; }
+  .var-badge.sube { background: #b3261e; }
+  .var-badge.igual { background: #777; }
+  /* Selector "Ver:" con sus controles propios. */
+  .barra-vista { display: flex; flex-wrap: wrap; align-items: center;
+    gap: 12px; padding: 0 0 10px; font-size: 13px; }
+  .vista-tabs { display: inline-flex; border: 1px solid #c8c8c8;
+    border-radius: 6px; overflow: hidden; }
+  .vista-tabs button {
+    border: none; background: #fff; padding: 6px 14px; font-size: 12px;
+    font-weight: 600; color: #555; cursor: pointer; border-right: 1px solid #ddd;
+  }
+  .vista-tabs button:last-child { border-right: none; }
+  .vista-tabs button:hover { background: #f0f0f0; }
+  .vista-tabs button.activo { background: #06c; color: #fff; }
+  .vista-extra { display: inline-flex; align-items: center; gap: 14px; }
+  .vista-extra .ctl { display: inline-flex; align-items: center; gap: 7px; color: #444; }
+  .vista-extra .ctl b { color: #06c; min-width: 34px; display: inline-block; }
+  .vista-extra input[type=range] { width: 130px; }
+  .vista-extra select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 5px; }
+  /* Checkbox + muestra de color de cada super. */
+  .chip-super { display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; user-select: none; padding: 3px 6px; border-radius: 5px; }
+  .chip-super:hover { background: #f0f0f0; }
+  .chip-super input { cursor: pointer; margin: 0; }
+  .chip-super.apagado { opacity: .45; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 10px 4px 6px; font-size: 13px; color: #444; }
+  .leyenda .chip { display: inline-flex; align-items: center; gap: 7px; }
+  .leyenda .muestra { width: 22px; height: 14px; border-radius: 3px;
+    background-size: 100% 100%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .leyenda .vacio { color: #999; font-style: italic; }
+
+  /* Paleta por supermercado.
+       --fila-bg     : fondo de la fila
+       --fila-texto  : color de los caracteres
+       --fila-realce : color del resaltado alrededor de los caracteres
+       --fila-barra  : color de la barra lateral */
+  /* --fila-nombre: color del NOMBRE del producto (el <strong>).
+     --fila-marca : color de la marca en chico (el <small>). */
+  tr.fila-vea {
+    --fila-bg: #e4f2e5; --fila-texto: #164d1d;
+    --fila-nombre: #d01818; --fila-marca: #d01818;
+    --fila-realce: #ffe066; --fila-barra: #3f9a48;
+  }
+  tr.fila-coto {
+    --fila-bg: #ffffff; --fila-texto: #100c0c;
+    --fila-nombre: #ffffff; --fila-marca: #ffffff;
+    --fila-realce: #e02424; --fila-barra: #d93636;
+  }
+  /* Jumbo: fondo BLANCO, letras BLANCAS y resaltado VERDE OSCURO, igual para
+     el nombre y la marca. Sin el resaltado el texto blanco sobre blanco seria
+     invisible (mismo caso que COTO). */
+  tr.fila-jumbo {
+    --fila-bg: #ffffff; --fila-texto: #0d5c2b;
+    --fila-nombre: #ffffff; --fila-marca: #ffffff;
+    --fila-realce: #0d5c2b; --fila-barra: #0d5c2b;
+  }
+  tr.fila-carrefour {
+    --fila-bg: #e6eefa; --fila-texto: #0d3559;
+    --fila-nombre: #0d3559; --fila-marca: #0d3559;
+    --fila-realce: #dbe6f5; --fila-barra: #2f6ea8;
+  }
+  tr.fila-atomo {
+    --fila-bg: #fdf3e0; --fila-texto: #6b4800;
+    --fila-nombre: #6b4800; --fila-marca: #6b4800;
+    --fila-realce: #fbe7c4; --fila-barra: #c98a00;
+  }
+  tr.fila-empate {
+    --fila-bg: #f0f0f0; --fila-texto: #3d3d3d;
+    --fila-nombre: #3d3d3d; --fila-marca: #3d3d3d;
+    --fila-realce: #e2e2e2; --fila-barra: #8a8a8a;
+  }
+
+  /* Fondo liso en cada celda de la fila. */
+  table tbody tr.fila-super > td {
+    background-color: var(--fila-bg);
+  }
+  /* Nombre y marca, cada uno con su color; el resaltado viene del td. */
+  table tbody tr.fila-super > td.col-producto strong { color: var(--fila-nombre); }
+  table tbody tr.fila-super > td small { color: var(--fila-marca); font-weight: 700; }
+
+  /* La columna de favoritos va siempre en blanco. */
+  table tbody tr.fila-super > td:first-child {
+    background-color: #ffffff;
+    box-shadow: inset 6px 0 0 var(--fila-barra);
+  }
+
+  /* Separadores verticales entre columnas. Se dibujan con box-shadow y no con
+     border: un border cambia el ancho de la celda y desplaza el contenido. */
+  table tbody tr.fila-super > td + td {
+    box-shadow: inset 1px 0 0 rgba(0, 0, 0, .13);
+  }
+
+  /* EL RESALTADO de los caracteres, SOLO en Producto.
+     Ocho sombras duras alrededor de cada letra: es lo unico que dibuja por
+     FUERA del trazo. Con text-stroke el contorno va por dentro y engorda la
+     letra hasta deformarla. El precio y los botones no lo llevan. */
+  table tbody tr.fila-super > td.col-producto,
+  table tbody tr.fila-super > td.col-producto * {
+    text-shadow:
+      -1px -1px 0 var(--fila-realce), 1px -1px 0 var(--fila-realce),
+      -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce),
+       0   -2px 0 var(--fila-realce), 0    2px 0 var(--fila-realce),
+      -2px  0   0 var(--fila-realce), 2px  0   0 var(--fila-realce);
+  }
+
+  /* Colores del boton de Link segun el super que gana la fila.
+       VEA : boton amarillo con letras rojas.
+       COTO: boton blanco con borde, letras oscuras.
+     El texto del boton va sin resaltado. */
+  tr.fila-vea .super-link {
+    background: #ffe066; color: #c01818; border-color: #e8c400;
+  }
+  tr.fila-vea .super-link:hover { background: #ffd633; color: #a01313; }
+  /* COTO y Jumbo: fondo blanco con un tinte tenue, letras blancas y resaltado
+     del color de la fila. El fondo blanco puro dejaba las letras invisibles.
+     Jumbo usa verde oscuro; COTO, rojo. */
+  tr.fila-coto .super-link {
+    background: #fff5f5; color: #ffffff; border-color: #e02424;
+    text-shadow:
+      -1px -1px 0 var(--fila-realce), 1px -1px 0 var(--fila-realce),
+      -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce);
+  }
+  tr.fila-coto .super-link:hover { background: #ffecec; color: #ffffff; }
+  tr.fila-jumbo .super-link {
+    background: #f6faf7; color: #ffffff; border-color: #0d5c2b;
+    text-shadow:
+      -1px -1px 0 var(--fila-realce), 1px -1px 0 var(--fila-realce),
+      -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce);
+  }
+  tr.fila-jumbo .super-link:hover { background: #e9f3ec; color: #ffffff; }
+  /* El boton de empate es texto sobre gris: nunca lleva resaltado. */
+  tr.fila-super .btn-empate { text-shadow: none; }
+
+  /* "Ver mas" y "Reportar" no llevan resaltado. */
+  table tbody tr.fila-super .btn-details,
+  table tbody tr.fila-super .btn-report { text-shadow: none; }
+    /* El cuadro de diferencia: SIEMPRE verde saturado, en todos los supers. */
+  .diff-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 4px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    background: #0a7d32;
+    color: #ffffff;
+    text-shadow: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  }
+
+  /* Los badges de estado dentro de la fila usan el tono del super. */
+  tr.fila-super .winner {
+    background: var(--fila-barra);
+    color: #fff;
+    border-color: transparent;
+  }
+
+    .btn-empate { background: #666 !important; border: none; color: #fff; cursor: pointer;
+    border-radius: 4px; padding: 4px 9px; font-size: 12px; }
+
+  /* Botones numerados de pagina */
+  .page-btn {
+    min-width: 34px; padding: 6px 9px; border: 1px solid #ccc; border-radius: 5px;
+    background: #fff; cursor: pointer; font-size: 13px; font-weight: bold; color: #333;
+  }
+  .page-btn:hover { background: #eee; }
+  .page-btn.activo { background: #06c; border-color: #06c; color: #fff; }
+
+  /* Etiqueta del descuento en la columna de precio. */
+  .etq-dto {
+    display: inline-block; margin-left: 5px; padding: 2px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: bold; color: #fff; white-space: nowrap;
+  }
+
+  /* ---- COLUMNA DE CANTIDAD DEL CARRITO ---- */
+  .cantidad { display: flex; align-items: center; gap: 4px; flex: none; }
+  .btn-cant {
+    width: 26px; height: 26px; border: 1px solid #bbb; border-radius: 5px;
+    background: #f4f4f4; cursor: pointer; font-size: 15px; font-weight: bold;
+    line-height: 1; color: #333; padding: 0;
+  }
+  .btn-cant:hover { background: #e3e3e3; }
+  .btn-cant:active { transform: scale(.94); }
+  .input-cant {
+    width: 44px; height: 26px; text-align: center; border: 1px solid #bbb;
+    border-radius: 5px; font-size: 13px; font-weight: bold;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .input-cant::-webkit-outer-spin-button,
+  .input-cant::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Linea de promocion condicional dentro del carrito. */
+  .promo { font-size: 11px; margin-top: 3px; color: #666; }
+  .promo.activa { color: #0a7d32; font-weight: 600; }
+  .promo-etq {
+    background: #0d5c8c; color: #fff; padding: 1px 5px; border-radius: 3px;
+    font-weight: bold; margin-right: 4px;
+  }
+  .promo-falta { color: #999; font-style: italic; }
+  /* Boton de link dentro del modal "Ver mas", con la paleta de cada super.
+     El texto va blanco con el resaltado del color de la fila, igual que en la
+     tabla (si no, blanco sobre blanco no se leeria). */
+  .link-super.link-vea     { background:#ffe680; color:#d01818; border-color:#e8c400; }
+  .link-super.link-coto    { background:#fff5f5; color:#ffffff; border-color:#e02424;
+                             text-shadow:-1px -1px 0 #e02424, 1px -1px 0 #e02424,
+                                         -1px 1px 0 #e02424, 1px 1px 0 #e02424; }
+  .link-super.link-jumbo   { background:#ffffff; color:#ffffff; border-color:#0d5c2b;
+                             text-shadow:-1px -1px 0 #0d5c2b, 1px -1px 0 #0d5c2b,
+                                         -1px 1px 0 #0d5c2b, 1px 1px 0 #0d5c2b; }
+  .link-super.link-carrefour { background:#e6eefa; color:#0d3559; border-color:#2f6ea8; }
+  .link-super.link-atomo   { background:#fdf3e0; color:#6b4800; border-color:#c98a00; }
+  .link-super.link-vea:hover     { background:#ffd633; }
+  .link-super.link-coto:hover    { background:#ffecec; }
+  .link-super.link-jumbo:hover   { background:#f6faf7; }
+  /* Boton de link dentro del modal "Ver mas". */
+  .link-super {
+    display: inline-block; padding: 4px 12px; border-radius: 5px;
+    background: #06c; color: #fff; text-decoration: none;
+    font-size: 12px; font-weight: bold;
+  }
+  .link-super:hover { background: #0050a3; text-decoration: none; }
+  /* ---- CARRITO ---- */  .cart-fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    background: #06c; color: #fff; border: none; border-radius: 30px;
+    padding: 14px 20px; font-size: 15px; font-weight: bold; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    display: none; align-items: center; gap: 8px;
+  }
+  .cart-fab:hover { background: #0050a3; }
+  .cart-fab.on { display: flex; }
+  .cart-count {
+    background: #fff; color: #06c; border-radius: 12px;
+    padding: 1px 8px; font-size: 13px;
+  }
+  .btn-add {
+    background: #eef4ff; border: 1px solid #06c; color: #06c;
+    border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 12px;
+    font-weight: bold; white-space: nowrap;
+  }
+  .btn-add:hover { background: #06c; color: #fff; }
+  .btn-add.en-carrito { background: #0a6630; border-color: #0a6630; color: #fff; }
+
+  #cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(480px, 96vw);
+    background: #fff; box-shadow: -4px 0 24px rgba(0,0,0,0.2); z-index: 70;
+    transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; }
+  #cart-panel.abierto { transform: translateX(0); }
+  .cart-head { padding: 14px 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
+  .cart-head h2 { margin: 0; font-size: 18px; flex: 1; }
+  .cart-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+  .cart-foot { border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; }
+
+  .cart-item { display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #ddd; }
+  /* Amarillo = todavia sin verificar. Verde = verificado correcto. Rojo = incorrecto. */
+  .cart-item.sin-verificar { background: #fffbe6; border-left-color: #f5c518; }
+  .cart-item.verificado-ok  { background: #eaf7ee; border-left-color: #1e9e4a; }
+  .cart-item.verificado-mal { background: #fdeaea; border-left-color: #d33; }
+  .cart-item .info { flex: 1; min-width: 0; }
+  .cart-item .nombre { font-weight: 600; font-size: 14px; line-height: 1.25; word-wrap: break-word; }
+  .cart-item .sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .cart-checks { display: flex; flex-direction: column; gap: 5px; }
+  .chk { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ccc;
+    cursor: pointer; font-size: 17px; line-height: 26px; text-align: center;
+    background: #fff; color: #bbb; user-select: none; }
+  .chk.ok  { border-color: #1e9e4a; color: #1e9e4a; }
+  .chk.ok.activo { background: #1e9e4a; color: #fff; }
+  .chk.mal { border-color: #d33; color: #d33; }
+  .chk.mal.activo { background: #d33; color: #fff; }
+
+  .motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .motivo { font-size: 12px; padding: 4px 9px; border-radius: 14px;
+    border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  .motivo.sel { background: #d33; border-color: #d33; color: #fff; }
+  .motivo-libre { width: 100%; margin-top: 6px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+
+  .ahorro-big { font-size: 26px; font-weight: bold; color: #0a6630; }
+  .cart-vacio { text-align: center; color: #888; padding: 40px 10px; }
 </style>
 </head>
 <body>
@@ -126,13 +466,7 @@
 <div class="filters">
   <input id="q" placeholder="Buscar producto o marca..." style="flex:1;min-width:250px">
   <select id="cat"><option value="">Todas las categorías</option></select>
-  <select id="winner">
-    <option value="">Cualquier ganador</option>
-    <option value="vea">Gana VEA</option>
-    <option value="coto">Gana COTO</option>
-    <option value="tie">Empate</option>
-  </select>
-  <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Watchlist</button>
+  <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Favoritos</button>
   <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="openManualModal()">+ Producto Manual</button>
   <button id="auth-btn" class="watchlist-btn" onclick="openAuth('')">👤 Ingresar</button>
 </div>
@@ -143,22 +477,91 @@
      padding:8px 12px; border-radius:6px; margin:10px 0; font-size:14px;">
   <span>👋 Estás como <b>invitado</b>. Podés ver y comparar todo, pero nada se guarda.</span>
   <button class="watchlist-btn" style="margin-left:auto"
-          onclick="openAuth('Ingresá para guardar tu lista')">Ingresar</button>
+          onclick="openAuth('Ingresá para guardar tus favoritos')">Ingresar</button>
+</div>
+
+<!-- Supers a tener en cuenta + modo de promos. Los checkboxes definen que
+     supers entran en TODAS las comparaciones (diferencia, empates, exclusivos). -->
+<div class="barra-supers">
+  <div id="leyenda" class="leyenda"></div>
+  <span class="sepa-nota" title="Precios Claros publica sobre todo almacén, bebidas y limpieza. El resto del catálogo (hogar, bazar, electro) queda fuera del alcance del programa.">El <b>!</b> marca precios que no coinciden con Precios Claros</span>
+  <div class="modo-promos" role="group" aria-label="Modo de promociones">
+    <button type="button" data-modo="sin"    onclick="setModoPromos('sin')">Sin promos</button>
+    <button type="button" data-modo="promos" onclick="setModoPromos('promos')">Solo promos</button>
+    <button type="button" data-modo="off"    onclick="setModoPromos('off')">Off</button>
+  </div>
+</div>
+
+<!-- Que se quiere ver. Cada modo trae sus propios controles debajo. -->
+<div class="barra-vista">
+  <span style="font-weight:600">Ver:</span>
+  <div class="vista-tabs" role="tablist">
+    <button type="button" data-vista="diff" onclick="setVista('diff')">Diferencias</button>
+    <button type="button" data-vista="tie"  onclick="setVista('tie')">Empates</button>
+    <button type="button" data-vista="excl" onclick="setVista('excl')">Exclusivos</button>
+    <button type="button" data-vista="caida" onclick="setVista('caida')">Caídas</button>
+  </div>
+  <div id="vista-extra" class="vista-extra">
+    <!-- Diferencias: umbral minimo -->
+    <label id="ctl-mindif" class="ctl">
+      Diferencia mínima:
+      <input type="range" id="mindif" min="0" max="90" step="5" value="0"
+             oninput="document.getElementById('mindif-val').textContent=this.value+'%'"
+             onchange="loadProducts(true)">
+      <b id="mindif-val">0%</b>
+    </label>
+
+    <!-- Caidas: ventana de comparacion y umbral -->
+    <label id="ctl-dias" class="ctl" style="display:none">
+      Contra el máximo de los últimos
+      <select id="dias" onchange="loadProducts(true)">
+        <option value="7">7 días</option>
+        <option value="15">15 días</option>
+        <option value="30" selected>30 días</option>
+        <option value="60">60 días</option>
+        <option value="90">90 días</option>
+      </select>
+    </label>
+    <label id="ctl-mincaida" class="ctl" style="display:none">
+      Cayó al menos
+      <input type="range" id="mincaida" min="0" max="90" step="5" value="0"
+             oninput="document.getElementById('mincaida-val').textContent=this.value+'%'"
+             onchange="loadProducts(true)">
+      <b id="mincaida-val">0%</b>
+    </label>
+  </div>
 </div>
 
 <table>
   <thead><tr>
     <th style="width: 40px;" class="text-center">⭐</th>
     <th>Producto</th>
-    <th class="text-center">Detalles</th>
     <th class="price" style="white-space: nowrap;">Menor Precio</th>
-    <th class="text-center">Supermercado</th>
-    <th class="text-center">Diferencia</th>
     <th class="text-center">Link</th>
+    <th class="text-center">Detalles</th>
+    <th class="text-center">Diferencia</th>
+    <th class="text-center" id="th-variacion" style="display:none">Variación</th>
+    <th class="text-center">Carrito</th>
     <th class="text-center" style="white-space: normal; line-height: 1.2;">Reportar<br>Producto</th>
   </tr></thead>
   <tbody id="rows"></tbody>
 </table>
+<div id="paginador"></div>
+
+<!-- Boton flotante del carrito: aparece cuando hay algo adentro -->
+<button id="cart-fab" class="cart-fab" onclick="abrirCarrito()">
+  🛒 Mi carrito <span class="cart-count" id="cart-count">0</span>
+</button>
+
+<!-- Panel del carrito -->
+<aside id="cart-panel">
+  <div class="cart-head">
+    <h2>🛒 Mi carrito</h2>
+    <button class="close-btn" onclick="cerrarCarrito()">Cerrar</button>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot"></div>
+</aside>
 
 <!-- Modal de Detalles e Historial -->
 <dialog id="details-modal">
@@ -184,22 +587,12 @@
     <canvas id="history-chart"></canvas>
   </div>
   
-  <table class="metrics-table">
-    <thead>
-      <tr>
-        <th></th>
-        <th>VEA</th>
-        <th>COTO</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Var:</td><td id="m-var-vea">-</td><td id="m-var-coto">-</td><td>-</td></tr>
-      <tr><td>Mín:</td><td id="m-min-vea">-</td><td id="m-min-coto">-</td><td>-</td></tr>
-      <tr><td>Máx:</td><td id="m-max-vea">-</td><td id="m-max-coto">-</td><td>-</td></tr>
-      <tr><td>Act:</td><td id="m-act-vea">-</td><td id="m-act-coto">-</td><td>-</td></tr>
-      <tr><td>Link:</td><td id="m-link-vea" class="text-center">-</td><td id="m-link-coto" class="text-center">-</td><td>-</td></tr>
-    </tbody>
+  <!-- La tabla de metricas se arma solo con los supers que traen datos.
+       Antes tenia columnas fijas para VEA y COTO, asi que Jumbo (o cualquier
+       super nuevo) no aparecia nunca. -->
+  <table class="metrics-table" id="metrics-table">
+    <thead id="metrics-head"></thead>
+    <tbody id="metrics-body"></tbody>
   </table>
 </dialog>
 
@@ -255,7 +648,9 @@
       <select id="manual-super">
         <option value="vea">VEA</option>
         <option value="coto">COTO</option>
-        <option value="otro">Otro supermercado</option>
+        <option value="jumbo">Jumbo</option>
+        <option value="carrefour">Carrefour</option>
+        <option value="atomo">Átomo</option>
       </select>
     </div>
     <div class="form-group">
@@ -270,7 +665,11 @@
   <div class="modal-header">
     <h2>Mi cuenta</h2>
     <button class="close-btn" onclick="closeAuth()">Cerrar</button>
-  </div>  <div style="padding:16px; display:flex; flex-direction:column; gap:10px; min-width:300px;">
+  </div>
+  <!-- Envuelto en <form>: asi Enter en el usuario o la contraseña envia el
+       formulario. Antes eran inputs sueltos y Enter no hacia nada. -->
+  <form id="auth-form" style="padding:16px; display:flex; flex-direction:column; gap:10px; min-width:300px;"
+        onsubmit="event.preventDefault(); submitAuth('login')">
     <input id="auth-user" placeholder="Usuario" autocomplete="username" style="padding:8px">
     <input id="auth-pass" type="password" placeholder="Contraseña" autocomplete="current-password" style="padding:8px">
     <div id="auth-msg" style="color:#c0392b; font-size:13px; min-height:16px;"></div>
@@ -279,11 +678,12 @@
       Recordar este dispositivo
     </label>
     <div style="display:flex; gap:8px;">
-      <button class="watchlist-btn" style="flex:1" onclick="submitAuth('login')">Ingresar</button>
-      <button class="watchlist-btn" style="flex:1" onclick="submitAuth('register')">Crear cuenta</button>
+      <button type="submit" class="watchlist-btn" style="flex:1">Ingresar</button>
+      <button type="button" class="watchlist-btn" style="flex:1"
+              onclick="submitAuth('register')">Crear cuenta</button>
     </div>
-    <small style="color:#666">Cada cuenta tiene su propia watchlist.</small>
-  </div>
+    <small>Cada cuenta tiene sus propios favoritos.</small>
+  </form>
 </dialog>
 
 <script>
@@ -455,14 +855,14 @@ async function initAuth() {
   // Sugerimos iniciar sesión UNA vez. Si la persona cierra el diálogo, queda
   // como invitado y no la volvemos a molestar en esa PC.
   if (!currentUser() && !esInvitado()) {
-    openAuth('Ingresá para guardar tu lista, o cerrá para ver como invitado');
+    openAuth('Ingresá para guardar tus favoritos, o cerrá para ver como invitado');
   }
 
   renderAuth();
   await refreshWatchlist();
 }
 
-// --- WATCHLIST (por usuario, guardada en el servidor) ---
+// --- FAVORITOS (por usuario, guardados en el servidor) ---
 let watchlistCache = [];
 
 async function refreshWatchlist() {
@@ -478,7 +878,7 @@ async function refreshWatchlist() {
 }
 
 async function toggleWatchlist(ean) {
-  if (!authToken()) { openAuth('Ingresá para guardar tus productos'); return; }
+  if (!authToken()) { openAuth('Ingresá para guardar tus favoritos'); return; }
   const inList = watchlistCache.includes(ean);
   try {
     const res = await fetch(
@@ -509,11 +909,23 @@ function toggleWatchlistFilter() {
 }
 
 // --- HEALTH CHECK ---
+// Un punto por supermercado. Los que agrega el servidor aparecen solos.
 async function checkHealth() {
   try {
     const h = await (await fetch('/api/health')).json();
-    document.getElementById('health-vea').className = `dot dot-${h.vea.status}`;
-    document.getElementById('health-coto').className = `dot dot-${h.coto.status}`;
+    for (const [id, info] of Object.entries(h)) {
+      let dot = document.getElementById('health-' + id);
+      if (!dot) {
+        // Super nuevo: se crea el indicador sin tocar el HTML.
+        const fila = document.createElement('div');
+        fila.className = 'health-row';
+        fila.innerHTML = `<span>${info.nombre || id}</span> <span id="health-${id}" class="dot dot-warning"></span>`;
+        document.querySelector('.health-widget').appendChild(fila);
+        dot = document.getElementById('health-' + id);
+      }
+      dot.className = `dot dot-${info.status}`;
+      dot.title = `${info.nombre || id}: ${info.total} productos con stock`;
+    }
   } catch (e) {
     document.getElementById('health-vea').className = 'dot dot-error';
     document.getElementById('health-coto').className = 'dot dot-error';
@@ -521,16 +933,50 @@ async function checkHealth() {
 }
 
 // --- GRÁFICO E HISTORIAL ---
-async function openDetails(ean, name, veaLink, cotoLink) {
+async function openDetails(ean, name) {
   document.getElementById('modal-title').textContent = name;
   document.getElementById('details-modal').showModal();
   document.getElementById('chart-period').value = "30";
   document.getElementById('custom-date-inputs').style.display = 'none';
-  
-  document.getElementById('m-link-vea').innerHTML = veaLink ? `<a href="${veaLink}" target="_blank" class="super-link">VEA</a>` : '-';
-  document.getElementById('m-link-coto').innerHTML = cotoLink ? `<a href="${cotoLink}" target="_blank" class="super-link">COTO</a>` : '-';
 
-  currentHistoryData = await (await fetch(`/api/history/${ean}`)).json();
+  // El historial NO guarda los links (solo precios), asi que se piden aparte.
+  // Antes se leian de ahi, quedaban vacios y el clic recargaba MarketMax.
+  const [historial, linksPorSuper] = await Promise.all([
+    fetch(`/api/history/${ean}`).then(r => r.json()).catch(() => []),
+    fetch(`/api/product_links/${encodeURIComponent(ean)}`).then(r => r.json()).catch(() => ({})),
+  ]);
+  currentHistoryData = historial;
+
+  // Tabla de metricas: una columna por cada super que tiene datos de este
+  // producto. Se arma dinamicamente, asi un super nuevo aparece solo.
+  const supersConDatos = Object.keys(linksPorSuper)
+    .filter(sid => linksPorSuper[sid] && (linksPorSuper[sid].link || linksPorSuper[sid].price != null));
+  // Orden estable: el de la leyenda
+  const orden = supersCargados.map(s => s.id);
+  supersConDatos.sort((a, b) => orden.indexOf(a) - orden.indexOf(b));
+
+  const head = document.getElementById('metrics-head');
+  const body = document.getElementById('metrics-body');
+  if (head && body) {
+    head.innerHTML = '<tr><th></th>'
+      + supersConDatos.map(sid => `<th style="color:${colorDeFila(sid, 'nombre')}">${esc(nombreSuper(sid))}</th>`).join('')
+      + '</tr>';
+    const filas = [
+      ['Var:', 'var'], ['Mín:', 'min'], ['Máx:', 'max'], ['Act:', 'act'],
+    ];
+    body.innerHTML = filas.map(([etq, k]) =>
+      `<tr><td>${etq}</td>${supersConDatos.map(sid => `<td id="m-${k}-${esc(sid)}">-</td>`).join('')}</tr>`
+    ).join('')
+    + '<tr><td>Link:</td>'
+    + supersConDatos.map(sid => {
+        const info = linksPorSuper[sid];
+        const btn = (info && info.link)
+          ? `<a href="${esc(info.link)}" target="_blank" rel="noopener" class="link-super link-${esc(sid)}">Abrir ↗</a>`
+          : '-';
+        return `<td class="text-center" id="m-link-${esc(sid)}">${btn}</td>`;
+      }).join('')
+    + '</tr>';
+  }
   renderChart();
 }
 
@@ -550,11 +996,15 @@ function calcMetrics(data) {
   };
 }
 
+// Color de cada linea del grafico. Si aparece un super nuevo sin color aca,
+// se usa un gris neutro en vez de romper.
+const COLORES = { vea: '#0a6630', coto: '#7a5a00', jumbo: '#009a44', carrefour: '#0057a0', atomo: '#f5a000' };
+
 function renderChart() {
   if (!currentHistoryData) return;
   const period = document.getElementById('chart-period').value;
   let filteredData = [...currentHistoryData];
-  
+
   if (period === 'custom') {
     const from = document.getElementById('date-from').value;
     const to = document.getElementById('date-to').value;
@@ -567,30 +1017,36 @@ function renderChart() {
   }
 
   const labels = filteredData.map(h => h.date);
-  const veaData = filteredData.map(h => h.vea_price);
-  const cotoData = filteredData.map(h => h.coto_price);
 
-  const mVea = calcMetrics(veaData);
-  const mCoto = calcMetrics(cotoData);
+  // Una serie por supermercado, sacada de las propias fechas: sumar un super
+  // al scraper lo hace aparecer en el grafico sin tocar este codigo.
+  const supers = new Set();
+  for (const h of filteredData) for (const k of Object.keys(h.prices || {})) supers.add(k);
 
-  document.getElementById('m-var-vea').textContent = mVea.var;
-  document.getElementById('m-min-vea').textContent = mVea.min;
-  document.getElementById('m-max-vea').textContent = mVea.max;
-  document.getElementById('m-act-vea').textContent = mVea.act;
+  const datasets = [...supers].map((sid, i) => ({
+    label: nombreSuper(sid),
+    data: filteredData.map(h => (h.prices && h.prices[sid] ? h.prices[sid].price : null)),
+    borderColor: COLORES[sid] || `hsl(${(i * 67) % 360}, 55%, 45%)`,
+    backgroundColor: COLORES[sid] || `hsl(${(i * 67) % 360}, 55%, 45%)`,
+    tension: 0.2,
+  }));
 
-  document.getElementById('m-var-coto').textContent = mCoto.var;
-  document.getElementById('m-min-coto').textContent = mCoto.min;
-  document.getElementById('m-max-coto').textContent = mCoto.max;
-  document.getElementById('m-act-coto').textContent = mCoto.act;
+  // Las metricas de la tabla de abajo son para VEA y COTO; se calculan igual
+  // aunque esos supers no esten activos (mostrarian guiones).
+  for (const sid of ['vea', 'coto']) {
+    const serie = filteredData.map(h => (h.prices && h.prices[sid] ? h.prices[sid].price : null));
+    const m = calcMetrics(serie);
+    document.getElementById(`m-var-${sid}`).textContent = m.var;
+    document.getElementById(`m-min-${sid}`).textContent = m.min;
+    document.getElementById(`m-max-${sid}`).textContent = m.max;
+    document.getElementById(`m-act-${sid}`).textContent = m.act;
+  }
 
   if (currentChart) currentChart.destroy();
   const ctx = document.getElementById('history-chart').getContext('2d');
   currentChart = new Chart(ctx, {
     type: 'line',
-    data: { labels, datasets: [
-      { label: 'VEA', data: veaData, borderColor: '#0a6630', backgroundColor: '#0a6630', tension: 0.2 },
-      { label: 'COTO', data: cotoData, borderColor: '#7a5a00', backgroundColor: '#7a5a00', tension: 0.2 }
-    ]},
+    data: { labels, datasets },
     options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false } } }
   });
 }
@@ -691,103 +1147,865 @@ async function loadCategories() {
   }
 }
 
-async function loadProducts() {
+// Estado de la paginacion. Se reinicia cuando cambia un filtro.
+let paginaActual = 0;
+let porPagina = 50;
+let totalResultados = 0;
+let cargando = false;
+
+async function loadProducts(reiniciar) {
+  if (reiniciar) paginaActual = 0;
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('cat').value;
-  const winner = document.getElementById('winner').value;
+  // El filtro 'ganador' se sacó: lo reemplazan los checkboxes de supers y el selector Ver:
   await refreshWatchlist();
   const watchlist = watchlistCache;
-  
-  let url = '/api/products?limit=100';
+
+  let url = `/api/products?limit=${porPagina}&offset=${paginaActual * porPagina}`
+          + `&supers=${encodeURIComponent(supersDeLaConsulta())}`
+          + `&promos=${modoPromos}`
+          + `&vista=${vistaActual}`;
+  if (vistaActual === 'diff') {
+    const md = document.getElementById('mindif');
+    if (md && +md.value > 0) url += `&mindif=${+md.value}`;
+  }
+  // "Exclusivos" ya no filtra por un super puntual: muestra todos los
+  // El modo "excl" necesita saber contra que supers comparar: si no se manda
+  // `supers`, el servidor no puede armar la subconsulta y devuelve 0 filas.
+  // Lo mismo pasa con "diff" y "tie".
   if (showWatchlistOnly) {
     if (watchlist.length === 0) {
-      document.getElementById('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888">Tu Watchlist está vacía. Marcá algunos productos con la ⭐</td></tr>';
+      document.getElementById('rows').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:#888">Tus favoritos están vacíos. Marcá algunos productos con la ⭐</td></tr>';
+      document.getElementById('paginador').innerHTML = '';
       return;
     }
     url += `&eans=${watchlist.join(',')}`;
   } else {
     if (q) url += `&q=${encodeURIComponent(q)}`;
     if (cat) url += `&cat=${encodeURIComponent(cat)}`;
-    if (winner) url += `&winner=${encodeURIComponent(winner)}`;
+    // (ya no se filtra por ganador: ver checkboxes de supers y el selector Ver:)
     if (isQuarantine) url += '&quarantine=1';
   }
-  
+
   const data = await (await fetch(url)).json();
+  totalResultados = data.total || 0;
+
+  // Certificacion SEPA de esta pagina: una sola consulta para los 50 EANs.
+  sepaPorEan = {};
+  try {
+    if (data.rows && data.rows.length) {
+      const eans = data.rows.map(r => r.ean).join(',');
+      sepaPorEan = await (await fetch(`/api/sepa/checks?eans=${encodeURIComponent(eans)}`)).json();
+    }
+  } catch (e) { /* sin certificacion no se rompe la tabla */ }
   const tb = document.getElementById('rows');
   tb.innerHTML = '';
-  
+
   if (data.rows.length === 0) {
-    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888">No se encontraron productos.</td></tr>';
+    // Las vistas que comparan necesitan 2+ supers tildados. Decirlo es mejor
+    // que mostrar "no se encontraron productos" y que parezca un error.
+    const activos = (data.supers || []).length;
+    const necesitaDos = (vistaActual === 'diff' || vistaActual === 'tie');
+    const msg = (necesitaDos && activos < 2)
+      ? `Para comparar hacen falta al menos <b>dos supermercados</b>. Tildá otro en "Supermercados a tener en cuenta".`
+      : 'No se encontraron productos.';
+    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:#888">${msg}</td></tr>`;
+    document.getElementById('paginador').innerHTML = '';
     return;
   }
 
   for (const r of data.rows) {
-    let menorPrecio = null, ganador = '-', difPct = 0;
-    let linkUrl = null;
+    // El servidor ya manda los precios por super y cual gana.
+    // Con 2 supers o con 5, esto no cambia.
+    const precios = r.prices || {};
+    const win = r.winner;
+    let menorPrecio = win ? win.price : null;
+    let difPct = win ? Math.round((win.difference || 0) * 100) : 0;
 
-    if (r.vea_available && r.coto_available) {
-      const minP = Math.min(r.vea_price, r.coto_price);
-      const maxP = Math.max(r.vea_price, r.coto_price);
-      menorPrecio = minP;
-      ganador = r.vea_price < r.coto_price ? 'VEA' : (r.coto_price < r.vea_price ? 'COTO' : 'Empate');
-      if (maxP > 0) difPct = Math.round(((maxP - minP) / maxP) * 100);
-      linkUrl = r.vea_price < r.coto_price ? r.vea_link : r.coto_link;
-    } else if (r.vea_available) {
-      menorPrecio = r.vea_price;
-      ganador = 'VEA';
-      linkUrl = r.vea_link;
-    } else if (r.coto_available) {
-      menorPrecio = r.coto_price;
-      ganador = 'COTO';
-      linkUrl = r.coto_link;
-    }
+    // Que supers tienen stock y a que precio. Empate = dos o mas al mismo precio.
+    const conStock = Object.entries(precios)
+      .filter(([, v]) => v && v.price != null && v.available)
+      .sort((a, b) => a[1].price - b[1].price);
+    const precioMin = conStock.length ? conStock[0][1].price : null;
+    const empatados = conStock.filter(([, v]) => v.price === precioMin);
 
+    const esEmpate = empatados.length > 1;
+    // Color de la fila: el del super que gana, o gris si es empate.
+    const colorFila = esEmpate ? 'empate' : (conStock.length ? conStock[0][0] : '');
+    const nombreGanador = esEmpate ? 'Empate' : (conStock.length ? nombreSuper(conStock[0][0]) : '-');
+
+    // Etiqueta del descuento: verde si es un % directo (ya cambia el precio),
+    // azul si es condicional (2x1, 3x2, 2da unidad): el precio unitario no
+    // cambia, el ahorro se calcula en el carrito segun la cantidad.
     let menorHtml = menorPrecio ? fmt(menorPrecio) : '-';
-    if (ganador === 'VEA' && r.vea_discount) {
-        menorHtml += ` <span style="background:#0a6630;color:white;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:5px;font-weight:bold;">${r.vea_discount}</span>`;
+    const etq = win && precios[win.store_id] ? precios[win.store_id].discount : null;
+    if (etq) {
+      const condicional = /x\d+$|2da$|pagos?\s/i.test(String(etq));
+      const fondo = condicional ? '#0d5c8c' : '#0a6630';
+      const titulo = condicional ? 'Descuento condicional: se calcula según la cantidad' : 'Descuento directo';
+      menorHtml += ` <span class="etq-dto" title="${titulo}" style="background:${fondo}">${esc(etq)}</span>`;
+      if (condicional) promoPorEan[r.ean] = etq;
+      else delete promoPorEan[r.ean];
+    } else {
+      delete promoPorEan[r.ean];
     }
 
-    let ganadorHtml = `<span class="winner w-${ganador.toLowerCase()}">${ganador}</span>`;
-    if (ganador === 'Empate') ganadorHtml = `<span class="winner w-tie">Empate</span>`;
-    
-    let difHtml = difPct > 0 ? `<span class="winner w-${ganador.toLowerCase()}">-${difPct}%</span>` : '-';
-    let linkHtml = linkUrl ? `<a href="${linkUrl}" target="_blank" class="super-link">${ganador}</a>` : '-';
+    let difHtml = difPct > 0
+      ? `<span class="diff-badge">-${difPct}%</span>`
+      : '-';
+
+    // Variacion: cuanto movio el precio base contra el ultimo cambio.
+    // Es informativa, NO entra en el calculo del ahorro.
+    const mov = numeroVariacion(r);
+    const varHtml = mov == null ? '-'
+      : `<span class="var-badge ${mov > 0 ? 'sube' : mov < 0 ? 'baja' : 'igual'}">`
+        + `${mov > 0 ? '+' : ''}${mov.toFixed(1)}%</span>`;
+
+    // Un link por cada super con stock. Si empatan, se abre la burbuja
+    // "Abrir X o Y?" en vez de elegir uno por el usuario.
+    const opcionesLink = esEmpate
+      ? empatados.map(([sid, v]) => ({ store: sid, nombre: nombreSuper(sid), url: v.link }))
+      : (conStock.length ? [{ store: conStock[0][0], nombre: nombreSuper(conStock[0][0]), url: conStock[0][1].link }] : []);
+
+    let linkHtml = '-';
+    if (opcionesLink.length === 1 && opcionesLink[0].url) {
+      linkHtml = `<a href="${esc(opcionesLink[0].url)}" target="_blank" class="super-link">${esc(opcionesLink[0].nombre)}</a>`;
+    } else if (opcionesLink.length > 1) {
+      const json = esc(JSON.stringify(opcionesLink));
+      linkHtml = `<button class="super-link btn-empate" onclick='abrirEmpate(${json})'>${opcionesLink.length} opciones</button>`;
+    }
 
     if (isQuarantine) {
-        menorHtml = `<span class="winner w-ban">${r.quarantine_reason}</span>`;
-        ganadorHtml = '-'; difHtml = '-'; linkHtml = '-';
+      menorHtml = `<span class="winner w-ban">${esc(r.quarantine_reason)}</span>`;
+      difHtml = '-'; linkHtml = '-';
     }
 
     const isFav = watchlist.includes(r.ean);
-    const safeName = r.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    
+    const safeName = esc(r.name);
+    const links = esc(JSON.stringify(Object.fromEntries(
+      Object.entries(precios).map(([k, v]) => [k, v.link || ''])
+    )));
+
+    const enCarrito = carrito.some(c => c.ean === r.ean);
+    const btnCarrito = isQuarantine ? '-' : `<button class="btn-add ${enCarrito ? 'en-carrito' : ''}"
+        data-ean="${esc(r.ean)}"
+        onclick="agregarAlCarrito('${esc(r.ean)}', '${safeName}', ${menorPrecio || 'null'}, '${links}')"
+        title="${enCarrito ? 'Ya esta en el carrito' : 'Agregar al carrito'}">
+        ${enCarrito ? '✓' : '+ 🛒'}</button>`;
+
+    // El estampado diagonal lo pinta CSS (tr::before) segun la clase
+    // fila-<super>. Aca solo se arma la fila.
     const tr = document.createElement('tr');
+    tr.className = `fila-super fila-${colorFila}`;
     tr.innerHTML = `
-      <td class="text-center"><span class="star ${isFav ? 'active' : ''}" onclick="toggleWatchlist('${r.ean}')">${isFav ? '★' : '☆'}</span></td>
-      <td><strong>${r.name}</strong><br><small style="color:#666">${r.brand || ''}</small></td>
-      <td class="text-center"><button class="btn-details" onclick="openDetails('${r.ean}', '${safeName}', '${r.vea_link || ''}', '${r.coto_link || ''}')">Ver más</button></td>
+      <td class="text-center col-favorito"><span class="star ${isFav ? 'active' : ''}" onclick="toggleWatchlist('${esc(r.ean)}')">${isFav ? '★' : '☆'}</span></td>
+      <td class="col-producto"><strong>${safeName}</strong> ${badgeSepa(r.ean)}<br><small>- ${esc(r.brand)}</small></td>
       <td class="price">${menorHtml}</td>
-      <td class="text-center">${ganadorHtml}</td>
-      <td class="text-center">${difHtml}</td>
       <td class="text-center">${linkHtml}</td>
-      <td class="text-center"><button class="btn-report" onclick="openReportModal('${r.ean}', '${safeName}')" title="Reportar problema">🚩</button></td>
+      <td class="text-center"><button class="btn-details" onclick="openDetails('${esc(r.ean)}', '${safeName}')">Ver más</button></td>
+      <td class="text-center">${difHtml}</td>
+      <td class="text-center var-col" style="display:none">${varHtml}</td>
+      <td class="text-center">${btnCarrito}</td>
+      <td class="text-center"><button class="btn-report" onclick="openReportModal('${esc(r.ean)}', '${safeName}')" title="Reportar problema">🚩</button></td>
     `;
     tb.appendChild(tr);
   }
+
+  // Las celdas de variacion nacen ocultas en el HTML; si el modo es Caidas
+  // hay que mostrarlas despues de pintar cada pagina.
+  document.querySelectorAll('#rows td.var-col').forEach(td => {
+    td.style.display = vistaActual === 'caida' ? '' : 'none';
+  });
+  renderPaginador();
+}
+
+// ---- Paginacion ----
+// Botones numerados al estilo "1 2 3 ... 47 48": se muestran las paginas
+// cercanas a la actual y salta con "..." a los extremos.
+function numerosDePagina(actual, total) {
+  if (total <= 9) return Array.from({ length: total }, (_, i) => i);
+  const out = new Set([0, total - 1, actual]);
+  for (let d = 1; d <= 2; d++) {
+    if (actual - d >= 0) out.add(actual - d);
+    if (actual + d < total) out.add(actual + d);
+  }
+  const orden = [...out].sort((a, b) => a - b);
+  const res = [];
+  for (let i = 0; i < orden.length; i++) {
+    if (i > 0 && orden[i] - orden[i - 1] > 1) res.push('...');
+    res.push(orden[i]);
+  }
+  return res;
+}
+
+function renderPaginador() {
+  const cont = document.getElementById('paginador');
+  if (showWatchlistOnly) { cont.innerHTML = ''; return; }
+  const totalPaginas = Math.max(1, Math.ceil(totalResultados / porPagina));
+  const desde = paginaActual * porPagina + 1;
+  const hasta = Math.min((paginaActual + 1) * porPagina, totalResultados);
+
+  const botones = numerosDePagina(paginaActual, totalPaginas).map(n => {
+    if (n === '...') return '<span style="color:#999;padding:0 4px">…</span>';
+    const activo = n === paginaActual;
+    return `<button class="page-btn ${activo ? 'activo' : ''}" onclick="irPagina(${n})">${n + 1}</button>`;
+  }).join('');
+
+  cont.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;justify-content:center;padding:18px 0;flex-wrap:wrap">
+      <button class="watchlist-btn" ${paginaActual === 0 ? 'disabled' : ''} onclick="irPagina(${paginaActual - 1})">‹ Anterior</button>
+      <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">${botones}</span>
+      <button class="watchlist-btn" ${paginaActual >= totalPaginas - 1 ? 'disabled' : ''} onclick="irPagina(${paginaActual + 1})">Siguiente ›</button>
+    </div>
+    <div style="text-align:center;font-size:13px;color:#777;padding-bottom:16px">
+      ${desde}–${hasta} de <b>${totalResultados.toLocaleString('es-AR')}</b> productos
+      · Mostrar
+      <select onchange="cambiarPorPagina(this.value)" style="padding:3px;margin:0 2px">
+        ${[25, 50, 100, 200].map(n => `<option value="${n}" ${n === porPagina ? 'selected' : ''}>${n}</option>`).join('')}
+      </select>
+      por página
+    </div>`;
+}
+
+function irPagina(n) {
+  paginaActual = Math.max(0, n);
+  loadProducts(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cambiarPorPagina(n) {
+  porPagina = parseInt(n) || 50;
+  paginaActual = 0;
+  loadProducts(false);
+}
+
+// Sin carga automatica al llegar al fondo: se cambia de pagina SOLO con los
+// botones. El scroll infinito se saco a pedido explicito.
+
+// ---- Empates: "Abrir X o Y?" ----
+function abrirEmpate(opciones) {
+  const viejo = document.getElementById('empate-modal');
+  if (viejo) viejo.remove();
+
+  const dlg = document.createElement('dialog');
+  dlg.id = 'empate-modal';
+  dlg.innerHTML = `
+    <div class="modal-header">
+      <h2>¿Dónde abrirlo?</h2>
+      <button class="close-btn" onclick="document.getElementById('empate-modal').close()">Cerrar</button>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;min-width:280px">
+      <p style="margin:0 0 6px;color:#666;font-size:14px">Estos supermercados tienen el mismo precio:</p>
+      ${opciones.map(o => `
+        <a href="${esc(o.url)}" target="_blank" class="btn-submit"
+           style="display:block;text-align:center;text-decoration:none;background:${COLORES_SUPER[o.store] || '#666'}">
+          Abrir ${esc(o.nombre)}
+        </a>`).join('')}
+    </div>`;
+  document.body.appendChild(dlg);
+  dlg.showModal();
 }
 
 function debounce(fn, ms) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
 
+// Escapa un texto para meterlo dentro de un atributo onclick='...'.
+// Sin esto, un nombre con comillas, apostrofes o saltos de linea corta el
+// atributo y el boton deja de existir: la fila se ve pero no hace nada.
+function esc(txt) {
+  return String(txt == null ? '' : txt)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/[\r\n\t]+/g, ' ');
+}
+
 document.getElementById('q').addEventListener('input', debounce(loadProducts, 300));
 document.getElementById('cat').addEventListener('change', loadProducts);
-document.getElementById('winner').addEventListener('change', loadProducts);
+// (el listener del viejo filtro 'ganador' ya no existe)
+
+// ============================================================
+//  CARRITO Y AHORRO
+// ============================================================
+// El carrito vive en localStorage: funciona tambien como invitado.
+// Ofertas condicionales por EAN (2x1, 3x2, 70% 2da, 1 Pago 20%).
+// La tabla las trae del server pero NO las puede calcular: sin cantidad no
+// hay descuento. Se guardan aca y se evaluan en el carrito.
+var promoPorEan = {};
+
+// Certificacion SEPA por EAN. Se llena al pintar cada pagina.
+//   'ok'      -> coincide con SEPA (badge verde)
+//   'difiere' -> el precio no coincide (badge rojo)
+//   'no_esta' -> no aparece en SEPA (badge gris, sin confirmar)
+var sepaPorEan = {};
+function promoDe(ean) { return promoPorEan[ean] || null; }
+
+// Para GUARDAR la compra (y que cuente para el ahorro acumulado) hay que
+// tener sesion, igual que el resto de las cosas que escriben en la base.
+let carrito = [];
+let supersCargados = [];
+
+// Color de cada supermercado. Se usa en las filas, la leyenda y los botones.
+const COLORES_SUPER = { vea: '#e30613', coto: '#004b8d', jumbo: '#009a44', carrefour: '#0057a0', atomo: '#f5a000' };
+
+function nombreSuper(id) {
+  const s = supersCargados.find(x => x.id === id);
+  return s ? s.nombre : id.toUpperCase();
+}
+
+// Colores de fila. Tienen que coincidir con las variables CSS de tr.fila-*;
+// estan duplicados aca porque la leyenda se arma desde JavaScript.
+const COLORES_FILA = {
+  vea:       { fondo: '#e4f2e5', nombre: '#d01818', realce: '#ffe066' },
+  coto:      { fondo: '#ffffff', nombre: '#ffffff', realce: '#e02424' },
+  jumbo:     { fondo: '#e2f2e7', nombre: '#0a4f24', realce: '#d7ead9' },
+  carrefour: { fondo: '#e6eefa', nombre: '#0d3559', realce: '#dbe6f5' },
+  atomo:     { fondo: '#fdf3e0', nombre: '#6b4800', realce: '#fbe7c4' },
+  empate:    { fondo: '#f0f0f0', nombre: '#3d3d3d', realce: '#e2e2e2' }
+};
+// La leyenda "que color es cada super" se arma sola desde /api/stores.
+// ---- Supers a tener en cuenta ----
+// Los checkboxes de la leyenda definen que supers entran en TODAS las
+// comparaciones: diferencia entre supers, empates y exclusivos. Se guardan en
+// localStorage para que la seleccion sobreviva al refresh.
+var supersActivos = [];
+var modoPromos = 'off';   // 'sin' | 'promos' | 'off'
+
+function cargarPreferencias() {
+  try {
+    const guardados = JSON.parse(localStorage.getItem('mm_supers') || 'null');
+    if (Array.isArray(guardados)) supersActivos = guardados;
+    const m = localStorage.getItem('mm_modo_promos');
+    if (m === 'sin' || m === 'promos' || m === 'off') modoPromos = m;
+  } catch (e) {}
+}
+
+function guardarPreferencias() {
+  try {
+    localStorage.setItem('mm_supers', JSON.stringify(supersActivos));
+    localStorage.setItem('mm_modo_promos', modoPromos);
+  } catch (e) {}
+}
+
+// Si nunca se eligio nada, arrancan todos tildados.
+function supersDeLaConsulta() {
+  const todos = supersCargados.map(s => s.id);
+  const tildados = supersActivos.filter(id => todos.includes(id));
+  return (tildados.length ? tildados : todos).join(',');
+}
+
+function alternarSuper(id, tildado) {
+  const todos = supersCargados.map(s => s.id);
+  let act = supersActivos.filter(x => todos.includes(x));
+  if (!act.length) act = todos.slice();          // venia todo tildado
+  if (tildado) { if (!act.includes(id)) act.push(id); }
+  else         { act = act.filter(x => x !== id); }
+  // No se puede dejar la comparacion sin supers: si se destilda el ultimo,
+  // se vuelve a tildar solo. El servidor necesita al menos uno.
+  if (!act.length) act = [id];
+  supersActivos = act;
+  guardarPreferencias();
+  pintarSelectExcl();
+  loadProducts(true);
+}
+
+// ---- Modo de vista ----
+// 'diff' = diferencias entre supers, 'tie' = empates, 'excl' = exclusivos.
+var vistaActual = 'diff';
+
+function setVista(v) {
+  vistaActual = v;
+  document.querySelectorAll('.vista-tabs button').forEach(b => {
+    b.classList.toggle('activo', b.dataset.vista === v);
+  });
+  const ver = { diff: v === 'diff', excl: v === 'excl', caida: v === 'caida', tie: v === 'tie' };
+  document.getElementById('ctl-mindif').style.display    = ver.diff ? '' : 'none';
+  document.getElementById('ctl-dias').style.display      = ver.caida ? '' : 'none';
+  document.getElementById('ctl-mincaida').style.display  = ver.caida ? '' : 'none';
+  // En "Caidas" la columna de variacion toma el lugar de Diferencia.
+  const thVar = document.getElementById('th-variacion');
+  if (thVar) thVar.style.display = ver.caida ? '' : 'none';
+  // El servidor ya devolvio las filas; se muestran u ocultan las celdas.
+  document.querySelectorAll('#rows td.var-col').forEach(td => {
+    td.style.display = ver.caida ? '' : 'none';
+  });
+  loadProducts(true);
+}
+
+// Llena el selector de "Solo en:" con los supers tildados.
+function pintarSelectExcl() {
+  const sel = document.getElementById('excl-super');
+  if (!sel) return;
+  const todos = supersCargados.map(s => s.id);
+  const act = supersActivos.filter(x => todos.includes(x));
+  const lista = act.length ? act : todos;
+  const previo = sel.value;
+  sel.innerHTML = lista.map(id => `<option value="${esc(id)}">${esc(nombreSuper(id))}</option>`).join('');
+  if (lista.includes(previo)) sel.value = previo;
+}
+function setModoPromos(modo) {
+  modoPromos = modo;
+  document.querySelectorAll('.modo-promos button').forEach(b => {
+    b.classList.toggle('activo', b.dataset.modo === modo);
+  });
+  guardarPreferencias();
+  loadProducts(true);
+}
+
+// Variacion de precio (%) respecto del ultimo movimiento del precio base.
+// La calcula el servidor con el historico; aca solo se da formato.
+// Badge de certificacion SEPA. Se muestra SOLO cuando el precio NO coincide.
+//
+// Los otros dos estados no llevan insignia a proposito:
+//   'ok'      -> coincide, nada que mirar
+//   'no_esta' -> Precios Claros no cubre esa categoria. No es un error ni una
+//                duda: la mayoria de nuestro catalogo (hogar, bazar, electro,
+//                calzado, ferreteria) esta fuera del alcance del programa.
+//                Marcarlos en gris hacia parecer sospechoso al 70% de la tabla
+//                y le quitaba valor al rojo.
+// El detalle completo queda en la tabla `sepa_checks` y se consulta con
+// `python db/sepa.py --estado`.
+// Color de cada super para el modal. Reusa la paleta de las filas.
+function colorDeFila(sid, campo) {
+  const e = COLORES_FILA[sid] || COLORES_FILA.empate;
+  return campo === 'nombre' ? e.nombre : (e.fondo || '#333');
+}
+function badgeSepa(ean) {
+  const s = sepaPorEan[ean];
+  if (!s || s.estado !== 'difiere') return '';
+  const racha = s.racha >= 3 ? ` · ${s.racha} días seguidos` : '';
+  return `<span class="sepa-badge sepa-dif" title="El precio NO coincide con SEPA (Precios Claros)${racha}">!</span>`;
+}
+function numeroVariacion(r) {
+  const v = r && r.variacion;
+  return (v == null || !isFinite(v)) ? null : v;
+}
+function renderLeyenda() {
+  const cont = document.getElementById('leyenda');
+  if (!cont) return;
+  if (!supersCargados.length) {
+    cont.innerHTML = '<span class="vacio">Cargando supermercados…</span>';
+    return;
+  }
+  const todos = supersCargados.map(s => s.id);
+  const activos = supersActivos.filter(x => todos.includes(x));
+  const estanTodos = !activos.length || activos.length === todos.length;
+
+  // La muestra repite el par fondo / resaltado de cada fila, para que la
+  // leyenda y la tabla se lean igual.
+  const muestra = (fondo, texto, realce) =>
+    `background:${fondo};color:${texto};font-size:9px;font-weight:900;` +
+    `letter-spacing:0;text-shadow:-1px -1px 0 ${realce},1px -1px 0 ${realce},` +
+    `-1px 1px 0 ${realce},1px 1px 0 ${realce}`;
+
+  cont.innerHTML = '<span style="font-weight:600">Supermercados a tener en cuenta:</span>'
+    + supersCargados.map(s => {
+        const e = COLORES_FILA[s.id] || COLORES_FILA.empate;
+        const tildado = estanTodos || activos.includes(s.id);
+        return `<label class="chip-super ${tildado ? '' : 'apagado'}" title="Incluir en las comparaciones">
+            <input type="checkbox" ${tildado ? 'checked' : ''}
+                   onchange="alternarSuper('${esc(s.id)}', this.checked)">
+            <span class="muestra" style="${muestra(e.fondo, e.nombre, e.realce)}">${esc(s.nombre[0])}</span>
+            ${esc(s.nombre)}
+          </label>`;
+      }).join('');
+}
+function guardarCarrito() {
+  try { localStorage.setItem('mm_carrito', JSON.stringify(carrito)); } catch (e) {}
+}
+
+function cargarCarrito() {
+  try {
+    const raw = localStorage.getItem('mm_carrito');
+    carrito = raw ? JSON.parse(raw) : [];
+  } catch (e) { carrito = []; }
+}
+
+function agregarAlCarrito(ean, nombre, precio, linksJson) {
+  const ya = carrito.find(c => c.ean === ean);
+  if (ya) {
+    carrito = carrito.filter(c => c.ean !== ean);
+  } else {
+    let links = {};
+    try { links = JSON.parse(linksJson || '{}'); } catch (e) {}
+    carrito.push({
+      ean, nombre, precio, links,
+      cantidad: 1,
+      promo: promoDe(ean),  // texto de la oferta condicional del super que gana
+      verificado: null,     // null | 'correcto' | 'incorrecto'
+      motivo: null,
+    });
+  }
+  guardarCarrito();
+  actualizarBotonCarrito();
+  // NO se vuelve a pedir la tabla entera. Antes se llamaba a loadProducts():
+  // hacia un fetch a /api/products + refreshWatchlist() y reconstruia las 50
+  // filas en el DOM de cero, lo que era el retraso al tocar + 🛒.
+  // Solo hay que repintar el boton de esa fila.
+  refrescarBotonDe(ean);
+}
+
+// Pinta el boton "+ 🛒" de un producto puntual segun este en el carrito o no.
+// Busca solo la fila de ese EAN: es una escritura al DOM, no 50.
+function refrescarBotonDe(ean) {
+  const enCarrito = carrito.some(c => c.ean === ean);
+  document.querySelectorAll(`#rows button.btn-add[data-ean="${CSS.escape(ean)}"]`).forEach(b => {
+    b.classList.toggle('en-carrito', enCarrito);
+    b.textContent = enCarrito ? '✓' : '+ 🛒';
+    b.title = enCarrito ? 'Ya esta en el carrito' : 'Agregar al carrito';
+  });
+}
+
+function actualizarBotonCarrito() {
+  const fab = document.getElementById('cart-fab');
+  const cnt = document.getElementById('cart-count');
+  cnt.textContent = carrito.length;
+  fab.classList.toggle('on', carrito.length > 0);
+}
+
+function abrirCarrito() {
+  document.getElementById('cart-panel').classList.add('abierto');
+  renderCarrito();
+}
+function cerrarCarrito() {
+  document.getElementById('cart-panel').classList.remove('abierto');
+}
+
+const MOTIVOS = [
+  'No estaba en la góndola',
+  'El precio era distinto',
+  'El link no abría',
+  'Era otra marca',
+  'Otro',
+];
+
+// ---- Promos condicionales (2x1, 3x2, "70% 2da", "1 Pago 20%") ----
+// Un descuento condicional no es un precio: depende de CUANTAS unidades se
+// llevan. Por eso se evalua en el carrito, que es donde se conoce la cantidad,
+// y no en la tabla, donde no hay cantidades.
+//
+// Math, con precio unitario P:
+//   "2x1"          pagas 1 llevas 2        -> 50% en multiplos de 2
+//   "3x2"          pagas 2 llevas 3        -> 33,3% en multiplos de 3
+//   "70% 2da"      1a a P, 2a al 30%       -> 35% cada 2
+//   "1 Pago 20%"   20% si se paga en 1     -> 20% sobre todo el monto
+//
+// Devuelve { tipo, etiqueta, descuento } donde descuento es una FRACCION sobre
+// el subtotal de esa linea (0 a 1). Si la cantidad no alcanza, devuelve 0.
+function evaluarPromo(texto, cantidad, precioUnit) {
+  const t = String(texto || '').trim();
+  if (!t || !cantidad || !precioUnit) return { tipo: null, etiqueta: null, descuento: 0 };
+
+  // NxM  (2x1, 3x2, 6x5)
+  let m = t.match(/^(\d+)\s*[xX]\s*(\d+)$/);
+  if (m) {
+    const lleva = parseInt(m[1], 10), paga = parseInt(m[2], 10);
+    if (lleva <= 0 || paga >= lleva) return { tipo: 'cantidad', etiqueta: t, descuento: 0 };
+    const grupos = Math.floor(cantidad / lleva);
+    const descuento = grupos * (lleva - paga) * precioUnit;
+    return { tipo: 'cantidad', etiqueta: t, descuento: descuento / (cantidad * precioUnit) };
+  }
+
+  // "70% 2da" / "80% 2da": el porcentaje se aplica a UNA unidad de cada 2
+  m = t.match(/^(\d+(?:[.,]\d+)?)\s*%\s*2da$/i);
+  if (m) {
+    const pct = parseFloat(m[1].replace(',', '.')) / 100;
+    const pares = Math.floor(cantidad / 2);
+    const descuento = pares * pct * precioUnit;
+    return { tipo: 'segunda', etiqueta: t, descuento: descuento / (cantidad * precioUnit) };
+  }
+
+  // "1 Pago 20%": se aplica al monto, no a unidades
+  m = t.match(/^(\d+)\s*Pagos?\s+(\d+(?:[.,]\d+)?)\s*%$/i);
+  if (m) {
+    const pct = parseFloat(m[2].replace(',', '.')) / 100;
+    return { tipo: 'pago', etiqueta: t, descuento: pct };
+  }
+
+  return { tipo: null, etiqueta: t, descuento: 0 };
+}
+
+// ---- Incluir variaciones de precio en el carrito ----
+// Por defecto APAGADO: las compras se hacen una vez al mes sin importar si
+// los precios cayeron, asi que el movimiento de precios no es un ahorro real.
+// Si se prende, los productos que bajaron suman su caida al ahorro mostrado.
+var incluirVariaciones = false;
+
+function cargarVariaciones() {
+  try { incluirVariaciones = localStorage.getItem('mm_incluir_var') === '1'; } catch (e) {}
+}
+
+function setIncluirVariaciones(v) {
+  incluirVariaciones = !!v;
+  try { localStorage.setItem('mm_incluir_var', v ? '1' : '0'); } catch (e) {}
+  calcularAhorro();
+}
+function cambiarCantidad(i, delta) {
+  const c = carrito[i];
+  if (!c) return;
+  const nueva = Math.max(1, Math.min(999, (c.cantidad || 1) + delta));
+  if (nueva === c.cantidad) return;
+  c.cantidad = nueva;
+  guardarCarrito();
+  // Se repinta solo el carrito: la tabla no cambia por cambiar una cantidad.
+  renderCarrito();
+}
+
+function renderCarrito() {
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+
+  if (!carrito.length) {
+    body.innerHTML = '<div class="cart-vacio">Tu carrito está vacío.<br><br>Usá el botón <b>+ 🛒</b> al lado de cada producto para ir armando tu compra.</div>';
+    foot.innerHTML = '';
+    return;
+  }
+
+  body.innerHTML = carrito.map((c, i) => {
+    const clase = c.verificado === 'correcto' ? 'verificado-ok'
+                : c.verificado === 'incorrecto' ? 'verificado-mal'
+                : 'sin-verificar';
+    const motivos = c.verificado === 'incorrecto' ? `
+      <div class="motivos">
+        ${MOTIVOS.map(m => `<span class="motivo ${c.motivo === m ? 'sel' : ''}"
+            onclick="setMotivo(${i}, '${m.replace(/'/g, "\\'")}')">${m}</span>`).join('')}
+        <input class="motivo-libre" placeholder="Contanos por qué (opcional)"
+               value="${c.motivoExtra || ''}"
+               oninput="setMotivoExtra(${i}, this.value)">
+      </div>` : '';
+
+    // Descuento condicional segun la cantidad elegida en esta misma fila.
+    const promo = evaluarPromo(c.promo, c.cantidad || 1, c.precio || 0);
+    const pctPromo = Math.round(promo.descuento * 1000) / 10;
+    const lineaPromo = promo.tipo
+      ? `<div class="promo ${pctPromo > 0 ? 'activa' : ''}">
+           <span class="promo-etq">${esc(promo.etiqueta)}</span>
+           ${pctPromo > 0
+             ? `<b>-${pctPromo}%</b> con ${c.cantidad} ${c.cantidad === 1 ? 'unidad' : 'unidades'}`
+             : `<span class="promo-falta">llevá más para que aplique</span>`}
+         </div>`
+      : '';
+
+    return `
+      <div class="cart-item ${clase}">
+        <div class="info">
+          <div class="nombre">${c.nombre}</div>
+          <div class="sub">${c.precio ? fmt(c.precio) + ' c/u' : '-'}</div>
+          ${lineaPromo}
+          ${motivos}
+        </div>
+        <div class="cantidad">
+          <button class="btn-cant" onclick="cambiarCantidad(${i}, -1)" title="Quitar uno">−</button>
+          <input class="input-cant" type="number" min="1" max="999" value="${c.cantidad || 1}"
+                 onchange="cambiarCantidad(${i}, (parseInt(this.value, 10) || 1) - ${c.cantidad || 1})">
+          <button class="btn-cant" onclick="cambiarCantidad(${i}, 1)" title="Agregar uno">+</button>
+        </div>
+        <div class="cart-checks">
+          <div class="chk ok ${c.verificado === 'correcto' ? 'activo' : ''}"
+               title="Está correcto" onclick="marcar(${i}, 'correcto')">✓</div>
+          <div class="chk mal ${c.verificado === 'incorrecto' ? 'activo' : ''}"
+               title="Está incorrecto" onclick="marcar(${i}, 'incorrecto')">✕</div>
+        </div>
+        <button class="btn-report" title="Quitar" onclick="quitar(${i})">🗑</button>
+      </div>`;
+  }).join('');
+
+  // Total con los descuentos condicionales ya aplicados en la misma pantalla:
+  // asi lo que se ve coincide con lo que se guarda al confirmar la compra.
+  let bruto = 0, conPromos = 0;
+  for (const c of carrito) {
+    const cant = c.cantidad || 1;
+    const sub = (c.precio || 0) * cant;
+    bruto += sub;
+    conPromos += sub * (1 - evaluarPromo(c.promo, cant, c.precio || 0).descuento);
+  }
+  const ahorroPromos = bruto - conPromos;
+  foot.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <span>Subtotal</span>
+      <span>${fmt(bruto)}</span>
+    </div>
+    ${ahorroPromos > 0 ? `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#0a7d32;font-weight:600">
+      <span>Descuentos por promoción</span>
+      <span>−${fmt(ahorroPromos)}</span>
+    </div>` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+                border-top:1px solid #ddd;padding-top:8px">
+      <span style="font-weight:bold">Total del carrito</span>
+      <span style="font-size:19px;font-weight:bold">${fmt(conPromos)}</span>
+    </div>
+    <label class="cart-opcion">
+      <input type="checkbox" id="incluir-var" ${incluirVariaciones ? 'checked' : ''}
+             onchange="setIncluirVariaciones(this.checked)">
+      Incluir variaciones de precio en el cálculo
+    </label>
+    <div id="cart-ahorro" style="margin-bottom:10px;font-size:14px;color:#666">Calculando cuánto ahorraste...</div>
+    <button class="btn-submit" onclick="guardarCompra()">Guardar compra</button>
+    <div style="font-size:11px;color:#888;margin-top:6px;text-align:center">
+      Se guarda la compra y los productos marcados como incorrectos.
+    </div>`;
+  calcularAhorro();
+}
+
+function marcar(i, valor) {
+  // Volver a tocar el mismo boton lo desmarca.
+  carrito[i].verificado = carrito[i].verificado === valor ? null : valor;
+  if (carrito[i].verificado !== 'incorrecto') carrito[i].motivo = null;
+  guardarCarrito();
+  renderCarrito();
+}
+
+function setMotivo(i, m) {
+  carrito[i].motivo = carrito[i].motivo === m ? null : m;
+  guardarCarrito();
+  renderCarrito();
+}
+
+function setMotivoExtra(i, v) {
+  carrito[i].motivoExtra = v;
+  guardarCarrito();
+}
+
+function quitar(i) {
+  const ean = carrito[i].ean;
+  carrito.splice(i, 1);
+  guardarCarrito();
+  actualizarBotonCarrito();
+  renderCarrito();
+  refrescarBotonDe(ean);   // solo esa fila, no la tabla entera
+}
+
+async function calcularAhorro() {
+  const el = document.getElementById('cart-ahorro');
+  if (!el || !carrito.length) return;
+  try {
+    const res = await fetch('/api/cart/calcular', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: carrito.map(c => ({ ean: c.ean, cantidad: c.cantidad })),
+        incluir_variaciones: incluirVariaciones,
+        supers: supersActivos.length ? supersActivos : undefined,
+        dias: 30,
+      }),
+    });
+    const d = await res.json();
+
+    // Ahorro nominal (pesos) y porcentual, uno al lado del otro.
+    // Lo que suma la variacion de precios, solo si la casilla esta tildada.
+    // Se declara ANTES de usarse mas abajo; si no, revienta con ReferenceError.
+    const varAhorro = d.ahorro_variaciones || 0;
+    const detalleVar = (varAhorro > 0 && incluirVariaciones)
+      ? `<div style="font-size:12px;color:#0a6630;margin-top:4px">
+           Incluye ${fmt(varAhorro)} por productos que bajaron de precio</div>`
+      : '';
+    const tieneAhorro = d.ahorro > 0 || varAhorro > 0;
+    const detalleDesc = (d.descuentos && Object.values(d.descuentos).some(x => x > 0))
+      ? '<div style="font-size:12px;color:#0a6630;margin-top:4px">Incluye descuentos vigentes</div>'
+      : '';
+
+    if (!tieneAhorro) {
+      el.innerHTML = `<div style="color:#666;font-size:14px">Sin ahorro que mostrar: este carrito cuesta lo mismo en todos los supermercados.</div>`;
+      return;
+    }
+
+    el.innerHTML = `
+      <div style="display:flex;gap:14px;align-items:stretch;margin-top:4px">
+        <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">AHORRÁS</div>
+          <div style="font-size:22px;font-weight:bold;color:#0a6630">${fmt(d.ahorro)}</div>
+        </div>
+        <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">EQUIVALE A</div>
+          <div style="font-size:22px;font-weight:bold;color:#0a6630">${d.ahorro_pct}%</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#777;margin-top:6px">
+        Comparado con ${fmt(d.referencia)} en el super más caro que tiene todo el carrito.
+      </div>
+      ${detalleDesc}${detalleVar}`;
+  } catch (e) {
+    // Se muestra el error de verdad: "No pude calcular" a secas escondia
+    // tanto una red caida como un bug de formato.
+    el.textContent = 'No pude calcular el ahorro: ' + (e && e.message ? e.message : e);
+    console.error('[calcularAhorro]', e);
+  }
+}
+
+async function guardarCompra() {
+  if (!sesionActual) {
+    alert('Para guardar la compra necesitás iniciar sesión. Igual podés seguir usando el carrito.');
+    openAuth('Ingresá para guardar tu compra');
+    return;
+  }
+  const super_elegido = prompt(
+    '¿En qué supermercado compraste?\n\n' + supersCargados.map(s => s.nombre).join(', '),
+    supersCargados.length ? supersCargados[0].nombre : '');
+  if (!super_elegido) return;
+  const store = supersCargados.find(s => s.nombre.toLowerCase() === super_elegido.trim().toLowerCase());
+  if (!store) { alert('No reconozco ese supermercado.'); return; }
+
+  const items = carrito.map(c => ({
+    ean: c.ean,
+    nombre: c.nombre,
+    cantidad: c.cantidad,
+    precio: c.precio,
+    verificado: c.verificado,
+    motivo: [c.motivo, c.motivoExtra].filter(Boolean).join(': ') || null,
+  }));
+
+  try {
+    const res = await fetch('/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ store_id: store.id, items }),
+      credentials: 'same-origin',
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'No se pudo guardar');
+    alert(`Compra guardada.\n\nAhorraste ${fmt(d.ahorro)}.`);
+    carrito = [];
+    guardarCarrito();
+    actualizarBotonCarrito();
+    renderCarrito();
+    loadProducts();
+  } catch (e) {
+    alert('No se pudo guardar la compra: ' + e.message);
+  }
+}
+
+// Pinta el switch de promos con el valor guardado.
+function pintarModoPromos() {
+  document.querySelectorAll('.modo-promos button').forEach(b => {
+    b.classList.toggle('activo', b.dataset.modo === modoPromos);
+  });
+}
+
+cargarPreferencias();
+cargarVariaciones();
+
+// Cargar supermercados una vez: los usa la tabla, la leyenda y el carrito.
+fetch('/api/stores').then(r => r.json()).then(lista => {
+  supersCargados = lista;
+  // Los colores del CSS salen de la base, para que un super nuevo los tome solo.
+  for (const s of lista) {
+    document.documentElement.style.setProperty(`--c-${s.id}`, s.color || '#888');
+  }
+  renderLeyenda();
+  pintarModoPromos();
+  setVista(vistaActual);
+}).catch(() => {});
 
 initAuth();
 checkHealth();
 loadStats(); 
 loadCategories(); 
+cargarCarrito();
+actualizarBotonCarrito();
 loadProducts();
 </script>
 </body>

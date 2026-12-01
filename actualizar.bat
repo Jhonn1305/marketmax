@@ -29,7 +29,7 @@ start "" /b "%PY%" "%APP%scripts\sin_dormir.py" --archivo "%MARCADOR%" >nul 2>&1
 cd /d "%APP%"
 
 :: ---- 1. VEA: catalogo ----
-echo [1/5] Catalogo VEA... >> "%SALIDA%"
+echo [1/7] Catalogo VEA... >> "%SALIDA%"
 "%PY%" -u "%APP%VEA\VEA.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] VEA.py - no se sigue. >> "%SALIDA%"
@@ -37,7 +37,7 @@ if errorlevel 1 (
 )
 
 :: ---- 2. VEA: promociones (descuentos reales) ----
-echo [2/5] Promociones VEA... >> "%SALIDA%"
+echo [2/7] Promociones VEA... >> "%SALIDA%"
 "%PY%" -u "%APP%VEA\VEA_promotions.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] VEA_promotions.py - no se sigue. >> "%SALIDA%"
@@ -47,23 +47,49 @@ if errorlevel 1 (
 :: ---- 3. COTO: catalogo ----
 :: SIN --walk: la categoria raiz ya devuelve los ~38k productos. El --walk
 :: recorre despues 5000+ subcategorias vacias y tarda horas sin agregar nada.
-echo [3/5] Catalogo COTO... >> "%SALIDA%"
+echo [3/7] Catalogo COTO... >> "%SALIDA%"
 "%PY%" -u "%APP%COTO\COTO.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] COTO.py - no se sigue. >> "%SALIDA%"
     goto :fin_error
 )
 
+:: ---- 3b. JUMBO: catalogo ----
+:: VTEX como VEA, pero corta la paginacion en 1000 por consulta y el 94% del
+:: catalogo no tiene stock. Se recorre por categoria + rango de precio (~19 min).
+echo [4/7] Catalogo Jumbo... >> "%SALIDA%"
+"%PY%" -u "%APP%JUMBO\Jumbo.py" >> "%SALIDA%" 2>&1
+if errorlevel 1 (
+    echo    [AVISO] Jumbo fallo: se mantienen sus precios anteriores. >> "%SALIDA%"
+)
+
+:: ---- 3c. JUMBO: promociones ----
+:: Como VEA, los descuentos viven en /_v/search-promotions y no en el catalogo.
+echo [4b/7] Promociones Jumbo... >> "%SALIDA%"
+"%PY%" -u "%APP%JUMBO\Jumbo_promotions.py" >> "%SALIDA%" 2>&1
+if errorlevel 1 (
+    echo    [AVISO] Promociones de Jumbo fallaron: se usan los precios de lista. >> "%SALIDA%"
+)
+
 :: ---- 4. Cargar a la base ----
-echo [4/5] Cargando a la base... >> "%SALIDA%"
+echo [5/7] Cargando a la base... >> "%SALIDA%"
 "%PY%" -u "%APP%db\load.py" >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [FALLO] load.py - no se sigue. >> "%SALIDA%"
     goto :fin_error
 )
 
-:: ---- 5. Historial de graficos + respaldo en GitHub ----
-echo [5/5] Historial y respaldo... >> "%SALIDA%"
+:: ---- 5. Certificacion SEPA (1/7 de los productos cada dia) ----
+:: Es opcional: si SEPA no responde, la actualizacion sigue igual.
+:: El ZIP de 320 MB se borra al terminar; no se guarda en el repo.
+echo [6/7] Certificacion SEPA... >> "%SALIDA%"
+"%PY%" -u "%APP%db\sepa.py" --verificar >> "%SALIDA%" 2>&1
+if errorlevel 1 (
+    echo    [AVISO] SEPA fallo: los precios quedan sin certificar hoy. >> "%SALIDA%"
+)
+
+:: ---- 6. Historial de graficos + respaldo en GitHub ----
+echo [7/7] Historial y respaldo... >> "%SALIDA%"
 "%PY%" -u "%APP%db\export_history.py" >> "%SALIDA%" 2>&1
 
 :: El push NUNCA pide credenciales ni bloquea: si falla, queda anotado.

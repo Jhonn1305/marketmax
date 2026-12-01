@@ -5,10 +5,11 @@ db/history/price_history.jsonl.gz. Ese archivo SI va al repo: es liviano
 (~1 MB por anio) y perderlo significaria perder la evolucion de precios, que no
 se puede reconstruir.
 
-Una linea por producto y fecha:
-    {"ean":"779...","d":"2026-11-19","v":990.0,"c":1234.5}
-    v = precio VEA, c = precio COTO (null si no habia).
+Una linea por producto y fecha, con los precios indexados por super:
 
+    {"ean":"779...","d":"2026-11-19","p":{"vea":990.0,"coto":1234.5}}
+
+El mapa `p` crece solo: sumar Jumbo o Carrefour no cambia el formato.
 Se ordena por fecha y EAN para que el diff de git sea minimo entre corridas.
 """
 import gzip
@@ -31,17 +32,25 @@ def main():
 
     con = sqlite3.connect(f"file:{DB_FILE}?mode=ro", uri=True)
     rows = con.execute(
-        "SELECT ean, date, vea_price, coto_price, vea_available, coto_available "
-        "FROM price_history WHERE vea_available = 1 OR coto_available = 1 "
-        "ORDER BY date ASC, ean ASC"
+        "SELECT ean, date, store_id, price FROM price_history "
+        "WHERE available = 1 ORDER BY date ASC, ean ASC, store_id ASC"
     ).fetchall()
     con.close()
 
+    # Agrupamos (ean, fecha) -> {super: precio} para que cada dia sea una linea.
+    puntos = {}
+    for ean, date, store_id, price in rows:
+        clave = (date, ean)
+        if clave not in puntos:
+            puntos[clave] = {}
+        if price is not None:
+            puntos[clave][store_id] = price
+
     tmp = OUT_FILE.with_suffix(".gz.tmp")
     with gzip.GzipFile(tmp, "wb", compresslevel=9, mtime=0) as gz:
-        for ean, date, v, c, _, _ in rows:
+        for (date, ean) in sorted(puntos):
             gz.write((json.dumps(
-                {"ean": ean, "d": date, "v": v, "c": c},
+                {"ean": ean, "d": date, "p": puntos[(date, ean)]},
                 ensure_ascii=False, separators=(",", ":"),
             ) + "\n").encode("utf-8"))
 
@@ -51,14 +60,14 @@ def main():
     nuevo = tmp.read_bytes()
     if OUT_FILE.exists() and OUT_FILE.read_bytes() == nuevo:
         tmp.unlink()
-        print(f"[OK] Historial sin cambios ({len(rows)} puntos). No se reescribe.")
+        print(f"[OK] Historial sin cambios ({len(puntos)} puntos). No se reescribe.")
         return 0
 
     tmp.replace(OUT_FILE)
 
-    fechas = sorted({r[1] for r in rows})
+    fechas = sorted({d for (d, _ean) in puntos})
     kb = OUT_FILE.stat().st_size / 1024
-    print(f"[OK] {len(rows)} puntos | {len(fechas)} fechas ({fechas[0]}..{fechas[-1]}) | "
+    print(f"[OK] {len(puntos)} puntos | {len(fechas)} fechas ({fechas[0]}..{fechas[-1]}) | "
           f"{kb:.0f} KB -> {OUT_FILE}")
     return 0
 

@@ -101,6 +101,60 @@ def _cats(attrs):
         return [path] if path else []
     return []
 
+# --- DESCUENTOS ---
+# COTO publica las ofertas en dos campos del registro de Endeca:
+#   product.dtoDescuentos : lista con el texto de la oferta ("25%Dto", "3x2",
+#                           "70% 2da", "1 Pago 20%") y el precio final ya
+#                           calculado en precioDesc / precioDescuento.
+#   sku.dtoPrice          : {"precioLista": 10846.99, "precio": 2711.75}
+#
+# OJO CON LAS UNIDADES: no vienen iguales.
+#   sku.activePrice y sku.dtoPrice.precioLista -> con 4 decimales de mas
+#                                                 (4669.000000 = $4669)
+#   precioDesc / precioDescuento               -> pesos normales
+#
+# Si el descuento es un porcentaje directo, ese % se aplica al precio de UNA
+# unidad. Los demas formatos son CONDICIONALES: dependen de cuantas unidades
+# se lleven, y ahi precioDesc trae el valor por unidad con la promo, que NO es
+# lo que se paga por la compra minima. Esos quedan como texto (`discount`) y el
+# carrito calcula el descuento real segun la cantidad elegida.
+DTO_DIRECTO = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:Dto|dto|DTO)?\s*$")
+
+def _pesos(v):
+    """Normaliza un precio de COTO a pesos argentinos."""
+    x = _float(v)
+    if x is None: return None
+    # Los precios de lista llegan escalados: 4669 en el sitio es 46690000 aca.
+    # Un producto de supermercado no cuesta mas de $50.000.000.
+    if abs(x) > 50_000_000: return round(x / 100, 2)
+    return round(x, 2)
+
+def _desc(attrs):
+    """Devuelve (texto_oferta, precio_final_o_None)."""
+    raw = _first(attrs.get("product.dtoDescuentos"))
+    if not raw: return None, None
+    try:
+        items = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return None, None
+    if not items: return None, None
+
+    texto = None
+    final = None
+    for it in items:
+        if not isinstance(it, dict): continue
+        t = (it.get("textoDescuento") or "").strip()
+        d = _pesos(it.get("precioDesc"))
+        if not t:
+            # Oferta sin etiqueta (baja de precio): solo sirve el importe.
+            if d and final is None: final = d
+            continue
+        if texto is None: texto = t
+        # Con varios descuentos gana el mas barato de los directos.
+        if DTO_DIRECTO.match(t) and d and (final is None or d < final):
+            final = d
+    return texto, final
+
 def slim(attrs):
     rid = _first(attrs.get("record.id"))
     name = _first(attrs.get("product.displayName"))
@@ -109,19 +163,27 @@ def slim(attrs):
     if name:
         match = re.search(r'(\d+)\s*(?:unidades?|un|u|pack|pcs?|piezas?)\b', name, re.IGNORECASE)
         if match: qty = int(match.group(1))
-    
+
+    lista = _pesos(attrs.get("sku.activePrice"))
+    texto, final = _desc(attrs)
+    # El descuento solo cambia el precio si es un % directo. Para 3x2 y demas
+    # el precio que se muestra y se compara sigue siendo el de una unidad.
+    directo = bool(texto and DTO_DIRECTO.match(texto))
+    price = final if (directo and final) else lista
+
     return {
         "id": _first(attrs.get("product.repositoryId")),
         "record_id": rid,
         "name":  name,
         "brand": _first(attrs.get("product.brand")),
         "cats":  _cats(attrs),
-        "price": _float(attrs.get("sku.activePrice")),
         "ean":   _first(attrs.get("product.eanPrincipal")),
+        "price": price,
+        "list_price": lista,
+        "discount": texto,
         "available": _available(attrs),
         "unit_multiplier": qty
     }
-
 def _url(nav_id=None, term=None, offset=0):
     if term is not None:
         return f"{BASE}?Ntt={quote(term)}&format=json&Nrpp={NRPP}&No={offset}"

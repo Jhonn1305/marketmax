@@ -264,15 +264,15 @@ app.post('/api/acceso', (req, res) => {
 // ---------------- WATCHLIST ----------------
 app.get('/api/watchlist', requireUser, (req, res) => {
   const rows = db.prepare(`
-    SELECT w.ean, w.list_name, w.note, w.created_at,
-           p.name, p.brand, p.vea_price, p.vea_link, p.vea_available, p.vea_discount,
-           p.coto_price, p.coto_link, p.coto_available
+    SELECT w.ean, w.list_name, w.note, w.created_at, p.name, p.brand
     FROM watchlist w
     LEFT JOIN products p ON p.ean = w.ean
     WHERE w.user_id = ?
     ORDER BY w.created_at DESC
   `).all(req.user.id);
-  res.json(rows);
+  const eans = rows.map(r => r.ean);
+  const precios = preciosDe(eans);
+  res.json(rows.map(r => ({ ...r, prices: precios[r.ean] || {} })));
 });
 
 app.post('/api/watchlist', requireUser, (req, res) => {
@@ -300,20 +300,179 @@ app.delete('/api/watchlist/:ean', requireUser, (req, res) => {
 });
 
 // ---------------- DATOS ----------------
+// Supermercados activos, en el orden en que se muestran.
+const SUPERS = () => db.prepare(
+  'SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden'
+).all();
+
+// Precios de varios EANs de una sola vez: { ean: { vea: {...}, coto: {...} } }
+// Una consulta por vez y no N+1, porque la watchlist puede traer 200.
+function preciosDe(eans) {
+  if (!eans || !eans.length) return {};
+  const vistos = [...new Set(eans)];
+  const ph = vistos.map(() => '?').join(',');
+  const filas = db.prepare(`
+    SELECT ean, store_id, price, unit_price, link, available, discount
+    FROM store_prices WHERE ean IN (${ph})
+  `).all(...vistos);
+  const out = {};
+  for (const f of filas) {
+    (out[f.ean] = out[f.ean] || {})[f.store_id] = {
+      price: f.price, unit_price: f.unit_price, link: f.link,
+      available: f.available, discount: f.discount,
+      tipo_dto: tipoDescuento(f.discount),
+    };
+  }
+  return out;
+}
+
+// El descuento "N%Dto" es un precio; 2x1/3x2/2da/Pago son condicionales y no
+// cambian el precio de una unidad. Se separan porque el switch de promos
+// "Sin promos" tiene que saber que descuento es real y cual no.
+const DTO_DIRECTO = /^\s*-?\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:dto)?\s*$/i;
+const DTO_CONDICIONAL = /x\d+$|\d+\s*2da$|pagos?\s/i;
+
+function tipoDescuento(texto) {
+  if (!texto) return null;
+  const t = String(texto).trim();
+  if (DTO_CONDICIONAL.test(t)) return 'condicional';
+  if (DTO_DIRECTO.test(t)) return 'directo';
+  return null;
+}
+
+// Precio que se usa para comparar segun el modo de promos.
+//   'off'      -> como esta hoy (con promo)
+//   'promos'   -> solo filas con promo, precio con promo
+//   'sin'      -> precio de lista (se ignora toda oferta)
+function precioSegunModo(fila, modo) {
+  if (!fila || fila.price == null) return null;
+  if (modo === 'sin' && fila.list_price != null) return fila.list_price;
+  return fila.price;
+}
+
+// Ganador de un producto: el super mas barato con stock, entre los supers
+// que la pagina tiene tildados. Devuelve { store_id, price, difference } o null.
+function ganador(prices, supers) {
+  const activos = supers && supers.length ? supers : null;
+  const conStock = Object.entries(prices || {})
+    .filter(([sid, v]) => v && v.price != null && v.available
+                          && (!activos || activos.includes(sid)))
+    .sort((a, b) => a[1].price - b[1].price);
+  if (!conStock.length) return null;
+  const [store_id, v] = conStock[0];
+  const max = Math.max(...conStock.map(([, x]) => x.price));
+  return {
+    store_id,
+    price: v.price,
+    n_supers: conStock.length,
+    difference: conStock.length > 1 ? (max - v.price) / max : 0,
+  };
+}
+
+// ---------------- CERTIFICACION SEPA ----------------
+// SEPA (Precios Claros) es una segunda fuente oficial que se usa solo para
+// certificar lo que ya scrapeamos. `db/sepa.py` llena la tabla `sepa_checks`.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS sepa_checks (
+    ean           TEXT NOT NULL,
+    store_id      TEXT NOT NULL,
+    fecha         TEXT NOT NULL,
+    estado        TEXT NOT NULL,
+    precio_sepa   REAL,
+    precio_nuestro REAL,
+    sepa_desc     TEXT,
+    racha         INTEGER DEFAULT 0,
+    PRIMARY KEY (ean, store_id)
+  );
+`);
+
+// Resumen para el panel de estado y para el semaforo.
+app.get('/api/sepa', (req, res) => {
+  const hoy = now().split('T')[0];
+  const tot = db.prepare(`
+    SELECT estado, COUNT(*) n, COUNT(DISTINCT ean) eans
+    FROM sepa_checks GROUP BY estado
+  `).all();
+  const resumen = { ok: 0, difiere: 0, no_esta: 0 };
+  let eans = 0;
+  for (const r of tot) { resumen[r.estado] = r.eans; eans += r.eans; }
+  const conPrecio = db.prepare(
+    'SELECT COUNT(DISTINCT ean) n FROM store_prices WHERE price IS NOT NULL'
+  ).get().n;
+  const hoyN = db.prepare(
+    'SELECT COUNT(DISTINCT ean) n FROM sepa_checks WHERE fecha = ?'
+  ).get(hoy).n;
+  const racha = db.prepare(`
+    SELECT ean, store_id, racha, estado, precio_nuestro, precio_sepa
+    FROM sepa_checks WHERE racha >= 3 ORDER BY racha DESC, ean LIMIT 50
+  `).all();
+  res.json({
+    verificados: eans, con_precio: conPrecio,
+    cobertura: conPrecio ? Math.round((eans / conPrecio) * 100) : 0,
+    hoy: hoyN, resumen, racha_3_dias: racha,
+  });
+});
+
+// Estado de certificacion de una lista de EANs (para el badge de la tabla).
+app.get('/api/sepa/checks', (req, res) => {
+  const eans = (req.query.eans || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!eans.length) return res.json({});
+  const ph = eans.map(() => '?').join(',');
+  const filas = db.prepare(
+    `SELECT ean, store_id, estado, racha FROM sepa_checks WHERE ean IN (${ph})`
+  ).all(...eans);
+  const out = {};
+  for (const f of filas) {
+    const o = (out[f.ean] = out[f.ean] || { estado: 'ok', racha: 0 });
+    // Si un super dice "difiere", el producto entero no esta certificado.
+    if (f.estado === 'difiere' || (f.estado === 'no_esta' && o.estado === 'ok')) {
+      o.estado = f.estado;
+    }
+    o.racha = Math.max(o.racha, f.racha || 0);
+  }
+  res.json(out);
+});
+// Fechas que existen en el historico. La pagina las usa para no ofrecer
+// ventanas de comparacion que caerian fuera de los datos.
+app.get('/api/history_range', (req, res) => {
+  const r = db.prepare(
+    'SELECT MIN(date) desde, MAX(date) hasta, COUNT(DISTINCT date) dias FROM price_history'
+  ).get();
+  res.json(r || { desde: null, hasta: null, dias: 0 });
+});
+app.get('/api/stores', (req, res) => {
+  res.json(SUPERS());
+});
+
 app.get('/api/stats', (req, res) => {
   const total = db.prepare('SELECT COUNT(*) c FROM products').get().c;
-  const comp = db.prepare('SELECT COUNT(*) c FROM products WHERE vea_price IS NOT NULL AND coto_price IS NOT NULL').get().c;
+  // Comparable = tiene precio en 2+ supers. Funciona igual con 2 o con 5.
+  const comp = db.prepare(`
+    SELECT COUNT(*) c FROM (
+      SELECT ean FROM store_prices WHERE price IS NOT NULL
+      GROUP BY ean HAVING COUNT(*) >= 2)
+  `).get().c;
   const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
-  res.json({ total, comparables: comp, updated_at: upd });
+  res.json({ total, comparables: comp, updated_at: upd, stores: SUPERS() });
 });
 
 app.get('/api/health', (req, res) => {
-  const totalVea = db.prepare('SELECT COUNT(*) c FROM products WHERE vea_available = 1').get().c;
-  const totalCoto = db.prepare('SELECT COUNT(*) c FROM products WHERE coto_available = 1').get().c;
-  res.json({ 
-    vea: { status: totalVea > 1000 ? 'ok' : (totalVea > 0 ? 'warning' : 'error'), total: totalVea }, 
-    coto: { status: totalCoto > 1000 ? 'ok' : (totalCoto > 0 ? 'warning' : 'error'), total: totalCoto } 
-  });
+  // Un super esta sano si tiene muchos productos con stock. Si trajo poco o
+  // nada, el semaforo tiene que avisar antes de que la mama vea la pagina vacia.
+  const filas = db.prepare(`
+    SELECT store_id, COUNT(*) c FROM store_prices WHERE available = 1 GROUP BY store_id
+  `).all();
+  const conteo = Object.fromEntries(filas.map(f => [f.store_id, f.c]));
+  const salida = {};
+  for (const s of SUPERS()) {
+    const n = conteo[s.id] || 0;
+    salida[s.id] = {
+      nombre: s.nombre,
+      status: n > 1000 ? 'ok' : (n > 0 ? 'warning' : 'error'),
+      total: n,
+    };
+  }
+  res.json(salida);
 });
 
 // URL publica del tunel. arrancar.bat la deja en logs/url_publica.txt,
@@ -327,9 +486,35 @@ app.get('/api/ping', (req, res) => {
   res.json({ ok: true, url, local: 'http://localhost:3000' });
 });
 
+// Links a la ficha del producto en cada super. Va aparte del historial
+// porque el historial solo guarda precios: con links ahi, el boton del modal
+// quedaba con href vacio y el clic recargaba MarketMax.
+app.get('/api/product_links/:ean', (req, res) => {
+  const filas = db.prepare(`
+    SELECT store_id, link, price, available FROM store_prices WHERE ean = ?
+  `).all(req.params.ean);
+  const out = {};
+  for (const f of filas) {
+    out[f.store_id] = { link: f.link, price: f.price, available: f.available };
+  }
+  res.json(out);
+});
+
 app.get('/api/history/:ean', (req, res) => {
-  const history = db.prepare(`SELECT date, vea_price, coto_price FROM price_history WHERE ean = ? ORDER BY date ASC`).all(req.params.ean);
-  res.json(history);
+  const filas = db.prepare(`
+    SELECT date, store_id, price, unit_price, available
+    FROM price_history WHERE ean = ? ORDER BY date ASC
+  `).all(req.params.ean);
+  // Se devuelve una fila por fecha con los precios agrupados por super, que es
+  // lo que necesita el grafico. Agregar un super no cambia la forma.
+  const porFecha = new Map();
+  for (const f of filas) {
+    if (!porFecha.has(f.date)) porFecha.set(f.date, { date: f.date, prices: {} });
+    porFecha.get(f.date).prices[f.store_id] = {
+      price: f.price, available: f.available,
+    };
+  }
+  res.json([...porFecha.values()]);
 });
 
 // Reportes: requieren sesion. Cada reporte queda asociado a quien lo mando,
@@ -349,29 +534,36 @@ app.post('/api/report', requireUser, (req, res) => {
 app.post('/api/manual_product', requireUser, (req, res) => {
   const { name, brand, ean, supermarket, price } = req.body;
   const finalEan = ean || `manual_${Date.now()}`;
-  
+  // El super tiene que existir: si no, la fila quedaria huerfana en store_prices.
+  const store = db.prepare('SELECT id FROM stores WHERE id = ?').get(String(supermarket || ''));
+  if (!store) return res.status(400).json({ error: 'Supermercado desconocido' });
+
   try {
-    const exists = db.prepare('SELECT ean FROM products WHERE ean = ?').get(finalEan);
-    if (exists) {
-      const col = supermarket === 'vea' ? 'vea_price' : 'coto_price';
-      db.prepare(`UPDATE products SET ${col} = ?, updated_at = ? WHERE ean = ?`).run(price, now(), finalEan);
-    } else {
-      const col = supermarket === 'vea' ? 'vea_price' : 'coto_price';
-      const availCol = supermarket === 'vea' ? 'vea_available' : 'coto_available';
-      db.prepare(`INSERT INTO products (ean, name, brand, ${col}, ${availCol}, updated_at) VALUES (?, ?, ?, ?, 1, ?)`).run(finalEan, name, brand, price, now());
-    }
-    
-    // Historial
-    const today = now().split('T')[0];
-    const hExists = db.prepare('SELECT 1 FROM price_history WHERE ean = ? AND date = ?').get(finalEan, today);
-    if (!hExists) {
-      const vPrice = supermarket === 'vea' ? price : null;
-      const cPrice = supermarket === 'coto' ? price : null;
-      const vAvail = supermarket === 'vea' ? 1 : 0;
-      const cAvail = supermarket === 'coto' ? 1 : 0;
-      db.prepare('INSERT INTO price_history (ean, date, vea_price, coto_price, vea_available, coto_available) VALUES (?, ?, ?, ?, ?, ?)').run(finalEan, today, vPrice, cPrice, vAvail, cAvail);
-    }
-    
+    const ts = now();
+    db.prepare(`
+      INSERT INTO products (ean, name, brand, updated_at, quarantine)
+      VALUES (?, ?, ?, ?, 0)
+      ON CONFLICT(ean) DO UPDATE SET name=excluded.name, brand=excluded.brand,
+        updated_at=excluded.updated_at
+    `).run(finalEan, name || 'Sin nombre', brand || '', ts);
+
+    db.prepare(`
+      INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
+      VALUES (?, ?, ?, ?, NULL, 1, ?)
+      ON CONFLICT(ean, store_id) DO UPDATE SET
+        price=excluded.price, unit_price=excluded.unit_price,
+        available=1, updated_at=excluded.updated_at
+    `).run(finalEan, store.id, price, price, ts);
+
+    // Historial del dia: una fila por ean+super.
+    const today = ts.split('T')[0];
+    db.prepare(`
+      INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
+      VALUES (?, ?, ?, ?, ?, 1)
+      ON CONFLICT(ean, date, store_id) DO UPDATE SET
+        price=excluded.price, unit_price=excluded.unit_price, available=1
+    `).run(finalEan, today, store.id, price, price);
+
     res.json({ success: true, ean: finalEan });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -393,59 +585,432 @@ app.get('/api/products', apiLimiter, (req, res) => {
   const q = (req.query.q || '').trim();
   const cat = (req.query.cat || '').trim();
   const winner = req.query.winner || '';
-  const audit = req.query.quarantine === '1'; 
+  const audit = req.query.quarantine === '1';
+  // Supers a tener en cuenta (checkboxes de la leyenda) y modo de promos.
+  // Sin `supers` se usan TODOS los activos. Antes, las vistas que dependen de
+  // supers (exclusivos, diferencias, empates) devolvian 0 filas si faltaba.
+  const pedidos = (req.query.supers || '').split(',').map(s => s.trim()).filter(Boolean);
+  const supersPedidos = pedidos.length ? pedidos : SUPERS().map(s => s.id);
+  const modoPromos = ['sin', 'promos', 'off'].includes(req.query.promos) ? req.query.promos : 'off';
   const eans = req.query.eans ? req.query.eans.split(',') : null;
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
   const offset = parseInt(req.query.offset) || 0;
 
   // 🔥 Si viene una lista de EANs (Watchlist), los buscamos a todos sin límite
   if (eans && eans.length > 0) {
-    const placeholders = eans.map(() => '?').join(',');
+    const ph = eans.map(() => '?').join(',');
     const rows = db.prepare(`
-      SELECT ean, name, brand, cats, vea_price, vea_unit_price, vea_link, vea_available, 
-             coto_price, coto_unit_price, coto_link, coto_available, quarantine_reason, updated_at, vea_discount
-      FROM products WHERE ean IN (${placeholders})
+      SELECT ean, name, brand, cats, quarantine_reason, updated_at
+      FROM products WHERE ean IN (${ph})
     `).all(eans);
-    return res.json({ total: rows.length, rows });
+    const precios = preciosDe(eans);
+    return res.json({
+      total: rows.length,
+      rows: rows.map(r => ({ ...r, prices: precios[r.ean] || {}, winner: ganador(precios[r.ean]) })),
+    });
   }
 
-  const where = ['(vea_price IS NOT NULL OR coto_price IS NOT NULL)'];
-  
-  if (audit) {
-    where.push('quarantine = 1');
-  } else {
-    where.push('quarantine = 0');
-    where.push('(vea_available = 1 OR coto_available = 1)');
-  }
-
+  const where = [];
   const params = { limit, offset };
-  
-  if (winner === 'vea') where.push('vea_available = 1 AND coto_available = 1 AND vea_price < coto_price');
-  if (winner === 'coto') where.push('vea_available = 1 AND coto_available = 1 AND coto_price < vea_price');
-  if (winner === 'tie') where.push('vea_available = 1 AND coto_available = 1 AND vea_price = coto_price');
-  
-  if (q) { where.push('(name LIKE @q OR brand LIKE @q)'); params.q = `%${q}%`; }
-  if (cat) { where.push('cats LIKE @cat'); params.cat = `%${cat}%`; }
 
-  const whereSql = 'WHERE ' + where.join(' AND ');
-  const total = db.prepare(`SELECT COUNT(*) c FROM products ${whereSql}`).get(params).c;
-  
+  if (audit) {
+    where.push('p.quarantine = 1');
+  } else {
+    where.push('p.quarantine = 0');
+    // Solo productos que tienen stock en al menos un super.
+    where.push(`EXISTS (SELECT 1 FROM store_prices sp
+                        WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`);
+  }
+
+  if (q) { where.push('(p.name LIKE @q OR p.brand LIKE @q)'); params.q = `%${q}%`; }
+  if (cat) { where.push('p.cats LIKE @cat'); params.cat = `%${cat}%`; }
+
+  // Solo los supers tildados cuentan para "tiene stock" y para el ganador.
+  if (supersPedidos.length) {
+    const ph = supersPedidos.map((_, i) => `@sp${i}`).join(',');
+    supersPedidos.forEach((s, i) => { params[`sp${i}`] = s; });
+    if (!audit) {
+      where.push(`EXISTS (SELECT 1 FROM store_prices sp
+                          WHERE sp.ean = p.ean AND sp.available = 1
+                            AND sp.price IS NOT NULL AND sp.store_id IN (${ph}))`);
+    }
+    // "Solo promos": el producto tiene que tener oferta en algun super tildado.
+    if (modoPromos === 'promos') {
+      where.push(`EXISTS (SELECT 1 FROM store_prices sp
+                          WHERE sp.ean = p.ean AND sp.available = 1
+                            AND sp.discount IS NOT NULL AND sp.store_id IN (${ph}))`);
+    }
+  }
+
+  // Ganador: el super mas barato con stock. Con 2 supers da el mismo resultado
+  // que antes; con 4 o 5 sigue funcionando sin tocar esta consulta.
+  if (winner === 'vea' || winner === 'coto' || winner === 'tie' || winner.startsWith('s:')) {
+    const otro = winner.startsWith('s:') ? winner.slice(2) : null;
+    if (otro) {
+      // "Gana <super>" pedido desde la pagina: tiene que ser el mas barato con stock.
+      where.push(`(SELECT sp.store_id FROM store_prices sp
+                   WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL
+                   ORDER BY sp.price ASC LIMIT 1) = @winnerStore`);
+      params.winnerStore = otro;
+    } else {
+      // Compatibilidad con los filtros viejos de VEA/COTO/empate.
+      const minPrecio = `(SELECT MIN(sp.price) FROM store_prices sp
+                          WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`;
+      const cnt = `(SELECT COUNT(DISTINCT sp.store_id) FROM store_prices sp
+                    WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`;
+      if (winner === 'tie') {
+        where.push(`${cnt} >= 2`);
+        where.push(`(SELECT COUNT(*) FROM store_prices sp
+                     WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price = ${minPrecio}) >= 2`);
+      } else {
+        where.push(`(SELECT sp.store_id FROM store_prices sp
+                     WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL
+                     ORDER BY sp.price ASC LIMIT 1) = @w`);
+        params.w = winner;
+      }
+    }
+  }
+
+  // ---- Modo de vista ----
+  // 'diff' : diferencias entre supers (por defecto)
+  // 'tie'  : solo productos donde 2+ supers tildados tienen el MISMO precio
+  // 'excl' : solo stock en el super pedido (req.query.excl)
+  const vista = req.query.vista || 'diff';
+  const excl = (req.query.excl || '').trim();
+
+  // Subconsultas reusables: precios con stock, solo de los supers tildados.
+  const phSup = supersPedidos.length
+    ? supersPedidos.map((_, i) => `@sp${i}`).join(',')
+    : '';
+  const filtroSupSp = phSup ? `AND sp.store_id IN (${phSup})` : '';
+  const minP = `(SELECT MIN(sp.price) FROM store_prices sp
+                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
+  const maxP = `(SELECT MAX(sp.price) FROM store_prices sp
+                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
+  const nSup = `(SELECT COUNT(DISTINCT sp.store_id) FROM store_prices sp
+                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
+  // diferencia = 1 - (barato/caro). 0 si hay un solo super.
+  const difExpr = `CASE WHEN ${minP} > 0 AND ${maxP} > ${minP}
+                        THEN 1.0 - (${minP} * 1.0 / ${maxP}) ELSE 0 END`;
+
+  let orden = 'p.name ASC';
+
+  // ---- Caidas de precio ----
+  // El precio de HOY contra el MAXIMO de los ultimos N dias. Es informativo:
+  // no entra en el calculo del ahorro del carrito.
+  //   caida = 1 - (hoy / maximo)   > 0 significa que bajo
+  let caidaExpr = '0';
+  let extraFrom = '';
+  if (vista === 'caida') {
+    const dias = Math.max(1, Math.min(365, parseInt(req.query.dias) || 30));
+    const umbral = Math.max(0, parseFloat(req.query.mincaida) || 0) / 100;
+    params.diasAtras = dias;
+    params.hoy = new Date().toISOString().slice(0, 10);
+    const filtroSupHist = phSup ? `AND ph.store_id IN (${phSup})` : '';
+    // El maximo historico se calcula UNA vez por EAN, en una CTE agregada.
+    // Con una subconsulta correlacionada por producto tardaba 2,5 s sobre
+    // 20.000 productos; asi tarda 0,4 s.
+    extraFrom = `JOIN (
+        SELECT ph.ean, MAX(ph.price) AS maxp FROM price_history ph
+        WHERE ph.available = 1
+          AND ph.date >= date(@hoy, '-' || @diasAtras || ' days')
+          AND ph.date <= @hoy ${filtroSupHist}
+        GROUP BY ph.ean
+      ) hg ON hg.ean = p.ean`;
+    caidaExpr = `CASE WHEN ${minP} > 0 AND hg.maxp > ${minP}
+                       THEN 1.0 - (${minP} * 1.0 / hg.maxp) ELSE 0 END`;
+    where.push(`${caidaExpr} > 0`);
+    if (umbral > 0) {
+      where.push(`${caidaExpr} >= @minCaida`);
+      params.minCaida = umbral;
+    }
+    orden = `${caidaExpr} DESC, p.name ASC`;
+  } else if (vista === 'tie') {
+    where.push(`${nSup} >= 2`);
+    where.push(`(SELECT COUNT(*) FROM store_prices sp
+                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price = ${minP} ${filtroSupSp}) >= 2`);
+  } else if (vista === 'excl') {
+    // Exclusivo: tiene stock en UN SOLO super de los tildados.
+    // Antes pedia ademas elegir un super concreto, lo que no aportaba nada:
+    // si solo hay un super con stock, ya se sabe cual es. Se saco el selector.
+    where.push(phSup ? `${nSup} = 1` : '0');  } else {
+    // Diferencias: solo los que de verdad tienen diferencia, de mayor a menor.
+    const minDif = Math.max(0, parseFloat(req.query.mindif) || 0) / 100;
+    where.push(`${nSup} >= 2`);
+    if (minDif > 0) {
+      where.push(`${difExpr} >= @minDif`);
+      params.minDif = minDif;
+    }
+    orden = `${difExpr} DESC, p.name ASC`;
+  }
+
+  const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
+  const total = db.prepare(`SELECT COUNT(*) c FROM products p ${extraFrom} ${whereSql}`).get(params).c;
+
   const rows = db.prepare(`
-    SELECT ean, name, brand, cats, 
-           vea_price, vea_unit_price, vea_link, vea_available, 
-           coto_price, coto_unit_price, coto_link, coto_available, 
-           quarantine_reason, updated_at, vea_discount
-    FROM products ${whereSql}
-    ORDER BY 
-      CASE 
-        WHEN vea_price IS NOT NULL AND coto_price IS NOT NULL 
-        THEN ABS(coto_price - vea_price) * 1.0 / MAX(vea_price, coto_price) 
-        ELSE -1 
-      END DESC
+    SELECT p.ean, p.name, p.brand, p.cats, p.quarantine_reason, p.updated_at,
+           ${difExpr} AS dif, ${caidaExpr} AS caida
+    FROM products p ${extraFrom} ${whereSql}
+    ORDER BY ${orden}
     LIMIT @limit OFFSET @offset
   `).all(params);
-  
-  res.json({ total, rows });
+
+  // Variacion del precio base contra el ULTIMO movimiento: el precio de hoy
+  // contra el primer precio anterior distinto. Informativo, fuera del ahorro.
+  const variaciones = {};
+  if (rows.length) {
+    const ph = rows.map(() => '?').join(',');
+    const hist = db.prepare(`
+      SELECT ean, date, MIN(price) AS price FROM price_history
+      WHERE available = 1 AND price IS NOT NULL AND ean IN (${ph})
+      GROUP BY ean, date ORDER BY ean, date DESC
+    `).all(...rows.map(r => r.ean));
+    const porEan = {};
+    for (const h of hist) (porEan[h.ean] = porEan[h.ean] || []).push(h);
+    for (const ean of Object.keys(porEan)) {
+      const serie = porEan[ean];          // de mas nueva a mas vieja
+      if (serie.length < 2) continue;
+      const hoy = serie[0].price;
+      const antes = serie.find(x => x.price !== hoy);
+      if (!antes || !antes.price) continue;
+      variaciones[ean] = ((hoy - antes.price) / antes.price) * 100;
+    }
+  }
+
+  const precios = preciosDe(rows.map(r => r.ean));
+  res.json({
+    total,
+    supers: supersPedidos,
+    modo_promos: modoPromos,
+    rows: rows.map(r => ({
+      ...r,
+      prices: precios[r.ean] || {},
+      winner: ganador(precios[r.ean], supersPedidos),
+      variacion: variaciones[r.ean] ?? null,
+      caida: r.caida ?? null,
+    })),
+  });
+});
+
+// ---------------- CARRITO Y AHORRO ----------------
+// El usuario arma una "compra": los productos que compró y en qué super.
+// Con eso se calcula cuánto ahorró frente al super más caro, y se acumula por
+// rango de fechas igual que la variacion de precios.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS cart_purchases (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    store_id   TEXT NOT NULL,
+    fecha      TEXT NOT NULL,
+    total      REAL NOT NULL DEFAULT 0,
+    ahorro     REAL NOT NULL DEFAULT 0,
+    creado_en  TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS cart_items (
+    purchase_id INTEGER NOT NULL,
+    ean         TEXT NOT NULL,
+    nombre      TEXT,
+    cantidad    REAL NOT NULL DEFAULT 1,
+    precio      REAL,
+    precio_alterno REAL,
+    verificado  TEXT,
+    motivo      TEXT,
+    PRIMARY KEY (purchase_id, ean)
+  );
+  CREATE INDEX IF NOT EXISTS idx_cart_user ON cart_purchases(user_id, fecha);
+`);
+
+// El campo `discount` viene como texto: "-10%", "-25%", "2x1"...
+// Devuelve el descuento como fraccion (0.10). Lo que no se entiende, no suma.
+function fraccionDescuento(texto) {
+  if (!texto) return 0;
+  const m = String(texto).match(/(\d+(?:[.,]\d+)?)\s*%/);
+  if (!m) return 0;
+  const n = parseFloat(m[1].replace(',', '.'));
+  if (!isFinite(n) || n <= 0 || n > 100) return 0;
+  return n / 100;
+}
+
+// Cuánto cuesta el carrito en cada super, y cuánto se ahorra en cada uno por
+// descuentos propios (un 2x1 o un -25% cuenta aunque no haya otro super).
+function costoPorSuper(items) {
+  const totals = {};
+  const descuentos = {};
+  const supers = SUPERS().map(s => s.id);
+  for (const sid of supers) {
+    let suma = 0;
+    let desc = 0;
+    let completo = true;
+    for (const it of items) {
+      const fila = db.prepare(
+        'SELECT price, discount FROM store_prices WHERE ean = ? AND store_id = ? AND price IS NOT NULL'
+      ).get(it.ean, sid);
+      if (!fila) { completo = false; break; }
+      const cant = it.cantidad || 1;
+      const base = fila.price * cant;
+      const pct = fraccionDescuento(fila.discount);
+      suma += base * (1 - pct);
+      desc += base * pct;
+    }
+    if (completo) { totals[sid] = suma; descuentos[sid] = desc; }
+  }
+  return { totals, descuentos };
+}
+
+// Ahorro del carrito, siempre contra los precios de HOY (sin historico):
+//   1. Diferencia entre el super mas caro y el mas barato, entre los que tienen
+//      TODOS los productos del carrito.
+//   2. Mas lo que cada producto ahorra por su propio descuento.
+function calcularAhorro(items) {
+  const { totals, descuentos } = costoPorSuper(items);
+  const valores = Object.values(totals);
+  const sup = valores.length >= 2 ? Math.max(...valores) - Math.min(...valores) : 0;
+  const porDescuento = Object.values(descuentos).reduce((a, b) => a + b, 0);
+  // El descuento del super elegido no se suma dos veces: si el super mas
+  // barato es el que descuenta, ya esta incluido en la diferencia.
+  const ahorro = Math.round((sup + (valores.length >= 2 ? 0 : porDescuento)) * 100) / 100;
+
+  // Referencia para el porcentaje: lo que costaria sin descuentos en el super
+  // mas caro que tenga el carrito completo (o, si hay uno solo, en ese).
+  const referencia = valores.length ? Math.max(...valores) : 0;
+  const pct = referencia > 0 ? (ahorro / referencia) * 100 : 0;
+
+  return {
+    totals,
+    descuentos,
+    ahorro,
+    ahorro_pct: Math.round(pct * 10) / 10,
+    referencia: Math.round(referencia * 100) / 100,
+  };
+}
+
+// Caida de un producto: precio de hoy contra el maximo de los ultimos N dias,
+// solo con los supers indicados. Devuelve una fraccion (0.25 = cayo 25%).
+function caidaDe(ean, dias, supers) {
+  const lista = supers && supers.length ? supers : null;
+  const filtro = lista ? `AND ph.store_id IN (${lista.map(() => '?').join(',')})` : '';
+  const r = db.prepare(`
+    SELECT MAX(ph.price) AS maxp FROM price_history ph
+    WHERE ph.ean = ? AND ph.available = 1 AND ph.price IS NOT NULL
+      AND ph.date >= date('now', '-' || ? || ' days') ${filtro}
+  `).get(ean, dias, ...(lista || []));
+  if (!r || !r.maxp) return 0;
+  const hoy = db.prepare(`
+    SELECT MIN(price) AS p FROM store_prices
+    WHERE ean = ? AND available = 1 AND price IS NOT NULL
+  `).get(ean);
+  if (!hoy || !hoy.p || hoy.p <= 0 || r.maxp <= hoy.p) return 0;
+  return 1 - (hoy.p / r.maxp);
+}
+
+app.post('/api/cart/calcular', (req, res) => {
+  const items = Array.isArray(req.body.items) ? req.body.items : [];
+  if (!items.length) return res.json({ totals: {}, ahorro: 0, ahorro_pct: 0, descuentos: {} });
+  const r = calcularAhorro(items);
+  const conPrecios = preciosDe(items.map(i => String(i.ean)));
+
+  // Variaciones: solo si la persona las pidio expresamente.
+  let ahorroVar = 0;
+  const variaciones = {};
+  if (req.body.incluir_variaciones) {
+    const dias = Math.max(1, Math.min(365, parseInt(req.body.dias) || 30));
+    const supers = Array.isArray(req.body.supers) && req.body.supers.length ? req.body.supers : null;
+    for (const it of items) {
+      const c = caidaDe(String(it.ean), dias, supers);
+      if (!c) continue;
+      const precios = conPrecios[it.ean] || {};
+      const precio = Object.values(precios)[0]?.price || 0;
+      const monto = precio * (it.cantidad || 1) * c;
+      ahorroVar += monto;
+      variaciones[it.ean] = { caida: c, monto };
+    }
+  }
+
+  res.json({
+    ...r,
+    prices: conPrecios,
+    ahorro_variaciones: Math.round(ahorroVar * 100) / 100,
+    variaciones,
+  });
+});
+
+app.get('/api/cart/summary', requireUser, (req, res) => {
+  const desde = (req.query.desde || '1970-01-01').slice(0, 10);
+  const hasta = (req.query.hasta || '9999-12-31').slice(0, 10);
+  const filas = db.prepare(`
+    SELECT fecha, SUM(ahorro) ahorro, SUM(total) total, COUNT(*) compras
+    FROM cart_purchases
+    WHERE user_id = ? AND fecha BETWEEN ? AND ?
+    GROUP BY fecha ORDER BY fecha ASC
+  `).all(req.user.id, desde, hasta);
+  const total = filas.reduce((a, f) => a + (f.ahorro || 0), 0);
+  res.json({ serie: filas, ahorro_total: total });
+});
+
+app.get('/api/cart', requireUser, (req, res) => {
+  const compras = db.prepare(`
+    SELECT * FROM cart_purchases WHERE user_id = ? ORDER BY fecha DESC, id DESC LIMIT 50
+  `).all(req.user.id);
+  for (const c of compras) {
+    c.items = db.prepare('SELECT * FROM cart_items WHERE purchase_id = ?').all(c.id);
+  }
+  res.json(compras);
+});
+
+app.post('/api/cart', requireUser, (req, res) => {
+  const { store_id, items, fecha } = req.body;
+  if (!Array.isArray(items) || !items.length) {
+    return res.status(400).json({ error: 'El carrito esta vacio' });
+  }
+  const store = db.prepare('SELECT id FROM stores WHERE id = ?').get(String(store_id || ''));
+  if (!store) return res.status(400).json({ error: 'Supermercado desconocido' });
+
+  try {
+    const calc = calcularAhorro(items);
+    const ahorro = calc.ahorro;
+    const total = Math.round(items.reduce((a, it) => a + ((it.precio || 0) * (it.cantidad || 1)), 0) * 100) / 100;
+    const dia = (fecha || now().split('T')[0]).slice(0, 10);
+
+    const info = db.prepare(`
+      INSERT INTO cart_purchases (user_id, store_id, fecha, total, ahorro, creado_en)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(req.user.id, store.id, dia, total, ahorro, now());
+
+    const insItem = db.prepare(`
+      INSERT INTO cart_items (purchase_id, ean, nombre, cantidad, precio, precio_alterno, verificado, motivo)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const it of items) {
+      insItem.run(info.lastInsertRowid, String(it.ean), it.nombre || null,
+        it.cantidad || 1, it.precio ?? null, it.precio_alterno ?? null,
+        it.verificado ?? null, it.motivo ?? null);
+    }
+
+    // La verificacion del carrito alimenta el sistema de reportes que ya existe:
+    // un producto marcado "incorrecto" queda registrado como un problema real.
+    const insReport = db.prepare(`
+      INSERT INTO reports (ean, name, reason, details, created_at, user_id, username)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const it of items) {
+      if (it.verificado !== 'incorrecto') continue;
+      insReport.run(String(it.ean), it.nombre || '', it.motivo || 'Verificación en carrito',
+        `Marcado al verificar una compra en ${store.id}`, now(), req.user.id, req.user.username);
+    }
+
+    res.json({ success: true, ahorro, ahorro_pct: calc.ahorro_pct, total, totals: calc.totals });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/cart/:id', requireUser, (req, res) => {
+  const id = parseInt(req.params.id);
+  const dueno = db.prepare('SELECT user_id FROM cart_purchases WHERE id = ?').get(id);
+  if (!dueno || dueno.user_id !== req.user.id) {
+    return res.status(404).json({ error: 'Compra no encontrada' });
+  }
+  db.prepare('DELETE FROM cart_items WHERE purchase_id = ?').run(id);
+  db.prepare('DELETE FROM cart_purchases WHERE id = ?').run(id);
+  res.json({ success: true });
 });
 
 const port = process.env.PORT || 3000;
