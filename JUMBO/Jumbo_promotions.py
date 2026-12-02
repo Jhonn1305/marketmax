@@ -6,14 +6,14 @@ Como VEA, los descuentos NO estan en el catalogo: viven en
 Diferencias con VEA, que costaron encontrar:
 
   1. El seller de Jumbo es `jumboargentinaj5202martinez`, NO el de VEA
-     (`jumboargentinav171sarmientoyalen`). Con el seller equivocado el
-     endpoint responde 502 "upstream_error".
+     (`jumboargentinav171sarmientoyalen`).
   2. El endpoint devuelve TRES grupos: `jumbo_prime`, `generic` y `sgc`.
-     - `generic` trae los porcentajes ("25% LA GAUCHITA | Ofertas Internas")
-       en `effectiveDiscount` ("0.25").
-     - `sgc` trae los precios fijos ("SGC Promotion precio fijo") en `value`.
-     Hay que mirar los dos: un mismo producto puede tener uno u otro.
-  3. Necesita curl_cffi con impersonate="chrome". Con urllib da 502.
+      - `generic` trae los porcentajes ("25% LA GAUCHITA | Ofertas Internas")
+        en `effectiveDiscount` ("0.25").
+      - `sgc` trae los precios fijos ("SGC Promotion precio fijo") en `value`.
+      Hay que mirar los dos: un mismo producto puede tener uno u otro.
+  3. Usa curl_cffi con impersonate="chrome". (Se probo urllib el 1/12/2026 y
+     devuelve el MISMO JSON; se deja curl_cffi porque ya funciona.)
 
 `effectiveDiscount` viene como fraccion positiva ("0.25" = 25%).
 En `sgc`, `effectiveDiscount` es negativo ("-0.24") y ademas trae `value`
@@ -21,10 +21,20 @@ con el precio final.
 
 Escribe `price_final` y `discount` en el JSONL, y **nunca** toca `price`
 (igual que VEA): el precio de lista se conserva para la certificacion SEPA.
+
+RENDIMIENTO Y CONFIABILIDAD (medido 1/12/2026, tests/rendimiento/):
+  - 8 hilos -> 4,6s contra 38,2s en serie. Resultado IDENTICO comparando el
+    dict completo (sku -> promo) en 2, 4 y 8 hilos: 4897 promos, cero perdidas.
+  - El lote se deja en 500: es lo que usaba el original y esta probado. Con
+    lotes de 2000 (el maximo del endpoint) el paralelismo ya no aporta nada.
+  - REINTENTOS: antes un lote que fallaba se descartaba en silencio. Ahora
+    reintenta y, si igual falla, lo parte al medio y avisa.
 """
 import json
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from curl_cffi import requests
@@ -41,6 +51,8 @@ JSONL_TMP = BASE_DIR / "JUMBO" / "jumbo_catalogo_v1.tmp"
 SELLER = "jumboargentinaj5202martinez"
 URL = "https://www.jumbo.com.ar/_v/search-promotions"
 BATCH = 500          # mas chico que VEA: Jumbo corta antes
+HILOS = 8            # medido: 8 hilos, resultado identico al secuencial
+ESPERAS = (2, 5, 10)
 
 H = {
     "Accept": "*/*",
@@ -49,6 +61,9 @@ H = {
     "Referer": "https://www.jumbo.com.ar/",
     "Origin": "https://www.jumbo.com.ar",
 }
+
+_lock = threading.Lock()
+_fallidos = []
 
 
 def interpretar(promo):
@@ -75,24 +90,38 @@ def interpretar(promo):
     return None, None
 
 
-def get_promos(skus):
+def get_promos(skus, intento=0):
     """Devuelve {sku: (fraccion, precio_fijo)}."""
     out = {}
     try:
         r = requests.post(URL, json={"seller": SELLER, "skus": skus},
-                          impersonate="chrome", headers=H, timeout=60)
+                          impersonate="chrome", headers=H, timeout=90)
     except Exception as e:
-        print(f"  [ERROR] {type(e).__name__}: {e}")
+        if intento < len(ESPERAS):
+            time.sleep(ESPERAS[intento])
+            return get_promos(skus, intento + 1)
+        with _lock:
+            print(f"  [ERROR] lote de {len(skus)}: {type(e).__name__}: {str(e)[:70]}")
         return out
 
     if r.status_code != 200:
-        # Si el lote es grande, partir al medio (Jumbo corta antes que VEA).
-        if r.status_code in (413, 429, 500, 502, 503) and len(skus) > 50:
-            mid = len(skus) // 2
-            print(f"  HTTP {r.status_code}: partiendo lote de {len(skus)} en dos")
-            out.update(get_promos(skus[:mid]))
-            time.sleep(1)
-            out.update(get_promos(skus[mid:]))
+        # 504/502/429 son pasajeros: reintentar suele alcanzar.
+        if r.status_code in (413, 429, 500, 502, 503, 504):
+            if intento < len(ESPERAS):
+                time.sleep(ESPERAS[intento])
+                return get_promos(skus, intento + 1)
+            # Ultimo recurso: partir al medio antes de darlo por perdido.
+            if len(skus) > 50:
+                mid = len(skus) // 2
+                with _lock:
+                    print(f"  HTTP {r.status_code}: partiendo lote de {len(skus)} en dos")
+                a = get_promos(skus[:mid])
+                time.sleep(1)
+                b = get_promos(skus[mid:])
+                return {**a, **b}
+        with _lock:
+            print(f"  [PERDIDO] lote de {len(skus)}: HTTP {r.status_code} {r.text[:80]}")
+            _fallidos.append(len(skus))
         return out
 
     try:
@@ -124,7 +153,7 @@ def get_promos(skus):
 def main():
     if not JSONL_FILE.exists():
         print(f"[ERROR] no existe {JSONL_FILE}")
-        return
+        return 1
 
     filas = []
     with JSONL_FILE.open(encoding="utf-8") as f:
@@ -145,13 +174,13 @@ def main():
     skus = list(dict.fromkeys(skus))
     print(f"[*] {len(skus)} SKUs distintos")
 
+    lotes = [skus[i:i + BATCH] for i in range(0, len(skus), BATCH)]
     promos = {}
-    for i in range(0, len(skus), BATCH):
-        lote = skus[i:i + BATCH]
-        promos.update(get_promos(lote))
-        hechos = min(i + BATCH, len(skus))
-        print(f"  {hechos}/{len(skus)} -> {len(promos)} con promo", flush=True)
-        time.sleep(0.3)
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=HILOS) as ex:
+        for d in ex.map(get_promos, lotes):
+            promos.update(d)
+    print(f"[*] {len(lotes)} lotes en {time.time() - t0:.1f}s -> {len(promos)} con promo")
 
     # Aplicar
     con_promo = 0
@@ -182,7 +211,12 @@ def main():
 
     JSONL_TMP.replace(JSONL_FILE)
     print(f"[OK] {con_promo} productos con descuento en {JSONL_FILE.name}")
+    if _fallidos:
+        print(f"[AVISO] {len(_fallidos)} lotes se perdieron ({sum(_fallidos)} SKUs "
+              f"sin consultar): esos productos quedan sin descuento.")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

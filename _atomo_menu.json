@@ -1,0 +1,1777 @@
+[
+ {
+  "id": 833,
+  "slug": "ofertas",
+  "depth": 0
+ },
+ {
+  "id": 834,
+  "slug": "almacen",
+  "depth": 1
+ },
+ {
+  "id": 835,
+  "slug": "bebidas",
+  "depth": 1
+ },
+ {
+  "id": 836,
+  "slug": "lacteos-fiambres",
+  "depth": 1
+ },
+ {
+  "id": 888,
+  "slug": "suplementos-y-dietetica",
+  "depth": 1
+ },
+ {
+  "id": 838,
+  "slug": "carnes-y-congelados",
+  "depth": 1
+ },
+ {
+  "id": 845,
+  "slug": "sin-tacc",
+  "depth": 1
+ },
+ {
+  "id": 839,
+  "slug": "perfumeria",
+  "depth": 1
+ },
+ {
+  "id": 840,
+  "slug": "limpieza",
+  "depth": 1
+ },
+ {
+  "id": 841,
+  "slug": "mundo-bebe",
+  "depth": 1
+ },
+ {
+  "id": 842,
+  "slug": "mascotas",
+  "depth": 1
+ },
+ {
+  "id": 844,
+  "slug": "hogar-bazar",
+  "depth": 1
+ },
+ {
+  "id": 843,
+  "slug": "modanino-y-libreria",
+  "depth": 1
+ },
+ {
+  "id": 3,
+  "slug": "almacen",
+  "depth": 0
+ },
+ {
+  "id": 875,
+  "slug": "pascuas",
+  "depth": 1
+ },
+ {
+  "id": 849,
+  "slug": "fiestas",
+  "depth": 1
+ },
+ {
+  "id": 852,
+  "slug": "pan-dulce-y-budines",
+  "depth": 2
+ },
+ {
+  "id": 850,
+  "slug": "turrones-y-pasta-de-mani",
+  "depth": 2
+ },
+ {
+  "id": 851,
+  "slug": "confites-y-garrapinadas",
+  "depth": 2
+ },
+ {
+  "id": 856,
+  "slug": "chocolates",
+  "depth": 2
+ },
+ {
+  "id": 853,
+  "slug": "espumantes-y-sidras",
+  "depth": 2
+ },
+ {
+  "id": 854,
+  "slug": "granadina",
+  "depth": 2
+ },
+ {
+  "id": 855,
+  "slug": "sidras-sin-alcohol",
+  "depth": 2
+ },
+ {
+  "id": 860,
+  "slug": "jugueteria",
+  "depth": 2
+ },
+ {
+  "id": 5,
+  "slug": "arroz-y-legumbres",
+  "depth": 1
+ },
+ {
+  "id": 20,
+  "slug": "arroz",
+  "depth": 2
+ },
+ {
+  "id": 21,
+  "slug": "arroz-listo",
+  "depth": 2
+ },
+ {
+  "id": 22,
+  "slug": "legumbres",
+  "depth": 2
+ },
+ {
+  "id": 6,
+  "slug": "sopas-caldos-y-pure",
+  "depth": 1
+ },
+ {
+  "id": 24,
+  "slug": "sopas",
+  "depth": 2
+ },
+ {
+  "id": 25,
+  "slug": "caldos",
+  "depth": 2
+ },
+ {
+  "id": 23,
+  "slug": "pure",
+  "depth": 2
+ },
+ {
+  "id": 44,
+  "slug": "galletitas-dulces",
+  "depth": 1
+ },
+ {
+  "id": 45,
+  "slug": "galletitas-saladas",
+  "depth": 1
+ },
+ {
+  "id": 27,
+  "slug": "golosinas-y-chocolates",
+  "depth": 1
+ },
+ {
+  "id": 50,
+  "slug": "alfajores",
+  "depth": 2
+ },
+ {
+  "id": 53,
+  "slug": "caramelos-gomitas-y-chupetines",
+  "depth": 2
+ },
+ {
+  "id": 54,
+  "slug": "chocolates-y-bombones",
+  "depth": 2
+ },
+ {
+  "id": 55,
+  "slug": "turrones-y-tutucas",
+  "depth": 2
+ },
+ {
+  "id": 26,
+  "slug": "desayuno-y-merienda",
+  "depth": 1
+ },
+ {
+  "id": 38,
+  "slug": "azucar-y-edulcorantes",
+  "depth": 2
+ },
+ {
+  "id": 39,
+  "slug": "bizcochuelos-budines-y-magdalenas",
+  "depth": 2
+ },
+ {
+  "id": 40,
+  "slug": "cacao-y-saborizantes",
+  "depth": 2
+ },
+ {
+  "id": 41,
+  "slug": "cafes",
+  "depth": 2
+ },
+ {
+  "id": 42,
+  "slug": "cereales",
+  "depth": 2
+ },
+ {
+  "id": 46,
+  "slug": "leches",
+  "depth": 2
+ },
+ {
+  "id": 47,
+  "slug": "mermelas-y-jaleas",
+  "depth": 2
+ },
+ {
+  "id": 48,
+  "slug": "te-y-mate-cocido-",
+  "depth": 2
+ },
+ {
+  "id": 49,
+  "slug": "yerba-mate",
+  "depth": 2
+ },
+ {
+  "id": 33,
+  "slug": "snack",
+  "depth": 1
+ },
+ {
+  "id": 75,
+  "slug": "frutas-secas-y-semillas",
+  "depth": 2
+ },
+ {
+  "id": 76,
+  "slug": "mani",
+  "depth": 2
+ },
+ {
+  "id": 77,
+  "slug": "palitos-salados",
+  "depth": 2
+ },
+ {
+  "id": 78,
+  "slug": "papas-fritas-y-nachos",
+  "depth": 2
+ },
+ {
+  "id": 79,
+  "slug": "pochoclos",
+  "depth": 2
+ },
+ {
+  "id": 30,
+  "slug": "panificados",
+  "depth": 1
+ },
+ {
+  "id": 59,
+  "slug": "pan-de-hamburguesas-y-panchos",
+  "depth": 2
+ },
+ {
+  "id": 58,
+  "slug": "pan-lactal",
+  "depth": 2
+ },
+ {
+  "id": 60,
+  "slug": "tostadas-y-grisines",
+  "depth": 2
+ },
+ {
+  "id": 62,
+  "slug": "pan-rallado-y-rebozador",
+  "depth": 2
+ },
+ {
+  "id": 63,
+  "slug": "integral-y-salvado",
+  "depth": 2
+ },
+ {
+  "id": 327,
+  "slug": "panaderia",
+  "depth": 2
+ },
+ {
+  "id": 328,
+  "slug": "prepizzas",
+  "depth": 2
+ },
+ {
+  "id": 876,
+  "slug": "pastas",
+  "depth": 1
+ },
+ {
+  "id": 32,
+  "slug": "pastas-secas-y-salsas",
+  "depth": 2
+ },
+ {
+  "id": 71,
+  "slug": "pastas-secas-guiseras",
+  "depth": 3
+ },
+ {
+  "id": 72,
+  "slug": "pastas-secas-largas",
+  "depth": 3
+ },
+ {
+  "id": 73,
+  "slug": "pastas-listas",
+  "depth": 3
+ },
+ {
+  "id": 74,
+  "slug": "salsas",
+  "depth": 3
+ },
+ {
+  "id": 231,
+  "slug": "pastas-frescas-y-tapas",
+  "depth": 2
+ },
+ {
+  "id": 240,
+  "slug": "fideos-y-noquis",
+  "depth": 3
+ },
+ {
+  "id": 241,
+  "slug": "grasas",
+  "depth": 3
+ },
+ {
+  "id": 242,
+  "slug": "masas-y-levaduras",
+  "depth": 3
+ },
+ {
+  "id": 243,
+  "slug": "pastas-y-rellenas",
+  "depth": 3
+ },
+ {
+  "id": 244,
+  "slug": "tapas",
+  "depth": 3
+ },
+ {
+  "id": 4,
+  "slug": "aceites-y-aderezos",
+  "depth": 1
+ },
+ {
+  "id": 8,
+  "slug": "aceite-girasol-y-mezcla",
+  "depth": 2
+ },
+ {
+  "id": 9,
+  "slug": "aceites-especiales",
+  "depth": 2
+ },
+ {
+  "id": 10,
+  "slug": "acetos",
+  "depth": 2
+ },
+ {
+  "id": 11,
+  "slug": "jugo-de-limon",
+  "depth": 2
+ },
+ {
+  "id": 12,
+  "slug": "vinagre",
+  "depth": 2
+ },
+ {
+  "id": 13,
+  "slug": "sal",
+  "depth": 2
+ },
+ {
+  "id": 19,
+  "slug": "salsas-y-otros-aderezos",
+  "depth": 2
+ },
+ {
+  "id": 16,
+  "slug": "ketchup",
+  "depth": 2
+ },
+ {
+  "id": 15,
+  "slug": "mayonesa",
+  "depth": 2
+ },
+ {
+  "id": 17,
+  "slug": "mostaza",
+  "depth": 2
+ },
+ {
+  "id": 18,
+  "slug": "salsa-golf",
+  "depth": 2
+ },
+ {
+  "id": 28,
+  "slug": "harinas",
+  "depth": 1
+ },
+ {
+  "id": 56,
+  "slug": "harinas-y-premezclas",
+  "depth": 2
+ },
+ {
+  "id": 57,
+  "slug": "avenas-y-semolas",
+  "depth": 2
+ },
+ {
+  "id": 31,
+  "slug": "para-preparar",
+  "depth": 1
+ },
+ {
+  "id": 66,
+  "slug": "flanes",
+  "depth": 2
+ },
+ {
+  "id": 67,
+  "slug": "gelatina",
+  "depth": 2
+ },
+ {
+  "id": 69,
+  "slug": "pasteleria",
+  "depth": 2
+ },
+ {
+  "id": 70,
+  "slug": "postres",
+  "depth": 2
+ },
+ {
+  "id": 64,
+  "slug": "bizcochuelos-brownies-y-tortas",
+  "depth": 2
+ },
+ {
+  "id": 7,
+  "slug": "conservas",
+  "depth": 1
+ },
+ {
+  "id": 34,
+  "slug": "conservas-de-carne",
+  "depth": 2
+ },
+ {
+  "id": 35,
+  "slug": "conservas-de-fruta",
+  "depth": 2
+ },
+ {
+  "id": 36,
+  "slug": "conservas-de-pescado",
+  "depth": 2
+ },
+ {
+  "id": 37,
+  "slug": "conservas-de-verduras-y-legumbres",
+  "depth": 2
+ },
+ {
+  "id": 453,
+  "slug": "aceitunas-y-encurtidos",
+  "depth": 1
+ },
+ {
+  "id": 81,
+  "slug": "bebidas",
+  "depth": 0
+ },
+ {
+  "id": 95,
+  "slug": "gaseosas",
+  "depth": 1
+ },
+ {
+  "id": 109,
+  "slug": "cola",
+  "depth": 2
+ },
+ {
+  "id": 110,
+  "slug": "lima-limon",
+  "depth": 2
+ },
+ {
+  "id": 111,
+  "slug": "naranja",
+  "depth": 2
+ },
+ {
+  "id": 112,
+  "slug": "pomelo",
+  "depth": 2
+ },
+ {
+  "id": 113,
+  "slug": "tonica-y-otras-gaseosas",
+  "depth": 2
+ },
+ {
+  "id": 96,
+  "slug": "jugos",
+  "depth": 1
+ },
+ {
+  "id": 115,
+  "slug": "jugos-en-polvo",
+  "depth": 2
+ },
+ {
+  "id": 116,
+  "slug": "jugos-listos",
+  "depth": 2
+ },
+ {
+  "id": 117,
+  "slug": "granadina",
+  "depth": 2
+ },
+ {
+  "id": 97,
+  "slug": "isotonicas-y-energizantes",
+  "depth": 1
+ },
+ {
+  "id": 119,
+  "slug": "energizantes",
+  "depth": 2
+ },
+ {
+  "id": 225,
+  "slug": "isotonicas",
+  "depth": 2
+ },
+ {
+  "id": 89,
+  "slug": "aperitivos-y-fernet",
+  "depth": 1
+ },
+ {
+  "id": 87,
+  "slug": "aperitivos",
+  "depth": 2
+ },
+ {
+  "id": 98,
+  "slug": "fernet",
+  "depth": 2
+ },
+ {
+  "id": 90,
+  "slug": "cervezas",
+  "depth": 1
+ },
+ {
+  "id": 91,
+  "slug": "vinos-y-espumantes",
+  "depth": 1
+ },
+ {
+  "id": 100,
+  "slug": "vino-blanco",
+  "depth": 2
+ },
+ {
+  "id": 101,
+  "slug": "vino-tinto",
+  "depth": 2
+ },
+ {
+  "id": 102,
+  "slug": "vino-rosado",
+  "depth": 2
+ },
+ {
+  "id": 103,
+  "slug": "espumantes",
+  "depth": 2
+ },
+ {
+  "id": 92,
+  "slug": "bebidas-blancas-y-licores",
+  "depth": 1
+ },
+ {
+  "id": 104,
+  "slug": "bebidas-blancas",
+  "depth": 2
+ },
+ {
+  "id": 105,
+  "slug": "licores",
+  "depth": 2
+ },
+ {
+  "id": 106,
+  "slug": "whiskys",
+  "depth": 2
+ },
+ {
+  "id": 93,
+  "slug": "amargos",
+  "depth": 1
+ },
+ {
+  "id": 440,
+  "slug": "generosos",
+  "depth": 1
+ },
+ {
+  "id": 94,
+  "slug": "aguas",
+  "depth": 1
+ },
+ {
+  "id": 107,
+  "slug": "agua",
+  "depth": 2
+ },
+ {
+  "id": 108,
+  "slug": "agua-saborizada",
+  "depth": 2
+ },
+ {
+  "id": 325,
+  "slug": "sodas",
+  "depth": 1
+ },
+ {
+  "id": 441,
+  "slug": "champagnes-y-espumantes",
+  "depth": 1
+ },
+ {
+  "id": 861,
+  "slug": "sidras",
+  "depth": 1
+ },
+ {
+  "id": 862,
+  "slug": "sidras-con-alcohol",
+  "depth": 2
+ },
+ {
+  "id": 863,
+  "slug": "sidras-sin-alcohol",
+  "depth": 2
+ },
+ {
+  "id": 226,
+  "slug": "lacteos-fiambres",
+  "depth": 0
+ },
+ {
+  "id": 229,
+  "slug": "leches",
+  "depth": 1
+ },
+ {
+  "id": 234,
+  "slug": "leches-larga-vida",
+  "depth": 2
+ },
+ {
+  "id": 235,
+  "slug": "leches-refrigeradas",
+  "depth": 2
+ },
+ {
+  "id": 236,
+  "slug": "leches-saborizadas",
+  "depth": 2
+ },
+ {
+  "id": 237,
+  "slug": "leches-vegetales",
+  "depth": 2
+ },
+ {
+  "id": 467,
+  "slug": "leches-en-polvo",
+  "depth": 2
+ },
+ {
+  "id": 233,
+  "slug": "yogures",
+  "depth": 1
+ },
+ {
+  "id": 227,
+  "slug": "cremas",
+  "depth": 1
+ },
+ {
+  "id": 228,
+  "slug": "dulce-de-leche",
+  "depth": 1
+ },
+ {
+  "id": 232,
+  "slug": "postres",
+  "depth": 1
+ },
+ {
+  "id": 230,
+  "slug": "mantecas-y-margarinas",
+  "depth": 1
+ },
+ {
+  "id": 238,
+  "slug": "manteca",
+  "depth": 2
+ },
+ {
+  "id": 239,
+  "slug": "margarina",
+  "depth": 2
+ },
+ {
+  "id": 249,
+  "slug": "fiambres",
+  "depth": 1
+ },
+ {
+  "id": 250,
+  "slug": "quesos",
+  "depth": 1
+ },
+ {
+  "id": 252,
+  "slug": "quesos-muzzarella",
+  "depth": 2
+ },
+ {
+  "id": 253,
+  "slug": "quesos-port-salut-y-cremosos",
+  "depth": 2
+ },
+ {
+  "id": 254,
+  "slug": "quesos-duros-y-rallados",
+  "depth": 2
+ },
+ {
+  "id": 255,
+  "slug": "quesos-semiblandos",
+  "depth": 2
+ },
+ {
+  "id": 256,
+  "slug": "quesos-untables",
+  "depth": 2
+ },
+ {
+  "id": 257,
+  "slug": "ricota",
+  "depth": 2
+ },
+ {
+  "id": 895,
+  "slug": "quesos-saborizados",
+  "depth": 2
+ },
+ {
+  "id": 251,
+  "slug": "salchichas",
+  "depth": 1
+ },
+ {
+  "id": 463,
+  "slug": "huevos",
+  "depth": 1
+ },
+ {
+  "id": 329,
+  "slug": "dulces",
+  "depth": 1
+ },
+ {
+  "id": 883,
+  "slug": "suplementos-y-dietetica",
+  "depth": 0
+ },
+ {
+  "id": 885,
+  "slug": "vegetales-frescos",
+  "depth": 1
+ },
+ {
+  "id": 890,
+  "slug": "suplementos-dietarios",
+  "depth": 1
+ },
+ {
+  "id": 886,
+  "slug": "frutas-congeladas",
+  "depth": 1
+ },
+ {
+  "id": 887,
+  "slug": "frutas-secas-y-semillas",
+  "depth": 1
+ },
+ {
+  "id": 14,
+  "slug": "especias",
+  "depth": 1
+ },
+ {
+  "id": 300,
+  "slug": "carnes-y-congelados",
+  "depth": 0
+ },
+ {
+  "id": 303,
+  "slug": "carnes-y-pollos",
+  "depth": 1
+ },
+ {
+  "id": 301,
+  "slug": "hamburguesas-y-milanesas",
+  "depth": 1
+ },
+ {
+  "id": 302,
+  "slug": "pastas-y-papas",
+  "depth": 1
+ },
+ {
+  "id": 864,
+  "slug": "frutas-congeladas",
+  "depth": 1
+ },
+ {
+  "id": 473,
+  "slug": "sin-tacc",
+  "depth": 0
+ },
+ {
+  "id": 563,
+  "slug": "panificados",
+  "depth": 1
+ },
+ {
+  "id": 562,
+  "slug": "budines-y-galletas",
+  "depth": 1
+ },
+ {
+  "id": 564,
+  "slug": "harinas-y-premezclas",
+  "depth": 1
+ },
+ {
+  "id": 565,
+  "slug": "pastas",
+  "depth": 1
+ },
+ {
+  "id": 566,
+  "slug": "desayuno-y-merienda",
+  "depth": 1
+ },
+ {
+  "id": 574,
+  "slug": "bizcochuelos-budines-y-magdalenas",
+  "depth": 2
+ },
+ {
+  "id": 575,
+  "slug": "galletas",
+  "depth": 2
+ },
+ {
+  "id": 576,
+  "slug": "cereales",
+  "depth": 2
+ },
+ {
+  "id": 577,
+  "slug": "mermeladas-y-jaleas",
+  "depth": 2
+ },
+ {
+  "id": 578,
+  "slug": "azucar-y-edulcorante",
+  "depth": 2
+ },
+ {
+  "id": 579,
+  "slug": "cacao-y-saborizantes",
+  "depth": 2
+ },
+ {
+  "id": 580,
+  "slug": "leches",
+  "depth": 2
+ },
+ {
+  "id": 581,
+  "slug": "cafe",
+  "depth": 2
+ },
+ {
+  "id": 582,
+  "slug": "te",
+  "depth": 2
+ },
+ {
+  "id": 583,
+  "slug": "yerba-mate",
+  "depth": 2
+ },
+ {
+  "id": 567,
+  "slug": "golosinas-y-chocolates",
+  "depth": 1
+ },
+ {
+  "id": 584,
+  "slug": "alfajores",
+  "depth": 2
+ },
+ {
+  "id": 585,
+  "slug": "caramelos-y-chupetines",
+  "depth": 2
+ },
+ {
+  "id": 586,
+  "slug": "chocolates-y-bombones",
+  "depth": 2
+ },
+ {
+  "id": 587,
+  "slug": "turrones-y-grajeas",
+  "depth": 2
+ },
+ {
+  "id": 568,
+  "slug": "snack-salados",
+  "depth": 1
+ },
+ {
+  "id": 570,
+  "slug": "para-preparar",
+  "depth": 1
+ },
+ {
+  "id": 588,
+  "slug": "bizcochuelos",
+  "depth": 2
+ },
+ {
+  "id": 589,
+  "slug": "postres-flanes-y-gelatinas",
+  "depth": 2
+ },
+ {
+  "id": 590,
+  "slug": "pasteleria",
+  "depth": 2
+ },
+ {
+  "id": 571,
+  "slug": "bebidas",
+  "depth": 1
+ },
+ {
+  "id": 572,
+  "slug": "caldos-sopas-y-pure",
+  "depth": 1
+ },
+ {
+  "id": 573,
+  "slug": "fiambres-y-quesos",
+  "depth": 1
+ },
+ {
+  "id": 605,
+  "slug": "fiambres",
+  "depth": 2
+ },
+ {
+  "id": 606,
+  "slug": "quesos",
+  "depth": 2
+ },
+ {
+  "id": 607,
+  "slug": "salchichas",
+  "depth": 2
+ },
+ {
+  "id": 83,
+  "slug": "perfumeria",
+  "depth": 0
+ },
+ {
+  "id": 130,
+  "slug": "cuidado-capilar",
+  "depth": 1
+ },
+ {
+  "id": 135,
+  "slug": "shampoo",
+  "depth": 2
+ },
+ {
+  "id": 136,
+  "slug": "acondicionador",
+  "depth": 2
+ },
+ {
+  "id": 137,
+  "slug": "tratamientos-y-reparacion",
+  "depth": 2
+ },
+ {
+  "id": 138,
+  "slug": "coloracion",
+  "depth": 2
+ },
+ {
+  "id": 140,
+  "slug": "fijacion",
+  "depth": 2
+ },
+ {
+  "id": 131,
+  "slug": "cuidado-bucal",
+  "depth": 1
+ },
+ {
+  "id": 142,
+  "slug": "crema-dental",
+  "depth": 2
+ },
+ {
+  "id": 143,
+  "slug": "enjuague-bucal",
+  "depth": 2
+ },
+ {
+  "id": 144,
+  "slug": "cepillos-dentales",
+  "depth": 2
+ },
+ {
+  "id": 145,
+  "slug": "accesorios-bucal",
+  "depth": 2
+ },
+ {
+  "id": 132,
+  "slug": "cuidado-personal",
+  "depth": 1
+ },
+ {
+  "id": 148,
+  "slug": "desodorantes-de-hombres",
+  "depth": 2
+ },
+ {
+  "id": 149,
+  "slug": "desodorantes-de-mujer",
+  "depth": 2
+ },
+ {
+  "id": 151,
+  "slug": "jabones",
+  "depth": 2
+ },
+ {
+  "id": 150,
+  "slug": "desodorantes-y-polvos-pedicos",
+  "depth": 2
+ },
+ {
+  "id": 152,
+  "slug": "productos-de-afeitar",
+  "depth": 2
+ },
+ {
+  "id": 153,
+  "slug": "proteccion-femenina",
+  "depth": 2
+ },
+ {
+  "id": 326,
+  "slug": "proteccion-adultos",
+  "depth": 2
+ },
+ {
+  "id": 147,
+  "slug": "depilacion",
+  "depth": 2
+ },
+ {
+  "id": 154,
+  "slug": "quitaesmaltes",
+  "depth": 2
+ },
+ {
+  "id": 146,
+  "slug": "cepillos-y-esponjas",
+  "depth": 2
+ },
+ {
+  "id": 133,
+  "slug": "cuidado-de-la-piel",
+  "depth": 1
+ },
+ {
+  "id": 155,
+  "slug": "cremas-corporales",
+  "depth": 2
+ },
+ {
+  "id": 156,
+  "slug": "cremas-desmaquillantes",
+  "depth": 2
+ },
+ {
+  "id": 158,
+  "slug": "solares-y-post-solares",
+  "depth": 2
+ },
+ {
+  "id": 157,
+  "slug": "cremas-faciales",
+  "depth": 2
+ },
+ {
+  "id": 454,
+  "slug": "fragancias",
+  "depth": 1
+ },
+ {
+  "id": 455,
+  "slug": "hombre",
+  "depth": 2
+ },
+ {
+  "id": 456,
+  "slug": "mujer",
+  "depth": 2
+ },
+ {
+  "id": 134,
+  "slug": "farmacia",
+  "depth": 1
+ },
+ {
+  "id": 159,
+  "slug": "alcohol",
+  "depth": 2
+ },
+ {
+  "id": 160,
+  "slug": "algodon",
+  "depth": 2
+ },
+ {
+  "id": 161,
+  "slug": "apositos",
+  "depth": 2
+ },
+ {
+  "id": 162,
+  "slug": "otros",
+  "depth": 2
+ },
+ {
+  "id": 85,
+  "slug": "limpieza",
+  "depth": 0
+ },
+ {
+  "id": 163,
+  "slug": "accesorios-de-limpieza",
+  "depth": 1
+ },
+ {
+  "id": 167,
+  "slug": "baldes-y-mopas",
+  "depth": 2
+ },
+ {
+  "id": 168,
+  "slug": "bolsas",
+  "depth": 2
+ },
+ {
+  "id": 169,
+  "slug": "broches-y-ganchos",
+  "depth": 2
+ },
+ {
+  "id": 170,
+  "slug": "escobas-y-escobillones",
+  "depth": 2
+ },
+ {
+  "id": 171,
+  "slug": "escobillas",
+  "depth": 2
+ },
+ {
+  "id": 172,
+  "slug": "esponjas-y-guantes",
+  "depth": 2
+ },
+ {
+  "id": 173,
+  "slug": "palas-y-cabos",
+  "depth": 2
+ },
+ {
+  "id": 174,
+  "slug": "panos-multiusos",
+  "depth": 2
+ },
+ {
+  "id": 175,
+  "slug": "secadores-y-cepillos",
+  "depth": 2
+ },
+ {
+  "id": 176,
+  "slug": "trapos-de-pisos",
+  "depth": 2
+ },
+ {
+  "id": 166,
+  "slug": "desodorante-de-ambiente",
+  "depth": 1
+ },
+ {
+  "id": 187,
+  "slug": "absorbe-humedad",
+  "depth": 2
+ },
+ {
+  "id": 188,
+  "slug": "aromatizantes",
+  "depth": 2
+ },
+ {
+  "id": 189,
+  "slug": "desodorantes-y-desinfectantes",
+  "depth": 2
+ },
+ {
+  "id": 190,
+  "slug": "insecticidas",
+  "depth": 1
+ },
+ {
+  "id": 196,
+  "slug": "aerosoles",
+  "depth": 2
+ },
+ {
+  "id": 197,
+  "slug": "aparatos",
+  "depth": 2
+ },
+ {
+  "id": 198,
+  "slug": "cebos-bolillas-y-pastillas",
+  "depth": 2
+ },
+ {
+  "id": 199,
+  "slug": "polvos-liquidos",
+  "depth": 2
+ },
+ {
+  "id": 200,
+  "slug": "repelentes",
+  "depth": 2
+ },
+ {
+  "id": 201,
+  "slug": "tabletas-y-difusores",
+  "depth": 2
+ },
+ {
+  "id": 192,
+  "slug": "limpieza-de-bano",
+  "depth": 1
+ },
+ {
+  "id": 202,
+  "slug": "pastillas-y-bloques",
+  "depth": 2
+ },
+ {
+  "id": 223,
+  "slug": "desinfectantes",
+  "depth": 2
+ },
+ {
+  "id": 224,
+  "slug": "destapa-canerias",
+  "depth": 2
+ },
+ {
+  "id": 193,
+  "slug": "limpieza-de-cocina",
+  "depth": 1
+ },
+ {
+  "id": 203,
+  "slug": "detergentes",
+  "depth": 2
+ },
+ {
+  "id": 204,
+  "slug": "escarbadientes",
+  "depth": 2
+ },
+ {
+  "id": 205,
+  "slug": "fosforos",
+  "depth": 2
+ },
+ {
+  "id": 206,
+  "slug": "limpiadores",
+  "depth": 2
+ },
+ {
+  "id": 207,
+  "slug": "limpiavidrios",
+  "depth": 2
+ },
+ {
+  "id": 208,
+  "slug": "productos-para-lavavajillas",
+  "depth": 2
+ },
+ {
+  "id": 194,
+  "slug": "limpieza-de-pisos-y-muebles",
+  "depth": 1
+ },
+ {
+  "id": 209,
+  "slug": "ceras-y-autobrillos",
+  "depth": 2
+ },
+ {
+  "id": 210,
+  "slug": "limpiadores-de-pisos",
+  "depth": 2
+ },
+ {
+  "id": 211,
+  "slug": "lustramuebles",
+  "depth": 2
+ },
+ {
+  "id": 195,
+  "slug": "papeles",
+  "depth": 1
+ },
+ {
+  "id": 212,
+  "slug": "papel-higienico",
+  "depth": 2
+ },
+ {
+  "id": 213,
+  "slug": "panuelos",
+  "depth": 2
+ },
+ {
+  "id": 214,
+  "slug": "rollos-de-cocina",
+  "depth": 2
+ },
+ {
+  "id": 215,
+  "slug": "servilletas",
+  "depth": 2
+ },
+ {
+  "id": 165,
+  "slug": "cuidado-de-la-ropa",
+  "depth": 1
+ },
+ {
+  "id": 182,
+  "slug": "detergente-para-ropa",
+  "depth": 2
+ },
+ {
+  "id": 185,
+  "slug": "quitamanchas-y-blanqueadores",
+  "depth": 2
+ },
+ {
+  "id": 186,
+  "slug": "suavizantes",
+  "depth": 2
+ },
+ {
+  "id": 184,
+  "slug": "perfumantes",
+  "depth": 2
+ },
+ {
+  "id": 180,
+  "slug": "aprestos",
+  "depth": 2
+ },
+ {
+  "id": 181,
+  "slug": "cepillos-para-ropa",
+  "depth": 2
+ },
+ {
+  "id": 183,
+  "slug": "jabon-en-pan",
+  "depth": 2
+ },
+ {
+  "id": 164,
+  "slug": "calzado",
+  "depth": 1
+ },
+ {
+  "id": 177,
+  "slug": "brillos-y-revividores",
+  "depth": 2
+ },
+ {
+  "id": 178,
+  "slug": "limpiadores",
+  "depth": 2
+ },
+ {
+  "id": 179,
+  "slug": "pomadas-para-calzado",
+  "depth": 2
+ },
+ {
+  "id": 191,
+  "slug": "lavandina",
+  "depth": 1
+ },
+ {
+  "id": 82,
+  "slug": "mundo-bebe",
+  "depth": 0
+ },
+ {
+  "id": 120,
+  "slug": "alimentacion",
+  "depth": 1
+ },
+ {
+  "id": 126,
+  "slug": "panales",
+  "depth": 1
+ },
+ {
+  "id": 122,
+  "slug": "cuidado-del-bebe",
+  "depth": 1
+ },
+ {
+  "id": 123,
+  "slug": "mama",
+  "depth": 1
+ },
+ {
+  "id": 331,
+  "slug": "accesorios-para-bebe",
+  "depth": 1
+ },
+ {
+  "id": 88,
+  "slug": "mascotas",
+  "depth": 0
+ },
+ {
+  "id": 216,
+  "slug": "alimentos-gatos",
+  "depth": 1
+ },
+ {
+  "id": 219,
+  "slug": "humedo",
+  "depth": 2
+ },
+ {
+  "id": 221,
+  "slug": "seco",
+  "depth": 2
+ },
+ {
+  "id": 217,
+  "slug": "alimentos-de-perros",
+  "depth": 1
+ },
+ {
+  "id": 220,
+  "slug": "humedo",
+  "depth": 2
+ },
+ {
+  "id": 222,
+  "slug": "seco",
+  "depth": 2
+ },
+ {
+  "id": 263,
+  "slug": "accesorios-mascotas",
+  "depth": 1
+ },
+ {
+  "id": 315,
+  "slug": "hogar-bazar",
+  "depth": 0
+ },
+ {
+  "id": 316,
+  "slug": "cocina",
+  "depth": 1
+ },
+ {
+  "id": 317,
+  "slug": "accesorios-de-cocina",
+  "depth": 2
+ },
+ {
+  "id": 318,
+  "slug": "infusiones",
+  "depth": 2
+ },
+ {
+  "id": 319,
+  "slug": "reposteria",
+  "depth": 2
+ },
+ {
+  "id": 320,
+  "slug": "vajillas-vasos-y-copas",
+  "depth": 2
+ },
+ {
+  "id": 321,
+  "slug": "hermeticos",
+  "depth": 2
+ },
+ {
+  "id": 322,
+  "slug": "carro-de-compra",
+  "depth": 2
+ },
+ {
+  "id": 84,
+  "slug": "ferreteria",
+  "depth": 1
+ },
+ {
+  "id": 305,
+  "slug": "lamparas",
+  "depth": 2
+ },
+ {
+  "id": 310,
+  "slug": "pilas",
+  "depth": 2
+ },
+ {
+  "id": 311,
+  "slug": "pegamentos",
+  "depth": 2
+ },
+ {
+  "id": 312,
+  "slug": "lubricantes",
+  "depth": 2
+ },
+ {
+  "id": 313,
+  "slug": "automotor",
+  "depth": 2
+ },
+ {
+  "id": 314,
+  "slug": "herramientas",
+  "depth": 2
+ },
+ {
+  "id": 323,
+  "slug": "cotillon",
+  "depth": 1
+ },
+ {
+  "id": 324,
+  "slug": "tiempo-libre",
+  "depth": 1
+ },
+ {
+  "id": 332,
+  "slug": "bano",
+  "depth": 1
+ },
+ {
+  "id": 333,
+  "slug": "accesorios-de-bano",
+  "depth": 2
+ },
+ {
+  "id": 444,
+  "slug": "toallas-y-toallones",
+  "depth": 2
+ },
+ {
+  "id": 385,
+  "slug": "electro",
+  "depth": 1
+ },
+ {
+  "id": 387,
+  "slug": "calefaccion",
+  "depth": 2
+ },
+ {
+  "id": 388,
+  "slug": "tv",
+  "depth": 2
+ },
+ {
+  "id": 389,
+  "slug": "hogar",
+  "depth": 2
+ },
+ {
+  "id": 390,
+  "slug": "cuidado-personal",
+  "depth": 2
+ },
+ {
+  "id": 442,
+  "slug": "decoracion",
+  "depth": 1
+ },
+ {
+  "id": 445,
+  "slug": "portaretratos",
+  "depth": 2
+ },
+ {
+  "id": 446,
+  "slug": "cuadros-y-espejos",
+  "depth": 2
+ },
+ {
+  "id": 447,
+  "slug": "floreros-y-flores",
+  "depth": 2
+ },
+ {
+  "id": 448,
+  "slug": "velas-y-aromatizadores",
+  "depth": 2
+ },
+ {
+  "id": 449,
+  "slug": "alfombras",
+  "depth": 2
+ },
+ {
+  "id": 450,
+  "slug": "almohadones",
+  "depth": 2
+ },
+ {
+  "id": 443,
+  "slug": "ropa-de-cama",
+  "depth": 1
+ },
+ {
+  "id": 451,
+  "slug": "cubrecamas-mantas-y-frazadas",
+  "depth": 2
+ },
+ {
+  "id": 452,
+  "slug": "sabanas",
+  "depth": 2
+ },
+ {
+  "id": 306,
+  "slug": "modanino-y-libreria",
+  "depth": 0
+ },
+ {
+  "id": 462,
+  "slug": "jugueteria",
+  "depth": 1
+ },
+ {
+  "id": 307,
+  "slug": "libreria-y-colegio",
+  "depth": 1
+ },
+ {
+  "id": 335,
+  "slug": "ropa-infantil",
+  "depth": 1
+ },
+ {
+  "id": 336,
+  "slug": "hombre",
+  "depth": 1
+ },
+ {
+  "id": 337,
+  "slug": "mujer",
+  "depth": 1
+ }
+]

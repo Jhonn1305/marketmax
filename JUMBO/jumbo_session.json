@@ -1,0 +1,33 @@
+{
+  "cookies": [
+    {
+      "name": "vtex_session",
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjhmNDMwNzUyLTExNTAtNDViYy1iNDg3LWUxNzNhZTU4NjllMSIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50LmlkIjpbXSwiaWQiOiJiMjdhY2I4ZS02MTZlLTRkMmYtYTI4ZC04ODU0OTY2YzJiOGUiLCJ2ZXJzaW9uIjo2LCJzdWIiOiJzZXNzaW9uIiwiYWNjb3VudCI6Imp1bWJvYXJnZW50aW5haW8iLCJleHAiOjE3OTY1NDM5ODEsImlhdCI6MTc5NjExMTk4MSwianRpIjoiY2VjMzM1OTUtZjc1Yi00MGZkLWI1ZGYtNTM3NGY2ZDE0Mjc0IiwiaXNzIjoic2Vzc2lvbi9kYXRhLXNpZ25lciJ9.D7VTVnCQRse_VHIc-BeV662RFeiN9t4LxNfa1rMM-K--fF42QEXQ3c2ALyQBvO85bBfE2WUn5_WZfHwyHN-yug",
+      "domain": ".www.jumbo.com.ar",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://www.jumbo.com.ar",
+      "localStorage": [
+        {
+          "name": "sellerName",
+          "value": "jumboargentinaj5222mendoza"
+        },
+        {
+          "name": "regionId",
+          "value": "U1cjanVtYm9hcmdlbnRpbmFqNTIyMm1lbmRvemE="
+        },
+        {
+          "name": "deliveryType",
+          "value": "delivery"
+        }
+      ]
+    }
+  ],
+  "_nota": "Sesion de Jumbo con la sucursal de Mendoza (jumboargentinaj5222, Godoy Cruz / Balcarce 897). Extraida el 2026-12-01. Sin el regionId Mendoza, Jumbo devuelve IsAvailable=True y precios de otra sucursal."
+}

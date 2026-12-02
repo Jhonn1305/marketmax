@@ -1,18 +1,51 @@
-import json, time
+"""VEA.py - Catalogo de VEA via VTEX.
+
+VEA usa VTEX igual que Jumbo, pero con canal de venta propio (`sc` en
+config.json) y un regionId de Mendoza. El catalogo tiene ~375k SKUs, pero solo
+~8k tienen stock: por eso se recorre por categoria y, dentro de las grandes,
+por rango de precio.
+
+DIFERENCIAS CON JUMBO (para no confundirlos):
+  - VEA SI necesita `sc`. Jumbo devuelve 400 con el.
+  - VEA pagina hasta _from=4950. Jumbo corta en _from~2050.
+  - Ambos aceptan 50 por pagina como maximo; no hay pagina mas grande.
+
+RENDIMIENTO (medido 1/12/2026, ver tests/rendimiento/):
+El costo real de este scraper NO es descargar: es PREGUNTAR. Para saber
+cuantos productos hay en cada rango de precio se pide 1 solo item y se lee el
+header `resources`. Eran 220 peticiones EN SERIE con sleep(0.25) entre pasos:
+264s de espera pura sobre 475s totales.
+
+Ahora las sondas de un mismo nivel se piden todas juntas (32 en paralelo, una
+conexion TLS por hilo que se reutiliza, sin sleep). El resto de la logica
+-que categorias visitar, como partir por precio, que campos guardar- es la
+misma de antes, porque funcionaba.
+"""
+import json
+import re
+import sys
+import time
+import urllib.parse
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote, urlencode
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# --- CONFIGURACIÓN REGIONAL ---
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utils"))
+from http_rapido import Sesion, pedir_varios, totales  # noqa: E402
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+
+# --- CONFIGURACION REGIONAL ---
 def _project_root(start: Path) -> Path:
-    """Busca el directorio que contiene config.json (sirve desde la raíz o desde VEA/)."""
+    """Busca el directorio que contiene config.json (sirve desde la raiz o desde VEA/)."""
     for d in (start, *start.parents):
         if (d / "config.json").exists():
             return d
     return start
+
 
 BASE_DIR = _project_root(Path(__file__).resolve().parent)
 CFG_PATH = BASE_DIR / "config.json"
@@ -22,18 +55,20 @@ REGION_ID = CFG.get("vea_regionId", "")
 SALES_CHANNEL = CFG.get("vea_salesChannel", "1")
 SEGMENT_COOKIE = CFG.get("vea_segment_cookie", "")
 
-CS   = "https://www.vea.com.ar/api/catalog_system/pub/products/search"
-IS   = "https://www.vea.com.ar/api/io/_v/api/intelligent-search/product_search/"
-TREE = "https://www.vea.com.ar/api/catalog_system/pub/category/tree/3"
+HOST = "www.vea.com.ar"
+CS_PATH = "/api/catalog_system/pub/products/search"
+IS_PATH = "/api/io/_v/api/intelligent-search/product_search/"
+TREE_PATH = "/api/catalog_system/pub/category/tree/3"
 
 H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 if SEGMENT_COOKIE:
     H["Cookie"] = f"vtex_segment={SEGMENT_COOKIE}"
 
-OUT  = Path(__file__).resolve().parent / "vea_catalogo_v4.jsonl"
+OUT = Path(__file__).resolve().parent / "vea_catalogo_v4.jsonl"
 SAFE_A, SAFE_C = 2400, 4900
 MAX_PAGES_A, MAX_DEPTH = 48, 4
-MAX_WORKERS = 32
+MAX_WORKERS = 32     # medido: 32 hilos sin un solo 429/503 en VEA
+PAGINA = 50          # maximo que acepta VTEX
 
 PRICE_STEPS = [
     (0.01, 500), (500, 1000), (1000, 2000), (2000, 5000),
@@ -42,32 +77,22 @@ PRICE_STEPS = [
     (5000000, 20000000), (20000000, 100000000),
 ]
 
+_RANGO = re.compile(r"P:\[([\d.]+) TO ([\d.]+)\]")
+
+
 def log(m):
     print(f"[{datetime.now():%H:%M:%S}] {m}", flush=True)
 
-# ---------- A: catalog_system ----------
-def cs(fqs, from_=0, to_=0):
-    params = [f"_from={from_}", f"_to={to_}"]
-    if SALES_CHANNEL: params.append(f"sc={SALES_CHANNEL}")
-    if REGION_ID: params.append(f"regionId={quote(REGION_ID, safe='')}")
-    params += ["fq=" + quote(f, safe='') for f in fqs]
-    url = CS + "?" + "&".join(params)
 
-    for a in range(3):
-        try:
-            with urlopen(Request(url, headers=H), timeout=20) as r:
-                body = r.read()
-                res = r.headers.get("resources", "0/0")
-                return json.loads(body), int(res.split("/")[-1]) if "/" in res else 0
-        except HTTPError as e:
-            if e.code in (500, 502, 503, 504):
-                time.sleep([5, 15, 30][a]); continue
-            if e.code == 429:
-                time.sleep(int(e.headers.get("Retry-After", 60))); continue
-            return None, 0
-        except Exception:
-            time.sleep(5)
-    return None, 0
+def _url_cs(fqs, desde=0, hasta=0):
+    params = [f"_from={desde}", f"_to={hasta}"]
+    if SALES_CHANNEL:
+        params.append(f"sc={SALES_CHANNEL}")
+    if REGION_ID:
+        params.append("regionId=" + urllib.parse.quote(REGION_ID, safe=""))
+    params += ["fq=" + urllib.parse.quote(f, safe="") for f in fqs]
+    return CS_PATH + "?" + "&".join(params)
+
 
 def _offer(item, off):
     """Normaliza la oferta del seller 1: precio, item_id y lista salen del mismo offer."""
@@ -83,6 +108,7 @@ def _offer(item, off):
         "list_price": round(float(list_price) / 100, 2) if list_price else None,
     }
 
+
 def slim(p):
     ean = None
     best = None
@@ -97,7 +123,7 @@ def slim(p):
             cand = _offer(item, s.get("commertialOffer") or {})
             if cand is None:
                 continue
-            # Preferimos disponible; entre iguales, el más barato.
+            # Preferimos disponible; entre iguales, el mas barato.
             if best is None or (cand["available"], -cand["price"]) > (best["available"], -best["price"]):
                 best = cand
 
@@ -114,129 +140,205 @@ def slim(p):
         "available": best["available"] if best else False,
     }
 
-def paginate_a(fqs, seen, f, total=0):
-    n_pages = min(MAX_PAGES_A, (total + 49) // 50) if total else MAX_PAGES_A
-    added = 0
-    done = 0
-    t0 = time.time()
-    def fetch(page):
-        data, _ = cs(fqs, page * 50, page * 50 + 49)
-        return data
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for data in ex.map(fetch, range(n_pages)):
-            done += 1
-            if not data:
+
+def _paginas(fqs, total):
+    """Descarga TODAS las paginas de una consulta en paralelo."""
+    n_pag = min(MAX_PAGES_A, -(-total // PAGINA))
+    if n_pag <= 0:
+        return []
+    rutas = [_url_cs(fqs, p * PAGINA, p * PAGINA + PAGINA - 1) for p in range(n_pag)]
+    out = []
+    for c in pedir_varios(HOST, H, rutas, hilos=MAX_WORKERS, timeout=45):
+        if not c:
+            continue
+        try:
+            out.append(json.loads(c))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _hojas(cat_fq, nombre, total):
+    """Parte una categoria grande en rangos de precio con <= SAFE_A productos.
+
+    Todas las sondas de un mismo nivel se piden juntas. Antes era una por una
+    con sleep(0.25) cada una, y eso era la mayor parte del tiempo total.
+    """
+    hojas = []
+    # Nivel 0: los 12 tramos fijos de precio.
+    fqs0 = [f"P:[{lo} TO {hi}]" for lo, hi in PRICE_STEPS]
+    pendientes = [([cat_fq, f], None) for f in fqs0]
+
+    while pendientes:
+        consultas = [fqs for fqs, _ in pendientes]
+        ts = totales(HOST, H, [_url_cs(fqs, 0, 4) for fqs in consultas], hilos=MAX_WORKERS)
+        siguiente = []
+        for (fqs, _), t in zip(pendientes, ts):
+            if t <= 0:
                 continue
-            for prod in data:
+            if t <= SAFE_A or len(fqs) > MAX_DEPTH + 1:
+                hojas.append((fqs, t))
+                continue
+            m = _RANGO.search(fqs[-1])
+            if not m:
+                hojas.append((fqs, t))
+                continue
+            lo, hi = float(m.group(1)), float(m.group(2))
+            paso = (hi - lo) / 10
+            for k in range(10):
+                # OJO VTEX: solo se aplica UN fq=P:. El hijo NO repite el del padre.
+                siguiente.append((fqs[:-1] + [f"P:[{lo + k * paso} TO {lo + (k + 1) * paso}]"], None))
+        pendientes = siguiente
+
+    log(f"    {nombre}: {len(hojas)} hojas por precio")
+    return hojas
+
+
+def fase_a():
+    """Recorre las 23 categorias de nivel 1. Devuelve {productId: producto}.
+
+    Tres etapas, cada una con UNA tanda paralela:
+
+      1. sondear el total de las 23 categorias
+      2. partir por precio las que no entran en una sola consulta
+      3. descargar TODAS las paginas de TODAS las hojas de una vez
+
+    Antes la etapa 3 se hacia hoja por hoja: cada hoja pagaba su latencia de
+    arranque antes de que la siguiente empezara, y eso eran ~180s de espera
+    con los hilos casi ociosos.
+    """
+    log(f"A) catalog_system (Canal: {SALES_CHANNEL})")
+    ses = Sesion(HOST, headers=H, timeout=45, verboso=False)
+    try:
+        arbol = ses.json(TREE_PATH) or []
+    finally:
+        ses.cerrar()
+    top = [n for n in arbol if n.get("id")]
+    log(f"   {len(top)} categorias de nivel 1")
+
+    # Etapa 1: total de cada categoria, todas juntas.
+    fqs_por_cat = [[f"C:/{n['id']}/"] for n in top]
+    totales_cat = totales(HOST, H, [_url_cs(f, 0, 4) for f in fqs_por_cat], hilos=MAX_WORKERS)
+
+    # Etapa 2: cada categoria se vuelve una o varias hojas.
+    hojas = []   # (fqs, total, nombre_categoria)
+    for node, t, cat_fq in zip(top, totales_cat, fqs_por_cat):
+        log(f"   {node['name']}: {t} SKUs")
+        if t <= 0:
+            continue
+        if t <= SAFE_A:
+            hojas.append((cat_fq, t, node["name"]))
+        else:
+            for fqs, th in _hojas(cat_fq[0], node["name"], t):
+                hojas.append((fqs, th, node["name"]))
+
+    # Etapa 3: todas las paginas de todas las hojas, en una sola tanda.
+    tareas = []   # (ruta, indice_hoja)
+    for hi, (fqs, t, _nombre) in enumerate(hojas):
+        n_pag = min(MAX_PAGES_A, -(-t // PAGINA))
+        for p in range(n_pag):
+            tareas.append((_url_cs(fqs, p * PAGINA, p * PAGINA + PAGINA - 1), hi))
+    log(f"   {len(hojas)} hojas, {len(tareas)} paginas a descargar")
+
+    rutas = [r for r, _ in tareas]
+    cuerpos = pedir_varios(HOST, H, rutas, hilos=MAX_WORKERS, timeout=45)
+
+    # Si faltaron paginas, el catalogo quedaria incompleto y load.py marcaria
+    # medio catalogo como "sin stock". Es mejor fallar y reintentar entero
+    # (VEA tarda ~60s) que guardar un catalogo a medias.
+    faltaron = sum(1 for c in cuerpos if not c)
+    if faltaron:
+        raise RuntimeError(
+            f"VEA: {faltaron} de {len(rutas)} paginas no se pudieron descargar. "
+            f"Se aborta para no guardar un catalogo incompleto.")
+
+    seen = {}
+    with OUT.open("w", encoding="utf-8") as f:
+        for ruta, (cuerpo, (_r, hi)) in zip(rutas, zip(cuerpos, tareas)):
+            if not cuerpo:
+                continue
+            try:
+                datos = json.loads(cuerpo)
+            except (TypeError, ValueError):
+                continue
+            fqs = hojas[hi][0]
+            cat_label = hojas[hi][2]
+            for prod in datos:
                 pid = prod["productId"]
                 if pid in seen:
                     continue
-                seen[pid] = slim(prod); added += 1
+                seen[pid] = slim(prod)
                 f.write(json.dumps(seen[pid], ensure_ascii=False) + "\n")
-            f.flush()
-            if done % 8 == 0 or done == n_pages:
-                rate = done / (time.time() - t0) if time.time() > t0 else 0
-                eta = (n_pages - done) / rate if rate > 0 else 0
-                log(f"    pág {done}/{n_pages} | {rate:.1f} pág/s | ETA {int(eta)}s")
-    return added
+        f.flush()
 
-def segment_a(cat_fq, seen, f, label, ranges, depth=0):
-    for lo, hi in ranges:
-        fqs = [cat_fq, f"P:[{lo} TO {hi}]"] if cat_fq else [f"P:[{lo} TO {hi}]"]
-        _, t = cs(fqs)
-        if t == 0: continue
-        log(f"{'  '*depth}A {label} [{lo:.0f}-{hi:.0f}] = {t}")
-        if t > SAFE_A and depth < MAX_DEPTH:
-            step = (hi - lo) / 10
-            segment_a(cat_fq, seen, f, label,
-                      [(lo + i*step, lo + (i+1)*step) for i in range(10)], depth+1)
-        else:
-            n = paginate_a(fqs, seen, f, t)
-            log(f"{'  '*depth}  +{n} (acum {len(seen)})")
-        time.sleep(0.25)
-
-def fase_a():
-    log(f"A) catalog_system (Canal: {SALES_CHANNEL})")
-    with urlopen(Request(TREE, headers=H), timeout=20) as r:
-        tree = json.loads(r.read())
-    top = [n for n in tree if n.get("id")]
-    seen = {}
-    with OUT.open("w", encoding="utf-8") as f:
-        for i, node in enumerate(top, 1):
-            cat_fq = f"C:/{node['id']}/"
-            _, t = cs([cat_fq])
-            log(f"[{i}/{len(top)}] {node['name']}: {t} SKUs")
-            if t == 0: continue
-            if t <= SAFE_A:
-                paginate_a([cat_fq], seen, f, t)
-            else:
-                segment_a(cat_fq, seen, f, node['name'], PRICE_STEPS)
     log(f"A FIN: {len(seen)} con precio >0")
     return seen
 
-# ---------- C: ISearch ----------
-def call_c(price_path, page=1, count=100):
-    url = IS
-    if price_path: url += f"price/{price_path}"
+
+
+# ---------- fase C: ISearch (que productos tienen stock) ----------
+def _url_is(price_path, page=1, count=100):
+    url = IS_PATH
+    if price_path:
+        url += f"price/{price_path}"
     q = {"query": "", "count": count, "page": page, "hideUnavailableItems": "true"}
-    if SALES_CHANNEL: q["sc"] = SALES_CHANNEL
-    if REGION_ID: q["regionId"] = REGION_ID
-    url += "?" + urlencode(q)
+    if SALES_CHANNEL:
+        q["sc"] = SALES_CHANNEL
+    if REGION_ID:
+        q["regionId"] = REGION_ID
+    return url + "?" + urllib.parse.urlencode(q)
 
-    for a in range(2):
-        try:
-            with urlopen(Request(url, headers=H), timeout=15) as r:
-                return json.loads(r.read())
-        except Exception:
-            time.sleep(3)
-    return None
-
-def paginate_c(pp, total, seen):
-    n_pages = min(50, (total + 99) // 100)
-    added = 0
-    done = 0
-    t0 = time.time()
-    def fetch(page):
-        return call_c(pp, page, 100)
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        for d in ex.map(fetch, range(1, n_pages + 1)):
-            done += 1
-            if not d:
-                continue
-            for p in d.get("products", []):
-                pid = p["productId"]
-                if pid not in seen:
-                    seen.add(pid)
-                    added += 1
-            if done % 10 == 0 or done == n_pages:
-                rate = done / (time.time() - t0) if time.time() > t0 else 0
-                eta = (n_pages - done) / rate if rate > 0 else 0
-                log(f"    C pág {done}/{n_pages} | ETA {int(eta)}s")
-    return added
-
-def segment_c(price_ranges, seen, depth=0):
-    for lo, hi in price_ranges:
-        pp = f"{lo}:{hi}"
-        d = call_c(pp, 1, 1)
-        if not d:
-            continue
-        total = d.get("recordsFiltered", 0)
-        if total == 0:
-            continue
-        log(f"C [{lo:.0f}-{hi:.0f}] = {total}")
-        if total > SAFE_C and depth < MAX_DEPTH:
-            step = (hi - lo) / 10
-            segment_c([(lo + i*step, lo + (i+1)*step) for i in range(10)], seen, depth+1)
-        else:
-            n = paginate_c(pp, total, seen)
-            log(f"C [{lo:.0f}-{hi:.0f}] +{n} (acum {len(seen)})")
 
 def fase_c():
+    """Devuelve el set de productIds con stock segun ISearch."""
     log("C) ISearch disponibles...")
     seen = set()
-    segment_c(PRICE_STEPS, seen)
+
+    # Sondas de los 12 tramos de precio, todas juntas.
+    tramos = [f"{lo}:{hi}" for lo, hi in PRICE_STEPS]
+    ts = totales(HOST, H, [_url_is(tp, 1, 1) for tp in tramos], hilos=MAX_WORKERS, cuerpo=True)
+
+    # Los tramos que superan SAFE_C se parten en 10. Los totales de los hijos
+    # se piden en una sola tanda paralela.
+    consultas = []
+    hijos = []
+    for tramo, (lo, hi), t in zip(tramos, PRICE_STEPS, ts):
+        if t <= 0:
+            continue
+        if t <= SAFE_C:
+            consultas.append((tramo, t))
+        else:
+            paso = (hi - lo) / 10
+            for k in range(10):
+                hijos.append(f"{lo + k * paso}:{lo + (k + 1) * paso}")
+
+    if hijos:
+        sub_ts = totales(HOST, H, [_url_is(pp, 1, 1) for pp in hijos], hilos=MAX_WORKERS, cuerpo=True)
+        consultas += [(pp, t) for pp, t in zip(hijos, sub_ts) if t > 0]
+
+    rutas = []
+    for pp, t in consultas:
+        if not t or t <= 0:
+            continue
+        for page in range(1, min(50, -(-t // 100)) + 1):
+            rutas.append(_url_is(pp, page, 100))
+
+    log(f"   {len(rutas)} paginas de ISearch")
+    for c in pedir_varios(HOST, H, rutas, hilos=MAX_WORKERS, timeout=45):
+        if not c:
+            continue
+        try:
+            d = json.loads(c)
+        except (TypeError, ValueError):
+            continue
+        for p in d.get("products", []):
+            pid = p.get("productId")
+            if pid:
+                seen.add(pid)
+
     log(f"C FIN: {len(seen)} ids disponibles")
     return seen
+
 
 def merge(seen_a, avail_ids):
     tmp = OUT.with_suffix(".jsonl.tmp")
@@ -245,15 +347,22 @@ def merge(seen_a, avail_ids):
         for pid, prod in seen_a.items():
             if pid in avail_ids:
                 prod["available"] = True
-            if prod["available"]: av += 1
+            if prod["available"]:
+                av += 1
             fo.write(json.dumps(prod, ensure_ascii=False) + "\n")
             n += 1
     tmp.replace(OUT)
     log(f"FINAL: {n} productos, {av} disponibles")
 
+
 if __name__ == "__main__":
     t0 = time.time()
-    seen_a = fase_a()
-    avail = fase_c()
-    merge(seen_a, avail)
+    try:
+        seen_a = fase_a()
+        avail = fase_c()
+        merge(seen_a, avail)
+    except RuntimeError as e:
+        log(f"[FALLO] {e}")
+        log("        El catalogo anterior NO se toco; se puede reintentar.")
+        sys.exit(1)
     log(f"Tiempo total: {time.time()-t0:.1f}s")
