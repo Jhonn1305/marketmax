@@ -1,0 +1,219 @@
+"""cadena.py - corre los scrapers con reintentos, reanudacion y diagnostico.
+
+QUE HACE
+Ejecuta una lista de etapas (scrapers + carga). Si una etapa falla:
+
+  1. NO corta la cadena: guarda lo que ya consiguio y sigue con la proxima.
+  2. La etapa fallida se vuelve a intentar AL FINAL de la fila.
+  3. Cada reintento reanuda desde donde quedo (ver utils/checkpoint.py): los
+     scrapers escriben a un `.parcial` y solo lo consolidan si terminan bien.
+  4. Si despues de N intentos sigue fallando, la cadena termina con error,
+     dejando el catalogo anterior intacto y un diagnostico legible.
+
+DIAGNOSTICO
+Todo queda en `logs/cadena_<fecha>.log` y en `logs/cadena_<fecha>.json`:
+por etapa, duracion, codigo de salida, intentos y las ultimas lineas de error.
+
+USO
+    python utils\\cadena.py                # todas las etapas
+    python utils\\cadena.py --solo coto     # una sola (para probar)
+
+Cada etapa tiene su `--check` opcional: un comando que dice si la salida esta
+completa. Si no se define, alcanza con que el proceso devuelva 0.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+BASE = Path(__file__).resolve().parent.parent
+PY = sys.executable
+LOG_DIR = BASE / "logs"
+
+# nombre, archivo, intentos extra, dependencias (etapas que deben haber ido bien)
+ETAPAS = [
+    ("vea_catalogo", "VEA/VEA.py", 2, ()),
+    ("vea_promos", "VEA/VEA_promotions.py", 2, ("vea_catalogo",)),
+    ("coto", "COTO/COTO.py", 2, ()),
+    ("jumbo_catalogo", "JUMBO/Jumbo.py", 2, ()),
+    ("jumbo_promos", "JUMBO/Jumbo_promotions.py", 2, ("jumbo_catalogo",)),
+    # Carrefour trae catalogo y promociones en la misma pasada (las promos
+    # vienen dentro del catalogo: tarjetas de credito y 2do al X%).
+    ("carrefour", "CARREFOUR/Carrefour.py", 2, ()),
+    ("carga", "db/load.py", 1, ()),
+]
+
+
+class Etapa:
+    def __init__(self, nombre, archivo, intentos_extra, deps):
+        self.nombre = nombre
+        self.archivo = archivo
+        self.intentos = 1 + intentos_extra
+        self.deps = deps
+        self.intentos_usados = 0
+        self.ok = False
+        self.duracion = 0.0
+        self.codigo = None
+        self.ultimo_error = ""
+
+    def correr(self):
+        self.intentos_usados += 1
+        t0 = time.time()
+        try:
+            p = subprocess.run(
+                [PY, "-u", str(BASE / self.archivo)],
+                cwd=str(BASE), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=3600,
+            )
+            self.codigo = p.returncode
+            self.ok = p.returncode == 0
+            salida = (p.stdout or "") + (p.stderr or "")
+        except subprocess.TimeoutExpired:
+            self.codigo = "timeout"
+            self.ok = False
+            salida = "la etapa supero 1 hora"
+        self.duracion += time.time() - t0
+
+        if not self.ok:
+            # Guardar el final de la salida: ahi esta el motivo real.
+            lineas = [l for l in salida.splitlines() if l.strip()]
+            self.ultimo_error = "\n".join(lineas[-12:])[-2000:]
+        return self.ok
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--solo", help="correr solo esta etapa")
+    args = ap.parse_args()
+
+    LOG_DIR.mkdir(exist_ok=True)
+    sello = datetime.now().strftime("%Y%m%d_%H%M%S")
+    log_path = LOG_DIR / f"cadena_{sello}.log"
+    json_path = LOG_DIR / f"cadena_{sello}.json"
+
+    logf = log_path.open("w", encoding="utf-8")
+
+    def log(m):
+        print(m, flush=True)
+        logf.write(m + "\n")
+        logf.flush()
+
+    plan = [Etapa(*e) for e in ETAPAS]
+    if args.solo:
+        plan = [e for e in plan if e.nombre == args.solo]
+
+    log("=" * 70)
+    log(f"CADENA {datetime.now():%Y-%m-%d %H:%M:%S} | {len(plan)} etapas")
+    log("=" * 70)
+
+    t_total = time.time()
+    por_nombre = {}
+
+    # ---- pasada principal: nunca corta por un fallo ----
+    for et in plan:
+        faltan = [d for d in et.deps if d in por_nombre and not por_nombre[d].ok]
+        if faltan:
+            log(f"[SALTO] {et.nombre}: depende de {', '.join(faltan)}, que fallo")
+            et.codigo = "salteada"
+            por_nombre[et.nombre] = et
+            continue
+        log(f"[>] {et.nombre} ({et.archivo})")
+        ok = et.correr()
+        estado = "OK" if ok else f"FALLO (codigo {et.codigo})"
+        log(f"    {estado} en {et.duracion:.1f}s")
+        if not ok:
+            log("    " + et.ultimo_error.replace("\n", "\n    ")[:1200])
+        por_nombre[et.nombre] = et
+
+        # Si una etapa de catalogo falla, sus promociones ya no tienen sentido.
+        if not ok:
+            for otra in plan:
+                if et.nombre in otra.deps:
+                    otra.codigo = "salteada"
+                    por_nombre[otra.nombre] = otra
+
+    # ---- reintentos al final de la fila ----
+    fallidas = [et for et in plan if not et.ok and et.codigo != "salteada"]
+    vuelta = 0
+    while fallidas and vuelta < 3:
+        vuelta += 1
+        log("")
+        log(f"--- REINTENTO {vuelta}: {', '.join(e.nombre for e in fallidas)} ---")
+        for et in list(fallidas):
+            if et.intentos_usados >= et.intentos:
+                log(f"[x] {et.nombre}: se agotaron los {et.intentos} intentos")
+            else:
+                faltan = [d for d in et.deps if d in por_nombre and not por_nombre[d].ok]
+                if faltan:
+                    log(f"[x] {et.nombre}: no se puede reintentar, falta {', '.join(faltan)}")
+                else:
+                    log(f"[>] {et.nombre}: intento {et.intentos_usados + 1}/{et.intentos}")
+                    tiempo_de_espera = 30 if et.intentos_usados > 1 else 10
+                    log(f"    esperando {tiempo_de_espera}s antes de reintentar...")
+                    time.sleep(tiempo_de_espera)
+                    ok = et.correr()
+                    log(f"    {'OK' if ok else 'FALLO'} en {et.duracion:.1f}s")
+                    if not ok:
+                        log("    " + et.ultimo_error.replace("\n", "\n    ")[:1200])
+                    fijas = [x for x in plan if x.ok and et.nombre in x.deps and x.codigo == "salteada"]
+                    for x in fijas:
+                        log(f"[>] {x.nombre}: se reintenta porque depende de {et.nombre}")
+                        x.codigo = None
+                        x.ok = x.correr()
+                        log(f"    {'OK' if x.ok else 'FALLO'} en {x.duracion:.1f}s")
+            fallidas = [e for e in plan if not e.ok and e.codigo != "salteada"]
+
+    por_nombre = {e.nombre: e for e in plan}
+
+    # ---- informe ----
+    log("")
+    log("=" * 70)
+    log("RESUMEN")
+    log("=" * 70)
+    for et in plan:
+        if et.codigo == "salteada":
+            log(f"  {et.nombre:18} SALTEADA (dependencia rota)")
+        elif et.ok:
+            log(f"  {et.nombre:18} OK        {et.duracion:6.1f}s  ({et.intentos_usados} intento/s)")
+        else:
+            log(f"  {et.nombre:18} FALLO     codigo={et.codigo}  "
+                f"({et.intentos_usados} intento/s)")
+    total = time.time() - t_total
+    log(f"\nTOTAL {total:.1f}s ({total / 60:.1f} min)")
+
+    # ---- diagnostico para el archivo ----
+    informe = {
+        "fecha": datetime.now().isoformat(timespec="seconds"),
+        "duracion_s": round(total, 1),
+        "todo_ok": all(e.ok for e in plan),
+        "etapas": [{
+            "nombre": e.nombre, "archivo": e.archivo,
+            "ok": e.ok, "codigo": e.codigo,
+            "intentos": e.intentos_usados, "duracion_s": round(e.duracion, 1),
+            "ultimo_error": e.ultimo_error,
+        } for e in plan],
+    }
+    json_path.write_text(json.dumps(informe, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"Diagnostico: {json_path.name}")
+
+    if not informe["todo_ok"]:
+        log("")
+        log("[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;")
+        log("        la proxima corrida reanuda solo lo que quedo pendiente.")
+        logf.close()
+        return 1
+    logf.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

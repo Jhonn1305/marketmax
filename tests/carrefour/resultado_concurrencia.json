@@ -1,0 +1,42 @@
+[
+ {
+  "hilos": 1,
+  "segundos": 72.96,
+  "ok": 51,
+  "challenge": 0,
+  "errores": 9,
+  "productos": 2550
+ },
+ {
+  "hilos": 4,
+  "segundos": 27.51,
+  "ok": 49,
+  "challenge": 0,
+  "errores": 11,
+  "productos": 2450
+ },
+ {
+  "hilos": 8,
+  "segundos": 24.79,
+  "ok": 45,
+  "challenge": 0,
+  "errores": 15,
+  "productos": 2250
+ },
+ {
+  "hilos": 16,
+  "segundos": 16.69,
+  "ok": 51,
+  "challenge": 0,
+  "errores": 9,
+  "productos": 2550
+ },
+ {
+  "hilos": 24,
+  "segundos": 13.54,
+  "ok": 50,
+  "challenge": 0,
+  "errores": 10,
+  "productos": 2500
+ }
+]

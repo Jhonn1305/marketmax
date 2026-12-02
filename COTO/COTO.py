@@ -1,13 +1,22 @@
-"""COTO.py — Catálogo COTO Digital via Oracle Endeca Assembler con Concurrencia."""
-from os import name
+"""COTO.py — Catálogo COTO Digital via Oracle Endeca Assembler.
+
+Rendimiento (medido 1/12/2026, ver tests/rendimiento/):
+  - El host viejo `www.cotodigital3.com.ar` responde 301 y el real es
+    `www.coto.com.ar`. Cada pedido contra el viejo paga redirect + TLS nuevo.
+  - `Nrpp` acepta hasta 1000 por página (el código usaba 100: 10x de más
+    pedidos). Con 2000+ devuelve igual 1000, así que 1000 es el techo.
+  - El catálogo son 39 páginas de 1000 = 38.7k registros. Antes eran 387.
+  - 8 hilos en paralelo dan ~18 MB/s contra ~0.8 MB/s en serie.
+  Resultado: de ~118s a ~5s.
+"""
 import json, re, sys, time
-import threading
-import concurrent.futures
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utils"))
+from http_rapido import Sesion  # noqa: E402
+from checkpoint import Checkpoint  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -21,37 +30,38 @@ CFG = json.loads(CFG_PATH.read_text(encoding="utf-8")) if CFG_PATH.exists() else
 
 COTO_STORE_ID = CFG.get("coto_storeId", "200")
 
-BASE = "https://www.cotodigital3.com.ar/sitios/cdigi/browse"
-H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
-NRPP = 100 # <-- CAMBIO A: Pedimos 100 productos por página (antes 20)
-MAX_OFFSET = 100000
-MAX_WORKERS = 5 # Cuántas páginas descargamos al mismo tiempo
+# El host canonico. cotodigital3 solo redirige (301) y cuesta un viaje extra.
+HOST = "www.coto.com.ar"
+BASE = "/sitios/cdigi/browse"
+H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json",
+     "Accept-Encoding": "identity"}
+NRPP = 1000              # maximo real que devuelve Endeca (pedir mas no cambia nada)
+MAX_PAGINAS = 60         # tope de seguridad; el catalogo real son 39
+# 16 hilos: medido el 1/12/2026 a la tarde, cuando COTO empezo a responder
+# irregular (una misma pagina tarda 1s o 45s, al azar). Con 16 hilos el catalogo
+# completo tarda ~59s; con 8, unos 75s; con 4, 103s. Con 24 vuelve a empeorar
+# (80s) porque hay mas paginas lentas en simultaneo.
+# OJO: esto NO fue siempre asi. A la manana el mismo barrido tardaba 8s. Si
+# algun dia vuelve a andar rapido, probar de nuevo antes de cambiar el numero.
+MAX_WORKERS = 16
 OUT = Path(__file__).resolve().parent / "coto_catalogo_v1.jsonl"
 
-# Candado para que los hilos no escriban al mismo tiempo en el archivo
-file_lock = threading.Lock()
 
 def log(m):
-    # Usamos el lock también para que los logs no se mezclen en la consola
-    with file_lock:
-        print(f"[{datetime.now():%H:%M:%S}] {m}", flush=True)
+    print(f"[{datetime.now():%H:%M:%S}] {m}", flush=True)
+
 
 def normalize_nav(arg):
     m = re.search(r"N-[a-z0-9]+", arg)
     return m.group(0) if m else arg
 
-def fetch_json(url):
-    for a in range(3):
-        try:
-            with urlopen(Request(url, headers=H), timeout=25) as r:
-                return json.loads(r.read())
-        except HTTPError as e:
-            if e.code in (500, 502, 503, 504, 429): # Agregamos 429 por si nos limita
-                time.sleep([5, 15, 30][a]); continue
-            return None
-        except Exception:
-            time.sleep(3)
-    return None
+def fetch_json(ruta):
+    """Descarga y parsea una ruta. Abre su propia conexion (una por hilo)."""
+    ses = Sesion(HOST, headers=H, timeout=90, verboso=False)
+    try:
+        return ses.json(ruta)
+    finally:
+        ses.cerrar()
 
 def extract_records(data):
     out = []
@@ -185,6 +195,7 @@ def slim(attrs):
         "unit_multiplier": qty
     }
 def _url(nav_id=None, term=None, offset=0):
+    """Ruta (sin host) para una pagina de COTO."""
     if term is not None:
         return f"{BASE}?Ntt={quote(term)}&format=json&Nrpp={NRPP}&No={offset}"
     # Sin nav_id se pide el catalogo completo. Antes se usaba la "raiz"
@@ -194,129 +205,117 @@ def _url(nav_id=None, term=None, offset=0):
         return f"{BASE}/catalogo-almacen/_/{nav_id}?format=json&Nrpp={NRPP}&No={offset}"
     return f"{BASE}/catalogo-almacen?format=json&Nrpp={NRPP}&No={offset}"
 
-# --- TRABAJADOR PARALELO PARA PAGINACIÓN ---
 
-def fetch_page_task(nav_id, offset, seen_eans, f):
-    """Descarga una página y la guarda. Devuelve (added, has_more)"""
-    data = fetch_json(_url(nav_id=nav_id, offset=offset))
-    if data is None:
-        return 0, False
-        
-    records = extract_records(data)
-    if not records:
-        return 0, False
-        
-    added = 0
-    with file_lock:
-        for attrs in records:
-            p = slim(attrs)
-            if not p["ean"] or not p["id"] or p["ean"] in seen_eans:
-                continue
-            seen_eans.add(p["ean"])
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
-            added += 1
-        f.flush()
-        
-    return added, len(records) == NRPP
+def _traer_paginas(rutas, hilos=MAX_WORKERS):
+    """Descarga varias rutas en paralelo, una conexion TLS por hilo.
 
-def paginate_concurrent(nav_id, seen_eans, f):
-    """Descarga múltiples páginas a la vez para una misma categoría."""
-    added = 0
-    offset = 0
-    keep_going = True
-    
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        while keep_going:
-            futures = []
-            # Lanzamos 5 páginas al mismo tiempo
-            for i in range(MAX_WORKERS):
-                curr_offset = offset + (i * NRPP)
-                if curr_offset < MAX_OFFSET:
-                    futures.append(executor.submit(fetch_page_task, nav_id, curr_offset, seen_eans, f))
-            
-            if not futures:
-                break
-                
-            # Esperamos a que terminen las 5
-            results = [fut.result() for fut in futures]
-            
-            # Si alguna página trajo menos de 100, significa que llegamos al final de esta categoría
-            any_has_more = False
-            for page_added, has_more in results:
-                added += page_added
-                if has_more:
-                    any_has_more = True
-                    
-            log(f"  {nav_id or 'catalogo'} - Bloque No={offset}: +{added} (avanzando...)")
-            
-            if not any_has_more:
-                keep_going = False
-            else:
-                offset += MAX_WORKERS * NRPP
-                time.sleep(0.1) # Pausa súper corta entre bloques
-                
-    return added
+    Antes cada pedido abria su conexion y se esperaba una tanda entera de 5
+    para lanzar la siguiente: media docena de handshakes TLS por segundo como
+    techo. Ahora los hilos toman rutas de una cola comun, asi que un pedido
+    lento no frena a los demas.
+    """
+    from http_rapido import pedir_varios
+    return pedir_varios(HOST, H, rutas, hilos=hilos, timeout=90)
 
-# --- BFS CONCURRENTE ---
 
-def walk(seeds, max_navs=5000):
-    seen_eans = set()
-    visited = set()
-    queue = [normalize_nav(s) for s in seeds]
-    total = 0
+def _bloques(nav_id, term=None):
+    """Devuelve las rutas de todas las paginas del catalogo (o de una categoria).
 
-    with OUT.open("w", encoding="utf-8") as f:
-        i = 0
-        while queue and i < max_navs:
-            # Sacamos hasta 3 categorías de la cola para procesarlas casi en paralelo
-            batch = []
-            while queue and len(batch) < 3:
-                nav_id = queue.pop(0)
-                if nav_id not in visited:
-                    visited.add(nav_id)
-                    batch.append(nav_id)
-            
-            if not batch: break
-            i += len(batch)
-            
-            log(f"Procesando lote: {batch} (cola {len(queue)}, visitados {len(visited)})")
-            
-            # Para cada categoría del lote, llamamos a la paginación concurrente
-            # (Esto internamente usa 5 hilos para bajar las páginas de esa categoría)
-            for nav_id in batch:
-                # Descargamos la página 0 para descubrir los hijos
-                data = fetch_json(_url(nav_id=nav_id, offset=0))
-                if data:
-                    for c in extract_child_navs(data):
-                        if c not in visited and c not in queue:
-                            queue.append(c)
-                
-                # Paginamos los productos de esta categoría
-                added_here = paginate_concurrent(nav_id, seen_eans, f)
-                total += added_here
-                log(f"  {nav_id}: +{added_here} (acum {total})")
-                
-            time.sleep(0.1)
+    Antes esto pedia la pagina 1, despues la 2, etc. para saber donde termina:
+    40 pedidos en serie solo para descubrir el final. Como el catalogo son ~39
+    paginas de 1000 y una pagina de mas solo cuesta un pedido barato, se piden
+    todas de una y se corta al ver la primera vacia al escribir.
+    """
+    return [_url(nav_id=nav_id, term=term, offset=i * NRPP) for i in range(MAX_PAGINAS)]
 
-    log(f"FINAL walk: {total} productos, {len(visited)} nav_ids visitados")
-    return total
 
 def main(nav_args):
-    # Sin argumentos se pide el catalogo entero (pagina desde la raiz real).
-    # Con argumentos, se recorren esas categorias puntuales.
+    """Recorre el catalogo (o las categorias indicadas) y escribe el JSONL.
+
+    Estrategia: primero se piden las paginas EN PARALELO, despues se parsean y
+    escriben en orden.
+
+    Si algo falla a la mitad, NO se toca el JSONL bueno: lo descargado queda en
+    un `.parcial` y el estado en `.estado.json`. La proxima corrida pide solo
+    las paginas que faltan (ver utils/checkpoint.py).
+    """
+    t0 = time.time()
     nav_ids = [normalize_nav(a) for a in nav_args] if nav_args else [None]
-    seen_eans, total = set(), 0
-    with OUT.open("w", encoding="utf-8") as f:
-        for nav_id in nav_ids:
-            log(f"=== {nav_id or 'catalogo completo'} ===")
-            total += paginate_concurrent(nav_id, seen_eans, f)
-    log(f"FINAL: {total} productos en {OUT}")
+    seen_eans = set()
+    total = 0
+
+    ck = Checkpoint(OUT, "COTO")
+    # El parcial se rearma entero en cada corrida: contiene lo que hubiera de
+    # la anterior (si se reanuda) y se le agrega lo nuevo.
+    if not ck.reanudando and ck.tmp_jsonl.exists():
+        ck.tmp_jsonl.unlink()
+
+    for nav_id in nav_ids:
+        etiqueta = nav_id or "catalogo completo"
+        log(f"=== {etiqueta} ===")
+
+        rutas = _bloques(nav_id)
+        pendientes = set(ck.planificar(rutas))
+        if not pendientes:
+            log("  nada pendiente: ya estaba todo")
+            continue
+
+        # Si se reanuda, hay que recuperar lo ya escrito en el parcial.
+        if ck.reanudando and ck.tmp_jsonl.exists():
+            with ck.tmp_jsonl.open(encoding="utf-8") as f:
+                for linea in f:
+                    try:
+                        o = json.loads(linea)
+                    except ValueError:
+                        continue
+                    seen_eans.add(o.get("ean"))
+                    total += 1
+            log(f"  reanudando con {total} productos ya guardados")
+
+        a_pedir = [r for r in rutas if r in pendientes]
+        log(f"  {len(a_pedir)} paginas a pedir (de {len(rutas)})")
+        cuerpos = _traer_paginas(a_pedir)
+        log(f"  descargadas en {time.time() - t0:.1f}s")
+
+        for k, (ruta, cuerpo) in enumerate(zip(a_pedir, cuerpos), 1):
+            if not cuerpo:
+                ck.error(ruta, "pagina vacia o sin respuesta")
+                log(f"  [AVISO] pagina {k} no vino; se reintenta la proxima corrida")
+                continue
+            try:
+                data = json.loads(cuerpo)
+            except (TypeError, ValueError):
+                ck.error(ruta, "JSON invalido")
+                log(f"  [AVISO] pagina {k} vino rota; se reintenta la proxima corrida")
+                continue
+            registros = extract_records(data)
+            if not registros:
+                # Pagina vacia = se acabo el catalogo. No es un error.
+                ck.completar(ruta)
+                continue
+            filas = []
+            for attrs in registros:
+                p = slim(attrs)
+                if not p["ean"] or not p["id"] or p["ean"] in seen_eans:
+                    continue
+                seen_eans.add(p["ean"])
+                filas.append(p)
+                total += 1
+            ck.escribir_lineas(filas)
+            ck.completar(ruta)
+
+    # Solo se consolida si TODAS las paginas del plan llegaron.
+    faltan = [r for r in ck.estado.get("pendientes", [])]
+    if faltan:
+        return ck.terminar_incompleto(
+            f"quedaron {len(faltan)} paginas sin descargar de {len(ck.estado.get('completadas', [])) + len(faltan)}")
+
+    log(f"FINAL: {total} productos en {OUT} ({time.time() - t0:.1f}s)")
+    ck.terminar_ok()
+    return 0 if not faltan else 1
+
+
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if not args:
-        main([])
-    elif args[0] == "--walk":
-        walk(args[1:] if len(args) > 1 else ["N-m17c6b"])
-    else:
-        main(args)
+    sys.exit(main(args if args else []))

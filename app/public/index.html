@@ -8,15 +8,30 @@
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{margin:0;padding:20px;background:#f4f6f8;color:#333;}
   
-  /* z-index 10: por debajo de la barra fija (50) y del panel del carrito (70),
-     asi nunca queda flotando encima de nada. */
-  .health-widget { position: fixed; top: 20px; right: 20px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 12px; z-index: 10; }
-  .health-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 10px; }
-  .health-row:last-child { margin-bottom: 0; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  /* CINTA DE SEMAFOROS: franja fija en la parte mas alta de la pagina, de
+     izquierda a derecha, con un punto por super. Antes era una cajita
+     flotante arriba a la derecha. z-index 60: por encima de la barra fija (50)
+     para que no la tape, y por debajo del panel del carrito (70). */
+  .health-widget {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 22px;
+    background: #ffffff; border-bottom: 2px solid #e2e6ea;
+    padding: 5px 18px; font-size: 12px; z-index: 60;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .health-widget .health-titulo {
+    font-weight: bold; color: #666; letter-spacing: .3px; text-transform: uppercase;
+    font-size: 11px; margin-right: 2px;
+  }
+  /* Cada super: nombre + punto, uno al lado del otro (no en columna). */
+  .health-row { display: inline-flex; align-items: center; gap: 6px; }
+  .health-row .health-nombre { font-weight: 600; color: #333; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .dot-ok { background: #2ecc71; box-shadow: 0 0 5px #2ecc71; }
   .dot-warning { background: #f1c40f; box-shadow: 0 0 5px #f1c40f; }
   .dot-error { background: #e74c3c; box-shadow: 0 0 5px #e74c3c; }
+  /* La barra es fija: el contenido arranca debajo para no quedar tapado. */
+  body { padding-top: 42px; }
   
   h1{margin:0 0 4px;color:#111}
   .stats{color:#666;font-size:14px;margin-bottom:20px}
@@ -103,7 +118,7 @@
   
   /* Tabla de métricas del Historial */
   .metrics-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; background: #f9f9f9; }
-  .metrics-table th { background: #222; color: #fff; padding: 8px; font-size: 13px; text-transform: uppercase; }
+  .metrics-table th { background: #222; color: #fff; padding: 8px; font-size: 13px; text-transform: uppercase; text-align: center; }
   .metrics-table td { padding: 8px; border: 1px solid #ddd; font-size: 14px; }
   .metrics-table td:first-child { font-weight: bold; text-align: left; color: #444; }
 
@@ -115,10 +130,11 @@
   .btn-submit:hover { background: #0050a3; }
 
   /* Barra de filtros pegada arriba: sigue al usuario mientras scrollea, asi
-     puede buscar o cambiar el filtro sin volver al principio de la lista. */
+     puede buscar o cambiar el filtro sin volver al principio de la lista.
+     `top` = alto de la cinta de semaforos, para que no quede debajo. */
   .filters {
     position: sticky;
-    top: 0;
+    top: 30px;
     z-index: 50;
     background: #fff;
     padding: 10px 0;
@@ -205,8 +221,17 @@
   .leyenda { display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
     padding: 10px 4px 6px; font-size: 13px; color: #444; }
   .leyenda .chip { display: inline-flex; align-items: center; gap: 7px; }
-  .leyenda .muestra { width: 22px; height: 14px; border-radius: 3px;
-    background-size: 100% 100%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  /* La muestra es un cuadrito con UNA letra adentro. Para que la letra quede
+     CENTRADA hay que centrarla en los dos ejes: flex + line-height 1. Antes
+     la letra se apoyaba abajo porque heredaba el line-height del texto de al
+     lado (13px) en una caja de 14px de alto.
+     El borde del color de la marca es de 5px: con las 16px de alto de antes,
+     5 de arriba + 5 de abajo no dejaban nada para la letra. Con 26x26 quedan
+     2px de aire; con 24x24 la letra se puede tocar con el borde. */
+  .leyenda .muestra { width: 26px; height: 26px; border-radius: 3px;
+    background-size: 100% 100%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
+    display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; font-size: 11px; font-weight: 900; box-sizing: border-box; }
   .leyenda .vacio { color: #999; font-style: italic; }
 
   /* Paleta por supermercado.
@@ -234,10 +259,15 @@
     --fila-nombre: #ffffff; --fila-marca: #ffffff;
     --fila-realce: #0d5c2b; --fila-barra: #0d5c2b;
   }
+  /* Carrefour: fondo AZUL MARINO, letras BLANCAS, barra lateral ROJA.
+     SIN resaltado (--fila-realce igual al fondo): el resaltado de 8 sombras
+     alrededor de la letra, sobre fondo oscuro con letras blancas, solo
+     engordaba el texto y se veia sucio. Con blanco sobre azul marino
+     (contraste 15.7:1) el resaltado no hace falta. */
   tr.fila-carrefour {
-    --fila-bg: #e6eefa; --fila-texto: #0d3559;
-    --fila-nombre: #0d3559; --fila-marca: #0d3559;
-    --fila-realce: #dbe6f5; --fila-barra: #2f6ea8;
+    --fila-bg: #08243f; --fila-texto: #ffffff;
+    --fila-nombre: #ffffff; --fila-marca: #ffffff;
+    --fila-realce: #08243f; --fila-barra: #e0001b;
   }
   tr.fila-atomo {
     --fila-bg: #fdf3e0; --fila-texto: #6b4800;
@@ -268,6 +298,19 @@
      border: un border cambia el ancho de la celda y desplaza el contenido. */
   table tbody tr.fila-super > td + td {
     box-shadow: inset 1px 0 0 rgba(0, 0, 0, .13);
+  }
+
+  /* El precio y la diferencia toman el color de texto de la fila. Sin esto
+     heredan el #333 del body y en las filas OSCURAS (Carrefour, azul marino)
+     el importe casi no se lee. */
+  table tbody tr.fila-super > td.price,
+  table tbody tr.fila-super > td.price * {
+    color: var(--fila-texto);
+  }
+  /* ...salvo la etiqueta del descuento, que tiene su propio fondo y color. */
+  table tbody tr.fila-super > td.price .etq-dto,
+  table tbody tr.fila-super > td.price .etq-dto * {
+    color: #ffffff;
   }
 
   /* EL RESALTADO de los caracteres, SOLO en Producto.
@@ -308,6 +351,16 @@
       -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce);
   }
   tr.fila-jumbo .super-link:hover { background: #e9f3ec; color: #ffffff; }
+  /* Carrefour: boton con el rojo de la marca sobre el fondo azul marino.
+     Letras blancas + resaltado rojo (mismo truco que COTO y Jumbo: el boton
+     claro dejaba las letras invisibles sobre la fila oscura). */
+  tr.fila-carrefour .super-link {
+    background: #e0001b; color: #ffffff; border-color: #ff5568;
+    text-shadow:
+      -1px -1px 0 #b80016, 1px -1px 0 #b80016,
+      -1px  1px 0 #b80016, 1px  1px 0 #b80016;
+  }
+  tr.fila-carrefour .super-link:hover { background: #ff1b34; color: #ffffff; }
   /* El boton de empate es texto sobre gris: nunca lleva resaltado. */
   tr.fila-super .btn-empate { text-shadow: none; }
 
@@ -373,26 +426,51 @@
     font-weight: bold; margin-right: 4px;
   }
   .promo-falta { color: #999; font-style: italic; }
-  /* Boton de link dentro del modal "Ver mas", con la paleta de cada super.
-     El texto va blanco con el resaltado del color de la fila, igual que en la
-     tabla (si no, blanco sobre blanco no se leeria). */
-  .link-super.link-vea     { background:#ffe680; color:#d01818; border-color:#e8c400; }
-  .link-super.link-coto    { background:#fff5f5; color:#ffffff; border-color:#e02424;
+  /* Boton "Abrir" dentro del modal "Ver mas".
+     Mismo formato que la cabecera de cada super, con el borde FINO:
+       VEA        amarillo, letras rojas, borde VERDE.
+       COTO       blanco, letras BLANCAS con delineado rojo, borde rojo.
+       Jumbo      blanco, letras BLANCAS con delineado verde, borde verde.
+       Carrefour  azul navy, letras blancas, borde ROJO.
+     El delineado "muy fino" es de 1px: es lo unico que hace visible una letra
+     blanca sobre fondo blanco (COTO y Jumbo).
+     El borde del boton NO es `border` (no admite medios pixeles): va como
+     box-shadow inset en el .link-super de base, y `--borde` pone el color. */
+  .link-super.link-vea     { --borde:#3f9a48; background:#ffe680; color:#a51212; }
+  .link-super.link-coto    { --borde:#e02424; background:#ffffff; color:#ffffff;
                              text-shadow:-1px -1px 0 #e02424, 1px -1px 0 #e02424,
                                          -1px 1px 0 #e02424, 1px 1px 0 #e02424; }
-  .link-super.link-jumbo   { background:#ffffff; color:#ffffff; border-color:#0d5c2b;
+  .link-super.link-jumbo   { --borde:#0d5c2b; background:#ffffff; color:#ffffff;
                              text-shadow:-1px -1px 0 #0d5c2b, 1px -1px 0 #0d5c2b,
                                          -1px 1px 0 #0d5c2b, 1px 1px 0 #0d5c2b; }
-  .link-super.link-carrefour { background:#e6eefa; color:#0d3559; border-color:#2f6ea8; }
-  .link-super.link-atomo   { background:#fdf3e0; color:#6b4800; border-color:#c98a00; }
+  .link-super.link-carrefour { --borde:#e0001b; background:#08243f; color:#ffffff; }
+  .link-super.link-atomo   { --borde:#c98a00; background:#fdf3e0; color:#6b4800; }
+  /* Hover: solo cambia el fondo, NUNCA el color de la letra: COTO y Jumbo la
+     tienen blanca y desaparecerian al pasar el mouse. */
   .link-super.link-vea:hover     { background:#ffd633; }
-  .link-super.link-coto:hover    { background:#ffecec; }
-  .link-super.link-jumbo:hover   { background:#f6faf7; }
-  /* Boton de link dentro del modal "Ver mas". */
+  .link-super.link-coto:hover    { background:#fff0f0; }
+  .link-super.link-jumbo:hover   { background:#eef7f1; }
+  .link-super.link-carrefour:hover { background:#0e3360; }
+  /* Sin stock: se puede abrir igual, pero se ve apagado para que no parezca
+     que se puede comprar. */
+  .link-super.sin-stock-link {
+    background:#f4f4f4 !important; color:#8a8a8a !important;
+    box-shadow:inset 0 0 0 2px #b0b0b0 !important;
+    text-shadow:none !important;
+  }
+  .sin-stock { color:#9a9a9a; font-style:italic; font-size:12px; }
+  /* El super directamente no vende este producto: no hay ficha que abrir. */
+  .no-disp { color:#c0392b; font-style:italic; font-size:12px; font-weight:600; }
+  /* Marca de "este precio no es de hoy, es el ultimo que se vio". */
+  .precio-viejo { color:#9a9a9a; font-size:10px; font-style:italic; }
+  /* Boton de link dentro del modal "Ver mas". El borde va como box-shadow
+     inset (el color lo pone cada .link-super.link-* de mas abajo): `border`
+     no admite medios pixeles, los redondea. */
   .link-super {
     display: inline-block; padding: 4px 12px; border-radius: 5px;
     background: #06c; color: #fff; text-decoration: none;
-    font-size: 12px; font-weight: bold;
+    font-size: 12px; font-weight: bold; border: none;
+    box-shadow: inset 0 0 0 2px var(--borde, #0050a3);
   }
   .link-super:hover { background: #0050a3; text-decoration: none; }
   /* ---- CARRITO ---- */  .cart-fab {
@@ -455,9 +533,10 @@
 </head>
 <body>
 
-<div class="health-widget">
-  <div class="health-row"><span>VEA</span> <span id="health-vea" class="dot dot-warning"></span></div>
-  <div class="health-row"><span>COTO</span> <span id="health-coto" class="dot dot-warning"></span></div>
+<div class="health-widget" id="health-widget">
+  <span class="health-titulo">Estado</span>
+  <div class="health-row"><span class="health-nombre">VEA</span> <span id="health-vea" class="dot dot-warning"></span></div>
+  <div class="health-row"><span class="health-nombre">COTO</span> <span id="health-coto" class="dot dot-warning"></span></div>
 </div>
 
 <h1 id="main-title">MarketMax <span style="font-size:14px;font-weight:normal;color:#888">| Mendoza</span></h1>
@@ -919,7 +998,7 @@ async function checkHealth() {
         // Super nuevo: se crea el indicador sin tocar el HTML.
         const fila = document.createElement('div');
         fila.className = 'health-row';
-        fila.innerHTML = `<span>${info.nombre || id}</span> <span id="health-${id}" class="dot dot-warning"></span>`;
+        fila.innerHTML = `<span class="health-nombre">${info.nombre || id}</span> <span id="health-${id}" class="dot dot-warning"></span>`;
         document.querySelector('.health-widget').appendChild(fila);
         dot = document.getElementById('health-' + id);
       }
@@ -933,6 +1012,18 @@ async function checkHealth() {
 }
 
 // --- GRÁFICO E HISTORIAL ---
+// Ultimo precio conocido de un super en el historial. Devuelve
+// {precio, fecha} o null. Sirve para mostrar algo en la tabla de "Ver mas"
+// cuando hoy no hay precio (producto sin stock hoy, pero con historia).
+function ultimoPrecio(historial, sid) {
+  if (!historial || !historial.length) return null;
+  for (let i = historial.length - 1; i >= 0; i--) {
+    const p = historial[i] && historial[i].prices && historial[i].prices[sid];
+    if (p && p.price != null) return { precio: Number(p.price), fecha: historial[i].date };
+  }
+  return null;
+}
+
 async function openDetails(ean, name) {
   document.getElementById('modal-title').textContent = name;
   document.getElementById('details-modal').showModal();
@@ -947,33 +1038,135 @@ async function openDetails(ean, name) {
   ]);
   currentHistoryData = historial;
 
-  // Tabla de metricas: una columna por cada super que tiene datos de este
-  // producto. Se arma dinamicamente, asi un super nuevo aparece solo.
-  const supersConDatos = Object.keys(linksPorSuper)
-    .filter(sid => linksPorSuper[sid] && (linksPorSuper[sid].link || linksPorSuper[sid].price != null));
-  // Orden estable: el de la leyenda
+  // Tabla de metricas: una columna por super ACTIVO (siempre los mismos 4).
+  // Antes se armaba solo con los supers que tenian link o precio, asi que la
+  // tabla cambiaba de forma segun el producto: a veces 2 columnas, a veces 3.
+  // Ahora las columnas son fijas y el que no tiene datos dice "-" o
+  // "Sin stock", que es mas facil de leer.
   const orden = supersCargados.map(s => s.id);
-  supersConDatos.sort((a, b) => orden.indexOf(a) - orden.indexOf(b));
+  const columnas = orden.length ? orden : Object.keys(linksPorSuper);
+
+  // Estilo del NOMBRE de cada super en el encabezado de la tabla de metricas
+  // (la que esta dentro de "Ver mas"). Cada uno replica el color de la leyenda:
+  //   VEA        letras rojo oscuro sobre AMARILLO, borde VERDE.
+  //   COTO       fondo BLANCO, borde rojo, letras BLANCAS con delineado rojo.
+  //   Jumbo      fondo BLANCO, borde verde, letras BLANCAS con delineado verde.
+  //   Carrefour  letras blancas sobre azul navy, borde ROJO.
+  //
+  // CINTA: un marco finito de 3px del color de la marca alrededor del bloque,
+  // con el mismo `padding` del <th> para que se vea el color de la marca en
+  // los costados. Se hace con `background` del <th> + `gap` del `span` en vez
+  // de un border, para poder elegir el grosor exacto sin que el borde del
+  // <th> se lo coma.
+  //   VEA, COTO y Jumbo  -> CON cinta (2px de marco alrededor del bloque).
+  //   Carrefour          -> SIN cinta: un solo borde rojo de 2px alrededor del
+  //                         fondo navy. Con cinta se veia azul-rojo-azul.
+  const ESTILO_TITULO_METRICA = {
+    // El rojo de VEA va oscuro (#a51212): el rojo vivo sobre amarillo da 2.9:1
+    // y el texto chico no se lee. Asi sube a ~5.4:1.
+    vea:       { fondo: '#ffe066', texto: '#a51212', borde: '#3f9a48',
+                 cinta: '#3f9a48', grosorCinta: '3px' },
+    coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424',
+                 cinta: '#e02424', grosorCinta: '3px' },
+    jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b',
+                 cinta: '#0d5c2b', grosorCinta: '3px' },
+    carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b',
+                 cinta: null, grosorCinta: '0' },
+  };
+  // "Delineado" = una linea FINA del color alrededor de la letra. Se hacen 8
+  // sombras de 1px: con 2px el trazo se le come la letra. Devuelve solo el
+  // VALOR (sin `text-shadow:`): distintos usos lo necesitan de distinta forma.
+  const trazoLetras = (color) =>
+    `-1px -1px 0 ${color},1px -1px 0 ${color},` +
+    `-1px 1px 0 ${color},1px 1px 0 ${color}`;
+  // El borde del bloque. Va como `box-shadow: inset` y NO como `border` porque
+  // `border` no admite medios pixeles (los redondea a 1px entero).
+  const cajaFina = (color) => `inset 0 0 0 2px ${color}`;
+  const celdaTitulo = (sid) => {
+    const e = ESTILO_TITULO_METRICA[sid];
+    const nombre = esc(nombreSuper(sid));
+    // text-align:center + display:block para que el nombre quede CENTRADO en
+    // la columna (antes se pegaba a la izquierda).
+    if (!e) {
+      return `<th style="text-align:center">${nombre}</th>`;
+    }
+    // COTO y Jumbo: letras BLANCAS sobre fondo blanco. Lo unico que las hace
+    // ver es el delineado fino del color de la marca (si no, no se ven).
+    const trazo = (sid === 'coto' || sid === 'jumbo') ? trazoLetras(e.borde) : 'none';
+    // CON cinta (VEA, COTO, Jumbo): el <th> lleva el color de la cinta y el
+    // <span> queda mas chico, dejando ver `grosorCinta` px de marco a los
+    // costados. El bloque NO lleva borde propio.
+    // La altura del <th> se fija a mano (`height:31px`) porque si no la estira
+    // la primera celda vacia (padding 8px + texto) hasta ~35.4px, y el marco de
+    // abajo quedaba del doble que el de arriba.
+    // SIN cinta (Carrefour): el <th> lleva el mismo color del bloque y el
+    // <span> se estira hasta los bordes; el unico marco es su borde rojo.
+    if (e.cinta) {
+      // Cinta = marco de `grosorCinta` (3px) alrededor del bloque.
+      // El alto del <th> se FIJA a 35px: si no, crece con el contenido y el
+      // marco de abajo queda mas grueso que el de arriba. Con 35px de th y
+      // 3px de padding arriba y abajo, el span mide 29px exactos.
+      // `line-height` = alto del span para que el texto quede centrado.
+      const altoTh = 34.5, marco = parseFloat(e.grosorCinta);
+      const altoSpan = altoTh - 2 * marco;
+      return `<th style="background:${e.cinta};text-align:center;padding:${marco}px;`
+        + `height:${altoTh}px;max-height:${altoTh}px;box-sizing:border-box">`
+        + `<span style="display:block;box-sizing:border-box;height:${altoSpan}px;`
+        + `padding:0 10px;border-radius:2px;line-height:${altoSpan}px;`
+        + `background:${e.fondo};color:${e.texto};`
+        + `text-shadow:${trazo}">${nombre}</span></th>`;
+    }
+    // Carrefour: mismo alto que los otros tres para que la fila no se estire.
+    const CA = 34.5, BORDE = 2;
+    return `<th style="background:${e.fondo};text-align:center;`
+      + `padding:${BORDE}px;height:${CA}px;max-height:${CA}px;box-sizing:border-box">`
+      + `<span style="display:block;box-sizing:border-box;height:${CA - 2 * BORDE}px;`
+      + `padding:0 10px;border-radius:2px;line-height:${CA - 2 * BORDE}px;`
+      + `background:${e.fondo};color:${e.texto};box-shadow:${cajaFina(e.borde)};`
+      + `text-shadow:${trazo}">${nombre}</span></th>`;
+  };
 
   const head = document.getElementById('metrics-head');
   const body = document.getElementById('metrics-body');
   if (head && body) {
-    head.innerHTML = '<tr><th></th>'
-      + supersConDatos.map(sid => `<th style="color:${colorDeFila(sid, 'nombre')}">${esc(nombreSuper(sid))}</th>`).join('')
+    head.innerHTML = '<tr><th style="padding:0"></th>'
+      + columnas.map(sid => celdaTitulo(sid)).join('')
       + '</tr>';
-    const filas = [
-      ['Var:', 'var'], ['Mín:', 'min'], ['Máx:', 'max'], ['Act:', 'act'],
-    ];
+    // "Precio Act:" en vez de "Act:": es el precio de hoy, y asi no hace falta
+    // una fila "Precio:" aparte (que repetia el mismo numero).
+    const filas = [['Var:', 'var'], ['Mín:', 'min'], ['Máx:', 'max'],
+                   ['Precio Act:', 'act']];
     body.innerHTML = filas.map(([etq, k]) =>
-      `<tr><td>${etq}</td>${supersConDatos.map(sid => `<td id="m-${k}-${esc(sid)}">-</td>`).join('')}</tr>`
+      `<tr><td>${etq}</td>${columnas.map(sid => `<td id="m-${k}-${esc(sid)}">-</td>`).join('')}</tr>`
     ).join('')
     + '<tr><td>Link:</td>'
-    + supersConDatos.map(sid => {
+    + columnas.map(sid => {
         const info = linksPorSuper[sid];
-        const btn = (info && info.link)
-          ? `<a href="${esc(info.link)}" target="_blank" rel="noopener" class="link-super link-${esc(sid)}">Abrir ↗</a>`
-          : '-';
-        return `<td class="text-center" id="m-link-${esc(sid)}">${btn}</td>`;
+        // Hay tres casos distintos y conviene no mezclarlos:
+        //   1. el super NO vende este producto -> "No disponible"
+        //   2. lo vende pero hoy NO TIENE STOCK -> "Sin stock" (se puede abrir)
+        //   3. lo tiene -> "Abrir ↗"
+        // Antes los dos primeros decian "Sin stock", y meter el link para el
+        // caso 1 (cuando existia link) llevaba a una ficha que no era el
+        // producto o que no se podia comprar.
+        let celda;
+        if (!info) {
+          celda = '<span class="no-disp">No disponible</span>';
+        } else if (!info.available) {
+          // Tiene ficha en ese super pero hoy no hay stock: se deja abrir,
+          // apagado y con borde punteado.
+          celda = info.link
+            ? `<a href="${esc(info.link)}" target="_blank" rel="noopener"
+                    class="link-super link-${esc(sid)} sin-stock-link"
+                    title="Hoy no tiene stock: abre la ficha igual">Sin stock</a>`
+            : '<span class="sin-stock">Sin stock</span>';
+        } else if (info.link) {
+          celda = `<a href="${esc(info.link)}" target="_blank" rel="noopener"
+                      class="link-super link-${esc(sid)}">Abrir ↗</a>`;
+        } else {
+          celda = '<span class="no-disp">No disponible</span>';
+        }
+        return `<td class="text-center" id="m-link-${esc(sid)}">${celda}</td>`;
       }).join('')
     + '</tr>';
   }
@@ -996,9 +1189,15 @@ function calcMetrics(data) {
   };
 }
 
-// Color de cada linea del grafico. Si aparece un super nuevo sin color aca,
-// se usa un gris neutro en vez de romper.
-const COLORES = { vea: '#0a6630', coto: '#7a5a00', jumbo: '#009a44', carrefour: '#0057a0', atomo: '#f5a000' };
+// Color de cada linea del grafico. Tiene que contrastar entre lineas y contra
+// el fondo blanco del canvas, asi que no se usan los colores de las filas
+// (Jumbo verde oscuro y Carrefour azul marino se confundian entre si y con el
+// gris de las grillas). Si aparece un super nuevo sin color aca, se usa un
+// gris neutro en vez de romper.
+const COLORES = {
+  vea: '#d01818', coto: '#e08a00', jumbo: '#0a9d47',
+  carrefour: '#0057a0', atomo: '#a06bd0',
+};
 
 function renderChart() {
   if (!currentHistoryData) return;
@@ -1031,15 +1230,27 @@ function renderChart() {
     tension: 0.2,
   }));
 
-  // Las metricas de la tabla de abajo son para VEA y COTO; se calculan igual
-  // aunque esos supers no esten activos (mostrarian guiones).
-  for (const sid of ['vea', 'coto']) {
+  // Las metricas se calculan para TODOS los supers que tenga el producto.
+  // Antes estaba escrito a mano para VEA y COTO: si un producto no tenia uno
+  // de los dos, `document.getElementById('m-var-coto')` devolvia null y
+  // renderChart TIRABA UNA EXCEPCION antes de dibujar. El grafico viejo
+  // quedaba en pantalla: parecia congelado y por eso Jumbo y Carrefour nunca
+  // aparecian. Ahora se recorre cada celda que exista, sin asumir cuales.
+  for (const sid of supers) {
     const serie = filteredData.map(h => (h.prices && h.prices[sid] ? h.prices[sid].price : null));
     const m = calcMetrics(serie);
-    document.getElementById(`m-var-${sid}`).textContent = m.var;
-    document.getElementById(`m-min-${sid}`).textContent = m.min;
-    document.getElementById(`m-max-${sid}`).textContent = m.max;
-    document.getElementById(`m-act-${sid}`).textContent = m.act;
+    const valores = { var: m.var, min: m.min, max: m.max, act: m.act };
+    // Si hoy no hay precio del super (sin stock), "Precio Act:" muestra el
+    // ULTIMO precio conocido del historial, aclarado con "ult.". Sin esto
+    // decia "-" aunque el grafico tuviera la serie completa.
+    if (m.act === '-') {
+      const u = ultimoPrecio(currentHistoryData, sid);
+      if (u) valores.act = `$${u.precio.toLocaleString('es-AR')} <span class="precio-viejo">últ.</span>`;
+    }
+    for (const k of ['var', 'min', 'max', 'act']) {
+      const celda = document.getElementById(`m-${k}-${sid}`);
+      if (celda) celda.innerHTML = valores[k];
+    }
   }
 
   if (currentChart) currentChart.destroy();
@@ -1243,7 +1454,7 @@ async function loadProducts(reiniciar) {
       const condicional = /x\d+$|2da$|pagos?\s/i.test(String(etq));
       const fondo = condicional ? '#0d5c8c' : '#0a6630';
       const titulo = condicional ? 'Descuento condicional: se calcula según la cantidad' : 'Descuento directo';
-      menorHtml += ` <span class="etq-dto" title="${titulo}" style="background:${fondo}">${esc(etq)}</span>`;
+      menorHtml += ` <span class="etq-dto" title="${titulo}" style="background:${fondo}">${esc(etqNormalizada(etq))}</span>`;
       if (condicional) promoPorEan[r.ean] = etq;
       else delete promoPorEan[r.ean];
     } else {
@@ -1456,13 +1667,33 @@ function nombreSuper(id) {
   return s ? s.nombre : id.toUpperCase();
 }
 
+// Etiqueta de descuento con UN SOLO formato: "X%Dto".
+// Cada super publica el descuento como quiere y la tabla mostraba el texto
+// crudo de cada uno, asi que quedaba un mosaico sin sentido de leer:
+//     COTO        "60%Dto"
+//     Jumbo       "-35%"
+//     VEA         "-70%"
+//     Carrefour   "-30%"
+// Ahora todas se muestran igual: "60%Dto", "35%Dto", "70%Dto", "30%Dto".
+// Los formatos condicionales (2x1, 3x2, 2da unidad, "1 Pago 20%") NO son un
+// porcentaje de la unidad y se dejan tal cual: "3x2" o "70% 2da" dicen algo,
+// y convertirlos a "X%Dto" seria mentir sobre lo que se paga.
+function etqNormalizada(etq) {
+  if (etq == null) return '';
+  const s = String(etq).trim();
+  // "-30%", "30%", "30 %", "60%Dto", "-35%dto" -> "X%Dto"
+  const m = s.match(/^-?\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:dto\.?)?$/i);
+  if (m) return `${m[1].replace(',', '.')}%Dto`;
+  return s;
+}
+
 // Colores de fila. Tienen que coincidir con las variables CSS de tr.fila-*;
 // estan duplicados aca porque la leyenda se arma desde JavaScript.
 const COLORES_FILA = {
   vea:       { fondo: '#e4f2e5', nombre: '#d01818', realce: '#ffe066' },
   coto:      { fondo: '#ffffff', nombre: '#ffffff', realce: '#e02424' },
   jumbo:     { fondo: '#e2f2e7', nombre: '#0a4f24', realce: '#d7ead9' },
-  carrefour: { fondo: '#e6eefa', nombre: '#0d3559', realce: '#dbe6f5' },
+  carrefour: { fondo: '#08243f', nombre: '#ffffff', realce: '#08243f' },
   atomo:     { fondo: '#fdf3e0', nombre: '#6b4800', realce: '#fbe7c4' },
   empate:    { fondo: '#f0f0f0', nombre: '#3d3d3d', realce: '#e2e2e2' }
 };
@@ -1594,21 +1825,47 @@ function renderLeyenda() {
   const activos = supersActivos.filter(x => todos.includes(x));
   const estanTodos = !activos.length || activos.length === todos.length;
 
-  // La muestra repite el par fondo / resaltado de cada fila, para que la
-  // leyenda y la tabla se lean igual.
-  const muestra = (fondo, texto, realce) =>
-    `background:${fondo};color:${texto};font-size:9px;font-weight:900;` +
-    `letter-spacing:0;text-shadow:-1px -1px 0 ${realce},1px -1px 0 ${realce},` +
-    `-1px 1px 0 ${realce},1px 1px 0 ${realce}`;
+  // La muestra de cada super en la leyenda. El usuario pidio una forma
+  // distinta por super, asi que no se reusa la paleta de las filas:
+  //   VEA        cuadro AMARILLO con letras rojas y borde verde.
+  //   COTO       fondo BLANCO, letras blancas y delineado rojo.
+  //   Jumbo      fondo BLANCO, letras blancas y delineado verde.
+  //   Carrefour  cuadro AZUL NAVY con letras blancas y borde rojo.
+  const MUESTRA_SUPER = {
+    vea:       { fondo: '#ffe066', texto: '#a51212', borde: '#3f9a48' },
+    coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424' },
+    jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b' },
+    carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b' },
+  };
+  const muestra = (sid) => {
+    const m = MUESTRA_SUPER[sid]
+      || { fondo: (COLORES_FILA[sid] || COLORES_FILA.empate).fondo,
+           texto: (COLORES_FILA[sid] || COLORES_FILA.empate).nombre,
+           borde: '#999' };
+    // COTO y Jumbo llevan delineado del color de la marca: sus letras son
+    // BLANCAS sobre fondo blanco y el delineado es lo unico que las hace ver.
+    // Con el borde de 5px el trazo de 1px casi no se notaba, asi que en el
+    // cuadrito va de 2px (se lee mejor que en la cabecera).
+    const trazo = (sid === 'coto' || sid === 'jumbo')
+      ? `text-shadow:-2px -2px 0 ${m.borde},2px -2px 0 ${m.borde},` +
+        `-2px 2px 0 ${m.borde},2px 2px 0 ${m.borde},` +
+        `0 -2px 0 ${m.borde},0 2px 0 ${m.borde},` +
+        `-2px 0 0 ${m.borde},2px 0 0 ${m.borde};`
+      : 'text-shadow:none;';
+    // line-height:1 + flex centrado: la letra queda CENTRADA en el cuadrito.
+    // El tamano de la letra lo pone el CSS (.leyenda .muestra): aca no se fija
+    // porque un `font-size` inline le ganaba al de la hoja y la dejaba chica.
+    return `background:${m.fondo};color:${m.texto};box-shadow:inset 0 0 0 5px ${m.borde};` +
+           `line-height:1;${trazo}`;
+  };
 
   cont.innerHTML = '<span style="font-weight:600">Supermercados a tener en cuenta:</span>'
     + supersCargados.map(s => {
-        const e = COLORES_FILA[s.id] || COLORES_FILA.empate;
         const tildado = estanTodos || activos.includes(s.id);
         return `<label class="chip-super ${tildado ? '' : 'apagado'}" title="Incluir en las comparaciones">
             <input type="checkbox" ${tildado ? 'checked' : ''}
                    onchange="alternarSuper('${esc(s.id)}', this.checked)">
-            <span class="muestra" style="${muestra(e.fondo, e.nombre, e.realce)}">${esc(s.nombre[0])}</span>
+            <span class="muestra" style="${muestra(s.id)}">${esc(s.nombre[0])}</span>
             ${esc(s.nombre)}
           </label>`;
       }).join('');

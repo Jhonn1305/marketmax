@@ -28,68 +28,41 @@ start "" /b "%PY%" "%APP%scripts\sin_dormir.py" --archivo "%MARCADOR%" >nul 2>&1
 
 cd /d "%APP%"
 
-:: ---- 1. VEA: catalogo ----
-echo [1/7] Catalogo VEA... >> "%SALIDA%"
-"%PY%" -u "%APP%VEA\VEA.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [FALLO] VEA.py - no se sigue. >> "%SALIDA%"
-    goto :fin_error
+:: ---- 1. SCRAPING: todo en una sola cadena con reintentos ----
+:: Antes esto eran 5 bloques sueltos: si VEA fallaba, la cadena MORIA y no se
+:: actualizaba NADA. Y si una fuente fallaba a la mitad, se guardaba medio
+:: catalogo y load.py marcaba miles de productos como "sin stock".
+::
+:: Ahora utils\cadena.py se encarga:
+::   - un fallo NO corta la cadena: sigue con la etapa siguiente
+::   - la etapa fallida se reintenta AL FINAL de la fila (2 intentos extra)
+::   - cada scraper escribe a un temporal y solo lo consolida si termino bien,
+::     asi un catalogo a medias nunca reemplaza al bueno
+::   - COTO ademas reanuda: la proxima corrida pide solo las paginas que faltan
+::   - si una etapa falla, sus dependientes se saltean (sin catalogo nuevo no
+::     tiene sentido pedir promociones)
+::   - deja el diagnostico en logs\cadena_<fecha>.log y .json
+echo [1/3] Scraping (VEA, COTO, Jumbo) + carga... >> "%SALIDA%"
+"%PY%" -u "%APP%utils\cadena.py" >> "%SALIDA%" 2>&1
+set "CADENA_CODIGO=%ERRORLEVEL%"
+if not "%CADENA_CODIGO%"=="0" (
+    echo    [AVISO] alguna etapa de la cadena fallo ^(codigo %CADENA_CODIGO%^). >> "%SALIDA%"
+    echo            Ver logs\cadena_*.log para el detalle. Se sigue con SEPA. >> "%SALIDA%"
+) else (
+    echo    [OK] scraping y carga completos. >> "%SALIDA%"
 )
 
-:: ---- 2. VEA: promociones (descuentos reales) ----
-echo [2/7] Promociones VEA... >> "%SALIDA%"
-"%PY%" -u "%APP%VEA\VEA_promotions.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [FALLO] VEA_promotions.py - no se sigue. >> "%SALIDA%"
-    goto :fin_error
-)
-
-:: ---- 3. COTO: catalogo ----
-:: SIN --walk: la categoria raiz ya devuelve los ~38k productos. El --walk
-:: recorre despues 5000+ subcategorias vacias y tarda horas sin agregar nada.
-echo [3/7] Catalogo COTO... >> "%SALIDA%"
-"%PY%" -u "%APP%COTO\COTO.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [FALLO] COTO.py - no se sigue. >> "%SALIDA%"
-    goto :fin_error
-)
-
-:: ---- 3b. JUMBO: catalogo ----
-:: VTEX como VEA, pero corta la paginacion en 1000 por consulta y el 94% del
-:: catalogo no tiene stock. Se recorre por categoria + rango de precio (~19 min).
-echo [4/7] Catalogo Jumbo... >> "%SALIDA%"
-"%PY%" -u "%APP%JUMBO\Jumbo.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [AVISO] Jumbo fallo: se mantienen sus precios anteriores. >> "%SALIDA%"
-)
-
-:: ---- 3c. JUMBO: promociones ----
-:: Como VEA, los descuentos viven en /_v/search-promotions y no en el catalogo.
-echo [4b/7] Promociones Jumbo... >> "%SALIDA%"
-"%PY%" -u "%APP%JUMBO\Jumbo_promotions.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [AVISO] Promociones de Jumbo fallaron: se usan los precios de lista. >> "%SALIDA%"
-)
-
-:: ---- 4. Cargar a la base ----
-echo [5/7] Cargando a la base... >> "%SALIDA%"
-"%PY%" -u "%APP%db\load.py" >> "%SALIDA%" 2>&1
-if errorlevel 1 (
-    echo    [FALLO] load.py - no se sigue. >> "%SALIDA%"
-    goto :fin_error
-)
-
-:: ---- 5. Certificacion SEPA (1/7 de los productos cada dia) ----
+:: ---- 2. Certificacion SEPA (1/7 de los productos cada dia) ----
 :: Es opcional: si SEPA no responde, la actualizacion sigue igual.
 :: El ZIP de 320 MB se borra al terminar; no se guarda en el repo.
-echo [6/7] Certificacion SEPA... >> "%SALIDA%"
+echo [2/3] Certificacion SEPA... >> "%SALIDA%"
 "%PY%" -u "%APP%db\sepa.py" --verificar >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     echo    [AVISO] SEPA fallo: los precios quedan sin certificar hoy. >> "%SALIDA%"
 )
 
-:: ---- 6. Historial de graficos + respaldo en GitHub ----
-echo [7/7] Historial y respaldo... >> "%SALIDA%"
+:: ---- 3. Historial de graficos + respaldo en GitHub ----
+echo [3/3] Historial y respaldo... >> "%SALIDA%"
 "%PY%" -u "%APP%db\export_history.py" >> "%SALIDA%" 2>&1
 
 :: El push NUNCA pide credenciales ni bloquea: si falla, queda anotado.
@@ -111,13 +84,7 @@ if errorlevel 1 (
 echo FIN %DATE% %TIME% >> "%SALIDA%"
 :: Borrar el marcador libera la PC para que pueda volver a suspenderse.
 del "%MARCADOR%" >nul 2>&1
-goto :cerrar
 
-:fin_error
-echo FIN CON ERROR %DATE% %TIME% >> "%SALIDA%"
-del "%MARCADOR%" >nul 2>&1
-
-:cerrar
 :: Se cerraba el servidor y el tunel al terminar, con la idea de "no dejar
 :: nada de fondo". Eso asumia que la PC se iba a suspender enseguida, y era
 :: falso: si la PC seguia despierta (la estas usando) o despertaba sola por
@@ -132,4 +99,10 @@ del "%MARCADOR%" >nul 2>&1
 :: que Cloudflare ya borro de su lado). Un tunel sano no se toca: la mama lo
 :: va a necesitar en unos minutos.
 echo [FIN] La PC puede suspenderse. Servidor y tunel quedan arriba. >> "%SALIDA%"
-exit /b 0
+
+:: El codigo de salida refleja si algo fallo (util para el Programador de
+:: tareas). Se conserva el 0 de antes cuando todo anduvo bien.
+if "%CADENA_CODIGO%"=="0" exit /b 0
+echo FIN CON AVISOS: la cadena devolvio %CADENA_CODIGO%. >> "%SALIDA%"
+exit /b 1
+
