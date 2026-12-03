@@ -48,6 +48,10 @@ ETAPAS = [
     # Carrefour trae catalogo y promociones en la misma pasada (las promos
     # vienen dentro del catalogo: tarjetas de credito y 2do al X%).
     ("carrefour", "CARREFOUR/Carrefour.py", 2, ()),
+    # Atomo: 1 intento extra nada mas. Si nos bloquea la IP (corta el puerto 443
+    # por ~3 a 19 min), reintentar enseguida solo alarga el bloqueo. El propio
+    # scraper avisa y deja el avance en atomo_parcial.jsonl para --continuar.
+    ("atomo", "ATOMO/Atomo.py", 1, ()),
     ("carga", "db/load.py", 1, ()),
 ]
 

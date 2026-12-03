@@ -104,6 +104,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utils"))
 from http_rapido import Sesion, pedir_varios, totales  # noqa: E402
+from carrito import precios as precios_carrito  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -128,8 +129,26 @@ SC = "1"                 # canal por defecto de la web (sc=2 y sc=4 dan 400)
 CP_MENDOZA = "5501"      # Godoy Cruz
 PAGINA = 50              # maximo que acepta el endpoint
 TOPE_PRODUCTOS = 2550    # ultimo _from que responde es 2500
+
+# Verificacion contra la ficha de la web (ver verificar_web.py).
+# 12 fichas en una corrida normal (~15 s); 40 con --verificar.
+MUESTRA_WEB = 12
+MUESTRA_WEB_GRANDE = 40
+# Aviso si mas de este % de las fichas no coincide con el catalogo.
+# Medido el 2/12: con la cookie de region 1 de 58 (1,7%) distinto.
+UMBRAL_DIFERENCIA_WEB = 10
+# Si fallan mas de este % de las paginas del catalogo, se aborta. Por debajo se
+# guarda el resto: los productos que falten quedan sin stock en la base.
+MAX_FALLIDAS_PCT = 2.0
 MAX_WORKERS = 16         # medido sin un solo challenge ni error
 MIN_LINEAS = 1000        # si trae menos, se considera fallido y no se guarda
+
+# Si el carrito da un precio menor a la MITAD del catalogo y no trae priceTag
+# que lo explique, se descarta. Medido: los 3 desplomes grandes eran falsos
+# (44x, 42x, 9x) y la ficha mostraba el precio del catalogo.
+# OJO: la Sidra Dada (2,4x) pasa el filtro y queda mal, pero su carrito SI
+# traia priceTag: es doble descuento, no precio de liquidacion. Ver carrito.py.
+UMBRAL_DESPLOME = 2.0
 
 # La categoria de prueba de VTEX: existe en el arbol pero no tiene productos.
 CATEGORIAS_BASURA = {"test category"}
@@ -181,6 +200,30 @@ def segmento_cookie(region_id):
 
 
 def cabeceras(region_id):
+    """Cabeceras para pedir el catalogo CON la region de Mendoza.
+
+    ┌─ POR QUE NO SE USA PARA EL CATALOGO (medido el 2/12/2026) ─────────────┐
+    │ Con esta cookie, la API devuelve precios que NO son los de la web.     │
+    │                                                                        │
+    │ Nestle 90g:  sin cookie -> 3465,00   con cookie -> 1.887,30            │
+    │ Clight 12g:  sin cookie -> 1063,00   con cookie -> 1063,00  (web 531)  │
+    │ Esencia coco: sin cookie -> 1702,00  con cookie -> 1.021,20  (web 1702)│
+    │ Suavizante:  sin cookie -> 2400,00   con cookie -> 2.509,00  (web 1560)│
+    │                                                                        │
+    │ En 3 de 4 casos la cookie ALEJA el precio de lo que muestra la web.    │
+    │ Ademas el `regionId` de Mendoza son 9 sucursales juntas y VTEX toma el  │
+    │ MAS BARATO de cualquiera: aislando cada sucursal, solo               │
+    │ `carrefourar0029` (Hiper Mendoza Azul) devuelve el 1.887,30; las otras │
+    │ 8 devuelven 7.700.                                                     │
+    │                                                                        │
+    │ Ese precio de 2.029 es el que ve un cliente SOLO si eligio ese hiper.  │
+    │ La web publica, sin elegir sucursal, muestra el otro. Entre mostrar el │
+    │ precio de la web y el de una sucursal puntual, se muestra el de la web.│
+    └────────────────────────────────────────────────────────────────────────┘
+
+    Se deja la funcion porque `verificar_web.py` y las sondas la usan para
+    comparar. Devuelve las cabeceras con la cookie, NO se aplican al catalogo.
+    """
     return {
         "User-Agent": UA,
         "Accept": "application/json",
@@ -306,18 +349,107 @@ def slim(p):
         "name": " ".join(str(p.get("productName") or "").split()),
         "brand": " ".join(str(p.get("brand") or "").split()),
         "cats": [list(categorias)] if categorias else [],
+        # `price` de aca es solo un valor provisorio: ~35% de los productos
+        # tiene oferta y este catalogo sin cookie NO la ve. El precio real lo
+        # pisa `aplicar_carrito()`. El `discount` de aca tampoco sirve.
         "price": precio,
         "list_price": lista,
         "discount": descuento,
         # Las condicionales van a texto: la web tampoco las mete en el precio.
+        # (Medido el 3/12: la web SI aplica el 3x2 al precio de la ficha, pero
+        # el precio final lo pone el carrito, no este catalogo.)
         "promociones": _teasers(co),
         "ean": ean,
         "available": disp,
-        # Ver punto 5 de la cabecera: el multiplier de VTEX no divide el
-        # precio; la banana dice "x kg" y viene por kilo. Se normaliza a 1.
+        # Multiplicador que usa el carrito para los productos por kilo. Se
+        # conserva para dividir `sellingPrice`; en el JSONL queda 1.
+        "_um": _idioma(p.get("items")),
         "unit_multiplier": 1,
         "link": p.get("link"),
     }
+
+
+def _idioma(items):
+    """El `unitMultiplier` del primer item que sirva para dividir el precio."""
+    for it in items or []:
+        um = it.get("unitMultiplier")
+        if um and float(um) > 0:
+            return float(um)
+    return 1.0
+
+
+# ---------------------------------------------------------------- carrito
+def aplicar_carrito(filas, max_fallidas=25.0, log=log):
+    """Pisa precio y stock con lo que da el carrito. Devuelve (ok, sin_stock).
+
+    POR QUE (medido el 3/12/2026): el catalogo sin cookie de sucursal no ve
+    NINGUNA oferta. Contra 20 fichas de productos con promo, el catalogo acerto
+    0 y el carrito 18. El `sellingPrice` del carrito trae la promo aplicada,
+    incluso las condicionales (2do al 70%, 3x2), que es lo que muestra la web.
+
+    En cambio el STOCK del catalogo (`IsAvailable`) miente: aparece "sin stock"
+    y al rato "con stock". El `quantity` del carrito es estable 5 de 5 veces y
+    coincide con la matriz de cantidades (cada producto se queda en su numero).
+
+    Lo que se conserva del catalogo: nombre, marca, categoria, EAN, link y los
+    teasers. Lo que se reemplaza: precio, lista y disponibilidad.
+
+    EL FILTRO DE 2x (medido el 3/12/2026). El carrito a veces devuelve un
+    precio de liquidacion que la ficha NO muestra. De 17.122 productos
+    disponibles, 5 bajaron mas de 2x, y los 3 grandes resultaron falsos:
+
+        Mantecol 3,4 kg      API/ficha $108.990   carrito $2.490   (44x)
+        Queso bocconcino     API/ficha $  7.385   carrito $  174   (42x)
+        Abrelatas premium    API/ficha $ 12.990   carrito $1.490   (9x)
+
+    Los tres vienen SIN priceTags: el carrito no declara ningun descuento, solo
+    miente. Si el precio del carrito es menos de la mitad del catalogo y no hay
+    priceTag que lo explique, se descarta y se usa el del catalogo.
+    """
+    skus = [f["sku"] for f in filas if f.get("sku")]
+    datos = precios_carrito(skus, UA, log=log)
+    if not datos:
+        return False, 0
+
+    pct_sin = 100.0 * (len(skus) - len(datos)) / max(1, len(skus))
+    if pct_sin > max_fallidas:
+        log(f"[AVISO] el carrito no trajo {pct_sin:.0f}% de los productos "
+            f"(umbral {max_fallidas}%). Se deja el precio del catalogo, que "
+            f"NO lleva ofertas: el JSONL va a quedar viejo en los descuentos.")
+        return False, 0
+
+    puestos = rechazados = 0
+    for f in filas:
+        d = datos.get(f.get("sku"))
+        if not d:
+            f["available"] = False     # no entro al carrito: no hay stock
+            continue
+        base = f.get("price") or 0
+        # Si el carrito tira menos de la mitad y no trae un priceTag que lo
+        # explique, es el precio de liquidacion: se queda el del catalogo.
+        if base and d["price"] * UMBRAL_DESPLOME < base and not d.get("descuento"):
+            rechazados += 1
+            f["available"] = True
+            continue
+        if d["price"] != f.get("price"):
+            puestos += 1
+        f["price"] = d["price"]
+        f["list_price"] = d["list_price"]
+        f["discount"] = _pct(d["list_price"], d["price"])
+        f["available"] = True
+
+    sin = sum(1 for f in filas if not f["available"])
+    log(f"carrito: {puestos} precios corregidos, {sin} sin stock, "
+        f"{rechazados} descartados por desplome ({len(filas) - sin} con stock)")
+    return True, sin
+
+
+def _pct(lista, precio):
+    """'7700.0' y '3465.0' -> '-55%' (el mismo formato que ya usa el catalogo)."""
+    if not lista or not precio or lista <= precio:
+        return None
+    p = round((1 - precio / lista) * 100)
+    return f"-{p}%" if 0 < p < 100 else None
 
 
 # ---------------------------------------------------------------- plan
@@ -401,9 +533,30 @@ def descargar_catalogo(ses):
                       f"paginas. No se guarda nada.")
 
     fallidas = sum(1 for c in cuerpos if not c)
+    # Una pagina sola no puede tirar un barrido de 861. Se reintenta aparte y
+    # solo se aborta si falla una porcion grande (red caida, bloqueo).
+    # Medido el 2/12: fallaba 1 de 861 y el catalogo entero se perdia; el mismo
+    # barrido al reintentar funcionaba. Es transitorio, no un bloqueo.
     if fallidas:
-        return None, (f"{fallidas} de {len(tareas)} paginas no se pudieron descargar. "
-                      f"No se guarda un catalogo incompleto.")
+        log(f"  {fallidas} paginas fallaron: reintentando...")
+        faltan = [i for i, c in enumerate(cuerpos) if not c]
+        nuevos = pedir_varios(HOST, ses.headers, [tareas[i] for i in faltan],
+                              hilos=min(4, MAX_WORKERS), timeout=90)
+        recuperadas = 0
+        for i, cuerpo in zip(faltan, nuevos):
+            if cuerpo:
+                cuerpos[i] = cuerpo
+                recuperadas += 1
+        fallidas = sum(1 for c in cuerpos if not c)
+        log(f"  recuperadas {recuperadas}; quedan {fallidas}")
+
+    if fallidas:
+        pct = 100.0 * fallidas / max(1, len(tareas))
+        if pct > MAX_FALLIDAS_PCT:
+            return None, (f"{fallidas} de {len(tareas)} paginas ({pct:.1f}%) no se "
+                          f"pudieron descargar. No se guarda un catalogo incompleto.")
+        log(f"  [AVISO] {fallidas} paginas ({pct:.1f}%) quedaron afuera. "
+            f"Se guarda el resto: esos productos se marcan sin stock al cargar.")
 
     filas = []
     vistos = set()
@@ -525,7 +678,9 @@ def main():
         log(f"Region Mendoza: {len(sellers)} sucursales")
         for s in nombres[:6]:
             log(f"   - {s}")
-        ses.headers.update(cabeceras(region))
+        # OJO: la region se consulta para informar cuantas sucursales hay, pero
+        # NO se usa en la cookie del catalogo. Ver la nota de `cabeceras()`.
+        # (Hasta el 2/12 se hacia `ses.headers.update(cabeceras(region))`.)
 
         # --- catalogo ---
         filas, error = descargar_catalogo(ses)
@@ -539,6 +694,11 @@ def main():
             log(f"[FALLO] solo {len(filas)} productos (minimo {MIN_LINEAS}). "
                 f"No se guarda.")
             return 1
+
+        # Precio y stock REALES desde el carrito. Sin esto, los ~35% de
+        # productos con oferta quedan con el precio de lista y el stock miente.
+        ok_carrito, _sin = aplicar_carrito(filas)
+
         disponibles = sum(1 for f in filas if f["available"])
         con_dto = sum(1 for f in filas if f["discount"])
         con_cond = sum(1 for f in filas if f["promociones"])
@@ -601,19 +761,25 @@ def main():
         # Capa 2: se vuelve a pedir un EAN y se compara contra lo que se va a
         # guardar. Detecta que el catalogo haya cambiado entre medio o que el
         # parseo lea el campo equivocado.
-        control = [f for f in filas if f["available"]][:3]
-        for f in control:
-            ruta = _url([f"alternateIds_Ean:{f['ean']}"], 0, 4)
-            d = ses.json(ruta)
-            if not d:
-                log(f"  [CONTROL] {f['ean']} no se pudo reconsultar")
-                continue
-            rep = slim(d[0])
-            if rep and abs((rep["price"] or 0) - f["price"]) < 0.02:
-                log(f"  [CONTROL] {f['name'][:36]:36} ${f['price']} OK")
-            else:
-                log(f"  [CONTROL][DIF] {f['name'][:36]:36} jsonl={f['price']} "
-                    f"api={(rep or {}).get('price')}")
+        # Con el carrito, el catalogo de la API da el precio de LISTA (~35% de
+        # los productos tienen oferta que solo el carrito ve), asi que la
+        # comparacion directa ya no vale. Lo que se controla es lo que importa:
+        # que el precio que se guarda sea <= al de la API, nunca mayor.
+        if ok_carrito:
+            for f in [x for x in filas if x["available"]][:3]:
+                ruta = _url([f"alternateIds_Ean:{f['ean']}"], 0, 4)
+                d = ses.json(ruta)
+                rep = slim(d[0]) if d else None
+                api = (rep or {}).get("price")
+                if not api:
+                    log(f"  [CONTROL] {f['ean']} no se pudo reconsultar")
+                elif f["price"] <= api * 1.005:
+                    margen = f"$ {api:,.0f}" if abs(f["price"] - api) > 0.02 else "igual"
+                    log(f"  [CONTROL] {f['name'][:36]:36} ${f['price']:,.2f} "
+                        f"(catalogo {margen}) OK")
+                else:
+                    log(f"  [CONTROL][DIF] {f['name'][:36]:36} "
+                        f"carrito={f['price']} > api={api}")
     finally:
         ses.cerrar()
 
@@ -647,12 +813,23 @@ def main():
     tmp.replace(OUT)
     log(f"FINAL: {len(filas)} productos en {OUT.name} ({time.time() - t0:.0f}s)")
 
-    if args.verificar:
-        ses3 = Sesion(HOST, headers={"User-Agent": UA}, timeout=60, verboso=False)
-        try:
-            verificar_contra_web(ses3, filas)
-        finally:
-            ses3.cerrar()
+    # --- verificacion contra lo que MUESTRA la web ---
+    # Corre SIEMPRE (no solo con --verificar): es la unica forma de saber que el
+    # catalogo coincide con lo que ve el cliente. Con --verificar se agranda la
+    # muestra. Cuesta ~1 s por ficha, asi que 12 fichas son ~15 s.
+    muestra_web = MUESTRA_WEB_GRANDE if args.verificar else MUESTRA_WEB
+    try:
+        import verificar_web
+        ok, dif, sin, detalle = verificar_web.verificar(filas, muestra=muestra_web, log=log)
+        pct = 100.0 * dif / max(1, ok + dif)
+        if pct > UMBRAL_DIFERENCIA_WEB:
+            log(f"[AVISO] {pct:.0f}% de las fichas muestran otro precio que el "
+                f"catalogo (umbral {UMBRAL_DIFERENCIA_WEB}%).")
+            log("        El catalogo YA se guardo; revisar los casos de arriba.")
+        else:
+            log(f"Coincidencia con la web: {100 - pct:.0f}%")
+    except Exception as e:  # noqa: BLE001
+        log(f"[AVISO] no se pudo verificar contra la web: {type(e).__name__}: {e}")
 
     return 0
 
