@@ -142,9 +142,12 @@ def slim(prod):
     if not ean:
         return None
 
-    # ListPrice de Jumbo NO es el precio de lista: viene como un valor interno
-    # de referencia (4150 -> 342975, o sea x82). No sirve para calcular el
-    # descuento, asi que se descarta. Solo se usa `Price`, que es el precio real.
+    # ListPrice de Jumbo NO es el precio de lista: viene SIEMPRE 82,6446 veces
+    # el precio (medido el 2/12 en 24 productos, desviacion 0,00004).
+    # 82,6446 = 100 / 1,21: es el precio SIN IVA multiplicado por 100.
+    # Al corregirlo (list / 100 * 1,21) da EXACTAMENTE el mismo numero que
+    # `Price`, asi que no hay descuento que extraer: no es un "antes", es el
+    # precio de venta con otra escala. Se descarta. Solo se usa `Price`.
     lista = None
     descuento = None
 

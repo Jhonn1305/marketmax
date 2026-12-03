@@ -1,0 +1,37 @@
+{
+ "vea": {
+  "espera": 28800,
+  "anterior": 14400,
+  "ultima_vez": 1796277958.7209804,
+  "cambios": 17,
+  "consultas": 4
+ },
+ "coto": {
+  "espera": 28800,
+  "anterior": 14400,
+  "ultima_vez": 1796270758.7213433,
+  "cambios": 0,
+  "consultas": 3
+ },
+ "jumbo": {
+  "espera": 21600,
+  "anterior": 10800,
+  "ultima_vez": 1796295749.6032887,
+  "cambios": 31,
+  "consultas": 5
+ },
+ "carrefour": {
+  "espera": 28800,
+  "anterior": 14400,
+  "ultima_vez": 1796277958.7209804,
+  "cambios": 21,
+  "consultas": 4
+ },
+ "atomo": {
+  "espera": 28800,
+  "anterior": 14400,
+  "ultima_vez": 1796270758.7213433,
+  "cambios": 0,
+  "consultas": 3
+ }
+}

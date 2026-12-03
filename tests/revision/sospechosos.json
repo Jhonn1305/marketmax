@@ -1,0 +1,42 @@
+[
+ {
+  "ratio": 43.7710843373494,
+  "name": "Mantecol almendras bajo sodio 3.4 kg.",
+  "ean": "7791249450840",
+  "link": "https://www.carrefour.com.ar/mantecol-almendras-bajo-sodio-34-kg-536273/p",
+  "api": 108990.0,
+  "carrito": 2490.0
+ },
+ {
+  "ratio": 42.44252873563219,
+  "name": "Queso bocconcino Wapi 160 g.",
+  "ean": "7798096210207",
+  "link": "https://www.carrefour.com.ar/queso-bocconcino-wapi-160-g/p",
+  "api": 7385.0,
+  "carrito": 174.0
+ },
+ {
+  "ratio": 8.718120805369127,
+  "name": "Abrelatas premium acero inoxidable",
+  "ean": "7791213087676",
+  "link": "https://www.carrefour.com.ar/abrelatas-premium-acero-inoxidable-685472/p",
+  "api": 12990.0,
+  "carrito": 1490.0
+ },
+ {
+  "ratio": 4.039393939393939,
+  "name": "Lazandor de dardos shell shock x-6 Lanard 1 u.",
+  "ean": "3609231012669",
+  "link": "https://www.carrefour.com.ar/lazandor-de-dardos-shell-shock-x-6-lanard-1-u/p",
+  "api": 39990.0,
+  "carrito": 9900.0
+ },
+ {
+  "ratio": 2.3833573560622394,
+  "name": "Sidra Dadá en botella 750 ml",
+  "ean": "7791540000225",
+  "link": "https://www.carrefour.com.ar/sidra-dada-en-botella-750-ml-767607/p",
+  "api": 10500.0,
+  "carrito": 4405.55
+ }
+]

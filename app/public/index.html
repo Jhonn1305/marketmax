@@ -95,6 +95,14 @@
     text-decoration: none;
     border: 1px solid #0050a3; /* <-- Borde un poco más oscuro para que resalte */
     transition: all 0.1s;
+    /* El nombre "Carrefour" es el mas largo de los cinco y con 12px no
+       entraba: se partia en dos lineas y el boton quedaba mas alto que los
+       demas, descuadrando la fila. Ahora nunca corta: si hace falta achica
+       la letra. `nowrap` solo, sin `font-size`, hacia que el texto se saliera
+       del boton. */
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 4px 12px;
   }
   .super-link:hover { background: #0050a3; text-decoration: none; } /* <-- Efecto al pasar el mouse */
 
@@ -269,10 +277,20 @@
     --fila-nombre: #ffffff; --fila-marca: #ffffff;
     --fila-realce: #08243f; --fila-barra: #e0001b;
   }
+  /* Atomo: "todo rojo con letras blancas y detalles amarillos" (paleta de la
+     marca). El fondo va rojo y las letras blancas, asi que NO lleva resaltado
+     (--fila-realce igual al fondo): el resaltado de 8 sombras alrededor de una
+     letra blanca sobre rojo solo la engorda y se ve sucio.
+     La barra lateral va AMARILLA para no confundirse con Carrefour, que ya usa
+     rojo (#e0001b) en la suya: dos barras rojas en la misma tabla se pisan.
+     El rojo es #c8102e y no #e0001b justamente para separarse de Carrefour;
+     el amarillo #ffd200 de la marca queda muy justo de contraste sobre blanco,
+     asi que el nombre va en blanco (sobre el rojo del fondo) y el amarillo solo
+     aparece como detalle en la barra y en el cuadrito de la leyenda. */
   tr.fila-atomo {
-    --fila-bg: #fdf3e0; --fila-texto: #6b4800;
-    --fila-nombre: #6b4800; --fila-marca: #6b4800;
-    --fila-realce: #fbe7c4; --fila-barra: #c98a00;
+    --fila-bg: #c8102e; --fila-texto: #ffffff;
+    --fila-nombre: #ffffff; --fila-marca: #ffffff;
+    --fila-realce: #c8102e; --fila-barra: #ffd200;
   }
   tr.fila-empate {
     --fila-bg: #f0f0f0; --fila-texto: #3d3d3d;
@@ -330,37 +348,45 @@
        VEA : boton amarillo con letras rojas.
        COTO: boton blanco con borde, letras oscuras.
      El texto del boton va sin resaltado. */
+  /* El boton de la fila lleva la MISMA paleta que el de "Ver mas"
+     (.link-super.link-<super>): si se ven distintos, parece que son cosas
+     distintas cuando los dos abren el mismo producto. */
   tr.fila-vea .super-link {
-    background: #ffe066; color: #c01818; border-color: #e8c400;
+    background: #ffe680; color: #a51212; border-color: #3f9a48;
   }
-  tr.fila-vea .super-link:hover { background: #ffd633; color: #a01313; }
+  tr.fila-vea .super-link:hover { background: #ffd633; color: #a51212; }
   /* COTO y Jumbo: fondo blanco con un tinte tenue, letras blancas y resaltado
      del color de la fila. El fondo blanco puro dejaba las letras invisibles.
      Jumbo usa verde oscuro; COTO, rojo. */
   tr.fila-coto .super-link {
-    background: #fff5f5; color: #ffffff; border-color: #e02424;
+    background: #ffffff; color: #ffffff; border-color: #e02424;
     text-shadow:
-      -1px -1px 0 var(--fila-realce), 1px -1px 0 var(--fila-realce),
-      -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce);
+      -1px -1px 0 #e02424, 1px -1px 0 #e02424,
+      -1px  1px 0 #e02424, 1px  1px 0 #e02424;
   }
-  tr.fila-coto .super-link:hover { background: #ffecec; color: #ffffff; }
+  tr.fila-coto .super-link:hover { background: #fff0f0; color: #ffffff; }
   tr.fila-jumbo .super-link {
-    background: #f6faf7; color: #ffffff; border-color: #0d5c2b;
+    background: #ffffff; color: #ffffff; border-color: #0d5c2b;
     text-shadow:
-      -1px -1px 0 var(--fila-realce), 1px -1px 0 var(--fila-realce),
-      -1px  1px 0 var(--fila-realce), 1px  1px 0 var(--fila-realce);
+      -1px -1px 0 #0d5c2b, 1px -1px 0 #0d5c2b,
+      -1px  1px 0 #0d5c2b, 1px  1px 0 #0d5c2b;
   }
-  tr.fila-jumbo .super-link:hover { background: #e9f3ec; color: #ffffff; }
+  tr.fila-jumbo .super-link:hover { background: #eef7f1; color: #ffffff; }
   /* Carrefour: boton con el rojo de la marca sobre el fondo azul marino.
      Letras blancas + resaltado rojo (mismo truco que COTO y Jumbo: el boton
      claro dejaba las letras invisibles sobre la fila oscura). */
   tr.fila-carrefour .super-link {
-    background: #e0001b; color: #ffffff; border-color: #ff5568;
+    background: #08243f; color: #ffffff; border-color: #e0001b;
     text-shadow:
       -1px -1px 0 #b80016, 1px -1px 0 #b80016,
       -1px  1px 0 #b80016, 1px  1px 0 #b80016;
   }
-  tr.fila-carrefour .super-link:hover { background: #ff1b34; color: #ffffff; }
+  tr.fila-carrefour .super-link:hover { background: #0e3360; color: #ffffff; }
+  /* Atomo: rojo con letras blancas y borde amarillo, igual que en "Ver mas". */
+  tr.fila-atomo .super-link {
+    background: #c8102e; color: #ffffff; border-color: #ffd200;
+  }
+  tr.fila-atomo .super-link:hover { background: #a80c26; color: #ffffff; }
   /* El boton de empate es texto sobre gris: nunca lleva resaltado. */
   tr.fila-super .btn-empate { text-shadow: none; }
 
@@ -444,7 +470,7 @@
                              text-shadow:-1px -1px 0 #0d5c2b, 1px -1px 0 #0d5c2b,
                                          -1px 1px 0 #0d5c2b, 1px 1px 0 #0d5c2b; }
   .link-super.link-carrefour { --borde:#e0001b; background:#08243f; color:#ffffff; }
-  .link-super.link-atomo   { --borde:#c98a00; background:#fdf3e0; color:#6b4800; }
+  .link-super.link-atomo   { --borde:#ffd200; background:#c8102e; color:#ffffff; }
   /* Hover: solo cambia el fondo, NUNCA el color de la letra: COTO y Jumbo la
      tienen blanca y desaparecerian al pasar el mouse. */
   .link-super.link-vea:hover     { background:#ffd633; }
@@ -1072,6 +1098,11 @@ async function openDetails(ean, name) {
                  cinta: '#0d5c2b', grosorCinta: '3px' },
     carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b',
                  cinta: null, grosorCinta: '0' },
+    // Atomo: bloque rojo, letras blancas, cinta AMARILLA de 2px (el detalle de
+    // la marca, mas fino que los otros tres por pedido del usuario). Sin borde
+    // propio: la cinta hace de marco.
+    atomo:     { fondo: '#c8102e', texto: '#ffffff', borde: '#ffd200',
+                 cinta: '#ffd200', grosorCinta: '2px' },
   };
   // "Delineado" = una linea FINA del color alrededor de la letra. Se hacen 8
   // sombras de 1px: con 2px el trazo se le come la letra. Devuelve solo el
@@ -1196,7 +1227,7 @@ function calcMetrics(data) {
 // gris neutro en vez de romper.
 const COLORES = {
   vea: '#d01818', coto: '#e08a00', jumbo: '#0a9d47',
-  carrefour: '#0057a0', atomo: '#a06bd0',
+  carrefour: '#0057a0', atomo: '#c8102e',
 };
 
 function renderChart() {
@@ -1480,7 +1511,7 @@ async function loadProducts(reiniciar) {
 
     let linkHtml = '-';
     if (opcionesLink.length === 1 && opcionesLink[0].url) {
-      linkHtml = `<a href="${esc(opcionesLink[0].url)}" target="_blank" class="super-link">${esc(opcionesLink[0].nombre)}</a>`;
+      linkHtml = `<a href="${esc(opcionesLink[0].url)}" target="_blank" class="super-link">${esc(opcionesLink[0].nombre)} ↗</a>`;
     } else if (opcionesLink.length > 1) {
       const json = esc(JSON.stringify(opcionesLink));
       linkHtml = `<button class="super-link btn-empate" onclick='abrirEmpate(${json})'>${opcionesLink.length} opciones</button>`;
@@ -1694,7 +1725,7 @@ const COLORES_FILA = {
   coto:      { fondo: '#ffffff', nombre: '#ffffff', realce: '#e02424' },
   jumbo:     { fondo: '#e2f2e7', nombre: '#0a4f24', realce: '#d7ead9' },
   carrefour: { fondo: '#08243f', nombre: '#ffffff', realce: '#08243f' },
-  atomo:     { fondo: '#fdf3e0', nombre: '#6b4800', realce: '#fbe7c4' },
+  atomo:     { fondo: '#c8102e', nombre: '#ffffff', realce: '#c8102e' },
   empate:    { fondo: '#f0f0f0', nombre: '#3d3d3d', realce: '#e2e2e2' }
 };
 // La leyenda "que color es cada super" se arma sola desde /api/stores.
@@ -1804,11 +1835,13 @@ function colorDeFila(sid, campo) {
   const e = COLORES_FILA[sid] || COLORES_FILA.empate;
   return campo === 'nombre' ? e.nombre : (e.fondo || '#333');
 }
+// El "!" de SEPA ya no se muestra en la tabla: se saco por pedido del usuario.
+// Los productos que no coinciden con Precios Claros ahora se ven en el monitor
+// (monitor.html), discriminados con la paleta de cada supermercado.
+// La funcion queda devolviendo vacio para no tocar la fila que la llama
+// (`badgeSepa(r.ean)`) y para poder reactivarlo en un solo lugar.
 function badgeSepa(ean) {
-  const s = sepaPorEan[ean];
-  if (!s || s.estado !== 'difiere') return '';
-  const racha = s.racha >= 3 ? ` · ${s.racha} días seguidos` : '';
-  return `<span class="sepa-badge sepa-dif" title="El precio NO coincide con SEPA (Precios Claros)${racha}">!</span>`;
+  return '';
 }
 function numeroVariacion(r) {
   const v = r && r.variacion;
@@ -1836,6 +1869,8 @@ function renderLeyenda() {
     coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424' },
     jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b' },
     carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b' },
+    // Atomo: todo rojo con letras blancas y el amarillo como detalle del borde.
+    atomo:     { fondo: '#c8102e', texto: '#ffffff', borde: '#ffd200' },
   };
   const muestra = (sid) => {
     const m = MUESTRA_SUPER[sid]

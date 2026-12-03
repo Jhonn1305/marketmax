@@ -13,6 +13,7 @@ VEA_FILE = BASE_DIR / "VEA" / "vea_catalogo_v4.jsonl"
 COTO_FILE = BASE_DIR / "COTO" / "coto_catalogo_v1.jsonl"
 JUMBO_FILE = BASE_DIR / "JUMBO" / "jumbo_catalogo_v1.jsonl"
 CARREFOUR_FILE = BASE_DIR / "CARREFOUR" / "carrefour_catalogo_v1.jsonl"
+ATOMO_FILE = BASE_DIR / "ATOMO" / "atomo_catalogo_v1.jsonl"
 CFG_FILE = BASE_DIR / "config.json"
 DB_FILE = Path(__file__).resolve().parent / "marketmax.db"
 
@@ -20,6 +21,8 @@ MIN_LINES_VEA = 500
 MIN_LINES_COTO = 1000
 MIN_LINES_JUMBO = 1000
 MIN_LINES_CARREFOUR = 1000
+# Atomo es chico (~3.700). Con 800 ya se nota si el barrido fallo a medias.
+MIN_LINES_ATOMO = 800
 
 # --- VEA: para reconsultar productos que desaparecieron del JSONL ---
 _CFG = json.loads(CFG_FILE.read_text(encoding="utf-8")) if CFG_FILE.exists() else {}
@@ -197,6 +200,7 @@ def main():
     coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
     jumbo_data = load_jsonl(JUMBO_FILE, "JUMBO", MIN_LINES_JUMBO)
     carrefour_data = load_jsonl(CARREFOUR_FILE, "CARREFOUR", MIN_LINES_CARREFOUR)
+    atomo_data = load_jsonl(ATOMO_FILE, "ATOMO", MIN_LINES_ATOMO)
 
     # Si una fuente fallo (JSONL corto por sitio caido), su dict viene vacio.
     # ANTES eso se escribia como "sin precio y sin stock" en TODOS los
@@ -207,10 +211,17 @@ def main():
     coto_ok = bool(coto_data)
     jumbo_ok = bool(jumbo_data)
     carrefour_ok = bool(carrefour_data)
+    atomo_ok = bool(atomo_data)
     if not vea_ok:
         print("[AVISO] VEA no trajo datos: se conservan los valores anteriores.")
     if not coto_ok:
         print("[AVISO] COTO no trajo datos: se conservan los valores anteriores.")
+    if not jumbo_ok:
+        print("[AVISO] JUMBO no trajo datos: se conservan los valores anteriores.")
+    if not carrefour_ok:
+        print("[AVISO] CARREFOUR no trajo datos: se conservan los valores anteriores.")
+    if not atomo_ok:
+        print("[AVISO] ATOMO no trajo datos: se conservan los valores anteriores.")
     
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -232,7 +243,8 @@ def main():
     # con el precio y el descuento del dia que entro (6.877 filas asi al sumar
     # Jumbo). Ahora tambien entran los de Jumbo.
     all_eans = (set(vea_data.keys()) | set(coto_data.keys())
-                | set(jumbo_data.keys()) | set(carrefour_data.keys()))
+                | set(jumbo_data.keys()) | set(carrefour_data.keys())
+                | set(atomo_data.keys()))
     
     for ean in all_eans:
         v = vea_data.get(ean)
@@ -295,6 +307,19 @@ def main():
         carrefour_discount = cf.get("discount") if cf else None
         carrefour_link = cf.get("link") if cf else None
 
+        # Atomo: el listado ya trae el precio exacto (verificado contra el
+        # JSON-LD de la ficha, 10/10). SIN precio tachado y SIN descuento: el
+        # sitio no publica contra que precio compara, asi que no hay % que sacar.
+        # El scraper ya deja price=None cuando no hay stock.
+        at = atomo_data.get(ean)
+        atomo_price = at.get("price") if at else None
+        atomo_avail = 1 if at and at.get("available") else 0
+        atomo_qty = at.get("unit_multiplier", 1) if at else 1
+        atomo_unit_price = (atomo_price / atomo_qty
+                            if atomo_price and atomo_qty > 0 else None)
+        atomo_discount = at.get("discount") if at else None
+        atomo_link = at.get("link") if at else None
+
         coto_avail = 1 if c and c.get("available") else 0
         coto_qty = c.get("unit_multiplier", 1) if c else 1
         coto_unit_price = (coto_price / coto_qty) if coto_price and coto_qty > 0 else None
@@ -328,6 +353,8 @@ def main():
             estados.append(jumbo_avail)
         if carrefour_ok:
             estados.append(carrefour_avail)
+        if atomo_ok:
+            estados.append(atomo_avail)
         if estados and not any(estados):
             quarantine = 1
             quarantine_reason = "Sin stock en ningún súper"
@@ -342,7 +369,8 @@ def main():
         con_precio = [(sid, pr) for sid, pr, av in (
             ("vea", vea_price, vea_avail), ("coto", coto_price, coto_avail),
             ("jumbo", jumbo_price, jumbo_avail),
-            ("carrefour", carrefour_price, carrefour_avail))
+            ("carrefour", carrefour_price, carrefour_avail),
+            ("atomo", atomo_price, atomo_avail))
             if av and pr]
         if len(con_precio) >= 2:
             barato = min(con_precio, key=lambda x: x[1])
@@ -414,7 +442,9 @@ def main():
             coto_discount,
             jumbo_price, jumbo_unit_price, jumbo_link, jumbo_avail, jumbo_discount,
             carrefour_price, carrefour_unit_price, carrefour_link, carrefour_avail,
-            carrefour_discount
+            carrefour_discount,
+            atomo_price, atomo_unit_price, atomo_link, atomo_avail,
+            atomo_discount
         ))
         
     # Una fuente caida no puede borrar lo que ya estaba guardado: las filas de
@@ -462,16 +492,30 @@ def main():
                                      jumbo_avail, jumbo_dto, ahora))
     if carrefour_ok:
         for r in rows_to_upsert:
-            # Carrefour va al final del tuple: por eso el `*_` no hace falta,
-            # pero se desempaqueta entero para no correr posiciones.
+            # Atomo va DESPUES de Carrefour: se usa `*_` para el resto, si no
+            # el desempaquetado se rompe cada vez que se agrega un super.
             (ean, _n, _b, _c, _vp, _vu, _vl, _va,
              _cp, _cu, _cl, _ca,
              _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
              _jp, _ju, _jl, _ja, _jd,
-             cf_price, cf_unit, cf_link, cf_avail, cf_dto) = r
+             cf_price, cf_unit, cf_link, cf_avail, cf_dto, *_resto) = r
             if cf_price is not None or cf_link is not None:
                 filas_precio.append((ean, "carrefour", cf_price, cf_unit, cf_link,
                                      cf_avail, cf_dto, ahora))
+    if atomo_ok:
+        for r in rows_to_upsert:
+            # Atomo: 31 campos. Se desempaqueta ENTERO igual que los otros: si
+            # falta un campo los siguientes se corren y el descuento se lee de
+            # la columna equivocada (bug que ya tuvimos con COTO).
+            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
+             _cp, _cu, _cl, _ca,
+             _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
+             _jp, _ju, _jl, _ja, _jd,
+             _cf_p, _cf_u, _cf_l, _cf_a, _cf_d,
+             at_price, at_unit, at_link, at_avail, at_dto, *_resto) = r
+            if at_price is not None or at_link is not None:
+                filas_precio.append((ean, "atomo", at_price, at_unit, at_link,
+                                     at_avail, at_dto, ahora))
 
     # Un super que respondio y NO trajo un producto significa que ese producto
     # ya no esta disponible ahi: sus filas anteriores hay que marcarlas. Si no,
@@ -482,7 +526,7 @@ def main():
     # una sin precio, porque si el producto vuelve a stock en otro super el
     # cartel de oferta viejo sigue ahi.
     for sid, ok in (("vea", vea_ok), ("coto", coto_ok), ("jumbo", jumbo_ok),
-                    ("carrefour", carrefour_ok)):
+                    ("carrefour", carrefour_ok), ("atomo", atomo_ok)):
         if not ok:
             continue
         traidos = {f[0] for f in filas_precio if f[1] == sid}
@@ -515,7 +559,7 @@ def main():
     # de nada (paso el 1/12/2026: 18.406 filas quedaron con precio muerto).
     # Se aplica solo a los supers que respondieron bien hoy.
     for sid, ok in (("vea", vea_ok), ("coto", coto_ok), ("jumbo", jumbo_ok),
-                    ("carrefour", carrefour_ok)):
+                    ("carrefour", carrefour_ok), ("atomo", atomo_ok)):
         if ok:
             con.execute(
                 "UPDATE store_prices SET price = NULL, unit_price = NULL, discount = NULL "
@@ -585,7 +629,11 @@ def main():
             # El stock de COTO solo se pisa si COTO trajo datos de verdad.
             con.execute(
                 "UPDATE store_prices SET available = 0 "
-                "WHERE ean = ? AND store_id IN ('vea'" + (", 'coto'" if coto_ok else "") + (", 'jumbo'" if jumbo_ok else "") + (", 'carrefour'" if carrefour_ok else "") + ")",
+                "WHERE ean = ? AND store_id IN ('vea'"
+                + (", 'coto'" if coto_ok else "")
+                + (", 'jumbo'" if jumbo_ok else "")
+                + (", 'carrefour'" if carrefour_ok else "")
+                + (", 'atomo'" if atomo_ok else "") + ")",
                 (ean,),
             )
             con.execute(
