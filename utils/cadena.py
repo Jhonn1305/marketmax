@@ -53,10 +53,18 @@ ETAPAS = [
     # scraper avisa y deja el avance en atomo_parcial.jsonl para --continuar.
     ("atomo", "ATOMO/Atomo.py", 1, ()),
     ("carga", "db/load.py", 1, ()),
+    # Ultima etapa: changelog del dia contra la corrida anterior + control de
+    # integridad. Si algun super trajo poco, esta etapa devuelve 1 y la cadena
+    # NO se da por buena: sus precios no se pueden mostrar.
+    ("informe", "utils/informe.py", 0, ("carga",)),
 ]
 
 
 class Etapa:
+    # Cuando es True, la salida completa se muestra en la consola en vez de
+    # guardarse solo para los errores. Lo usa la etapa `informe`.
+    VERBOSA = {"informe"}
+
     def __init__(self, nombre, archivo, intentos_extra, deps):
         self.nombre = nombre
         self.archivo = archivo
@@ -67,29 +75,56 @@ class Etapa:
         self.duracion = 0.0
         self.codigo = None
         self.ultimo_error = ""
+        self.salida = ""
 
-    def correr(self):
+    def correr(self, en_vivo=True):
+        """Corre la etapa. `en_vivo` transmite la salida mientras corre.
+
+        ANTES se usaba `capture_output=True`: la salida de cada scraper quedaba
+        escondida dentro del proceso hasta que terminaba. La ventana de la
+        actualizacion parecia colgada durante 2-15 minutos, y cerrarla mataba
+        la corrida con 0xC000013A (paso el 4/12 a las 08:02).
+
+        Ahora se lee la salida linea por linea y se imprime al instante, sin
+        perderla: se acumula igual en `self.salida` para el diagnostico.
+        """
         self.intentos_usados += 1
         t0 = time.time()
+        lineas = []
         try:
-            p = subprocess.run(
+            p = subprocess.Popen(
                 [PY, "-u", str(BASE / self.archivo)],
-                cwd=str(BASE), capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=3600,
+                cwd=str(BASE), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding="utf-8", errors="replace", bufsize=1,
             )
-            self.codigo = p.returncode
-            self.ok = p.returncode == 0
-            salida = (p.stdout or "") + (p.stderr or "")
-        except subprocess.TimeoutExpired:
-            self.codigo = "timeout"
+            ultimo = time.time()
+            for linea in p.stdout:
+                lineas.append(linea)
+                if en_vivo:
+                    print("    " + linea.rstrip(), flush=True)
+                ultimo = time.time()
+                if time.time() - t0 > 3600:
+                    p.kill()
+                    self.codigo = "timeout"
+                    self.ok = False
+                    break
+            p.wait()
+            if self.codigo != "timeout":
+                self.codigo = p.returncode
+                self.ok = p.returncode == 0
+            else:
+                lineas.append("la etapa supero 1 hora\n")
+        except Exception as e:  # noqa: BLE001
+            self.codigo = f"error: {type(e).__name__}"
             self.ok = False
-            salida = "la etapa supero 1 hora"
+            lineas.append(f"{type(e).__name__}: {e}\n")
         self.duracion += time.time() - t0
+        self.salida = "".join(lineas)
 
         if not self.ok:
             # Guardar el final de la salida: ahi esta el motivo real.
-            lineas = [l for l in salida.splitlines() if l.strip()]
-            self.ultimo_error = "\n".join(lineas[-12:])[-2000:]
+            utile = [l for l in self.salida.splitlines() if l.strip()]
+            self.ultimo_error = "\n".join(utile[-12:])[-2000:]
         return self.ok
 
 
@@ -117,9 +152,23 @@ def main():
     log("=" * 70)
     log(f"CADENA {datetime.now():%Y-%m-%d %H:%M:%S} | {len(plan)} etapas")
     log("=" * 70)
+    # Se muestra el plan COMPLETO antes de empezar: si la ventana queda quieta
+    # un rato, se ve que hay 9 etapas y en cual esta.
+    for i, et in enumerate(plan, 1):
+        log(f"  {i}. {et.nombre}" + (
+            f"   (depende de {', '.join(et.deps)})" if et.deps else ""))
+    log("")
 
     t_total = time.time()
     por_nombre = {}
+    hechas = [0]
+
+    def cabecera(et):
+        hechas[0] += 1
+        faltan_min = (len(plan) - hechas[0]) * 2
+        log("")
+        log(f"[{hechas[0]}/{len(plan)}] {et.nombre.upper()}  ({et.archivo})")
+        log(f"        ~{faltan_min} min restantes despues de esta etapa")
 
     # ---- pasada principal: nunca corta por un fallo ----
     for et in plan:
@@ -129,11 +178,11 @@ def main():
             et.codigo = "salteada"
             por_nombre[et.nombre] = et
             continue
-        log(f"[>] {et.nombre} ({et.archivo})")
+        cabecera(et)
         ok = et.correr()
         estado = "OK" if ok else f"FALLO (codigo {et.codigo})"
-        log(f"    {estado} en {et.duracion:.1f}s")
-        if not ok:
+        log(f"    ==> {estado} en {et.duracion:.1f}s")
+        if not ok and et.nombre not in et.VERBOSA:
             log("    " + et.ultimo_error.replace("\n", "\n    ")[:1200])
         por_nombre[et.nombre] = et
 
@@ -164,8 +213,8 @@ def main():
                     log(f"    esperando {tiempo_de_espera}s antes de reintentar...")
                     time.sleep(tiempo_de_espera)
                     ok = et.correr()
-                    log(f"    {'OK' if ok else 'FALLO'} en {et.duracion:.1f}s")
-                    if not ok:
+                    log(f"    ==> {'OK' if ok else 'FALLO'} en {et.duracion:.1f}s")
+                    if not ok and et.nombre not in et.VERBOSA:
                         log("    " + et.ultimo_error.replace("\n", "\n    ")[:1200])
                     fijas = [x for x in plan if x.ok and et.nombre in x.deps and x.codigo == "salteada"]
                     for x in fijas:

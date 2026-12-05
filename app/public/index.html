@@ -194,6 +194,23 @@
     color: #fff; text-shadow: none;
   }
   /* Solo rojo: verde y gris no se muestran (ver badgeSepa). */
+  /* EAN bajo la marca: gris chico, no compite con el nombre.
+     El aviso de "nombres distintos" va en rojo porque es una advertencia:
+     esos precios pueden estar comparando productos diferentes. */
+  .ean-marca {
+    color: #8a8a8a; font-family: ui-monospace, Consolas, monospace;
+    font-size: 10px; letter-spacing: .02em;
+  }
+  .alerta-ean {
+    color: #b91c1c; font-weight: 700; font-family: inherit;
+    background: #fee2e2; padding: 0 4px; border-radius: 3px; margin-left: 4px;
+  }
+  /* El nombre que usa OTRA cadena para el mismo EAN. Va chiquito y en gris
+     para que no compita con el nombre principal, pero quede a la vista. */
+  .nombre-alt {
+    color: #999; font-size: 10px; font-style: italic;
+    font-family: inherit; letter-spacing: 0;
+  }
   .sepa-dif { background: #c62828; }
   /* Etiqueta de variacion de precio: verde si bajo, roja si subio. */
   .var-badge {
@@ -249,10 +266,22 @@
        --fila-barra  : color de la barra lateral */
   /* --fila-nombre: color del NOMBRE del producto (el <strong>).
      --fila-marca : color de la marca en chico (el <small>). */
+  /* VEA: MISMA paleta que el boton de link (.link-super.link-vea) y que el
+     titulo de metrica: fondo amarillo #ffe680, nombre y marca en el rojo
+     oscuro #a51212.
+     ANTES el fondo era verde claro (#e4f2e5) con el nombre en rojo vivo
+     (#d01818) y el resaltado en AMARILLO (#ffe066): el amarillo del boton
+     estaba en el resaltado en vez de en el fondo, y el verde del borde en el
+     fondo. Ahora los tres usos de VEA (fila, boton, titulo) son identicos.
+     SIN RESALTADO: --fila-realce va igual al fondo a proposito, para que las
+     8 sombras alrededor de las letras no se vean (mismo criterio que
+     Carrefour y Atomo).
+     El rojo va oscuro (#a51212) y no vivo: sobre amarillo el rojo puro da
+     2.9:1 y el texto chico no se lee. Asi sube a ~5.4:1. */
   tr.fila-vea {
-    --fila-bg: #e4f2e5; --fila-texto: #164d1d;
-    --fila-nombre: #d01818; --fila-marca: #d01818;
-    --fila-realce: #ffe066; --fila-barra: #3f9a48;
+    --fila-bg: #ffe680; --fila-texto: #a51212;
+    --fila-nombre: #a51212; --fila-marca: #a51212;
+    --fila-realce: #ffe680; --fila-barra: #3f9a48;
   }
   tr.fila-coto {
     --fila-bg: #ffffff; --fila-texto: #100c0c;
@@ -351,10 +380,20 @@
   /* El boton de la fila lleva la MISMA paleta que el de "Ver mas"
      (.link-super.link-<super>): si se ven distintos, parece que son cosas
      distintas cuando los dos abren el mismo producto. */
+  /* VEA: boton VERDE con letras AMARILLAS.
+     La PALABRA va roja con un delineado amarillo que la separa del fondo verde
+     (el rojo #b91c1c sobre #3f9a48 da 1,6:1: sin el realce no se lee), y la
+     FLECHA queda amarilla lisa. Son dos <span> dentro del link. */
   tr.fila-vea .super-link {
-    background: #ffe680; color: #a51212; border-color: #3f9a48;
+    background: #3f9a48; color: #ffe680; border-color: #2d7534;
+    text-shadow: none;
   }
-  tr.fila-vea .super-link:hover { background: #ffd633; color: #a51212; }
+  tr.fila-vea .super-link .txt-link {
+    color: #d81f1f;
+    text-shadow: 0 -1px 0 #ffe680, 0 2px 0 #ffe680;
+  }
+  tr.fila-vea .super-link .flecha-link { color: #ffe680; }
+  tr.fila-vea .super-link:hover { background: #2d7534; color: #ffe680; }
   /* COTO y Jumbo: fondo blanco con un tinte tenue, letras blancas y resaltado
      del color de la fila. El fondo blanco puro dejaba las letras invisibles.
      Jumbo usa verde oscuro; COTO, rojo. */
@@ -372,16 +411,13 @@
       -1px  1px 0 #0d5c2b, 1px  1px 0 #0d5c2b;
   }
   tr.fila-jumbo .super-link:hover { background: #eef7f1; color: #ffffff; }
-  /* Carrefour: boton con el rojo de la marca sobre el fondo azul marino.
-     Letras blancas + resaltado rojo (mismo truco que COTO y Jumbo: el boton
-     claro dejaba las letras invisibles sobre la fila oscura). */
+  /* Carrefour: todo el boton ROJO con letras blancas, sin resaltado.
+     (Antes era azul marino con un resaltado rojo alrededor de las letras.) */
   tr.fila-carrefour .super-link {
-    background: #08243f; color: #ffffff; border-color: #e0001b;
-    text-shadow:
-      -1px -1px 0 #b80016, 1px -1px 0 #b80016,
-      -1px  1px 0 #b80016, 1px  1px 0 #b80016;
+    background: #e0001b; color: #ffffff; border-color: #e0001b;
+    text-shadow: none;
   }
-  tr.fila-carrefour .super-link:hover { background: #0e3360; color: #ffffff; }
+  tr.fila-carrefour .super-link:hover { background: #b80016; color: #ffffff; }
   /* Atomo: rojo con letras blancas y borde amarillo, igual que en "Ver mas". */
   tr.fila-atomo .super-link {
     background: #c8102e; color: #ffffff; border-color: #ffd200;
@@ -462,6 +498,10 @@
      blanca sobre fondo blanco (COTO y Jumbo).
      El borde del boton NO es `border` (no admite medios pixeles): va como
      box-shadow inset en el .link-super de base, y `--borde` pone el color. */
+  /* VEA: caja amarilla con letras rojas y borde verde, como estaba en la
+     ventana de "Ver mas" antes de unificar la paleta. En esa ventana los
+     botones se diferenciaban por super y ese criterio no era el que habia que
+     tocar; se deja como estaba. */
   .link-super.link-vea     { --borde:#3f9a48; background:#ffe680; color:#a51212; }
   .link-super.link-coto    { --borde:#e02424; background:#ffffff; color:#ffffff;
                              text-shadow:-1px -1px 0 #e02424, 1px -1px 0 #e02424,
@@ -1088,9 +1128,12 @@ async function openDetails(ean, name) {
   //   Carrefour          -> SIN cinta: un solo borde rojo de 2px alrededor del
   //                         fondo navy. Con cinta se veia azul-rojo-azul.
   const ESTILO_TITULO_METRICA = {
-    // El rojo de VEA va oscuro (#a51212): el rojo vivo sobre amarillo da 2.9:1
+    // VEA: el MISMO amarillo #ffe680 del boton de link y de la fila. Antes
+    // este bloque usaba #ffe066 (un amarillo distinto) y no coincidia.
+    // El rojo va oscuro (#a51212): el rojo vivo sobre amarillo da 2.9:1
     // y el texto chico no se lee. Asi sube a ~5.4:1.
-    vea:       { fondo: '#ffe066', texto: '#a51212', borde: '#3f9a48',
+    // CON cinta VERDE de 3px, como COTO y Jumbo (era el pedido original).
+    vea:       { fondo: '#ffe680', texto: '#a51212', borde: '#3f9a48',
                  cinta: '#3f9a48', grosorCinta: '3px' },
     coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424',
                  cinta: '#e02424', grosorCinta: '3px' },
@@ -1511,7 +1554,10 @@ async function loadProducts(reiniciar) {
 
     let linkHtml = '-';
     if (opcionesLink.length === 1 && opcionesLink[0].url) {
-      linkHtml = `<a href="${esc(opcionesLink[0].url)}" target="_blank" class="super-link">${esc(opcionesLink[0].nombre)} ↗</a>`;
+      // El texto va en dos partes para que se les pueda dar color distinto:
+      // en VEA la palabra va ROJA y la flecha queda AMARILLA (ver .txt-link
+      // y .flecha-link en el CSS).
+      linkHtml = `<a href="${esc(opcionesLink[0].url)}" target="_blank" class="super-link"><span class="txt-link">${esc(opcionesLink[0].nombre)}</span> <span class="flecha-link">↗</span></a>`;
     } else if (opcionesLink.length > 1) {
       const json = esc(JSON.stringify(opcionesLink));
       linkHtml = `<button class="super-link btn-empate" onclick='abrirEmpate(${json})'>${opcionesLink.length} opciones</button>`;
@@ -1522,13 +1568,31 @@ async function loadProducts(reiniciar) {
       difHtml = '-'; linkHtml = '-';
     }
 
-    const isFav = watchlist.includes(r.ean);
-    const safeName = esc(r.name);
+    // El nombre que se muestra es el de la CADENA QUE GANA en precio, no el
+    // global del EAN: puede pasar que dos cadenas usen el mismo EAN para
+    // productos distintos (caso Silisur: "Shampoo Lava Coche" de Jumbo con
+    // el precio de Carrefour, que en realidad es "Lava autos con silicona").
+    // Si la cadena que gana no publica nombre (COTO usa codigos), se usa el
+    // nombre global que ya teniamos.
+    const nombreDelGanador = r.nombre_ganador
+      ? r.nombre_ganador.replace(/\b\w/g, c => c.toUpperCase())
+      : null;
+    const safeName = esc(nombreDelGanador || r.name);
+    // Cuando el nombre viene de la cadena ganadora y es DISTINTO del global,
+    // se muestra el global chiquito abajo para no perder trazabilidad.
+    const nombreAlt = (nombreDelGanador &&
+      nombreDelGanador.toLowerCase() !== String(r.name).toLowerCase())
+      ? `<span class="nombre-alt" title="Nombre que usa otra cadena para el mismo EAN">${esc(r.name)}</span>`
+      : '';
+    const alertaNom = r.alerta_nombres
+      ? ` <span class="alerta-ean" title="Las cadenas llaman MUY distinto a este producto y los precios tambien difieren. Puede que NO sean el mismo producto: revisar antes de comparar.">⚠ posible producto distinto</span>`
+      : '';
     const links = esc(JSON.stringify(Object.fromEntries(
       Object.entries(precios).map(([k, v]) => [k, v.link || ''])
     )));
 
     const enCarrito = carrito.some(c => c.ean === r.ean);
+    const isFav = watchlistCache.includes(r.ean);
     const btnCarrito = isQuarantine ? '-' : `<button class="btn-add ${enCarrito ? 'en-carrito' : ''}"
         data-ean="${esc(r.ean)}"
         onclick="agregarAlCarrito('${esc(r.ean)}', '${safeName}', ${menorPrecio || 'null'}, '${links}')"
@@ -1537,11 +1601,14 @@ async function loadProducts(reiniciar) {
 
     // El estampado diagonal lo pinta CSS (tr::before) segun la clase
     // fila-<super>. Aca solo se arma la fila.
+    // El EAN va debajo de la marca: es la unica clave comun entre cadenas.
+    // Sirve para rastrear un producto cuando el nombre no alcanza (el SKU es
+    // interno de cada cadena y no se puede buscar con el).
     const tr = document.createElement('tr');
     tr.className = `fila-super fila-${colorFila}`;
     tr.innerHTML = `
       <td class="text-center col-favorito"><span class="star ${isFav ? 'active' : ''}" onclick="toggleWatchlist('${esc(r.ean)}')">${isFav ? '★' : '☆'}</span></td>
-      <td class="col-producto"><strong>${safeName}</strong> ${badgeSepa(r.ean)}<br><small>- ${esc(r.brand)}</small></td>
+      <td class="col-producto"><strong>${safeName}</strong> ${badgeSepa(r.ean)}<br><small>- ${esc(r.brand)}</small><br><small class="ean-marca">EAN ${esc(r.ean)}${alertaNom}</small>${nombreAlt ? '<br><small class="nombre-alt">' + nombreAlt + '</small>' : ''}</td>
       <td class="price">${menorHtml}</td>
       <td class="text-center">${linkHtml}</td>
       <td class="text-center"><button class="btn-details" onclick="openDetails('${esc(r.ean)}', '${safeName}')">Ver más</button></td>
@@ -1720,8 +1787,10 @@ function etqNormalizada(etq) {
 
 // Colores de fila. Tienen que coincidir con las variables CSS de tr.fila-*;
 // estan duplicados aca porque la leyenda se arma desde JavaScript.
+// VEA: amarillo de fondo, rojo oscuro de letra y verde de realce (igual que
+// el boton de link). Antes el fondo era verde y el realce amarillo.
 const COLORES_FILA = {
-  vea:       { fondo: '#e4f2e5', nombre: '#d01818', realce: '#ffe066' },
+  vea:       { fondo: '#ffe680', nombre: '#a51212', realce: '#ffe680' },
   coto:      { fondo: '#ffffff', nombre: '#ffffff', realce: '#e02424' },
   jumbo:     { fondo: '#e2f2e7', nombre: '#0a4f24', realce: '#d7ead9' },
   carrefour: { fondo: '#08243f', nombre: '#ffffff', realce: '#08243f' },
@@ -1860,12 +1929,12 @@ function renderLeyenda() {
 
   // La muestra de cada super en la leyenda. El usuario pidio una forma
   // distinta por super, asi que no se reusa la paleta de las filas:
-  //   VEA        cuadro AMARILLO con letras rojas y borde verde.
+  //   VEA        cuadro AMARILLO #ffe680 con letras rojas y borde verde.
   //   COTO       fondo BLANCO, letras blancas y delineado rojo.
   //   Jumbo      fondo BLANCO, letras blancas y delineado verde.
   //   Carrefour  cuadro AZUL NAVY con letras blancas y borde rojo.
   const MUESTRA_SUPER = {
-    vea:       { fondo: '#ffe066', texto: '#a51212', borde: '#3f9a48' },
+    vea:       { fondo: '#ffe680', texto: '#a51212', borde: '#ffe680' },
     coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424' },
     jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b' },
     carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b' },
@@ -2229,7 +2298,7 @@ async function calcularAhorro() {
 }
 
 async function guardarCompra() {
-  if (!sesionActual) {
+  if (!authToken()) {
     alert('Para guardar la compra necesitás iniciar sesión. Igual podés seguir usando el carrito.');
     openAuth('Ingresá para guardar tu compra');
     return;
