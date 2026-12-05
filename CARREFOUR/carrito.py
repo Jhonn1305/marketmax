@@ -49,9 +49,10 @@ no como letra chica.
    borrar items uno por uno y no se gano nada en la medicion.
 
 === LO QUE NO SE PUDO ARREGLAR ===
-   - Redondeo del 3x2: el carrito calcula `precio * cantidad * 2/3` y la ficha
-     redondea distinto. Diferencia medida: 6, 15 y 24 centavos sobre ~4.000.
-     No se corrige: 24 centavos en $4.880 es 0,005%.
+   - Redondeo del 3x2: la ficha TRUNCA (12.633,96 -> 12.633,33) y el carrito da
+     el numero exacto. Medido el 4/12 sobre 15 bebidas: 9 difieren entre 23 y
+     84 centavos y el carrito siempre da el MAS ALTO. Se guarda el del carrito:
+     ese es el "valor mas alto de centavos" que se pidio.
    - `quantity` topado en 50 no dice el stock exacto cuando hay mas de 50.
    - PRECIO DE LIQUIDACION SIN AVISO. En 3 de 20.962 productos el carrito
      devolvio un precio que la ficha no muestra, y sin `priceTags` que lo
@@ -72,6 +73,12 @@ CANTIDAD = 50       # maximo por linea; ver punto 2 del encabezado
 LOTE = 300          # tope de productos distintos por carrito
 HILOS = 12
 REINTENTOS = 3
+
+# Redondeo del 3x2: la ficha TRUNCA el precio (12.633,96 -> 12.633,33) y el
+# carrito lo da exacto. Medido el 4/12 sobre 15 bebidas: 9 discrepan entre 23
+# y 84 centavos y el carrito SIEMPRE da el MAS ALTO, nunca menos. Por eso se
+# guarda el del carrito tal cual: es el valor mas alto de los dos.
+# (Una diferencia de mas de un peso es otra cosa: ver UMBRAL_DESPLOME.)
 
 
 def _precio(linea):

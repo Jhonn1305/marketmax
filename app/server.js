@@ -445,12 +445,16 @@ app.get('/api/stores', (req, res) => {
 });
 
 app.get('/api/stats', (req, res) => {
-  const total = db.prepare('SELECT COUNT(*) c FROM products').get().c;
+  // Los "Sin nombre" se guardan pero no se muestran: no cuentan aca.
+  const total = db.prepare(
+    "SELECT COUNT(*) c FROM products WHERE name != 'Sin nombre'").get().c;
   // Comparable = tiene precio en 2+ supers. Funciona igual con 2 o con 5.
   const comp = db.prepare(`
     SELECT COUNT(*) c FROM (
-      SELECT ean FROM store_prices WHERE price IS NOT NULL
-      GROUP BY ean HAVING COUNT(*) >= 2)
+      SELECT sp.ean FROM store_prices sp
+      JOIN products p ON p.ean = sp.ean
+      WHERE sp.price IS NOT NULL AND p.name != 'Sin nombre'
+      GROUP BY sp.ean HAVING COUNT(*) >= 2)
   `).get().c;
   const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
   res.json({ total, comparables: comp, updated_at: upd, stores: SUPERS() });
@@ -601,7 +605,7 @@ app.get('/api/products', apiLimiter, (req, res) => {
     const ph = eans.map(() => '?').join(',');
     const rows = db.prepare(`
       SELECT ean, name, brand, cats, quarantine_reason, updated_at
-      FROM products WHERE ean IN (${ph})
+      FROM products WHERE ean IN (${ph}) AND name != 'Sin nombre'
     `).all(eans);
     const precios = preciosDe(eans);
     return res.json({
@@ -617,6 +621,9 @@ app.get('/api/products', apiLimiter, (req, res) => {
     where.push('p.quarantine = 1');
   } else {
     where.push('p.quarantine = 0');
+    // Los productos que entraron sin nombre se guardan igual (con su EAN) pero
+    // no se muestran: la fila de la pagina no tiene como identificarse.
+    where.push("p.name != 'Sin nombre'");
     // Solo productos que tienen stock en al menos un super.
     where.push(`EXISTS (SELECT 1 FROM store_prices sp
                         WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`);
@@ -755,7 +762,103 @@ app.get('/api/products', apiLimiter, (req, res) => {
     LIMIT @limit OFFSET @offset
   `).all(params);
 
-  // Variacion del precio base contra el ULTIMO movimiento: el precio de hoy
+// Palabras que no distinguen un producto de otro (conectores y unidades).
+const VACIAS_NOMBRE = new Set(('de del la el los las con x por para y gr grs g '
+  + 'kg ml cc lt lts cm mm un uni u pack caja bolsa botella envase pote sob')
+  .split(' '));
+
+function palabrasClave(nombre) {
+  const s = String(nombre || '')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9 ]+/g, ' ')
+    .split(' ')
+    .filter(p => p.length >= 3 && !VACIAS_NOMBRE.has(p));
+  return new Set(s);
+}
+
+// El nombre que publica CADA cadena sale del link del producto (el slug), que
+// es la unica fuente por cadena que tenemos en la base.
+// COTO usa links tipo `R-00247555-00247555-200` y Carrefour a veces deja solo
+// `p`: esos no traen nombre y se descartan (`nombreDesdeLink` devuelve '').
+function nombreDesdeLink(link) {
+  if (!link) return '';
+  let partes = String(link).replace(/\/+$/, '').split('/').filter(Boolean);
+  // Carrefour y Jumbo terminan en `.../slug/p`: el ultimo tramo es `p`.
+  if (partes.length && /^p$/i.test(partes[partes.length - 1])) partes.pop();
+  const slug = partes[partes.length - 1] || '';
+  if (!slug) return '';
+  // Los links de COTO son codigos: R-00247555-00247555-200. No traen nombre.
+  const limpio = slug.replace(/-[0-9a-z]+$/i, '').replace(/-/g, ' ');
+  if (!/[a-z]{3,}/i.test(limpio)) return '';
+  return limpio;
+}
+
+const PARECIDO_MIN = 0.5;    // <50% de palabras en comun = nombres distintos
+const PRECIO_MIN = 0.30;     // >30% de diferencia de precio = productos distintos
+
+// Revisa un EAN. Devuelve:
+//   conflicto : true si el MISMO EAN tiene nombres distintos Y precios muy
+//               distintos. Solo entonces es casi seguro que son dos productos.
+//   ganador   : el nombre de la cadena que gana en precio, para poder
+//               mostrar ESE nombre en vez del global del EAN.
+//   nombres   : {store: nombre} de cada cadena, para el detalle.
+function revisarEan(filas) {
+  // filas: [{store_id, link, price}]
+  const conNombre = [];
+  for (const f of filas) {
+    const n = nombreDesdeLink(f.link);
+    if (n) conNombre.push({ sid: f.store_id, nombre: n, price: f.price });
+  }
+  const masBarato = filas
+    .filter(f => f.price != null)
+    .sort((a, b) => a.price - b.price)[0];
+
+  let conflicto = false;
+  for (let i = 0; i < conNombre.length; i++) {
+    for (let j = i + 1; j < conNombre.length; j++) {
+      const a = conNombre[i];
+      const b = conNombre[j];
+      const wa = palabrasClave(a.nombre);
+      const wb = palabrasClave(b.nombre);
+      if (!wa.size || !wb.size) continue;
+      let comunes = 0;
+      for (const p of wa) if (wb.has(p)) comunes++;
+      const ratio = comunes / Math.min(wa.size, wb.size);
+      if (ratio >= PARECIDO_MIN) continue;
+      // Nombres distintos: solo es conflicto si ADEMAS el precio difiere.
+      // Sin el chequeo de precio, dos cadenas que escriben distinto el mismo
+      // producto darian miles de falsos (medido: 1.344 EAN con nombre
+      // distinto, pero solo 547 con precio muy distinto).
+      if (a.price && b.price) {
+        const dif = Math.abs(a.price - b.price) / Math.max(a.price, b.price);
+        if (dif > PRECIO_MIN) conflicto = true;
+      }
+    }
+  }
+  return {
+    conflicto,
+    ganador: masBarato
+      ? { store: masBarato.store_id, precio: masBarato.price,
+          nombre: nombreDesdeLink(masBarato.link) }
+      : null,
+  };
+}
+
+function revisarEans(eans) {
+  if (!eans || !eans.length) return {};
+  const ph = eans.map(() => '?').join(',');
+  const filas = db.prepare(`
+    SELECT ean, store_id, link, price FROM store_prices
+    WHERE ean IN (${ph}) AND price IS NOT NULL AND available = 1
+  `).all(...eans);
+  const porEan = {};
+  for (const f of filas) (porEan[f.ean] = porEan[f.ean] || []).push(f);
+  const out = {};
+  for (const [ean, lista] of Object.entries(porEan)) out[ean] = revisarEan(lista);
+  return out;
+}
+
+// Variacion del precio base contra el ULTIMO movimiento: el precio de hoy
   // contra el primer precio anterior distinto. Informativo, fuera del ahorro.
   const variaciones = {};
   if (rows.length) {
@@ -778,17 +881,30 @@ app.get('/api/products', apiLimiter, (req, res) => {
   }
 
   const precios = preciosDe(rows.map(r => r.ean));
+  const revisados = revisarEans(rows.map(r => r.ean));
   res.json({
     total,
     supers: supersPedidos,
     modo_promos: modoPromos,
-    rows: rows.map(r => ({
-      ...r,
-      prices: precios[r.ean] || {},
-      winner: ganador(precios[r.ean], supersPedidos),
-      variacion: variaciones[r.ean] ?? null,
-      caida: r.caida ?? null,
-    })),
+    rows: rows.map(r => {
+      const rev = revisados[r.ean] || {};
+      return {
+        ...r,
+        prices: precios[r.ean] || {},
+        winner: ganador(precios[r.ean], supersPedidos),
+        variacion: variaciones[r.ean] ?? null,
+        caida: r.caida ?? null,
+        // El MISMO EAN puede ser dos productos distintos en dos cadenas.
+        // Solo se marca cuando ademas del nombre el PRECIO difiere mucho.
+        alerta_nombres: !!rev.conflicto,
+        // El nombre que publica la cadena que gana en precio. Es el que hay
+        // que mostrar: el nombre global del EAN puede ser el de otra cadena
+        // (caso Silisur: "Shampoo Lava Coche" de Jumbo con el precio de
+        // Carrefour, que en realidad es "Lava autos con silicona").
+        nombre_ganador: rev.ganador ? rev.ganador.nombre : null,
+        store_ganador: rev.ganador ? rev.ganador.store : null,
+      };
+    }),
   });
 });
 

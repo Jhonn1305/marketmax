@@ -182,10 +182,21 @@ def main():
             promos.update(d)
     print(f"[*] {len(lotes)} lotes en {time.time() - t0:.1f}s -> {len(promos)} con promo")
 
-    # Aplicar
+    # Aplicar.
+    #
+    # OJO: `price_final` y `discount` del JSONL se DESCARTAN siempre antes de
+    # escribir. El JSONL se lee tal como quedo la corrida anterior, y las promos
+    # de Jumbo rotan: si no se borra, un descuento vencido queda congelado para
+    # siempre. Medido el 4/12: de una muestra de 300 productos con promo en el
+    # JSONL, 276 (92%) ya no tenian promo en el endpoint. Asi quedo el Pack KREA
+    # Krea con $1.633 y "-60%" cuando la ficha decia $4.082.
+    # Con esto, solo queda con descuento lo que el endpoint devuelve HOY.
     con_promo = 0
     with JSONL_TMP.open("w", encoding="utf-8") as f:
         for r in filas:
+            # Se parte de cero: lo viejo no se hereda.
+            r.pop("price_final", None)
+            r.pop("discount", None)
             s = str(r.get("sku") or r.get("id") or "")
             info = promos.get(s)
             precio = r.get("price")
@@ -201,12 +212,6 @@ def main():
                     r["price_final"] = precio_final
                     r["discount"] = f"-{desc}%"
                     con_promo += 1
-                else:
-                    r.pop("price_final", None)
-                    r.pop("discount", None)
-            else:
-                r.pop("price_final", None)
-                r.pop("discount", None)
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     JSONL_TMP.replace(JSONL_FILE)

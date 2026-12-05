@@ -150,6 +150,22 @@ MIN_LINEAS = 1000        # si trae menos, se considera fallido y no se guarda
 # traia priceTag: es doble descuento, no precio de liquidacion. Ver carrito.py.
 UMBRAL_DESPLOME = 2.0
 
+# vtex_segment de la sucursal **Carrefour Maxi Godoy Cruz** (carrefourar0059).
+# Solo se usa para leer `IsAvailable`: con la sucursal elegida, la API coincide
+# con el boton de compra de la ficha. El precio NO se toma de aca.
+# Si Godoy Cruz cambia de region, hay que volver a sacar la cookie del
+# navegador (F12 > Application > Cookies > vtex_segment).
+COOKIE_SUCURSAL = (
+    "eyJjYW1wYWlnbnMiOm51bGwsImNoYW5uZWwiOiIxIiwicHJpY2VUYWJsZXMiOm51bGwsInJlZ2lv"
+    "bklkIjoiVTFjalkyRnljbVZtYjNWeVlYSXdNRFU1TzJOaGNuSmxabTkxY21GeU1EZzVPUT09IiwidXRt"
+    "X2NhbXBhaWduIjpudWxsLCJ1dG1fc291cmNlIjpudWxsLCJ1dG1pX2NhbXBhaWduIjpudWxsLCJj"
+    "dXJyZW5jeUNvZGUiOiJBUlMiLCJjdXJyZW5jeVN5bWJvbCI6IiQiLCJjb3VudHJ5Q29kZSI6IkFS"
+    "RyIsImN1bHR1cmVJbmZvIjoiZXMtQVIiLCJhZG1pbl9jdWx0dXJlSW5mbyI6ImVzLUFSIiwiY2hh"
+    "bm5lbFByaXZhY3kiOiJwdWJsaWMiLCJmYWNldHMiOiJkZWxpdmVyeVpvbmVzSGFzaD05NTBkMTA4"
+    "NDk3MmM5NDMwMDE2ODc0MGQ4NjM1NDcwOTtwaWNrdXBQb2ludHNIYXNoPTMyOTljZTUzOWRhNzYx"
+    "MWRmNTU5MDU1MDAzZWIyOGQ2O2NvdW50cnk9QVJHO2Nvb3JkaW5hdGVzPS02OC44NDc0NzcyLCAt"
+    "MzIuOTIyNDcwNTsifQ")
+
 # La categoria de prueba de VTEX: existe en el arbol pero no tiene productos.
 CATEGORIAS_BASURA = {"test category"}
 
@@ -244,6 +260,52 @@ def parece_challenge(txt):
         return False
     cabeza = txt.lstrip()[:300].lower()
     return any(s in cabeza for s in SENALES_CHALLENGE)
+
+
+# ---------------------------------------------------------------- sucursal
+def disponibilidad_sucursal(eans, ses, log=log):
+    """IsAvailable REAL de la sucursal elegida, en paralelo. {ean: bool}.
+
+    ┌─ POR QUE HACE FALTA (medido el 4/12/2026) ─────────────────────────────┐
+    │ El catalogo SIN cookie dice que casi todo tiene stock, y miente:       │
+    │ el Nestle Semi Amargo 25g lo da disponible cuando en la sucursal de    │
+    │ Godoy Cruz la ficha muestra el boton de compra reemplazado por "No     │
+    │ Disponible".                                                           │
+    │                                                                        │
+    │ Con la cookie de la sucursal, la MISMA consulta cambia:                │
+    │     Nestle Semi Amargo :  IsAvailable=False   Price=2.209,00           │
+    │     Nestle 90g         :  IsAvailable=True    Price=3.465,00           │
+    │                                                                        │
+    │ Sobre 1.500 productos: el 34,5% cambia de disponibilidad (509 pasan a  │
+    │ sin stock, 8 al reves). No es un detalle.                              │
+    │                                                                        │
+    │ LA COOKIE SE USA SOLO PARA ESTO. El PRECIO sigue saliendo del carrito  │
+    │ (`sellingPrice`), porque la cookie tambien lo cambia en el 19% de los  │
+    │ productos y a veces para peor.                                         │
+    └────────────────────────────────────────────────────────────────────────┘
+    """
+    cab = dict(ses.headers)
+    cab["Cookie"] = f"vtex_segment={COOKIE_SUCURSAL}"
+    rutas = [f"{CS}?fq=alternateIds_Ean:{e}&sc={SC}" for e in eans]
+    cuerpos = pedir_varios(HOST, cab, rutas, hilos=MAX_WORKERS, timeout=60)
+    out = {}
+    for ean, cuerpo in zip(eans, cuerpos):
+        if not cuerpo:
+            continue
+        try:
+            datos = json.loads(cuerpo)
+        except (TypeError, ValueError):
+            continue
+        for p in datos:
+            for it in p.get("items") or []:
+                for s in it.get("sellers") or []:
+                    if str(s.get("sellerId")) != "1":
+                        continue
+                    co = s.get("commertialOffer") or {}
+                    out[ean] = bool(co.get("IsAvailable"))
+                    break
+    log(f"sucursal: {len(out)}/{len(eans)} con disponibilidad real")
+    return out
 
 
 # ---------------------------------------------------------------- parseo
@@ -379,7 +441,7 @@ def _idioma(items):
 
 
 # ---------------------------------------------------------------- carrito
-def aplicar_carrito(filas, max_fallidas=25.0, log=log):
+def aplicar_carrito(filas, ses=None, max_fallidas=25.0, log=log):
     """Pisa precio y stock con lo que da el carrito. Devuelve (ok, sin_stock).
 
     POR QUE (medido el 3/12/2026): el catalogo sin cookie de sucursal no ve
@@ -387,12 +449,27 @@ def aplicar_carrito(filas, max_fallidas=25.0, log=log):
     0 y el carrito 18. El `sellingPrice` del carrito trae la promo aplicada,
     incluso las condicionales (2do al 70%, 3x2), que es lo que muestra la web.
 
-    En cambio el STOCK del catalogo (`IsAvailable`) miente: aparece "sin stock"
-    y al rato "con stock". El `quantity` del carrito es estable 5 de 5 veces y
-    coincide con la matriz de cantidades (cada producto se queda en su numero).
+    En cambio el STOCK: el `IsAvailable` del catalogo y el `quantity` del
+    carrito NO coinciden y hay que usar los dos.
+
+    ┌─ EL STOCK NECESITA LAS DOS FUENTES (medido el 4/12/2026) ───────────────┐
+    │ Parecia que el carrito era mas confiable que el catalogo. No lo es.     │
+    │ Se abrieron 15 fichas de productos donde las dos fuentes discrepaban:   │
+    │                                                                        │
+    │   la API acerto   : 15 de 15                                          │
+    │   el carrito acerto: 0 de 15                                          │
+    │                                                                        │
+    │ El carrito acepta hasta 50 unidades de productos AGOTADOS cuando la     │
+    │ validacion de stock no se disparo en ese lote. El `quantity` no         │
+    │ significa "hay N": significa "no me freno". De 20.854 productos,        │
+    │ **4.170** el carrito los dejo entrar y la ficha dice "No Disponible".   │
+    │                                                                        │
+    │ Regla final: hay stock solo si la API dice disponible Y el carrito no   │
+    │ lo rechaza. El carrito puede QUITAR stock, nunca agregarlo.              │
+    └────────────────────────────────────────────────────────────────────────┘
 
     Lo que se conserva del catalogo: nombre, marca, categoria, EAN, link y los
-    teasers. Lo que se reemplaza: precio, lista y disponibilidad.
+    teasers. Precio y lista salen del carrito; la disponibilidad, de las dos.
 
     EL FILTRO DE 2x (medido el 3/12/2026). El carrito a veces devuelve un
     precio de liquidacion que la ficha NO muestra. De 17.122 productos
@@ -418,11 +495,23 @@ def aplicar_carrito(filas, max_fallidas=25.0, log=log):
             f"NO lleva ofertas: el JSONL va a quedar viejo en los descuentos.")
         return False, 0
 
-    puestos = rechazados = 0
+    puestos = rechazados = sin_api = 0
+    sucursal = {}
+    if ses is not None:
+        eans = [f["ean"] for f in filas if f.get("ean")]
+        sucursal = disponibilidad_sucursal(eans, ses, log=log)
+
     for f in filas:
         d = datos.get(f.get("sku"))
         if not d:
             f["available"] = False     # no entro al carrito: no hay stock
+            continue
+        # Disponibilidad de la SUCURSAL: es la que manda. El primer chequeo es
+        # el catalogo general (que es optimista) y el que decide es la cookie.
+        s = sucursal.get(f.get("ean"))
+        if not f.get("available") or s is False:
+            sin_api += 1
+            f["available"] = False
             continue
         base = f.get("price") or 0
         # Si el carrito tira menos de la mitad y no trae un priceTag que lo
@@ -436,11 +525,13 @@ def aplicar_carrito(filas, max_fallidas=25.0, log=log):
         f["price"] = d["price"]
         f["list_price"] = d["list_price"]
         f["discount"] = _pct(d["list_price"], d["price"])
-        f["available"] = True
+        # `available` ya es True: se llego hasta aca solo si el catalogo
+        # lo daba por disponible.
 
     sin = sum(1 for f in filas if not f["available"])
-    log(f"carrito: {puestos} precios corregidos, {sin} sin stock, "
-        f"{rechazados} descartados por desplome ({len(filas) - sin} con stock)")
+    log(f"carrito: {puestos} precios corregidos, {sin} sin stock "
+        f"({rechazados} desplomes descartados, {sin_api} los dio por "
+        f"agotados el catalogo)")
     return True, sin
 
 
@@ -697,7 +788,7 @@ def main():
 
         # Precio y stock REALES desde el carrito. Sin esto, los ~35% de
         # productos con oferta quedan con el precio de lista y el stock miente.
-        ok_carrito, _sin = aplicar_carrito(filas)
+        ok_carrito, _sin = aplicar_carrito(filas, ses=ses)
 
         disponibles = sum(1 for f in filas if f["available"])
         con_dto = sum(1 for f in filas if f["discount"])

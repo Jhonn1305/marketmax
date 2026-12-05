@@ -12,9 +12,12 @@ if not exist "%GIT%" set "GIT=git"
 if not exist "%LOG%" mkdir "%LOG%"
 set "SALIDA=%LOG%\actualizacion.log"
 
-echo =================================================== >> "%SALIDA%"
-echo INICIO %DATE% %TIME% >> "%SALIDA%"
-echo =================================================== >> "%SALIDA%"
+:: A la ventana y al log a la vez. Antes cada linea iba SOLO al archivo, asi
+:: que la consola quedaba en blanco mientras la actualizacion trabajaba y no
+:: habia forma de saber si seguia viva.
+call :di "==================================================="
+call :di "INICIO %DATE% %TIME%"
+call :di "==================================================="
 
 :: La PC se suspende a los 30 min de inactividad. La cadena tarda ~15 min, pero
 :: las corridas diarias morian a los 2-4 minutos (0xC000013A) y el historial de
@@ -42,27 +45,29 @@ cd /d "%APP%"
 ::   - si una etapa falla, sus dependientes se saltean (sin catalogo nuevo no
 ::     tiene sentido pedir promociones)
 ::   - deja el diagnostico en logs\cadena_<fecha>.log y .json
-echo [1/3] Scraping (VEA, COTO, Jumbo) + carga... >> "%SALIDA%"
-"%PY%" -u "%APP%utils\cadena.py" >> "%SALIDA%" 2>&1
+::   - la ultima etapa (informe) imprime el changelog del dia y el control de
+::     integridad. Se ve ACa Y queda en el log.
+call :di "[1/3] Scraping (VEA, COTO, Jumbo, Carrefour, Atomo) + carga..."
+"%PY%" -u "%APP%utils\cadena.py" 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
 set "CADENA_CODIGO=%ERRORLEVEL%"
 if not "%CADENA_CODIGO%"=="0" (
-    echo    [AVISO] alguna etapa de la cadena fallo ^(codigo %CADENA_CODIGO%^). >> "%SALIDA%"
-    echo            Ver logs\cadena_*.log para el detalle. Se sigue con SEPA. >> "%SALIDA%"
+    call :di "   [AVISO] alguna etapa de la cadena fallo (codigo %CADENA_CODIGO%)."
+    call :di "           Ver logs\cadena_*.log para el detalle. Se sigue con SEPA."
 ) else (
-    echo    [OK] scraping y carga completos. >> "%SALIDA%"
+    call :di "   [OK] scraping y carga completos."
 )
 
 :: ---- 2. Certificacion SEPA (1/7 de los productos cada dia) ----
 :: Es opcional: si SEPA no responde, la actualizacion sigue igual.
 :: El ZIP de 320 MB se borra al terminar; no se guarda en el repo.
-echo [2/3] Certificacion SEPA... >> "%SALIDA%"
+call :di "[2/3] Certificacion SEPA..."
 "%PY%" -u "%APP%db\sepa.py" --verificar >> "%SALIDA%" 2>&1
 if errorlevel 1 (
-    echo    [AVISO] SEPA fallo: los precios quedan sin certificar hoy. >> "%SALIDA%"
+    call :di "   [AVISO] SEPA fallo: los precios quedan sin certificar hoy."
 )
 
 :: ---- 3. Historial de graficos + respaldo en GitHub ----
-echo [3/3] Historial y respaldo... >> "%SALIDA%"
+call :di "[3/3] Historial y respaldo..."
 "%PY%" -u "%APP%db\export_history.py" >> "%SALIDA%" 2>&1
 
 :: El push NUNCA pide credenciales ni bloquea: si falla, queda anotado.
@@ -73,15 +78,15 @@ if errorlevel 1 (
     "%GIT%" commit -m "Datos %DATE:~-4%-%DATE:~3,2%-%DATE:~0,2% %TIME:~0,5%" >> "%SALIDA%" 2>&1
     "%GIT%" push origin master >> "%SALIDA%" 2>&1
     if errorlevel 1 (
-        echo    [AVISO] No se pudo subir a GitHub. Revisar credenciales. >> "%SALIDA%"
+        call :di "   [AVISO] No se pudo subir a GitHub. Revisar credenciales."
     ) else (
-        echo    [OK] Respaldo subido a GitHub. >> "%SALIDA%"
+        call :di "   [OK] Respaldo subido a GitHub."
     )
 ) else (
-    echo    [OK] Sin cambios: no se sube nada. >> "%SALIDA%"
+    call :di "   [OK] Sin cambios: no se sube nada."
 )
 
-echo FIN %DATE% %TIME% >> "%SALIDA%"
+call :di "FIN %DATE% %TIME%"
 :: Borrar el marcador libera la PC para que pueda volver a suspenderse.
 del "%MARCADOR%" >nul 2>&1
 
@@ -98,11 +103,16 @@ del "%MARCADOR%" >nul 2>&1
 :: Lo unico que se cierra es el cloudflared que pueda quedar ZOMBI (un tunel
 :: que Cloudflare ya borro de su lado). Un tunel sano no se toca: la mama lo
 :: va a necesitar en unos minutos.
-echo [FIN] La PC puede suspenderse. Servidor y tunel quedan arriba. >> "%SALIDA%"
+call :di "[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba."
 
 :: El codigo de salida refleja si algo fallo (util para el Programador de
 :: tareas). Se conserva el 0 de antes cuando todo anduvo bien.
 if "%CADENA_CODIGO%"=="0" exit /b 0
-echo FIN CON AVISOS: la cadena devolvio %CADENA_CODIGO%. >> "%SALIDA%"
+call :di "FIN CON AVISOS: la cadena devolvio %CADENA_CODIGO%."
 exit /b 1
 
+:: ---- :di = mostrar en la ventana Y guardar en el log ----
+:di
+echo %~1
+echo %~1>>"%SALIDA%"
+goto :eof
