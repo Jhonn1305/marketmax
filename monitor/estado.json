@@ -2,36 +2,36 @@
  "vea": {
   "espera": 86400,
   "anterior": 86400,
-  "ultima_vez": 1796450758.7225022,
+  "ultima_vez": 1796549067.6707766,
   "cambios": 17,
-  "consultas": 7
+  "consultas": 8
  },
  "coto": {
-  "espera": 64800,
-  "anterior": 32400,
-  "ultima_vez": 1796432495.752615,
-  "cambios": 6,
-  "consultas": 7
+  "espera": 48600,
+  "anterior": 64800,
+  "ultima_vez": 1796549067.6707766,
+  "cambios": 8,
+  "consultas": 8
  },
  "jumbo": {
   "espera": 86400,
   "anterior": 86400,
-  "ultima_vez": 1796446949.6047895,
-  "cambios": 31,
-  "consultas": 8
+  "ultima_vez": 1796549067.6707766,
+  "cambios": 32,
+  "consultas": 9
  },
  "carrefour": {
-  "espera": 64800,
-  "anterior": 86400,
-  "ultima_vez": 1796457958.7225332,
+  "espera": 86400,
+  "anterior": 64800,
+  "ultima_vez": 1796549067.6707766,
   "cambios": 23,
-  "consultas": 8
+  "consultas": 9
  },
  "atomo": {
-  "espera": 50400,
-  "anterior": 43200,
-  "ultima_vez": 1796432495.752615,
-  "cambios": 8,
-  "consultas": 6
+  "espera": 68400,
+  "anterior": 86400,
+  "ultima_vez": 1796569295.7534585,
+  "cambios": 9,
+  "consultas": 8
  }
 }

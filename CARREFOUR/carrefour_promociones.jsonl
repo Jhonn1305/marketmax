@@ -12,7 +12,6 @@
 {"id": "d87e04ec-3313-421f-a6e2-c1def5f4efe6", "name": "PROMO-Mi CRF -mfl-1-35-Dto de 35% Doble Precio", "tipo": "otra"}
 {"id": "7fcc814e-4dc5-4cf5-92a7-a3cf5fcc89b6", "name": "PROMO-Mi CRF -mfl-1-41-Dto de 41% Doble Precio", "tipo": "otra"}
 {"id": "e1e6f251-b6f5-4565-9308-86f14cbbb312", "name": "Anses 10%", "tipo": "otra"}
-{"id": "ae56fad8-37a6-4182-bfa0-9cf825c34a6a", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-26/11 al 6/12", "tipo": "2x1"}
 {"id": "50cfabfb-6f23-4c29-a513-9b9cdc2a1437", "name": "Exclusivo online Gratis Bolsa Carrefour", "tipo": "online"}
 {"id": "84611254-6177-4add-8aa9-d651e7f2e904", "name": "Tarjeta Carrefour 15%", "tipo": "medio_pago"}
 {"id": "626c12f2-c46a-41d8-af05-c43d4cd169d1", "name": "Tarjeta Carrefour Mastercard 20% Jueves", "tipo": "medio_pago"}
@@ -85,7 +84,6 @@
 {"id": "05db3681-a15c-4078-951d-fca3b0af9195", "name": "APP CUPÓN Body Splash Carrefour Soft 35%", "tipo": "otra"}
 {"id": "43e45e6e-ef1c-43ee-8b3d-d31e16f0cae0", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-2/12 al 9/12", "tipo": "online"}
 {"id": "5e8812f4-193e-4f04-a285-d766d2e78dfa", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-1/12 al 9/12", "tipo": "2do"}
-{"id": "7617fcbc-0e59-4882-9360-54c966243269", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-26/11 al 6/12", "tipo": "online"}
 {"id": "314b4a47-32da-4cdb-b34e-489edf7579fc", "name": "CUPONERA 10% en TVs", "tipo": "otra"}
 {"id": "d56cca75-238b-437f-abad-4a385f8a5d75", "name": "APP CUPÓN SEG EcoPlantet 2ndo al 70%", "tipo": "otra"}
 {"id": "7c04d924-cf11-4cd7-bb65-ccb6feb2888d", "name": "APP CUPÓN SEG Body Splash Carrefour Soft 40%", "tipo": "otra"}
@@ -101,8 +99,6 @@
 {"id": "048cf20d-8107-4061-80a3-55156045dbac", "name": "APP CUPÓN SEG Maizena 40%", "tipo": "otra"}
 {"id": "40097229-4ab6-40ad-9e5b-ae451e072ffd", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-3/12 al 16/12", "tipo": "2do"}
 {"id": "92a9adf0-c7fb-4518-b522-088743338d96", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-2/12 al 7/12", "tipo": "2do"}
-{"id": "41cc6420-fe1c-49cb-930f-2db6c1c3222c", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-26/11 al 6/12", "tipo": "online"}
-{"id": "eaf3fbc9-7f93-4377-956b-522c8d75f98b", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-26/11 al 6/12", "tipo": "online"}
 {"id": "c484482d-e325-423b-afe1-a7e8ba824428", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-2/12 al 17/12", "tipo": "online"}
 {"id": "535e60e8-faf5-40a9-8302-e26be72cec70", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 7/12", "tipo": "online"}
 {"id": "6b6d3346-759c-42e9-8e7a-47c5412a0fec", "name": "APP CUPÓN SEG Queso tybo Bulnez 2x1", "tipo": "2x1"}
@@ -134,9 +130,6 @@
 {"id": "5d575963-9dfd-4b3f-a071-456c2fb7e90d", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 4/1", "tipo": "online"}
 {"id": "25f64fe9-db8e-4472-9036-17ef4110a2da", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-Mantecol", "tipo": "2x1"}
 {"id": "60c1b0c0-8759-4f1b-a5ae-25a3bf48abe8", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 31/12", "tipo": "online"}
-{"id": "7f1b3b41-ab77-4d33-91c8-7038e1aab80e", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-26/11 al 6/12", "tipo": "online"}
-{"id": "34ba91c8-5ee3-44b4-b8e6-ecf34f06ad1f", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-26/11 al 6/12", "tipo": "3x2"}
-{"id": "7cb7c363-38d0-42dc-b9b7-9dda50e50db9", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-26/11 al 6/12", "tipo": "online"}
 {"id": "2af3b882-5aaa-4995-bfb7-e35319713318", "name": "APP CUPÓN Suavizante concentrado Carrefour 40%", "tipo": "otra"}
 {"id": "faf70436-053c-4fb0-8afe-30580151ebcc", "name": "PROMO-20% Off Mi Crf Max 12 unidades -Reg-1-20-Black2 al 9.12", "tipo": "otra"}
 {"id": "619fcdf6-f3c4-457e-9093-1a4be268e3dc", "name": "PROMO-20% Off Mi Crf Max 24 unidades -Reg-1-20-Black2 al 9.12", "tipo": "otra"}
@@ -566,14 +559,13 @@
 {"id": "b54ba86f-845b-4787-921b-ac6ea98373c6", "name": "APP CUPÓN Banana $1,899", "tipo": "otra"}
 {"id": "5f5aeeb7-c452-4981-9563-2ab763af8299", "name": "PROMO-2do al 50% Combinable Crf-Reg-2-50-Black2 al 9.12", "tipo": "2do"}
 {"id": "815cdca7-ac68-4098-b497-f294fe4ba781", "name": "PROMO-2do al 50% Iguales-Reg-2-50-Black", "tipo": "2do"}
-{"id": "6fe0122d-121a-4711-bc98-84e643e041fd", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-EspecialJugueteria", "tipo": "online"}
 {"id": "ec439eeb-900d-4b22-a8f1-1a2f406ba35f", "name": "50% Off Tarjeta Carrefour o cuenta digital Navidad", "tipo": "medio_pago"}
 {"id": "c550c032-5147-4ee7-99bb-45a226c43bd1", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-3/12 al 16/12", "tipo": "2do"}
-{"id": "dddfe103-0311-4903-a85f-d4e871818cb8", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "4a53a487-c3f3-4d45-8549-6ea2f71a0071", "name": "PROMO-2do al 70% Max 8 unidades Iguales-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
 {"id": "7abdba4e-835c-44c3-9fa1-a2e87efdb944", "name": "PROMO-35% Off -Reg-1-35-Aniv4 23 al 29.10", "tipo": "otra"}
 {"id": "1b17160e-2b89-4193-9234-ed92a7192ea6", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-9/11 al 30/11", "tipo": "online"}
 {"id": "ef8afd2f-961e-4a07-8cd1-fbb0e6d80246", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-SriSri23 al 29/10", "tipo": "online"}
+{"id": "ae56fad8-37a6-4182-bfa0-9cf825c34a6a", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-26/11 al 6/12", "tipo": "2x1"}
 {"id": "e5aad417-85dd-4d24-8469-bab53ec59730", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-Loreal26 al 31/10", "tipo": "2x1"}
 {"id": "7e0ce419-b73b-4e3d-97e8-60fab7140a9c", "name": "PROMO-Exclusivo online 4x3 Iguales-Reg-4-100-2/11 al 9/11", "tipo": "online"}
 {"id": "0f2f4b79-9700-4993-bd90-aafb5a6e1953", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
@@ -1338,6 +1330,7 @@
 {"id": "d8c2a177-98d2-4a58-95a2-ebb590af9c1a", "name": "PROMO-20% Off Mi Crf Max 48 unidades -Reg-1-20-Aniv3 16 al 22.10", "tipo": "otra"}
 {"id": "31308b26-d9d8-48c8-97cc-ca74fc6c7dcc", "name": "PROMO-2do al 70% Max 12 unidades Combinable MILKA-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "bdcd077e-bfa7-4bee-bbf4-db53de8cce0d", "name": "PROMO-2do al 50% Max 24 unidades Combinable FRUTAPURA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
+{"id": "7617fcbc-0e59-4882-9360-54c966243269", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-26/11 al 6/12", "tipo": "online"}
 {"id": "75601795-e1e4-43cf-828c-8ffdc4657c3b", "name": "APP CUPÓN SEG Red Bull 35%", "tipo": "otra"}
 {"id": "8faf686b-59ca-426c-9d57-45445ac495f8", "name": "APP CUPÓN Mermeladas LC Artesanal 35%", "tipo": "otra"}
 {"id": "d44eb793-6eba-4ce7-9366-27d1703317c2", "name": "APP CUPÓN Carpano y Sernova 40%", "tipo": "otra"}
@@ -1433,12 +1426,14 @@
 {"id": "1d6726d0-9af5-4e4a-8009-a97410bf1082", "name": "APP CUPÓN Red Bull 30%", "tipo": "otra"}
 {"id": "d86b1272-ded5-4a3a-a283-02c0d751ff55", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-5/11 al 8/11", "tipo": "2do"}
 {"id": "c0c62918-f9ab-4df0-9733-bd62f0cb508f", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-3/11 al 4/11", "tipo": "2do"}
+{"id": "41cc6420-fe1c-49cb-930f-2db6c1c3222c", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-26/11 al 6/12", "tipo": "online"}
 {"id": "3d967024-e645-4eb8-9887-6869a0ba7994", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-9/11 al 16/11", "tipo": "online"}
 {"id": "a07fe4ee-f306-44b7-8903-d1e55e8dba92", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-2/11 al 9/11", "tipo": "2x1"}
 {"id": "ff55af0d-4d03-43e5-bd60-7c0e0d23e5ae", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-4/11 al 6/11", "tipo": "2x1"}
 {"id": "cd696803-a813-4827-8f72-8bfa5fc30764", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-5/11 al 8/11", "tipo": "2do"}
 {"id": "974d2bbf-ab09-4c45-94d6-5bf01da25ce4", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-17/11 al 23/11", "tipo": "online"}
 {"id": "cc82e782-e14d-4ee1-886b-bf1c6ff5e9b0", "name": "PROMO-Exclusivo online 6X3 Combinable Clight-Reg-6-300-2/11 al 8/11", "tipo": "online"}
+{"id": "eaf3fbc9-7f93-4377-956b-522c8d75f98b", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-26/11 al 6/12", "tipo": "online"}
 {"id": "8898c59f-b563-4661-b585-a6c603fe4218", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 Samantha", "tipo": "2do"}
 {"id": "b8fc9371-0562-4228-97e6-a9bb90705936", "name": "PROMO-Adicional 10% Off en 1 pago -Reg-1-0-Aniv4", "tipo": "otra"}
 {"id": "8ff88c89-2488-4274-84e1-4ec3e47bd573", "name": "PROMO-Adicional 15% Off en 1 pago-Reg-1-0-Aniv4", "tipo": "otra"}
@@ -2395,6 +2390,9 @@
 {"id": "b8b7e0d3-5e6e-4f23-8e47-016528d0c8fe", "name": "PROMO-25% Off Max 8 unidades -Reg-1-25-EspecialAlfajores", "tipo": "otra"}
 {"id": "ad52d2d3-f384-4991-ac4e-7ef1c8b4e0bd", "name": "CUPONERA ELECTRO 10% ARTICULOS DE INFORMÁTICA", "tipo": "otra"}
 {"id": "b4c544d6-d7ed-4f94-ab45-c7934343c74b", "name": "CUPONERA ELECTRO 10% en PAE", "tipo": "otra"}
+{"id": "7f1b3b41-ab77-4d33-91c8-7038e1aab80e", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-26/11 al 6/12", "tipo": "online"}
+{"id": "34ba91c8-5ee3-44b4-b8e6-ecf34f06ad1f", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-26/11 al 6/12", "tipo": "3x2"}
+{"id": "7cb7c363-38d0-42dc-b9b7-9dda50e50db9", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-26/11 al 6/12", "tipo": "online"}
 {"id": "3948a729-ed88-48ad-933d-1b787d4adbf1", "name": "PROMO-Exclusivo online 15% Off -Reg-1-15-25/11 al 30/11", "tipo": "online"}
 {"id": "a795b892-c900-4e9d-864d-1fe871bd115d", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-25/11 al 30/11", "tipo": "online"}
 {"id": "528cca87-3194-4746-a61c-7ec5f2974162", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
@@ -2407,7 +2405,10 @@
 {"id": "f71d58ec-fc98-448f-ace9-a944ee549ed2", "name": "APP CUPÓN Jugos refrigerados Carrefour 40%", "tipo": "otra"}
 {"id": "69b4f6d4-9af8-4550-82a7-59fc5a020ee3", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "54ea84da-64b1-40a8-8bab-0ed2fa3ee05b", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
+{"id": "facb56a2-aa8f-4877-8ee6-c44841c0256f", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "c721db97-3a9c-42ef-986c-8a5978a7ef06", "name": "PROMO-XXX-Reg-1-0-bazarprueba", "tipo": "otra"}
+{"id": "6fe0122d-121a-4711-bc98-84e643e041fd", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-EspecialJugueteria", "tipo": "online"}
+{"id": "dddfe103-0311-4903-a85f-d4e871818cb8", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "aa1bd7ee-1aa4-4a7c-baaa-392152194dd0", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-10/12 al 27/12", "tipo": "online"}
 {"id": "6dcb2222-7449-48d8-b149-70c6a9a23ffe", "name": "PROMO-25% Off Mi Crf Max 12 unidades -Reg-1-25-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "91e0c893-cb2e-4858-a68e-027e51075410", "name": "PROMO-2do al 50% Max 8 unidades Combinable CACHAMATE-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
@@ -2437,7 +2438,6 @@
 {"id": "70f6ab74-30bb-4af4-a4fa-a7fb91124243", "name": "PROMO-2do al 50% Max 24 unidades Combinable MONSTER-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "c8e91f25-889c-47da-b7a7-a0bebbd84019", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "60e68244-fd92-4f33-8ebd-e55b41889a32", "name": "Exclusivo online Cuenta Digital Crf 20% Off Lunes", "tipo": "online"}
-{"id": "facb56a2-aa8f-4877-8ee6-c44841c0256f", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-10/12 al 17/12", "tipo": "online"}
 {"id": "a5c0276b-0f74-4b1a-96f7-b9830fb78fa8", "name": "PROMO-15% Off Mi Crf Max 8 unidades -Reg-1-15-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "ff547b75-1e26-4556-b014-532611eedbcd", "name": "PROMO-15% Off Mi Crf -Reg-1-15-Gigante10 al 17.12", "tipo": "otra"}

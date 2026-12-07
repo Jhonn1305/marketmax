@@ -83,3 +83,7 @@
 {"ts": "2026-12-05T01:02:23+00:00", "store": "atomo", "ean": "7791274000737", "antes": 1878.0, "despues": 1596.3, "espera_h": 12.0, "pasada_s": 47.9}
 {"ts": "2026-12-05T01:02:23+00:00", "store": "atomo", "ean": "7791293049625", "antes": 8925.0, "despues": 5801.25, "espera_h": 12.0, "pasada_s": 47.9}
 {"ts": "2026-12-05T08:06:01+00:00", "store": "carrefour", "ean": "4011800841218", "antes": 7900.0, "despues": 9100.0, "espera_h": 24.0, "pasada_s": 3.0}
+{"ts": "2026-12-06T09:24:37+00:00", "store": "coto", "ean": "7891112068094", "antes": 4999.0, "despues": 3499.3, "espera_h": 18.0, "pasada_s": 9.9}
+{"ts": "2026-12-06T09:24:37+00:00", "store": "coto", "ean": "7891150089983", "antes": 4577.39, "despues": 7628.99, "espera_h": 18.0, "pasada_s": 9.9}
+{"ts": "2026-12-06T09:24:37+00:00", "store": "jumbo", "ean": "7790580101732", "antes": 5450.0, "despues": 8650.0, "espera_h": 24.0, "pasada_s": 9.9}
+{"ts": "2026-12-06T15:02:15+00:00", "store": "atomo", "ean": "7792390620762", "antes": 3650.0, "despues": 2920.0, "espera_h": 24.0, "pasada_s": 40.0}
