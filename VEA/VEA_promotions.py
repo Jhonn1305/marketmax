@@ -21,6 +21,7 @@ RENDIMIENTO Y CONFIABILIDAD (medido 1/12/2026, tests/rendimiento/):
     y funciona; no hay motivo para tocar lo que anda.
 """
 import json
+import re
 import sys
 import threading
 import time
@@ -107,6 +108,46 @@ def get_promos(skus, intento=0):
     return {}
 
 
+def etiqueta_condicional(promo):
+    """Texto de la promo condicional: "3x2", "2x1", "70% 2da". None si no lo es.
+
+    Mismo criterio que Jumbo_promotions.py. El campo `code` trae el texto limpio
+    ("3x2"); si viene vacio se busca en `name`.
+    """
+    if not promo:
+        return None
+    cat = (promo.get("categoryType") or promo.get("discountType") or "").lower()
+
+    for fuente in (promo.get("code"), promo.get("name")):
+        m = re.search(r"\b(\d+)\s*[xX]\s*(\d+)\b", str(fuente or ""))
+        if m:
+            lleva, paga = int(m.group(1)), int(m.group(2))
+            if 0 < paga < lleva:
+                return f"{lleva}x{paga}"
+
+    textos = " ".join(str(promo.get(k) or "")
+                      for k in ("name", "code", "shortDescription"))
+    es_segunda = (cat in {"second_unit", "secondunit", "percentual_2da"}
+                  or re.search(r"\b(2da|2do|segunda|segundo)\b", textos, re.I))
+    if es_segunda:
+        m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", textos)
+        pct = None
+        if m:
+            pct = float(m.group(1).replace(",", "."))
+        else:
+            try:
+                pct = abs(float(str(promo.get("effectiveDiscount")).replace(",", "."))) * 100
+            except (TypeError, ValueError):
+                pct = None
+        if pct and 0 < pct < 100:
+            return f"{int(round(pct))}% 2da"
+        return "2da"
+
+    if cat in {"nxm", "buy_x_get_y", "bogo"}:
+        return "2x1"
+    return None
+
+
 def main():
     productos = []
     with open(JSONL_FILE, encoding="utf-8") as f:
@@ -125,6 +166,7 @@ def main():
     print(f"  {len(lotes)} lotes en {time.time() - t0:.1f}s | promos={len(promos)}")
 
     aplicados = 0
+    condicionales = 0
     for p in productos:
         base = p.get("price")
         p.pop("price_final", None)
@@ -135,15 +177,57 @@ def main():
             continue
 
         promo = promos.get(str(p.get("item_id"))) if p.get("available") and p.get("item_id") else None
-        eff = None
-        if promo and promo.get("effectiveDiscount"):
-            try:
-                eff = float(promo["effectiveDiscount"])
-            except (TypeError, ValueError):
-                eff = None
 
-        # Descuentos fuera de (0, 1) son datos basura: dejamos el precio de lista.
-        if eff is not None and 0 < eff < 1:
+        # TRES TIPOS DE PROMO, y hay que tratarlas distinto:
+        #
+        #   fixed_price  -> `value` ES el precio final, exacto ($14.990). El
+        #                   `effectiveDiscount` es un redondeo (0.61) que NO
+        #                   coincide: 37990 * (1 - 0.61) = 14.816, no 14.990.
+        #   nxm (3x2, 2x1) -> CONDICIONAL. `effectiveDiscount` (0.33) es el
+        #                   promedio SI te llevas 3, no el precio de una
+        #                   unidad. La gondola dice $1.490 y "3x2".
+        #   porcentaje   -> `effectiveDiscount` es la fraccion real.
+        #
+        # Antes se usaba `effectiveDiscount` siempre. Con la camisa URB daba
+        # $17.095 en vez de $14.990 (la web mostraba -61%, la base -55%).
+        # Medido el 7/12: de 570 promos de precio fijo, 525 quedaban mal.
+        # Y con los 3x2 pasaba lo mismo: los Caramelos Mogul daban $998 (33%)
+        # cuando la gondola dice $1.490 y "3x2".
+        cat = (promo.get("categoryType") or promo.get("discountType") or "").lower() if promo else ""
+        # Las condicionales se detectan por tipo o por el texto ("3x2"/"2da").
+        cond = etiqueta_condicional(promo) if promo else None
+        fijo = None
+        eff = None
+        if promo:
+            if cat == "fixed_price":
+                valor = promo.get("value")
+                try:
+                    v = float(valor)
+                    if v > 0:
+                        fijo = v
+                except (TypeError, ValueError):
+                    fijo = None
+            if promo.get("effectiveDiscount") is not None:
+                try:
+                    eff = abs(float(str(promo["effectiveDiscount"]).replace(",", ".")))
+                except (TypeError, ValueError):
+                    eff = None
+
+        if cond:
+            # CONDICIONAL (3x2, 2x1, 2da unidad): el precio unitario NO cambia.
+            # `price_final` se deja en None para que caiga al precio de gondola,
+            # y la etiqueta va en `discount`. La pagina muestra "3x2" al lado
+            # del precio y el carrito lo aplica solo si se lleva la cantidad.
+            p["discount"] = cond
+            p["promo_name"] = promo.get("name")
+            condicionales += 1
+        elif fijo is not None and fijo < base:
+            # Precio fijo: manda el `value`. El % se calcula contra el precio.
+            p["price_final"] = round(fijo, 2)
+            p["discount"] = f"-{int(round((1 - fijo / base) * 100))}%"
+            p["promo_name"] = promo.get("name")
+            aplicados += 1
+        elif eff is not None and 0 < eff < 1:
             p["price_final"] = round(base * (1 - eff), 2)
             p["discount"] = f"-{int(round(eff * 100))}%"
             p["promo_name"] = promo.get("name")
@@ -156,6 +240,7 @@ def main():
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
     JSONL_TMP.replace(JSONL_FILE)
     print(f"Aplicados {aplicados} descuentos de {len(ids)} SKUs.")
+    print(f"[OK] {condicionales} productos con promo condicional (3x2, 2x1, 2da)")
     if _fallidos:
         print(f"[AVISO] {len(_fallidos)} lotes se perdieron ({sum(_fallidos)} SKUs "
               f"sin consultar): esos productos quedan sin descuento.")

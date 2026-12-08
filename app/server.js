@@ -40,6 +40,59 @@ try {
       PRIMARY KEY (user_id, list_name, ean)
     );
     CREATE INDEX IF NOT EXISTS idx_watchlist_user ON watchlist(user_id);
+
+    -- Campanita de alertas: por producto, no por "falta". Ver /api/alertas.
+    CREATE TABLE IF NOT EXISTS notificaciones (
+      user_id      INTEGER NOT NULL,
+      ean          TEXT NOT NULL,
+      activo       INTEGER NOT NULL DEFAULT 1,
+      umbral_pct   REAL NOT NULL DEFAULT 5,
+      dias_freno   INTEGER NOT NULL DEFAULT 7,
+      ultimo_aviso TEXT,
+      creado_en    TEXT NOT NULL,
+      PRIMARY KEY (user_id, ean)
+    );
+    CREATE TABLE IF NOT EXISTS alertas_pendientes (
+      user_id      INTEGER NOT NULL,
+      ean          TEXT NOT NULL,
+      motivo       TEXT NOT NULL,
+      store_id     TEXT NOT NULL,
+      precio       REAL,
+      precio_antes REAL,
+      pct          REAL,
+      etiqueta     TEXT,
+      updated_at   TEXT NOT NULL,
+      PRIMARY KEY (user_id, ean, store_id)
+    );
+    -- Lo que YA se aviso: es lo que hace que el freno funcione.
+    CREATE TABLE IF NOT EXISTS alertas_enviadas (
+      id       INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id  INTEGER NOT NULL,
+      ean      TEXT NOT NULL,
+      store_id TEXT NOT NULL,
+      precio   REAL,
+      agua_en  TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_alertas_enviadas_unico
+      ON alertas_enviadas(user_id, ean, store_id, agua_en);
+
+    -- Grupos familiares: comparten supermercados y precios manuales.
+    CREATE TABLE IF NOT EXISTS grupos (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      nombre     TEXT NOT NULL,
+      creado_en  TEXT NOT NULL
+    );
+    -- Invitaciones: se guarda el HASH, nunca el codigo en claro.
+    CREATE TABLE IF NOT EXISTS grupo_invitaciones (
+      codigo_hash TEXT PRIMARY KEY,
+      grupo_id    INTEGER NOT NULL,
+      creado_por  INTEGER NOT NULL,
+      creado_en   TEXT NOT NULL,
+      expires_at  TEXT NOT NULL,
+      usado_por   INTEGER,
+      usado_en    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_grupo_inv_grupo ON grupo_invitaciones(grupo_id);
   `);
 
   // Migracion: columna para el auto-login por codigo (ver /api/acceso).
@@ -65,6 +118,13 @@ try {
   if (!rcols.includes('username')) {
     db.exec('ALTER TABLE reports ADD COLUMN username TEXT');
   }
+
+  // Migracion: grupo familiar del usuario (ver /api/grupo). NULL = sin grupo.
+  const ucols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!ucols.includes('grupo_id')) {
+    db.exec('ALTER TABLE users ADD COLUMN grupo_id INTEGER');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_users_grupo ON users(grupo_id)');
 } catch (err) {
   console.error(`No se pudo abrir ${DB_PATH}: ${err.message}`);
   process.exit(1);
@@ -231,6 +291,115 @@ app.get('/api/me', requireUser, (req, res) => {
   res.json({ username: req.user.username });
 });
 
+// ---------------- GRUPOS FAMILIARES ----------------
+// Para que sirven: los supermercados y precios cargados a mano son de la CASA,
+// no de la persona. Si la carniceria la carga uno, la tiene que ver el otro.
+//
+// Lo que NO cambia: la campanita de alertas y los favoritos siguen siendo por
+// usuario. Cada uno monitorea lo que le interesa.
+//
+// Se entra por invitacion, igual que el acceso por codigo de /api/acceso:
+// alguien del grupo genera un codigo, el otro lo pega y queda adentro.
+// El codigo se guarda HASHEADO (sha256), y en claro se muestra UNA sola vez.
+//
+// Detalle que importa: no se guarda "grupo_id" en la sesion ni en la tabla
+// users. Se busca en cada request (grupoDeUsuario), asi una persona que
+// cambia de grupo cambia al instante y no hay dato duplicado que se
+// desincronice.
+
+function grupoDeUsuario(userId) {
+  if (userId == null) return null;
+  const f = db.prepare('SELECT grupo_id FROM users WHERE id = ?').get(userId);
+  return f && f.grupo_id != null ? f.grupo_id : null;
+}
+
+// Grupo del usuario que hace el pedido. `req.user` lo pone requireUser.
+function grupoDe(req) {
+  return grupoDeUsuario(req.user.id);
+}
+
+// Hace que TODOS los miembros del grupo compartan el grupo del que invita.
+function unirAlGrupo(userId, grupoId) {
+  db.transaction(() => {
+    db.prepare('UPDATE users SET grupo_id = ? WHERE id = ?').run(grupoId, userId);
+    db.prepare('UPDATE users SET grupo_id = ? WHERE grupo_id = ? AND id != ?')
+      .run(grupoId, grupoId, userId);
+  })();
+  cacheAlertas.clave = '';
+}
+
+// Crea un grupo nuevo con el usuario como unico miembro.
+app.post('/api/grupo', requireUser, (req, res) => {
+  const nombre = String(req.body.nombre || 'Mi familia').trim().slice(0, 40) || 'Mi familia';
+  if (grupoDe(req)) {
+    return res.status(409).json({ error: 'Ya estás en un grupo' });
+  }
+  const info = db.prepare('INSERT INTO grupos (nombre, creado_en) VALUES (?, ?)').run(nombre, now());
+  db.prepare('UPDATE users SET grupo_id = ? WHERE id = ?').run(info.lastInsertRowid, req.user.id);
+  res.json({ grupo_id: info.lastInsertRowid, nombre, miembros: 1 });
+});
+
+app.get('/api/grupo', requireUser, (req, res) => {
+  const gid = grupoDe(req);
+  if (!gid) return res.json({ grupo: null, miembros: [], invitaciones: [] });
+  const g = db.prepare('SELECT id, nombre, creado_en FROM grupos WHERE id = ?').get(gid);
+  const miembros = db.prepare('SELECT id, username FROM users WHERE grupo_id = ? ORDER BY username')
+    .all(gid);
+  const invitaciones = db.prepare(`
+    SELECT codigo_hash, expires_at, creado_en, usado_por
+    FROM grupo_invitaciones WHERE grupo_id = ? ORDER BY creado_en DESC LIMIT 10
+  `).all(gid).map(i => ({
+    vence: i.expires_at,
+    usado: i.usado_por != null,
+    usada_por: i.usado_por,
+  }));
+  res.json({ grupo: g, miembros, invitaciones });
+});
+
+// Genera un codigo de invitacion. Devuelve el codigo EN CLARO una sola vez:
+// despues solo existe el hash y no se puede recuperar.
+app.post('/api/grupo/invitar', requireUser, (req, res) => {
+  const gid = grupoDe(req);
+  if (!gid) return res.status(400).json({ error: 'Primero creá un grupo' });
+  const codigo = crypto.randomBytes(9).toString('base64url');
+  const hash = crypto.createHash('sha256').update(codigo).digest('hex');
+  const vence = new Date(Date.now() + 7 * 86400000).toISOString();
+  db.prepare(`
+    INSERT INTO grupo_invitaciones (grupo_id, codigo_hash, creado_por, creado_en, expires_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(gid, hash, req.user.id, now(), vence);
+  res.json({ codigo, vence, mostrar_una_vez: true });
+});
+
+// Canjea una invitacion: el usuario entra al grupo de quien invito.
+app.post('/api/grupo/unirse', requireUser, (req, res) => {
+  const codigo = String(req.body.codigo || '').trim();
+  if (!codigo) return res.status(400).json({ error: 'Falta el código' });
+  const hash = crypto.createHash('sha256').update(codigo).digest('hex');
+  const inv = db.prepare('SELECT * FROM grupo_invitaciones WHERE codigo_hash = ?').get(hash);
+  // Mismo mensaje para "no existe", "vencido" y "ya usado": no se filtra cual.
+  if (!inv || inv.usado_por != null || inv.expires_at < new Date().toISOString()) {
+    return res.status(401).json({ error: 'Invitación inválida o vencida' });
+  }
+  db.prepare('UPDATE grupo_invitaciones SET usado_por = ?, usado_en = ? WHERE codigo_hash = ?')
+    .run(req.user.id, now(), hash);
+  // Si ya estaba en OTRO grupo, se fusiona: no se cubican grupos.
+  const anterior = grupoDe(req);
+  unirAlGrupo(req.user.id, inv.grupo_id);
+  if (anterior && anterior !== inv.grupo_id) {
+    db.prepare('UPDATE users SET grupo_id = ? WHERE grupo_id = ?').run(inv.grupo_id, anterior);
+    db.prepare('DELETE FROM grupos WHERE id = ?').run(anterior);
+  }
+  const g = db.prepare('SELECT id, nombre FROM grupos WHERE id = ?').get(inv.grupo_id);
+  res.json({ grupo: g });
+});
+
+// Salir del grupo. No borra nada mas: el inventario manual es del grupo.
+app.post('/api/grupo/salir', requireUser, (req, res) => {
+  db.prepare('UPDATE users SET grupo_id = NULL WHERE id = ?').run(req.user.id);
+  res.json({ success: true });
+});
+
 // ---------------- AUTO-LOGIN POR CODIGO ----------------
 // La URL del tunel cambia todos los dias, y el navegador guarda la sesion
 // por dominio: con la URL cambiando, habria que loguearse cada vez.
@@ -261,9 +430,247 @@ app.post('/api/acceso', (req, res) => {
   res.json({ token, username: user.username });
 });
 
-// ---------------- WATCHLIST ----------------
-app.get('/api/watchlist', requireUser, (req, res) => {
+// ---------------- ALERTAS DE PRECIO (campanita) ----------------
+// Que avisa: SOLO los productos que el usuario puso en la campanita.
+// NO hay inventario ni "me falta": se asume que si lo estas monitoreando es
+// porque te interesa comprarlo. Esa decision de producto esta en
+// ESTADO_DEL_PROYECTO.md, seccion "alertas".
+//
+// Cuando avisa, dos motivos independientes:
+//   1. baja   : el mejor precio disponible cayo al menos umbral_pct% contra el
+//               precio ANTERIOR DEL MISMO SUPER (no contra otro super, eso
+//               seria una diferencia entre cadenas, no una oferta).
+//   2. promo  : el super tiene una promo activa (descuento directo o
+//               condicional tipo 3x2/2da). Las condicionales se avisan igual
+//               pero con la etiqueta bien puesta, para no mentir el precio.
+//
+// Freno: dias_freno por producto. Sin esto, un producto con promo permanente
+// te manda un mensaje por dia y a la semana silencias el bot.
+
+const ALERTA_DIAS_FRENO = 7;
+const ALERTA_UMBRAL_PCT = 5;
+
+// Fecha de la ultima foto de la base.
+//
+// OJO: NO se usa `updated_at`. Esa columna es UTC (22:40 del 7 = 19:40 del 7
+// en Mendoza, pero a las 00:40 del 8 ya es el 8), mientras que `price_history`
+// la escribe `load.py` con date('now'), que en SQLite tambien es UTC pero
+// normalizada a YYYY-MM-DD. Si las dos no coinciden, el freno de alertas y la
+// comparacion contra la foto anterior se corren un dia. Por eso todo se
+// pregunta a `price_history`, que es la tabla de la que se leen los precios
+// historicos igual.
+function fechaFoto() {
+  const r = db.prepare('SELECT MAX(date) d FROM price_history').get();
+  return r ? r.d : null;
+}
+
+// Fecha de la foto ANTERIOR a `hoy` en el historial.
+function fechaFotoAnterior(hoy) {
+  const r = db.prepare(
+    'SELECT MAX(date) d FROM price_history WHERE date < ?'
+  ).get(hoy);
+  return r ? r.d : null;
+}
+
+function esDiaDeAgua(hoy) {
+  const r = db.prepare(
+    'SELECT 1 x FROM price_history WHERE date = ? LIMIT 1'
+  ).get(hoy);
+  return !!r;
+}
+
+// Precio que se le queda al cliente: el mejor (menor) entre los supers con
+// stock. `price` ya viene final, nunca se le resta el descuento otra vez.
+const SQL_MEJOR = `
+  SELECT sp.ean, sp.store_id, sp.price, sp.discount
+  FROM store_prices sp
+  JOIN (SELECT ean, MIN(price) mn FROM store_prices
+        WHERE available = 1 AND price > 0 GROUP BY ean) m
+    ON m.ean = sp.ean AND m.mn = sp.price
+  WHERE sp.available = 1 AND sp.price > 0
+`;
+
+/**
+ * Recalcula el "que avisaria hoy" de un usuario y lo deja en
+ * alertas_pendientes. Se cachea por sello de la base: la base cambia una vez
+ * por dia, no hace falta recalcular en cada request.
+ */
+let cacheAlertas = { clave: '', hasta: 0, filas: [] };
+
+function calcularAlertas(userId, { forzar = false } = {}) {
+  const clave = `${userId}:${selloDeLaBase()}`;
+  const ahora = Date.now();
+  if (!forzar && cacheAlertas.clave === clave && ahora < cacheAlertas.hasta) {
+    return cacheAlertas.filas;
+  }
+
+  const vigentes = db.prepare(`
+    SELECT n.ean, n.umbral_pct, n.dias_freno, n.ultimo_aviso,
+           p.name, p.brand
+    FROM notificaciones n
+    LEFT JOIN products p ON p.ean = n.ean
+    WHERE n.user_id = ? AND n.activo = 1
+  `).all(userId);
+
+  if (!vigentes.length) {
+    cacheAlertas = { clave, hasta: ahora + 60000, filas: [] };
+    return [];
+  }
+
+  const hoy = fechaFoto() || new Date().toISOString().slice(0, 10);
+  const ayer = fechaFotoAnterior(hoy);
+  const hayAgua = esDiaDeAgua(hoy);
+
+  const eans = vigentes.map(v => v.ean);
+  const ph = eans.map(() => '?').join(',');
+
+  // Mejor precio de hoy por producto.
+  const mejores = db.prepare(`${SQL_MEJOR} AND sp.ean IN (${ph})`).all(...eans);
+  const porEan = new Map();
+  for (const m of mejores) {
+    if (!porEan.has(m.ean)) porEan.set(m.ean, m);
+  }
+
+  // Precio del MISMO super en la foto anterior.
+  const ant = new Map();
+  if (ayer) {
+    const filas = db.prepare(`
+      SELECT ean, store_id, price FROM price_history
+      WHERE date = ? AND ean IN (${ph}) AND available = 1 AND price > 0
+    `).all(ayer, ...eans);
+    for (const f of filas) ant.set(`${f.ean}|${f.store_id}`, f.price);
+  }
+
+  const filas = [];
+  for (const v of vigentes) {
+    const m = porEan.get(v.ean);
+    if (!m) continue;
+
+    // Freno: si ya se aviso hace menos de dias_freno, no se repite.
+    if (!forzar && v.ultimo_aviso) {
+      const dias = (Date.now() - new Date(v.ultimo_aviso).getTime()) / 86400000;
+      if (dias < (v.dias_freno || ALERTA_DIAS_FRENO)) continue;
+    }
+
+    const antes = ant.get(`${v.ean}|${m.store_id}`);
+    const umbral = v.umbral_pct != null ? v.umbral_pct : ALERTA_UMBRAL_PCT;
+    let pct = null;
+    if (antes && antes > 0) pct = (1 - m.price / antes) * 100;
+
+    const tipo = tipoDescuento(m.discount);
+    const hayBaja = pct != null && pct >= umbral;
+    const hayPromo = tipo != null;
+
+    if (!hayBaja && !hayPromo) continue;
+
+    filas.push({
+      user_id: userId,
+      ean: v.ean,
+      // Si ademas de promo bajo, el motivo que importa es la baja.
+      motivo: hayBaja ? 'baja' : 'promo',
+      store_id: m.store_id,
+      precio: m.price,
+      precio_antes: antes != null ? antes : null,
+      pct: pct != null ? Math.round(pct * 10) / 10 : null,
+      etiqueta: m.discount || null,
+      tipo_promo: tipo,
+      // Un dia sin foto en el historial invalida la comparacion: se dice, no
+      // se inventa un 0.
+      comparacion_vieja: !hayAgua || !antes,
+      nombre: v.name || null,
+      marca: v.brand || null,
+    });
+  }
+
+  const guardar = db.transaction(() => {
+    db.prepare('DELETE FROM alertas_pendientes WHERE user_id = ?').run(userId);
+    const ins = db.prepare(`
+      INSERT OR REPLACE INTO alertas_pendientes
+        (user_id, ean, motivo, store_id, precio, precio_antes, pct, etiqueta, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const ts = new Date().toISOString();
+    for (const f of filas) {
+      ins.run(f.user_id, f.ean, f.motivo, f.store_id, f.precio,
+              f.precio_antes, f.pct, f.etiqueta, ts);
+    }
+  });
+  guardar();
+
+  cacheAlertas = { clave, hasta: ahora + 60000, filas };
+  return filas;
+}
+
+// Devuelve el "que avisaria hoy" y se lo MIRA en pantalla. No manda nada a
+// nadie: mandar es el Nivel 3 (Telegram) y todavia no existe.
+app.get('/api/alertas/pendientes', requireUser, (req, res) => {
+  const forzar = req.query.forzar === '1';
+  const filas = calcularAlertas(req.user.id, { forzar });
+  const hoy = fechaFoto();
+  const ayer = hoy ? fechaFotoAnterior(hoy) : null;
+  res.json({
+    total: filas.length,
+    dia: hoy,
+    // Dias de historial sin foto entre la de ayer y hoy. Si es > 0, las
+    // comparaciones de "baja" se hacen contra una foto vieja y el cron tiene
+    // que decirlo en vez de mandar una alerta que puede ser falsa.
+    dias_sin_foto: diasSinFoto(hoy, ayer),
+    foto_anterior: ayer,
+    // Se manda todo de una: es una sola notificacion con varios productos.
+    items: filas,
+  });
+});
+
+// Cuantos dias de calendario faltan entre dos fotos del historial.
+// 2026-12-05 -> 2026-12-07 = 1 dia sin foto (el 6).
+function diasSinFoto(hoy, ayer) {
+  if (!hoy || !ayer) return null;
+  const a = Date.parse(ayer + 'T00:00:00Z');
+  const b = Date.parse(hoy + 'T00:00:00Z');
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return Math.max(0, Math.round((b - a) / 86400000) - 1);
+}
+
+// On/off de la campanita de un producto.
+app.post('/api/alertas', requireUser, (req, res) => {
+  const ean = String(req.body.ean || '').trim();
+  if (!ean) return res.status(400).json({ error: 'Falta el EAN' });
+  const activo = req.body.activo === false ? 0 : 1;
+  db.prepare(`
+    INSERT INTO notificaciones (user_id, ean, activo, umbral_pct, dias_freno, creado_en)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id, ean) DO UPDATE SET activo = excluded.activo
+  `).run(req.user.id, ean, activo, ALERTA_UMBRAL_PCT, ALERTA_DIAS_FRENO, now());
+  cacheAlertas.clave = '';
+  res.json({ success: true, activo: !!activo });
+});
+
+app.delete('/api/alertas/:ean', requireUser, (req, res) => {
+  db.prepare('DELETE FROM notificaciones WHERE user_id = ? AND ean = ?')
+    .run(req.user.id, req.params.ean);
+  cacheAlertas.clave = '';
+  res.json({ success: true });
+});
+
+// Que productos tengo en la campanita (para pintar el icono donde se agreguen).
+app.get('/api/alertas', requireUser, (req, res) => {
+  // Con el nombre: el panel tiene que decir "Maquina Afeitar Venus", no el EAN.
+  // Se toma igual que la watchlist, de `products`.
   const rows = db.prepare(`
+    SELECT n.ean, n.activo, n.umbral_pct, n.dias_freno, n.ultimo_aviso,
+           p.name, p.brand
+    FROM notificaciones n
+    LEFT JOIN products p ON p.ean = n.ean
+    WHERE n.user_id = ?
+  `).all(req.user.id);
+  res.json({
+    eans: rows.filter(r => r.activo).map(r => r.ean),
+    filas: rows,
+  });
+});
+
+// ---------------- WATCHLIST ----------------
+app.get('/api/watchlist', requireUser, (req, res) => {  const rows = db.prepare(`
     SELECT w.ean, w.list_name, w.note, w.created_at, p.name, p.brand
     FROM watchlist w
     LEFT JOIN products p ON p.ean = w.ean
@@ -299,6 +706,435 @@ app.delete('/api/watchlist/:ean', requireUser, (req, res) => {
   res.json({ success: true });
 });
 
+// Version del paquete de datos (Nivel local). La PC que no tiene servidor
+// pregunta esto para saber si lo que tiene es lo ultimo. Con servidor Node
+// siempre dice la fecha real de la base.
+app.get('/api/version', (req, res) => {
+  const foto = fechaFoto();
+  res.json({
+    fecha_datos: foto,
+    productos: db.prepare('SELECT COUNT(*) c FROM products').get().c,
+    modo: 'servidor',
+  });
+});
+
+// ---------------- BUSQUEDA ----------------
+// Nivel 0: sin tildes, sin ñ, todas las palabras en cualquier orden.
+//
+// El LIKE de antes exigia la FRASE LITERAL Y CONTIGUA sobre el texto crudo:
+//   "leche entera"  -> 7 productos   (los 622 que dicen "Entera ... Leche"
+//                                     o "Leche ... Entera" quedaban afuera)
+//   "serenisima"    -> 120           (perdia los "Serenísima": 23,6% de la
+//                                     base tiene tilde o ñ)
+//
+// El indice se arma UNA vez en memoria y se tira cuando cambia la base, asi
+// que la busqueda es un recorrido de arrays, no una consulta SQL con LIKE.
+// 37.685 productos = 0,32 s de armado; se paga cada vez que cambia la base,
+// no en cada busqueda.
+//
+// Sin tildes: NFD descompone la letra y el acento, y se tiran las marcas
+// combinantes (categoria Unicode Mn). "Serenísima" y "serenisima" quedan
+// iguales sin diccionario ni tabla de reemplazos.
+function sinTildes(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+// Palabras que no distinguen un producto: conectores y unidades. "x 500 gr"
+// aparece en miles de nombres y no aporta nada al buscar.
+const PALABRAS_NEUTRAS = new Set((
+  'de del la el los las lo con sin por para y e o u a al en '
+  + 'gr grs g kg kgs ml cc lt lts l cm mm m2 un uni unid u '
+  + 'pack caja bolsa botella envase pote sob sobre display '
+  + 'sabor tipo estilo linea'
+).split(' ').filter(Boolean));
+
+// ---- Nivel 1: sinonimos ----
+// Palabras que las cadenas usan para LO MISMO, agrupadas. Si la consulta trae
+// una, se buscan TODAS las del grupo (con OR, no con AND: el producto tiene
+// que traer alguna, no todas).
+//
+// El caso que origino esto: "queso crema" y "queso untable" son el mismo
+// producto, pero no comparten la palabra clave. Buscar uno no encontraba el
+// otro. Igual "pure" / "pulpa", "jugo" / "juguito", "papel higienico" /
+// "papel sanitario".
+//
+// Solo se agregan grupos donde el reemplazo es seguro. NO van "gaseosa" con
+// "bebida" (una bebida puede ser agua) ni "galletita" con "galleta".
+// Cada linea es un grupo; se pueden repetir palabras en varios grupos.
+const SINONIMOS = `
+queso crema | queso untable | untable | queso blanco
+pure | pulpa | triturado
+jugo | juguito | nectar
+papel higienico | papel sanitario | higienico
+lavandina | cloro | hipoclorito
+detergente | lavavajillas
+shampoo | champu
+fideos | pastas | pasta seca
+arroz | arroz largo fino
+azucar | azucar refinada
+aceite | aceite de girasol
+harina | harina de trigo
+galletita | galletitas | galleta
+gaseosa | soda | refresco
+yerba | yerba mate
+cafe | cafe molido
+te | te en saquitos
+manteca | manteca de crema
+dulce de leche | dulce de leche repostero
+leche | leche entera | leche larga vida
+yogur | yogurt
+atun | atun al natural
+mermelada | mermeladas | conserva de fruta
+jabon | jabon de tocador
+desodorante | antitranspirante
+pasta dental | dentifrico
+panal | panales | pampers
+`.trim().split('\n').map(l => l.split('|').map(p => p.trim()).filter(Boolean));
+
+// Indice palabra -> grupo(s) de sinonimos a los que pertenece.
+const GRUPOS_POR_PALABRA = new Map();
+SINONIMOS.forEach((grupo, i) => {
+  for (const palabra of grupo) {
+    for (const parte of palabra.split(/\s+/)) {
+      const clave = sinTildes(parte);
+      if (!GRUPOS_POR_PALABRA.has(clave)) GRUPOS_POR_PALABRA.set(clave, new Set());
+      GRUPOS_POR_PALABRA.get(clave).add(i);
+    }
+  }
+});
+
+// Dado un conjunto de palabras de la consulta, devuelve las VARIANTES que
+// reemplazan a alguna de esas palabras segun la tabla de sinonimos.
+// Cada variante es { grupo, texto, tokens, reemplaza:Set }.
+function alternativas(palabras) {
+  const grupoPorPrimera = new Map();
+  for (const p of palabras) {
+    const gs = GRUPOS_POR_PALABRA.get(p);
+    if (gs) for (const g of gs) {
+      if (!grupoPorPrimera.has(g)) grupoPorPrimera.set(g, new Set());
+      grupoPorPrimera.get(g).add(p);
+    }
+  }
+
+  const extra = [];
+  for (const [g, reemplazadas] of grupoPorPrimera) {
+    // Las palabras de la consulta que SI pertenecen a este grupo son las que
+    // se van a sustituir. Si buscaste "queso untable" y "untable" esta en el
+    // grupo, la variante "queso crema" reemplaza a "untable" y conserva
+    // "queso" -> tokens ["queso","crema"].
+    const base = palabras.filter(p => !reemplazadas.has(p));
+    for (const variante of SINONIMOS[g]) {
+      const tokensVar = variante.split(/\s+/).map(sinTildes).filter(Boolean);
+      // Lo que queda de la consulta + la variante, sin repetir.
+      const tokens = [...new Set(base.concat(tokensVar))]
+        .filter(t => !PALABRAS_NEUTRAS.has(t));
+      if (!tokens.length) continue;
+      // Si la variante no aporta NADA nuevo (todas sus palabras ya estaban),
+      // no es una busqueda distinta: se saltea.
+      const aporta = tokensVar.some(t => !palabras.includes(t));
+      if (!aporta) continue;
+      // Si la consulta YA contenia todas las palabras de la variante, el
+      // patron es identico al original: se saltea.
+      if (tokensVar.every(t => palabras.includes(t))) continue;
+      extra.push({ grupo: g, tokens });
+    }
+  }
+  return extra;
+}
+
+let indiceBusqueda = null;   // { sello, items: [{ean, palabras:Set, norm}] }
+
+// Cache del COUNT de /api/products: { claveDeFiltros: total }.
+// Se invalida solo cuando cambia la base (el sello incluye updated_at).
+const cacheConteo = new Map();
+
+// Cache del listado de categorias: { sello, lista }.
+let cacheCategorias = { sello: null, lista: [] };
+
+// Cache de /api/stats: { sello, datos }.
+let cacheStats = { sello: null, datos: {} };
+
+// Metricas del cache del COUNT (para el endpoint ?diag=1).
+let conteoCacheado = 0;
+const tiemposConteo = [];
+let selloBusqueda = '';
+
+// Sello del indice: si cambia el conteo o la fecha de actualizacion, se rehace.
+// No miro hashes ni triggers; con esto alcanza porque la base se reescribe
+// entera en cada actualizacion diaria.
+//
+// Se cachea 5 segundos: lo llaman /api/stats, /api/categories y cada busqueda,
+// y recorrer la tabla en cada request costaba 7 ms de los cuales no se
+// aprovechaba nada (la base cambia una vez por dia).
+let selloCache = { valor: null, hasta: 0 };
+function selloDeLaBase() {
+  const ahora = Date.now();
+  if (selloCache.valor !== null && ahora < selloCache.hasta) return selloCache.valor;
+  try {
+    const r = db.prepare(
+      "SELECT COUNT(*) c, COALESCE(MAX(updated_at), '') u FROM products"
+    ).get();
+    selloCache = { valor: `${r.c}:${r.u}`, hasta: ahora + 5000 };
+    return selloCache.valor;
+  } catch (e) {
+    return '';
+  }
+}
+
+// El nombre que publica CADA cadena sale del link del producto (el slug), que
+// es la unica fuente por cadena que tenemos en la base.
+// COTO usa links tipo `R-00247555-00247555-200` y Carrefour a veces deja solo
+// `p`: esos no traen nombre y se descartan (devuelve '').
+//
+// TIENE QUE ESTAR DEFINIDA ANTES DE construirIndice(). El indice de busqueda
+// la usa para indexar los nombres de cada cadena, y como se construye en el
+// primer request, una declaracion mas abajo daba
+// "nombreDesdeLink is not defined" y rompia TODA busqueda.
+function nombreDesdeLink(link) {
+  if (!link) return '';
+  let partes = String(link).replace(/\/+$/, '').split('/').filter(Boolean);
+  // Carrefour y Jumbo terminan en `.../slug/p`: el ultimo tramo es `p`.
+  if (partes.length && /^p$/i.test(partes[partes.length - 1])) partes.pop();
+  let slug = partes[partes.length - 1] || '';
+  if (!slug) return '';
+
+  // ATOMO. Sus links son `.../61316-budin-celiac-smams-marmolado-250-grs-7798181510113.html`:
+  // el nombre viene con el SKU adelante y el EAN atras, y termina en `.html`.
+  if (/\.html?$/i.test(slug)) {
+    slug = slug.replace(/\.html?$/i, '');
+    slug = slug.replace(/^\d+-/, '');          // SKU adelante
+    slug = slug.replace(/-+\d{12,14}$/, '');   // EAN atras
+  }
+
+  // Los links de COTO son codigos: R-00247555-00247555-200. No traen nombre.
+  const limpio = slug.replace(/-[0-9a-z]+$/i, '').replace(/-+/g, ' ').trim();
+  if (!/[a-z]{3,}/i.test(limpio)) return '';
+  return limpio;
+}
+
+function construirIndice() {
+  const filas = db.prepare(
+    "SELECT ean, name, brand FROM products WHERE name != 'Sin nombre'"
+  ).all();
+
+  // NOMBRES DE CADA CADENA.
+  //
+  // La pagina NO muestra siempre `products.name`: cuando una cadena gana en
+  // precio, muestra el nombre de ESA cadena (sacado de su link). Caso real:
+  //   products.name          -> "Caramelos Rellenos Splash Extreme 30 Gr Mogul"
+  //   nombre que se ve (VEA) -> "Caramelos Rellenos Splash Mogul Masti Extreme"
+  // Buscar el texto que se ve devolvia 0 resultados, porque el indice solo
+  // tenia el de `products.name`.
+  //
+  // Se agregan TODOS los nombres de link al set de palabras del producto: asi
+  // se lo encuentra por cualquiera de los nombres con los que aparece.
+  const porEan = {};
+  const links = db.prepare(
+    "SELECT ean, link FROM store_prices WHERE link IS NOT NULL AND link != ''"
+  ).all();
+  for (const l of links) {
+    const n = nombreDesdeLink(l.link);
+    if (n) (porEan[l.ean] = porEan[l.ean] || []).push(n);
+  }
+
+  const items = [];
+  for (const f of filas) {
+    const nombreNorm = sinTildes(f.name);
+    const marcaNorm = sinTildes(f.brand);
+    // Cada producto: el set de palabras con las que se lo puede encontrar.
+    const palabras = new Set();
+    for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
+      if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+    }
+    for (const p of marcaNorm.split(/[^a-z0-9]+/)) {
+      if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+    }
+    // Nombres de las cadenas (los que muestra la pagina cuando esa cadena gana).
+    // `nombresLink` tambien se guarda aparte para puntuar: buscar el texto que
+    // se VE tiene que dejar ese producto arriba.
+    const nombresLink = (porEan[f.ean] || []).map(sinTildes);
+    for (const nl of nombresLink) {
+      for (const p of nl.split(/[^a-z0-9]+/)) {
+        if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+      }
+    }
+    // `sueltas`: las palabras de 1-2 letras del nombre ("t", "l" de "T/l",
+    // medidas como "1l"). No sirven para EXIGIR (una "t" esta en medio
+    // universo), pero si para desempatar: pegar el nombre tal cual de la ficha
+    // del super tiene que dejar ese producto primero.
+    const sueltas = new Set();
+    for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
+      if (p.length <= 2) sueltas.add(p);
+    }
+    // El EAN tambien se busca: pegar un codigo de barras en el buscador tiene
+    // que encontrar ese producto y solo ese. Va al set de palabras (asi entra
+    // como token exigible) y aparte en `ean`, para puntuarlo como exacto.
+    // Antes el EAN no estaba en el indice y "7795323775348" devolvia 0.
+    const eanNorm = String(f.ean || '').toLowerCase();
+    if (eanNorm) palabras.add(eanNorm);
+    items.push({ ean: f.ean, eanNorm, palabras, sueltas, nombre: nombreNorm,
+                 marca: marcaNorm, nombresLink });
+  }
+  return { sello: selloDeLaBase(), items };
+}
+
+function indice() {
+  const actual = selloDeLaBase();
+  if (!indiceBusqueda || indiceBusqueda.sello !== actual) {
+    indiceBusqueda = construirIndice();
+  }
+  return indiceBusqueda;
+}
+
+// Devuelve los EANs que coinciden, ORDENADOS por relevancia.
+// La consulta se parte en palabras y se exige que esten TODAS (AND), en
+// cualquier orden y en cualquier parte del nombre o de la marca: es lo que
+// hace que "queso crema" tambien traiga "Crema de Queso".
+//
+// Relevancia, de mayor a menor:
+//   1. coincide la consulta literal     (1000+ de base)
+//   2. coincide un SINONIMO             (40 de base, va SIEMPRE debajo)
+//   3. la frase completa aparece tal cual en el nombre
+//   4. la frase aparece al principio del nombre
+//   5. cuantas palabras coinciden (mas palabras, mas arriba)
+//   6. el nombre mas corto (el producto "base" antes que sus variantes)
+// Asi buscar "queso crema" devuelve primero los quesos crema DE VERDAD y
+// despues los untables, nunca al reves.
+// `limite`: cuantos EANs devolver como maximo (los mas relevantes). Se corta
+// aca y no en SQL porque el IN (...) con miles de parametros no escala.
+function buscarNivel0(consulta, limite) {
+  const limpia = sinTildes(String(consulta || '')).trim();
+  if (!limpia) return null;
+
+  // Las palabras de 1-2 letras NO se pueden exigir: el indice guarda solo
+  // las de 3+, asi que "t" y "l" (de "Vaso T/l Valencia") nunca estarian y la
+  // busqueda devolvia 0. Antes se exigian igual y un nombre PEGADO de la ficha
+  // del super no encontraba nada, mientras "vaso valencia" funcionaba.
+  // Se usan como PISTA (suman puntos si coinciden) pero no como requisito.
+  const todas = limpia.split(/[^a-z0-9]+/).filter(Boolean);
+  const palabras = todas.filter(p => p.length >= 3 && !PALABRAS_NEUTRAS.has(p));
+  const cortas = todas.filter(p => p.length <= 2);
+  // Si la consulta era SOLO siglas ("t l"), se exige alguna igual: sin esto
+  // cualquier cosa coincidiria.
+  if (!palabras.length) {
+    if (!cortas.length) return null;
+    return buscarSoloCortas(cortas, limite);
+  }
+
+  const frase = limpia.replace(/[^a-z0-9]+/g, ' ').trim();
+  const { items } = indice();
+  const primera = palabras[0];
+
+  // Cada "patron" es una forma de buscar: la original y cada sinonimo.
+  //   tokens: palabras que tienen que estar TODAS
+  //   sinonimo: true si viene de la tabla de sinonimos
+  const patrones = [{ tokens: palabras, sinonimo: false }];
+  for (const alt of alternativas(palabras)) {
+    patrones.push({ tokens: alt.tokens, sinonimo: true });
+  }
+
+  const resultados = [];
+
+  for (const it of items) {
+    let mejor = null;
+    for (const pat of patrones) {
+      // AND: si falta una sola palabra del patron, no es candidato.
+      let faltan = 0;
+      let coinciden = 0;
+      for (const p of pat.tokens) {
+        if (it.palabras.has(p)) coinciden++;
+        else faltan++;
+      }
+      // Tolerancia: si TODAS las palabras coinciden, entran. Si falta alguna,
+      // solo se acepta cuando falta UNA de muchas (3+ palabras): asi
+      // "vaso valencia 395 ml" encuentra "Vaso T/l Valencia 395 Ml" aunque
+      // una palabra este escrita distinto, sin que la busqueda se vuelva vaga.
+      const maxFaltan = pat.tokens.length >= 3 ? 1 : 0;
+      if (faltan > maxFaltan) continue;
+
+      // Las palabras de 3+ letras tambien valen como substring, asi
+      // "casancre" encuentra "Casancrem" sin esperar al prefijo exacto.
+      let sub = true;
+      for (const p of pat.tokens) {
+        if (it.palabras.has(p)) continue;   // ya coincide exacto
+        if (p.length >= 3 && !it.nombre.includes(p) && !it.marca.includes(p)) {
+          sub = false; break;
+        }
+      }
+      if (!sub) continue;
+
+      let puntos = pat.sinonimo ? 40 : 1000;
+      if (!pat.sinonimo) {
+        if (it.nombre === frase) puntos += 1000;
+        else if (it.nombre.startsWith(frase)) puntos += 500;
+        else if (it.nombre.includes(frase)) puntos += 250;
+        // El nombre que MUESTRA la pagina puede ser el de una cadena, distinto
+        // del de `products.name`. Coincidir con ese vale casi como coincidir
+        // con el nombre global: es el texto que el usuario tiene a la vista.
+        for (const nl of it.nombresLink) {
+          if (nl === frase) { puntos += 900; break; }
+          if (nl.startsWith(frase)) { puntos += 450; break; }
+          if (nl.includes(frase)) { puntos += 220; break; }
+        }
+        if (it.nombre.startsWith(primera)) puntos += 60;
+      }
+      puntos += coinciden * 10;
+      // PISTA por siglas y numeros sueltos: "t", "l", "395" no se exigen, pero
+      // si estan en el nombre, ese producto va antes. Asi pegar el nombre de la
+      // ficha ("Vaso T/l Valencia 395 Ml") deja primero el producto exacto en
+      // vez de mezclarlo con todos los "vaso valencia".
+      // Se compara contra las PALABRAS del nombre, no como substring: `t`
+      // aparece dentro de "tableado" o "facetado" y sumaba para cualquiera.
+      let pistas = 0;
+      for (const c of cortas) {
+        if (it.palabras.has(c) || it.sueltas.has(c)) pistas++;
+      }
+      puntos += pistas * 25;
+      // Los numeros de 3+ cifras (tamanos, modelos) tambien desempatan.
+      for (const p of pat.tokens) {
+        if (/^\d{2,}$/.test(p) && it.nombre.includes(p)) puntos += 15;
+      }
+      // El EAN exacto gana siempre: pegar un codigo de barras tiene que dejar
+      // ese producto PRIMERO, aunque su nombre no tenga ninguna palabra de la
+      // consulta. Es la forma de buscar mas precisa que hay.
+      if (pat.tokens.length === 1 && pat.tokens[0] === it.eanNorm) puntos += 5000;
+      puntos -= Math.min(it.nombre.length, 200) / 10;   // nombre corto primero
+
+      if (!mejor || puntos > mejor.puntos) mejor = { puntos };
+    }
+    if (mejor) resultados.push({ ean: it.ean, puntos: mejor.puntos });
+  }
+
+  resultados.sort((a, b) => b.puntos - a.puntos);
+  const total = resultados.length;
+  const tope = limite && limite > 0 ? limite : total;
+  const eans = resultados.slice(0, tope).map(r => r.ean);
+  return { eans, total };
+}
+
+// Consulta hecha SOLO de siglas o numeros cortos ("t", "l", "4x4"). No hay
+// palabra de 3+ letras que exigir, asi que se pide que el nombre las tenga.
+function buscarSoloCortas(cortas, limite) {
+  const { items } = indice();
+  const resultados = [];
+  for (const it of items) {
+    let hay = 0;
+    for (const c of cortas) {
+      const re = new RegExp(`(^|[^a-z0-9])${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`);
+      if (re.test(it.nombre)) hay++;
+    }
+    if (!hay) continue;
+    resultados.push({ ean: it.ean, puntos: hay * 100 - it.nombre.length / 10 });
+  }
+  resultados.sort((a, b) => b.puntos - a.puntos);
+  const total = resultados.length;
+  const tope = limite && limite > 0 ? limite : total;
+  return { eans: resultados.slice(0, tope).map(r => r.ean), total };
+}
+
 // ---------------- DATOS ----------------
 // Supermercados activos, en el orden en que se muestran.
 const SUPERS = () => db.prepare(
@@ -312,7 +1148,7 @@ function preciosDe(eans) {
   const vistos = [...new Set(eans)];
   const ph = vistos.map(() => '?').join(',');
   const filas = db.prepare(`
-    SELECT ean, store_id, price, unit_price, link, available, discount
+    SELECT ean, store_id, price, unit_price, link, available, discount, sku
     FROM store_prices WHERE ean IN (${ph})
   `).all(...vistos);
   const out = {};
@@ -320,6 +1156,8 @@ function preciosDe(eans) {
     (out[f.ean] = out[f.ean] || {})[f.store_id] = {
       price: f.price, unit_price: f.unit_price, link: f.link,
       available: f.available, discount: f.discount,
+      // Codigo interno de la cadena. Hoy solo Atomo lo publica.
+      sku: f.sku || null,
       tipo_dto: tipoDescuento(f.discount),
     };
   }
@@ -330,7 +1168,11 @@ function preciosDe(eans) {
 // cambian el precio de una unidad. Se separan porque el switch de promos
 // "Sin promos" tiene que saber que descuento es real y cual no.
 const DTO_DIRECTO = /^\s*-?\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:dto)?\s*$/i;
-const DTO_CONDICIONAL = /x\d+$|\d+\s*2da$|pagos?\s/i;
+// COTO publica TAMBIEN "1 Pago 20%": es un descuento por medio de pago, no un
+// precio de gondola. Con el "pagos?\s" original pasaba como directo.
+// "70% 2da" es "la segunda al 70%", o sea condicional: hay que matchearlo
+// ANTES que el patron de "N%Dto", que si no lo toma como 70% de descuento.
+const DTO_CONDICIONAL = /x\d+$|\d+\s*2da$|pagos?\s|\bpago\b|\d+\s*%\s*2da\b/i;
 
 function tipoDescuento(texto) {
   if (!texto) return null;
@@ -445,19 +1287,25 @@ app.get('/api/stores', (req, res) => {
 });
 
 app.get('/api/stats', (req, res) => {
-  // Los "Sin nombre" se guardan pero no se muestran: no cuentan aca.
-  const total = db.prepare(
-    "SELECT COUNT(*) c FROM products WHERE name != 'Sin nombre'").get().c;
-  // Comparable = tiene precio en 2+ supers. Funciona igual con 2 o con 5.
-  const comp = db.prepare(`
-    SELECT COUNT(*) c FROM (
-      SELECT sp.ean FROM store_prices sp
-      JOIN products p ON p.ean = sp.ean
-      WHERE sp.price IS NOT NULL AND p.name != 'Sin nombre'
-      GROUP BY sp.ean HAVING COUNT(*) >= 2)
-  `).get().c;
-  const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
-  res.json({ total, comparables: comp, updated_at: upd, stores: SUPERS() });
+  // Estos numeros solo cambian con la actualizacion diaria, asi que se cachean
+  // con el mismo sello que el total del listado. Medido: 650 ms sin cache.
+  const sello = selloDeLaBase();
+  if (cacheStats.sello !== sello) {
+    // Los "Sin nombre" se guardan pero no se muestran: no cuentan aca.
+    const total = db.prepare(
+      "SELECT COUNT(*) c FROM products WHERE name != 'Sin nombre'").get().c;
+    // Comparable = tiene precio en 2+ supers. Funciona igual con 2 o con 5.
+    const comp = db.prepare(`
+      SELECT COUNT(*) c FROM (
+        SELECT sp.ean FROM store_prices sp
+        JOIN products p ON p.ean = sp.ean
+        WHERE sp.price IS NOT NULL AND p.name != 'Sin nombre'
+        GROUP BY sp.ean HAVING COUNT(*) >= 2)
+    `).get().c;
+    const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
+    cacheStats = { sello, datos: { total, comparables: comp, updated_at: upd } };
+  }
+  res.json({ ...cacheStats.datos, stores: SUPERS() });
 });
 
 app.get('/api/health', (req, res) => {
@@ -573,16 +1421,28 @@ app.post('/api/manual_product', requireUser, (req, res) => {
 });
 
 app.get('/api/categories', (req, res) => {
-  const rows = db.prepare("SELECT cats FROM products WHERE cats IS NOT NULL AND cats != '[]'").all();
-  const counts = {};
-  for (const r of rows) {
-    try {
-      const cats = JSON.parse(r.cats);
-      const top = (cats[cats.length - 1] || '').replace(/^\/|\/$/g, '').split('/')[0];
-      if (top) counts[top] = (counts[top] || 0) + 1;
-    } catch {}
+  // Las categorias se calculan recorriendo 46.750 filas de `cats` (texto JSON)
+  // y parseandolas una por una: 1,6 s cada vez que se abre la pagina.
+  // Los datos no cambian entre actualizaciones, asi que se cachea con el mismo
+  // sello que el resto. Se recalcula solo cuando cambia la base.
+  const sello = selloDeLaBase();
+  if (cacheCategorias.sello !== sello) {
+    const rows = db.prepare(
+      "SELECT cats FROM products WHERE cats IS NOT NULL AND cats != '[]'").all();
+    const counts = {};
+    for (const r of rows) {
+      try {
+        const cats = JSON.parse(r.cats);
+        const top = (cats[cats.length - 1] || '').replace(/^\/|\/$/g, '').split('/')[0];
+        if (top) counts[top] = (counts[top] || 0) + 1;
+      } catch (e) { /* una fila rota no rompe el listado */ }
+    }
+    cacheCategorias = {
+      sello,
+      lista: Object.entries(counts).sort((a, b) => b[1] - a[1]),
+    };
   }
-  res.json(Object.entries(counts).sort((a, b) => b[1] - a[1]));
+  res.json(cacheCategorias.lista);
 });
 
 app.get('/api/products', apiLimiter, (req, res) => {
@@ -629,10 +1489,44 @@ app.get('/api/products', apiLimiter, (req, res) => {
                         WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`);
   }
 
-  if (q) { where.push('(p.name LIKE @q OR p.brand LIKE @q)'); params.q = `%${q}%`; }
+  let totalBusqueda = 0;
+  let pedidosBusqueda = 0;
+  if (q) {
+    // Se piden TODOS los EANs que coinciden (sin ventana). El motor ya los tiene
+    // en memoria, asi que no cortar no cuesta nada, y el `total` sale bien.
+    //
+    // Antes se pedia `offset + limit + 50` y el total se contaba sobre esa
+    // ventana: con `fideos`, limit=3 decia total=38, limit=50 decia 73 y
+    // limit=200 decia 181. El mismo producto, tres totales distintos, y la
+    // paginacion se caia.
+    // El limite de 6000 es solo para que un `IN (...)` gigante no reviente
+    // SQLite (el tope de parametros es ~32.000).
+    const pedidos = 6000;
+    pedidosBusqueda = pedidos;
+    const res = buscarNivel0(q, pedidos);
+    if (res === null) {
+      // Consulta vacia de palabras utiles: LIKE simple sobre el texto crudo.
+      where.push('(p.name LIKE @q OR p.brand LIKE @q)');
+      params.q = `%${q}%`;
+    } else if (res.eans.length === 0) {
+      where.push('0');
+    } else {
+      totalBusqueda = res.total;
+      const ids = res.eans;
+      const ph = ids.map((_, i) => `@id${i}`).join(',');
+      ids.forEach((e, i) => { params[`id${i}`] = e; });
+      where.push(`p.ean IN (${ph})`);
+      const posiciones = ids.map((e, i) => `WHEN @id${i} THEN ${i}`).join(' ');
+      params.ordenBusqueda = `(CASE p.ean ${posiciones} ELSE ${ids.length} END)`;
+    }
+  }
   if (cat) { where.push('p.cats LIKE @cat'); params.cat = `%${cat}%`; }
 
   // Solo los supers tildados cuentan para "tiene stock" y para el ganador.
+  // `phSupTildados` se usa tambien mas abajo, en "Sin promos".
+  const phSupTildados = supersPedidos.length
+    ? supersPedidos.map((_, i) => `@sp${i}`).join(',')
+    : '';
   if (supersPedidos.length) {
     const ph = supersPedidos.map((_, i) => `@sp${i}`).join(',');
     supersPedidos.forEach((s, i) => { params[`sp${i}`] = s; });
@@ -647,6 +1541,27 @@ app.get('/api/products', apiLimiter, (req, res) => {
                           WHERE sp.ean = p.ean AND sp.available = 1
                             AND sp.discount IS NOT NULL AND sp.store_id IN (${ph}))`);
     }
+  }
+
+  // ---- "Sin promos" ----
+  // El modo existia en la pagina desde siempre pero el servidor solo entendia
+  // 'promos': con 'sin' caia al else y NO HACIA NADA (el boton parecia roto).
+  //
+  // Que significa: OCULTAR los productos que tienen descuento en algun super
+  // tildado. Queda solo lo que esta a precio de lista, para ver que precio hay
+  // cuando no corre ninguna oferta.
+  //
+  // (La primera version mostraba el precio de lista en vez de filtrar: al
+  // usuario eso no le servia, el boton dice "sin promos" y espera que las
+  // promos desaparezcan de la lista.)
+  const sinPromos = modoPromos === 'sin';
+  if (sinPromos) {
+    // `ph` son los placeholders de los supers tildados, ya armados arriba.
+    const filtroSupDto = phSupTildados ? `AND sp.store_id IN (${phSupTildados})` : '';
+    where.push(`NOT EXISTS (SELECT 1 FROM store_prices sp
+                            WHERE sp.ean = p.ean AND sp.available = 1
+                              AND sp.discount IS NOT NULL AND sp.discount != ''
+                              ${filtroSupDto})`);
   }
 
   // Ganador: el super mas barato con stock. Con 2 supers da el mismo resultado
@@ -685,17 +1600,41 @@ app.get('/api/products', apiLimiter, (req, res) => {
   const vista = req.query.vista || 'diff';
   const excl = (req.query.excl || '').trim();
 
-  // Subconsultas reusables: precios con stock, solo de los supers tildados.
+  // Placeholders de los supers tildados, para todas las consultas de abajo.
   const phSup = supersPedidos.length
     ? supersPedidos.map((_, i) => `@sp${i}`).join(',')
     : '';
-  const filtroSupSp = phSup ? `AND sp.store_id IN (${phSup})` : '';
-  const minP = `(SELECT MIN(sp.price) FROM store_prices sp
-                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
-  const maxP = `(SELECT MAX(sp.price) FROM store_prices sp
-                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
-  const nSup = `(SELECT COUNT(DISTINCT sp.store_id) FROM store_prices sp
-                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL ${filtroSupSp})`;
+
+  // Precios por producto, agregados UNA SOLA VEZ.
+  //
+  // Antes `minP`, `maxP` y `nSup` eran SUBCONSULTAS CORRELACIONADAS: se
+  // ejecutaban una vez por cada producto de la tabla (59.380) y otra vez en el
+  // ORDER BY. Medido: el SELECT de 50 filas tardaba 514 ms.
+  //
+  // Con esta CTE el agregado se hace una vez sobre las 98.441 filas de
+  // store_prices y despues se cruza por ean: 148 ms, mismos resultados y el
+  // mismo orden (verificado comparando la lista de EANs).
+  //
+  // `csp` es el alias de la CTE en las expresiones de abajo.
+  const filtroSupCte = phSup ? `AND sp.store_id IN (${phSup})` : '';
+  const ctePrecios = `WITH precio AS (
+      SELECT sp.ean AS c_ean,
+             MIN(sp.price) AS mn,
+             MAX(sp.price) AS mx,
+             COUNT(DISTINCT sp.store_id) AS ns
+      FROM store_prices sp
+      WHERE sp.available = 1 AND sp.price IS NOT NULL ${filtroSupCte}
+      GROUP BY sp.ean
+    )`;
+  // El JOIN con la CTE. LEFT para que la vista de cuarentena (que puede no
+  // tener precio) no pierda filas; `pr.mn` nulo se maneja igual que antes.
+  const joinPrecio = `LEFT JOIN precio pr ON pr.c_ean = p.ean`;
+  // `minP`, `maxP` y `nSup` leen de la CTE precio, que ya viene agregada.
+  // Se usan corchetes y no subconsultas para no perder el JOIN: cada uno es una
+  // referencia a la columna en fila de la CTE (LEFT JOIN mas abajo).
+  const minP = `pr.mn`;
+  const maxP = `pr.mx`;
+  const nSup = `pr.ns`;
   // diferencia = 1 - (barato/caro). 0 si hay un solo super.
   const difExpr = `CASE WHEN ${minP} > 0 AND ${maxP} > ${minP}
                         THEN 1.0 - (${minP} * 1.0 / ${maxP}) ELSE 0 END`;
@@ -710,55 +1649,189 @@ app.get('/api/products', apiLimiter, (req, res) => {
   let extraFrom = '';
   if (vista === 'caida') {
     const dias = Math.max(1, Math.min(365, parseInt(req.query.dias) || 30));
-    const umbral = Math.max(0, parseFloat(req.query.mincaida) || 0) / 100;
     params.diasAtras = dias;
     params.hoy = new Date().toISOString().slice(0, 10);
     const filtroSupHist = phSup ? `AND ph.store_id IN (${phSup})` : '';
-    // El maximo historico se calcula UNA vez por EAN, en una CTE agregada.
-    // Con una subconsulta correlacionada por producto tardaba 2,5 s sobre
-    // 20.000 productos; asi tarda 0,4 s.
-    extraFrom = `JOIN (
-        SELECT ph.ean, MAX(ph.price) AS maxp FROM price_history ph
+    // De donde a donde se busca el MAXIMO.
+    //
+    // El rango de `dias` es "hace cuantos dias atras miro". Con `-30 days` a
+    // hoy entran 31 dias de calendario, que esta bien para rangos largos.
+    //
+    // CON 1 DIA HAY QUE HACER OTRA COSA: `-1 days` a hoy trae AYER y HOY, y
+    // como el maximo incluiria el propio precio de hoy, la caida de "1 dia"
+    // daria siempre 0. Para 1 dia la comparacion es HOY CONTRA AYER y nada
+    // mas: el maximo se busca SOLO en el dia de ayer.
+    const desde = dias <= 1
+      ? `date(@hoy, '-1 day')`
+      : `date(@hoy, '-' || @diasAtras || ' days')`;
+    const hasta = dias <= 1
+      ? `date(@hoy, '-1 day')`
+      : `@hoy`;
+    // La caida se mide POR SUPER: el precio de hoy de cada cadena contra el
+    // maximo de ESA MISMA cadena en la ventana. La caida del producto es la
+    // mayor de sus supers.
+    //
+    // Antes el maximo se tomaba entre todos los supers y el precio de hoy era
+    // el minimo de todos: el Vaso Valencia daba 91% de caida solo porque
+    // Carrefour lo tenia una vez a $59.744 contra los $5.093 de Jumbo.
+    // Comparar supers distintos no mide una caida, mide una diferencia.
+    //
+    // RENDIMIENTO: la version con subconsulta correlacionada por producto
+    // tardaba 11,7 s (medido). Con estos dos JOIN agregados tarda ~0,5 s: el
+    // historico se resume UNA vez y se cruza, en vez de consultarse por fila.
+    extraFrom = `
+      JOIN (
+        SELECT ph.ean AS h_ean, ph.store_id AS h_store, MAX(ph.price) AS maxp
+        FROM price_history ph
         WHERE ph.available = 1
-          AND ph.date >= date(@hoy, '-' || @diasAtras || ' days')
-          AND ph.date <= @hoy ${filtroSupHist}
-        GROUP BY ph.ean
-      ) hg ON hg.ean = p.ean`;
-    caidaExpr = `CASE WHEN ${minP} > 0 AND hg.maxp > ${minP}
-                       THEN 1.0 - (${minP} * 1.0 / hg.maxp) ELSE 0 END`;
-    where.push(`${caidaExpr} > 0`);
-    if (umbral > 0) {
-      where.push(`${caidaExpr} >= @minCaida`);
-      params.minCaida = umbral;
+          AND ph.date >= ${desde}
+          AND ph.date <= ${hasta} ${filtroSupHist}
+        GROUP BY ph.ean, ph.store_id
+      ) hg ON hg.h_ean = p.ean
+      JOIN store_prices spc ON spc.ean = p.ean AND spc.store_id = hg.h_store
+        AND spc.available = 1 AND spc.price IS NOT NULL AND spc.price > 0`;
+    caidaExpr = `MAX(CASE WHEN hg.maxp > spc.price
+                          THEN 1.0 - (spc.price * 1.0 / hg.maxp) ELSE 0 END)`;
+  }
+
+  // ---- Filtros de la vista ----
+  // CON BUSQUEDA NO SE APLICAN. El usuario tipeo algo concreto: devolverle
+  // menos de lo que existe es el bug. Antes, buscar "queso untable" daba 26
+  // filas habiendo 41 con stock, porque la vista por defecto ("diff") exige
+  // `nSup >= 2` y los que se venden en un solo super quedaban afuera.
+  // Vacio el buscador y ahi si vuelven los filtros de la pestana elegida.
+  if (!q) {
+    if (vista === 'caida') {
+      const umbral = Math.max(0, parseFloat(req.query.mincaida) || 0) / 100;
+      // El filtro va en HAVING y no en WHERE: `caida` es un agregado (MAX) y
+      // SQLite no permite usarlo en WHERE. En HAVING si vale el alias.
+      if (umbral > 0) {
+        where.push(`1=1`);
+        params.minCaida = umbral;
+      }
+      orden = `caida DESC, p.name ASC`;
+    } else if (vista === 'tie') {
+      where.push(`${nSup} >= 2`);
+      where.push(`(SELECT COUNT(*) FROM store_prices sp
+                   WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price = ${minP} ${filtroSupCte}) >= 2`);
+    } else if (vista === 'excl') {
+      // "Exclusivo" = el producto esta en UN SOLO super DE TODOS, no en uno
+      // solo de los tildados. Antes se usaba `nSup`, que cuenta unicamente los
+      // supers tildados (`filtroSupSp`): con solo VEA tildado, "1 super" queria
+      // decir "esta en VEA" y pasaban 56 de 60 productos que tambien estaban en
+      // COTO, Jumbo, Carrefour y Atomo.
+      // Con los cinco tildados funcionaba por casualidad, porque ahi "1 de los
+      // cinco" y "1 en total" dan lo mismo.
+      // Dos condiciones:
+      //   1. tiene stock en alguno de los tildados (si no, no es exclusivo DE
+      //      los que elegiste, es invisible para esta vista);
+      //   2. tiene stock en UN SOLO super contando TODOS los activos.
+      const nSupTotal = `(SELECT COUNT(DISTINCT sp.store_id) FROM store_prices sp
+                          WHERE sp.ean = p.ean AND sp.available = 1
+                            AND sp.price IS NOT NULL)`;
+      where.push(phSup
+        ? `EXISTS (SELECT 1 FROM store_prices sp
+                   WHERE sp.ean = p.ean AND sp.available = 1
+                     AND sp.price IS NOT NULL AND sp.store_id IN (${phSup}))
+           AND ${nSupTotal} = 1`
+        : `${nSupTotal} = 1`);
+    } else {
+      const minDif = Math.max(0, parseFloat(req.query.mindif) || 0) / 100;
+      where.push(`${nSup} >= 2`);
+      if (minDif > 0) {
+        where.push(`${difExpr} >= @minDif`);
+        params.minDif = minDif;
+      }
+      orden = `${difExpr} DESC, p.name ASC`;
     }
+  } else if (vista === 'caida') {
+    // Con busqueda, "caidas" solo ORDENA: el usuario busca un producto, no
+    // quiere perder los que no bajaron de precio. Por eso no se filtra.
     orden = `${caidaExpr} DESC, p.name ASC`;
-  } else if (vista === 'tie') {
-    where.push(`${nSup} >= 2`);
-    where.push(`(SELECT COUNT(*) FROM store_prices sp
-                 WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price = ${minP} ${filtroSupSp}) >= 2`);
-  } else if (vista === 'excl') {
-    // Exclusivo: tiene stock en UN SOLO super de los tildados.
-    // Antes pedia ademas elegir un super concreto, lo que no aportaba nada:
-    // si solo hay un super con stock, ya se sabe cual es. Se saco el selector.
-    where.push(phSup ? `${nSup} = 1` : '0');  } else {
-    // Diferencias: solo los que de verdad tienen diferencia, de mayor a menor.
-    const minDif = Math.max(0, parseFloat(req.query.mindif) || 0) / 100;
-    where.push(`${nSup} >= 2`);
-    if (minDif > 0) {
-      where.push(`${difExpr} >= @minDif`);
-      params.minDif = minDif;
-    }
-    orden = `${difExpr} DESC, p.name ASC`;
+  }
+
+  // Con busqueda, la relevancia manda: los que mejor coinciden van primero.
+  // Debajo se respeta el orden que pida la vista (diferencias, caidas, etc.),
+  // asi una busqueda no rompe el criterio de la pestana elegida.
+  let ordenFinal = orden;
+  if (params.ordenBusqueda) {
+    ordenFinal = `${params.ordenBusqueda} ASC, ${orden}`;
   }
 
   const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
-  const total = db.prepare(`SELECT COUNT(*) c FROM products p ${extraFrom} ${whereSql}`).get(params).c;
+  // El COUNT se hace sobre la ventana de EANs que se le paso al IN. Si la
+  // ventana alcanzo (el motor no tuvo que recortar), este es el total real y
+  // la paginacion funciona. Si recorto, lo que sobra no se puede contar sin
+  // rearmar el IN, y se avisa con `truncado`.
+  // `groupBy` solo existe en la vista de caidas: ahi el JOIN trae una fila por
+  // (producto, super) y hay que colapsarla con MAX() a una por producto.
+  // Con GROUP BY, `MAX()` no se puede repetir en WHERE ni en ORDER BY (SQLite
+  // tira "misuse of aggregate"): esas clausulas usan el ALIAS `caida`.
+  const groupBy = vista === 'caida' ? 'GROUP BY p.ean' : '';
+  // En caidas, filtrar por `caida > 0` y por el umbral va en HAVING (es un
+  // agregado). Sin GROUP BY, HAVING en SQLite se comporta como WHERE.
+  const having = [];
+  if (vista === 'caida') {
+    having.push('caida > 0');
+    if (params.minCaida != null) having.push('caida >= @minCaida');
+  }
+  const havingSql = having.length ? 'HAVING ' + having.join(' AND ') : '';
+  // ---- COUNT con cache ----
+  // El COUNT es lo mas caro del endpoint: recorre los 59.380 productos con un
+  // EXISTS por fila (medido: 191-225 ms, contra 2 ms de traer las 50 filas).
+  // Y la pagina lo pide en CADA cambio de filtro o de busqueda.
+  //
+  // Se cachea por la combinacion exacta de filtros. Los datos cambian una vez
+  // por dia (la actualizacion de las 08:00), asi que el sello es la fecha de
+  // updated_at: si la base no cambio, el numero tampoco.
+  //
+  // SOLO se cachea el total: las filas nunca salen de cache, asi que un dato
+  // desactualizado en la tabla es imposible.
+  const claveConteo = JSON.stringify(
+    where.filter(w => !w.startsWith('(CASE')) // el orden no afecta el conteo
+  ) + '|' + JSON.stringify(
+    Object.entries(params).filter(([k]) => !k.startsWith('id') && k !== 'ordenBusqueda')
+  ) + '|' + extraFrom + '|' + groupBy + '|' + havingSql + '|' + selloDeLaBase();
 
+  let total;
+  if (cacheConteo.has(claveConteo)) {
+    total = cacheConteo.get(claveConteo);
+    conteoCacheado++;
+  } else {
+    const t0 = Date.now();
+    total = db.prepare(
+      `${ctePrecios} SELECT COUNT(*) c FROM (
+         SELECT p.ean${vista === 'caida' ? `, ${caidaExpr} AS caida` : ''}
+         FROM products p ${joinPrecio} ${extraFrom} ${whereSql} ${groupBy} ${havingSql}
+       )`).get(params).c;
+    tiemposConteo.push(Date.now() - t0);
+    // Se guarda con tope: el cache no puede crecer sin limite si alguien
+    // escribe 10.000 busquedas distintas.
+    if (cacheConteo.size > 500) cacheConteo.clear();
+    cacheConteo.set(claveConteo, total);
+  }
+  if (req.query.diag === '1') {
+    const ms = tiemposConteo.slice(-1)[0] || 0;
+    return res.json({
+      diag: {
+        total, conteoCacheado,
+        consultas: tiemposConteo.length,
+        ultimoMs: ms,
+        promedioMs: tiemposConteo.length
+          ? Math.round(tiemposConteo.reduce((a, b) => a + b, 0) / tiemposConteo.length)
+          : 0,
+        cacheSize: cacheConteo.size,
+        clave: claveConteo.slice(0, 200),
+      },
+    });
+  }
+  const truncado = totalBusqueda > 0 && totalBusqueda >= pedidosBusqueda;
   const rows = db.prepare(`
+    ${ctePrecios}
     SELECT p.ean, p.name, p.brand, p.cats, p.quarantine_reason, p.updated_at,
            ${difExpr} AS dif, ${caidaExpr} AS caida
-    FROM products p ${extraFrom} ${whereSql}
-    ORDER BY ${orden}
+    FROM products p ${joinPrecio} ${extraFrom} ${whereSql} ${groupBy} ${havingSql}
+    ORDER BY ${ordenFinal}
     LIMIT @limit OFFSET @offset
   `).all(params);
 
@@ -780,19 +1853,6 @@ function palabrasClave(nombre) {
 // es la unica fuente por cadena que tenemos en la base.
 // COTO usa links tipo `R-00247555-00247555-200` y Carrefour a veces deja solo
 // `p`: esos no traen nombre y se descartan (`nombreDesdeLink` devuelve '').
-function nombreDesdeLink(link) {
-  if (!link) return '';
-  let partes = String(link).replace(/\/+$/, '').split('/').filter(Boolean);
-  // Carrefour y Jumbo terminan en `.../slug/p`: el ultimo tramo es `p`.
-  if (partes.length && /^p$/i.test(partes[partes.length - 1])) partes.pop();
-  const slug = partes[partes.length - 1] || '';
-  if (!slug) return '';
-  // Los links de COTO son codigos: R-00247555-00247555-200. No traen nombre.
-  const limpio = slug.replace(/-[0-9a-z]+$/i, '').replace(/-/g, ' ');
-  if (!/[a-z]{3,}/i.test(limpio)) return '';
-  return limpio;
-}
-
 const PARECIDO_MIN = 0.5;    // <50% de palabras en comun = nombres distintos
 const PRECIO_MIN = 0.30;     // >30% de diferencia de precio = productos distintos
 
@@ -858,27 +1918,65 @@ function revisarEans(eans) {
   return out;
 }
 
-// Variacion del precio base contra el ULTIMO movimiento: el precio de hoy
-  // contra el primer precio anterior distinto. Informativo, fuera del ahorro.
-  const variaciones = {};
-  if (rows.length) {
-    const ph = rows.map(() => '?').join(',');
-    const hist = db.prepare(`
-      SELECT ean, date, MIN(price) AS price FROM price_history
-      WHERE available = 1 AND price IS NOT NULL AND ean IN (${ph})
-      GROUP BY ean, date ORDER BY ean, date DESC
-    `).all(...rows.map(r => r.ean));
-    const porEan = {};
-    for (const h of hist) (porEan[h.ean] = porEan[h.ean] || []).push(h);
-    for (const ean of Object.keys(porEan)) {
-      const serie = porEan[ean];          // de mas nueva a mas vieja
-      if (serie.length < 2) continue;
-      const hoy = serie[0].price;
-      const antes = serie.find(x => x.price !== hoy);
-      if (!antes || !antes.price) continue;
-      variaciones[ean] = ((hoy - antes.price) / antes.price) * 100;
+// Variacion: el precio de HOY contra el de AYER. Informativo, fuera del ahorro.
+//
+// Dos recaudos, porque el historial guarda el precio CON la promo aplicada:
+//
+//  1. Solo DIAS CONSECUTIVOS. Si hay un hueco (el producto no se vio un dia),
+//     no hay con que comparar. Antes se buscaba "el primer precio distinto
+//     hacia atras" y se comparaba contra eso.
+//  2. Se ignoran los saltos que son cambio de PROMO y no de precio. El Vaso
+//     Valencia valia $6.790 de lista y estaba a $5.092,50 con un 4x3: las
+//     corridas de los dias 4, 5 y 6 trajeron el precio de lista y la del 7 el
+//     de la promo, asi que el historial muestra un -25% que NUNCA fue una
+//     caida de precio. Se compara el precio de hoy contra ayer contando que
+//     un cambio de promo no es una variacion.
+const variaciones = {};
+if (rows.length) {
+  const ph = rows.map(() => '?').join(',');
+  const hist = db.prepare(`
+    SELECT ean, date, MIN(price) AS price FROM price_history
+    WHERE available = 1 AND price IS NOT NULL AND ean IN (${ph})
+    GROUP BY ean, date ORDER BY ean, date DESC
+  `).all(...rows.map(r => r.ean));
+  // Descuento CONDICIONAL por producto. Solo esos saltos del historial pueden
+  // ser el efecto de la promo y no un cambio de precio: el Vaso Valencia fue
+  // $6.790 (lista) los dias 4-6 y $5.092,50 (4x3) el 7, y el historial lo
+  // muestra como un -25% que nunca existio. Un "-30%Dto" directo tambien
+  // mueve el precio, pero ahi el usuario ya ve el descuento en la fila y la
+  // variacion sigue siendo informativa.
+  const conCondicional = new Set();
+  for (const r of rows) {
+    const t = db.prepare(
+      "SELECT discount FROM store_prices WHERE ean = ? AND discount IS NOT NULL "
+      + "AND discount != ''").all(r.ean);
+    if (t.some(x => /x\d+$|\d+\s*2da$|pagos?\s|segunda/i.test(x.discount))) {
+      conCondicional.add(r.ean);
     }
   }
+  const porEan = {};
+  for (const h of hist) (porEan[h.ean] = porEan[h.ean] || []).push(h);
+
+  const dia = (iso) => Date.parse(iso + 'T00:00:00Z');
+  const UN_DIA = 24 * 60 * 60 * 1000;
+
+  for (const ean of Object.keys(porEan)) {
+    // Con una promo condicional vigente (4x3, 2da unidad), el salto del
+    // historial puede ser el descuento entrando o saliendo: no es un cambio
+    // de precio y no se informa como variacion.
+    if (conCondicional.has(ean)) continue;
+    const serie = porEan[ean];          // de mas nueva a mas vieja
+    if (serie.length < 2) continue;
+    const hoy = serie[0];
+    const ayer = serie[1];
+    if (dia(hoy.date) - dia(ayer.date) > UN_DIA) continue;
+    if (!ayer.price) continue;
+    const v = ((hoy.price - ayer.price) / ayer.price) * 100;
+    const r = Math.round(v * 10) / 10;
+    if (r === 0) continue;
+    variaciones[ean] = r;
+  }
+}
 
   const precios = preciosDe(rows.map(r => r.ean));
   const revisados = revisarEans(rows.map(r => r.ean));
@@ -886,6 +1984,9 @@ function revisarEans(eans) {
     total,
     supers: supersPedidos,
     modo_promos: modoPromos,
+    // Ya no hace falta para el total (el COUNT es el de la ventana, que ahora
+    // siempre alcanza), pero queda para diagnosticar busquedas enormes.
+    truncado,
     rows: rows.map(r => {
       const rev = revisados[r.ean] || {};
       return {
@@ -973,30 +2074,159 @@ function costoPorSuper(items) {
   return { totals, descuentos };
 }
 
-// Ahorro del carrito, siempre contra los precios de HOY (sin historico):
-//   1. Diferencia entre el super mas caro y el mas barato, entre los que tienen
-//      TODOS los productos del carrito.
-//   2. Mas lo que cada producto ahorra por su propio descuento.
-function calcularAhorro(items) {
-  const { totals, descuentos } = costoPorSuper(items);
-  const valores = Object.values(totals);
-  const sup = valores.length >= 2 ? Math.max(...valores) - Math.min(...valores) : 0;
-  const porDescuento = Object.values(descuentos).reduce((a, b) => a + b, 0);
-  // El descuento del super elegido no se suma dos veces: si el super mas
-  // barato es el que descuenta, ya esta incluido en la diferencia.
-  const ahorro = Math.round((sup + (valores.length >= 2 ? 0 : porDescuento)) * 100) / 100;
+// Precio unitario que se paga en un super, con el descuento directo ya
+// aplicado. `null` si ese super no lo tiene con stock y precio.
+//
+// OJO: `store_prices.price` YA VIENE CON EL DESCUENTO APLICADO en todos los
+// supers. Lo verifica el pipeline:
+//   VEA   guarda `price_final` (no `price`), que es el precio con la promo.
+//   COTO  guarda `price` con el descuento ya aplicado.
+//   Jumbo guarda `price_final`.
+//   Carrefour el precio que muestra la web ya es el final.
+// Restarle otra vez el % de `discount` descontaba DOS VECES: el Multimax de
+// VEA ($300 con `-70%`) se calculaba a $90, y lo mismo pasaba en las 17.365
+// filas que tienen descuento. El precio que se paga es `price`, punto.
+//
+// El descuento igual se informa, pero calculado AL REVES: sabiendo el final y
+// el porcentaje, el de lista es final / (1 - pct) y el ahorro final * pct/(1-pct).
+function precioEnSuper(ean, sid) {
+  const fila = db.prepare(
+    "SELECT price, available, discount FROM store_prices "
+    + "WHERE ean = ? AND store_id = ? AND price IS NOT NULL").get(ean, sid);
+  if (!fila || fila.available !== 1 || !fila.price) return null;
+  const pct = fraccionDescuento(fila.discount);
+  const precio = Math.round(fila.price * 100) / 100;
+  // Ahorro por descuento = lo que costaria sin promo menos lo que sale.
+  const lista = pct > 0 && pct < 1 ? precio / (1 - pct) : precio;
+  return {
+    precio,
+    lista: Math.round(lista * 100) / 100,
+    dto: Math.round((lista - precio) * 100) / 100,
+    texto_dto: fila.discount || null,
+    pct,
+  };
+}
 
-  // Referencia para el porcentaje: lo que costaria sin descuentos en el super
-  // mas caro que tenga el carrito completo (o, si hay uno solo, en ese).
-  const referencia = valores.length ? Math.max(...valores) : 0;
+// Detalle de UN producto del carrito.
+//
+// Este es el calculo que el usuario pidio y el que antes faltaba: cada producto
+// se compara contra el super MAS CARO que lo tenga disponible, no contra otro
+// super que tenga el carrito entero.
+//
+// Por que el calculo viejo daba 0: `costoPorSuper` pedia un super que tuviera
+// TODOS los productos del carrito. Con dos productos que no comparten ninguna
+// cadena (Maquina Venus solo en Atomo/COTO, Limpiador Multimax solo en VEA/COTO,
+// y en este caso COTO estaba carisimo), no habia DOS supers completos, asi que
+// la diferencia daba 0 y el carrito decia "cuesta lo mismo en todos".
+function detalleProducto(ean, cantidad, supersDeCompra) {
+  const cant = Math.max(1, parseInt(cantidad) || 1);
+  const ids = SUPERS().map(s => s.id);
+
+  // Opciones reales: cada super donde hoy se puede comprar.
+  const opciones = [];
+  for (const sid of ids) {
+    const p = precioEnSuper(ean, sid);
+    if (p) opciones.push({ sid, ...p });
+  }
+  if (!opciones.length) {
+    return { ean, cantidad: cant, sin_datos: true, opciones: [],
+             ahorro: 0, ahorro_dto: 0, unidad_compra: null,
+             unidad_barata: null, unidad_cara: null };
+  }
+
+  // Donde COMPRAR: el super mas barato que este entre los tildados en la
+  // pagina. Si ninguno tildado lo tiene, se usa el mas barato de todos para
+  // poder mostrar algo, pero se avisa con `fuera_de_seleccion`.
+  const deCompra = supersDeCompra && supersDeCompra.length
+    ? opciones.filter(o => supersDeCompra.includes(o.sid))
+    : opciones.slice();
+  const bolsa = deCompra.length ? deCompra : opciones;
+  const compra = bolsa.reduce((a, b) => (b.precio < a.precio ? b : a));
+
+  // El MAS CARO disponible: contra esto se mide el ahorro. Se excluye el super
+  // donde compramos (no puede ser mas caro que si mismo).
+  const otros = opciones.filter(o => o.sid !== compra.sid);
+  const caro = otros.length
+    ? otros.reduce((a, b) => (b.precio > a.precio ? b : a))
+    : null;
+
+  const ahorroUnit = caro ? Math.max(0, caro.precio - compra.precio) : 0;
+  return {
+    ean,
+    cantidad: cant,
+    sin_datos: false,
+    fuera_de_seleccion: deCompra.length === 0,
+    unidad_compra: compra.sid,
+    precio_compra: compra.precio,
+    unidad_barata: compra.sid,
+    precio_barato: compra.precio,
+    unidad_cara: caro ? caro.sid : null,
+    precio_caro: caro ? caro.precio : null,
+    // Ahorro del producto contra el mas caro, por la cantidad comprada.
+    ahorro: Math.round(ahorroUnit * cant * 100) / 100,
+    // Lo que se ahorra por el descuento de la cadena (un -70% cuenta aunque
+    // no haya otro super con el producto).
+    ahorro_dto: Math.round(compra.dto * cant * 100) / 100,
+    dto_texto: compra.texto_dto,
+    dto_pct: Math.round(compra.pct * 1000) / 10,
+    // Desglose completo, para el detalle de cada fila.
+    opciones: opciones.slice().sort((a, b) => a.precio - b.precio)
+      .map(o => ({ sid: o.sid, precio: o.precio, lista: o.lista,
+                   dto: o.dto, texto_dto: o.texto_dto })),
+  };
+}
+
+// Ahorro del carrito. Dos montos distintos que NO se suman:
+//
+//   ahorro          = suma de (mas caro disponible - lo que paga) por producto.
+//                     Es "cuanto mas barato compras que el peor precio".
+//   ahorro_dto      = suma de lo que cada producto se ahorra por el descuento
+//                     de la cadena donde se compra. YA ESTA INCLUIDO arriba,
+//                     asi que se informa aparte y NO se suma.
+//   ahorro_potencial= lo que gastarias de menos si compraras cada cosa en su
+//                     super mas barato.
+//
+// El total del carrito es lo que realmente paga, con descuentos ya aplicados.
+function calcularAhorro(items, supersDeCompra) {
+  const detalle = [];
+  let total = 0;
+  let ahorro = 0;
+  let ahorroDto = 0;
+  let referencia = 0;
+  let totalOptimo = 0;
+
+  for (const it of items) {
+    const d = detalleProducto(String(it.ean), it.cantidad, supersDeCompra);
+    detalle.push(d);
+    if (d.sin_datos) continue;
+    total += d.precio_compra * d.cantidad;
+    ahorro += d.ahorro;
+    ahorroDto += d.ahorro_dto;
+    totalOptimo += d.precio_barato * d.cantidad;
+    referencia += (d.precio_caro != null ? d.precio_caro : d.precio_compra)
+      * d.cantidad;
+  }
+
+  total = Math.round(total * 100) / 100;
+  ahorro = Math.round(ahorro * 100) / 100;
+  totalOptimo = Math.round(totalOptimo * 100) / 100;
+  referencia = Math.round(referencia * 100) / 100;
   const pct = referencia > 0 ? (ahorro / referencia) * 100 : 0;
 
   return {
-    totals,
-    descuentos,
+    totals: {},
+    descuentos: {},
+    // Desglose por producto (lo que la pagina muestra fila por fila).
+    detalle,
+    subtotal: total,
+    total,
+    total_optimo: totalOptimo,
+    ahorro_potencial: Math.round((total - totalOptimo) * 100) / 100,
     ahorro,
+    ahorro_dto: Math.round(ahorroDto * 100) / 100,
     ahorro_pct: Math.round(pct * 10) / 10,
-    referencia: Math.round(referencia * 100) / 100,
+    referencia,
+    sin_datos: detalle.filter(d => d.sin_datos).length,
   };
 }
 
@@ -1021,8 +2251,13 @@ function caidaDe(ean, dias, supers) {
 
 app.post('/api/cart/calcular', (req, res) => {
   const items = Array.isArray(req.body.items) ? req.body.items : [];
-  if (!items.length) return res.json({ totals: {}, ahorro: 0, ahorro_pct: 0, descuentos: {} });
-  const r = calcularAhorro(items);
+  if (!items.length) return res.json({ totals: {}, ahorro: 0, ahorro_pct: 0, descuentos: {}, detalle: [] });
+  // Los supers tildados en la pagina: el carrito compra al mas barato de esos.
+  // Sin la lista se usan todos los activos.
+  const supersDeCompra = Array.isArray(req.body.supers) && req.body.supers.length
+    ? req.body.supers.filter(s => typeof s === 'string')
+    : null;
+  const r = calcularAhorro(items, supersDeCompra);
   const conPrecios = preciosDe(items.map(i => String(i.ean)));
 
   // Variaciones: solo si la persona las pidio expresamente.

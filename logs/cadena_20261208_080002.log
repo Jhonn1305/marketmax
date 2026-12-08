@@ -1,0 +1,65 @@
+======================================================================
+CADENA 2026-12-08 08:00:02 | 9 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+
+
+[1/9] VEA_CATALOGO  (VEA/VEA.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 28.5s
+
+[2/9] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 0.9s
+
+[3/9] COTO  (COTO/COTO.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 32.5s
+
+[4/9] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 52.8s
+
+[5/9] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 29.3s
+
+[6/9] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 793.6s
+
+[7/9] ATOMO  (ATOMO/Atomo.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 81.7s
+
+[8/9] CARGA  (db/load.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 10.6s
+
+[9/9] INFORME  (utils/informe.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.7s
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          28.5s  (1 intento/s)
+  vea_promos         OK           0.9s  (1 intento/s)
+  coto               OK          32.5s  (1 intento/s)
+  jumbo_catalogo     OK          52.8s  (1 intento/s)
+  jumbo_promos       OK          29.3s  (1 intento/s)
+  carrefour          OK         793.6s  (1 intento/s)
+  atomo              OK          81.7s  (1 intento/s)
+  carga              OK          10.6s  (1 intento/s)
+  informe            OK           0.7s  (1 intento/s)
+
+TOTAL 1030.6s (17.2 min)
+Diagnostico: cadena_20261208_080002.json

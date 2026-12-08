@@ -1,12 +1,3 @@
-__pycache__/
-*.pyc
-node_modules/
-*.db-journal
-*.bak
-*.log
-*.tmp
-logs/
-
 # --- Lo que NO va al repo ---
 # La base completa: pesa ~17 MB y cambia todos los dias.
 db/marketmax.db
@@ -17,17 +8,34 @@ app/marketmax.db
 VEA/*.jsonl
 COTO/*.jsonl
 
-# Datos de sesion y configuracion (contienen cookies de VEA)
+# --- CREDENCIALES ---
+# Sesiones de los supermercados: `vtex_session` es un JWT que deja entrar a la
+# cuenta del super. Va aca Y en cada archivo puntual, porque JUMBO/ y
+# tests/carrefour/ ya estaban versionados antes de que existiera esta regla.
+*session*.json
+*_sesion*.json
+*session*.jsonl
+JUMBO/jumbo_session.json
+tests/carrefour/carrefour_sesion.json
 VEA/vea_session.json
-config.json
 
+# Claves y tokens (bot de Telegram, accesos de cada persona)
+.env
+.env.*
+!.env.example
+secrets/
+*secrets*.json
+config.txt
+cliente/config.txt
+para_*/
+
+# --- deploy / artefactos ---
 # Imagenes de deploy: depende de un hosting, que ya no se usa
 Dockerfile
 .dockerignore
 
 # Carpetas generadas por preparar_acceso.bat (llevan la IP y claves de cada persona)
-para_*/
-config.txt
+# (la regla para_*/ esta arriba, en CREDENCIALES)
 
 # Ejecutables generados: llevan embebido el acceso de cada persona.
 # El codigo fuente (exe/MarketMax.cs y exe/build_exe.bat) SI se versiona.
@@ -36,9 +44,10 @@ exe/*.pdb
 
 tests/**/__pycache__/
 
+# Archivos temporales de SQLite
+*.db-shm
+*.db-wal
+
 db/*.db
 db/*.bak*
 db/*roto*
-
-# Archivos que se copian a la PC de otra persona
-cliente/config.txt

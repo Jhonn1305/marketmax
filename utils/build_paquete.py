@@ -1,0 +1,313 @@
+r"""Arma el paquete de datos diario para la PC de mama.
+
+Genera `dist/marketmax-paquete.zip` con SOLO lo que la PC de ella necesita:
+
+    datos.json      todo lo que hoy pide la API: productos, precios, historial,
+                    favoritos, listas, alertas y precios manuales
+    index.html      la pagina (la misma de siempre)
+    modo-local.js   el adaptador que hace que index.html lea datos.json
+    version.json    sello: fecha de los datos, cuantos productos, perfil
+
+NO lleva la base SQLite ni los catalogos JSONL: eso es de la maquina que
+scrapea. El paquete pesa unos pocos MB y se publica como asset de un GitHub
+Release.
+
+Uso:
+  python utils\build_paquete.py                (arma el zip)
+  python utils\build_paquete.py --publicar     (ademas lo sube al Release)
+
+El historial se recorta a los ultimos DIAS_HISTORIAL dias. Con todo el
+historial el paquete pesa cientos de MB y en un anio no entra en ningun lado.
+"""
+import argparse
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent.parent
+DB = BASE / "db" / "marketmax.db"
+PUBLIC = BASE / "app" / "public" / "index.html"
+DIST = BASE / "dist"
+ZIP = DIST / "marketmax-paquete.zip"
+# Tiene que coincidir con REPO en cliente/marketmax.py (ahi lo usa la PC de mama).
+REPO = "Jhonn1305/marketmax"
+
+# Cuantos dias de historial viajan. Alcanza para el grafico "Ver mas" y mantiene
+# el paquete liviano. Si se sube, el zip crece proporcional.
+DIAS_HISTORIAL = 120
+
+
+def conectar():
+    if not DB.exists():
+        sys.exit(f"No existe la base: {DB}")
+    # Solo lectura: este script nunca escribe en la base de produccion.
+    return sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+
+
+def armar_datos(con):
+    con.row_factory = sqlite3.Row
+
+    fecha = con.execute("SELECT MAX(date) d FROM price_history").fetchone()["d"]
+    print(f"fecha de los datos: {fecha}")
+
+    # --- productos con su mejor precio, igual que la vista principal ---
+    productos = [dict(r) for r in con.execute("""
+        SELECT p.ean, p.name, p.brand, p.cats,
+               p.quarantine, p.quarantine_reason,
+               MIN(sp.price) AS menor, MAX(sp.price) AS mayor,
+               COUNT(sp.store_id) AS n_supers
+        FROM products p
+        JOIN store_prices sp ON sp.ean = p.ean
+        WHERE sp.available = 1 AND sp.price > 0
+        GROUP BY p.ean
+    """)]
+    print(f"  productos: {len(productos):,}")
+
+    # --- precios por super ---
+    precios = {}
+    for r in con.execute("""
+        SELECT ean, store_id, price, unit_price, link, available, discount
+        FROM store_prices WHERE available = 1 AND price > 0
+    """):
+        precios.setdefault(r["ean"], {})[r["store_id"]] = {
+            "price": r["price"], "unit_price": r["unit_price"],
+            "link": r["link"], "available": r["available"],
+            "discount": r["discount"],
+        }
+    print(f"  precios: {sum(len(v) for v in precios.values()):,} filas")
+
+    # --- historial recortado ---
+    desde = con.execute(
+        "SELECT date(MAX(date), ?) FROM price_history", (f"-{DIAS_HISTORIAL} days",)
+    ).fetchone()[0]
+    historial = {}
+    for r in con.execute("""
+        SELECT ean, date, store_id, price FROM price_history
+        WHERE available = 1 AND price > 0 AND date >= ?
+        ORDER BY date ASC, ean ASC, store_id ASC
+    """, (desde,)):
+        historial.setdefault(r["ean"], {}).setdefault(r["date"], {})[r["store_id"]] = r["price"]
+    print(f"  historial: {len(historial):,} productos desde {desde}")
+
+    # --- supers ---
+    supers = [dict(r) for r in con.execute(
+        "SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden")]
+
+    # --- perfiles: favoritos, listas, alertas ---
+    # Se mandan los de todos los usuarios: el archivo de mama abre con SU perfil
+    # y el paquete trae el de casa, por si algun dia entra desde otra maquina.
+    perfiles = {}
+    for u in con.execute("SELECT id, username FROM users"):
+        uid = u["id"]
+        perfiles[u["username"]] = {
+            "favoritos": [r[0] for r in con.execute(
+                "SELECT ean FROM watchlist WHERE user_id = ? AND list_name = 'Favoritos'", (uid,))],
+            "listas": [dict(r) for r in con.execute(
+                "SELECT ean, list_name, note, created_at FROM watchlist "
+                "WHERE user_id = ?", (uid,))],
+            "alertas": [dict(r) for r in con.execute(
+                "SELECT ean, activo, umbral_pct, dias_freno, ultimo_aviso "
+                "FROM notificaciones WHERE user_id = ?", (uid,))],
+            "grupo": con.execute(
+                "SELECT grupo_id FROM users WHERE id = ?", (uid,)).fetchone()["grupo_id"],
+        }
+    print(f"  perfiles: {', '.join(perfiles)}")
+
+    return {
+        "version": 1,
+        "generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "fecha_datos": fecha,
+        "desde_historial": desde,
+        "supers": supers,
+        "productos": productos,
+        "precios": precios,
+        "historial": historial,
+        "perfiles": perfiles,
+    }
+
+
+def escribir_zip(datos):
+    import zipfile
+
+    DIST.mkdir(exist_ok=True)
+    if ZIP.exists():
+        ZIP.unlink()
+
+    # Perfil con el que abre la PC de destino. Se elige el que MAS datos tiene:
+    # abrir con un usuario vacio mostraba el inventario en blanco. Se puede
+    # fijar a mano con --perfil.
+    preferido = max(datos["perfiles"],
+                    key=lambda u: len(datos["perfiles"][u]["listas"] or []),
+                    default=None)
+
+    version = {
+        "fecha_datos": datos["fecha_datos"],
+        "generado": datos["generado"],
+        "productos": len(datos["productos"]),
+        "desde_historial": datos["desde_historial"],
+        "perfil_preferido": datos.get("perfil_preferido") or preferido,
+    }
+
+    bruto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
+    print(f"datos.json sin comprimir: {len(bruto) / 1024 / 1024:.1f} MB")
+
+    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr("datos.json", bruto)
+        z.writestr("version.json", json.dumps(version, ensure_ascii=False, indent=1))
+        z.write(PUBLIC, "index.html")
+        # El adaptador que hace que index.html lea datos.json en vez de la API.
+        # Sin este archivo la pagina abre en blanco: no hay servidor que responda.
+        z.write(BASE / "app" / "public" / "modo-local.js", "modo-local.js")
+
+    print(f"paquete: {ZIP}  ({ZIP.stat().st_size / 1024 / 1024:.1f} MB)")
+    for n in ("datos.json", "version.json", "index.html", "modo-local.js"):
+        print(f"   {n}")
+    return version
+
+
+def _token():
+    """Token de GitHub para publicar.
+
+    Se busca, en este orden:
+      1. la variable de entorno GITHUB_TOKEN / GH_TOKEN
+      2. `git credential fill` para el host github.com: es la MISMA credencial
+         que usa el push diario, asi que si el respaldo funciona, esto tambien.
+
+    Nunca se imprime ni se guarda en el repo.
+    """
+    for var in ("GITHUB_TOKEN", "GH_TOKEN"):
+        t = os.environ.get(var)
+        if t:
+            return t.strip()
+
+    # Git Credential Manager guarda el token del push. Se lo pide sin
+    # interactuar: si no hay nada guardado, `git` devuelve vacio o falla.
+    try:
+        p = subprocess.run(
+            ["git", "credential", "fill"],
+            input="protocol=https\nhost=github.com\n\n",
+            capture_output=True, text=True, timeout=20)
+        for linea in (p.stdout or "").splitlines():
+            if linea.startswith("password="):
+                return linea.split("=", 1)[1].strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _github(metodo, ruta, token, datos=None, binario=None, tipo=None):
+    """Llamada a la API de GitHub. Devuelve (status, json)."""
+    url = f"https://api.github.com/repos/{REPO}{ruta}"
+    if binario is None:
+        cuerpo = json.dumps(datos).encode() if datos is not None else None
+        cabeceras = {"Accept": "application/vnd.github+json",
+                     "Content-Type": "application/json"}
+    else:
+        cuerpo = binario
+        cabeceras = {"Accept": "application/vnd.github+json",
+                     "Content-Type": tipo or "application/octet-stream"}
+    cabeceras["Authorization"] = f"Bearer {token}"
+    cabeceras["User-Agent"] = "MarketMax-build"
+
+    req = urllib.request.Request(url, data=cuerpo, method=metodo, headers=cabeceras)
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            texto = r.read().decode("utf-8", "replace")
+            return r.status, (json.loads(texto) if texto.strip() else {})
+    except urllib.error.HTTPError as e:
+        texto = e.read().decode("utf-8", "replace")
+        return e.code, {"error": texto[:400]}
+
+
+def publicar(version):
+    """Sube el zip como asset del release del dia usando la API REST.
+
+    No usa `gh` (no esta instalado en esta PC). Con el token del push diario
+    alcanza. Si el repo es PRIVADO, el que baja los datos tambien necesita
+    credenciales: para que la PC de destino funcione sola, el repo tiene que
+    ser publico.
+    """
+    tag = f"datos-{version['fecha_datos']}"
+    token = _token()
+    if not token:
+        print("[ERROR] no encontre credencial de GitHub. Define GITHUB_TOKEN "
+              "o configura git para github.com (git push ya funciona).")
+        return False
+
+    print(f"publicando release {tag} ...")
+
+    # 1. ver si el release del dia ya existe
+    st, rel = _github("GET", f"/releases/tags/{tag}", token)
+    if st == 404:
+        st, rel = _github("POST", "/releases", token, {
+            "tag_name": tag,
+            "name": f"Datos {version['fecha_datos']}",
+            "body": f"Paquete de datos del {version['fecha_datos']}. "
+                    f"{version['productos']} productos.",
+        })
+        if st not in (200, 201):
+            print(f"[ERROR] creando el release: {st} {rel.get('error', rel)}")
+            return False
+    elif st != 200:
+        print(f"[ERROR] consultando el release: {st} {rel.get('error', rel)}")
+        return False
+
+    release_id = rel.get("id")
+    # 2. sacar el asset viejo si ya estaba (mismo dia, regenerado)
+    for asset in rel.get("assets", []):
+        if asset.get("name") == ZIP.name:
+            _github("DELETE", f"/releases/assets/{asset['id']}", token)
+            print("  reemplazando el asset del mismo dia")
+
+    # 3. subir el zip
+    upload = (f"https://uploads.github.com/repos/{REPO}/releases/{release_id}"
+              f"/assets?name={ZIP.name}")
+    cuerpo = ZIP.read_bytes()
+    req = urllib.request.Request(upload, data=cuerpo, method="POST", headers={
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/zip",
+        "User-Agent": "MarketMax-build",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            if r.status in (200, 201):
+                print(f"[OK] publicado: {ZIP.name} "
+                      f"({len(cuerpo) / 1024 / 1024:.1f} MB)")
+                return True
+            print(f"[ERROR] subiendo el asset: HTTP {r.status}")
+            return False
+    except urllib.error.HTTPError as e:
+        print(f"[ERROR] subiendo el asset: {e.code} "
+              f"{e.read().decode('utf-8', 'replace')[:300]}")
+        return False
+    except OSError as e:
+        print(f"[ERROR] subiendo el asset: {e}")
+        return False
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--publicar", action="store_true",
+                    help="sube el zip al GitHub Release del dia (necesita gh instalado)")
+    a = ap.parse_args()
+
+    con = conectar()
+    try:
+        datos = armar_datos(con)
+    finally:
+        con.close()
+    version = escribir_zip(datos)
+    if a.publicar:
+        publicar(version)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

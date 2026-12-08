@@ -1,0 +1,106 @@
+{
+ "fecha": "2026-12-04T08:37:05",
+ "comparado_con": "2026-12-04T08:36:58",
+ "exito": true,
+ "problemas": [],
+ "avisos": [],
+ "cambios": {
+  "vea": {
+   "total": 21556,
+   "con_stock": 6686,
+   "con_descuento": 3087,
+   "descuentos_vencidos": [],
+   "descuentos_nuevos": [],
+   "nuevos_sin_stock": [],
+   "nuevos_con_stock": [],
+   "precios_subieron": 0,
+   "precios_bajaron": 0,
+   "precios_iguales": 6686,
+   "sospechosos": 0,
+   "peores": []
+  },
+  "coto": {
+   "total": 24294,
+   "con_stock": 17300,
+   "con_descuento": 8720,
+   "descuentos_vencidos": [],
+   "descuentos_nuevos": [],
+   "nuevos_sin_stock": [],
+   "nuevos_con_stock": [],
+   "precios_subieron": 0,
+   "precios_bajaron": 0,
+   "precios_iguales": 17300,
+   "sospechosos": 0,
+   "peores": []
+  },
+  "jumbo": {
+   "total": 17965,
+   "con_stock": 10985,
+   "con_descuento": 663,
+   "descuentos_vencidos": [],
+   "descuentos_nuevos": [],
+   "nuevos_sin_stock": [],
+   "nuevos_con_stock": [],
+   "precios_subieron": 0,
+   "precios_bajaron": 0,
+   "precios_iguales": 10985,
+   "sospechosos": 0,
+   "peores": []
+  },
+  "carrefour": {
+   "total": 30255,
+   "con_stock": 7144,
+   "con_descuento": 2781,
+   "descuentos_vencidos": [],
+   "descuentos_nuevos": [],
+   "nuevos_sin_stock": [],
+   "nuevos_con_stock": [],
+   "precios_subieron": 0,
+   "precios_bajaron": 0,
+   "precios_iguales": 7144,
+   "sospechosos": 0,
+   "peores": []
+  },
+  "atomo": {
+   "total": 3430,
+   "con_stock": 3379,
+   "con_descuento": 0,
+   "descuentos_vencidos": [],
+   "descuentos_nuevos": [],
+   "nuevos_sin_stock": [],
+   "nuevos_con_stock": [],
+   "precios_subieron": 0,
+   "precios_bajaron": 0,
+   "precios_iguales": 3379,
+   "sospechosos": 0,
+   "peores": []
+  }
+ },
+ "totales": {
+  "vea": {
+   "con_stock": 6686,
+   "con_descuento": 3087,
+   "total": 21556
+  },
+  "coto": {
+   "con_stock": 17300,
+   "con_descuento": 8720,
+   "total": 24294
+  },
+  "jumbo": {
+   "con_stock": 10985,
+   "con_descuento": 663,
+   "total": 17965
+  },
+  "carrefour": {
+   "con_stock": 7144,
+   "con_descuento": 2781,
+   "total": 30255
+  },
+  "atomo": {
+   "con_stock": 3379,
+   "con_descuento": 0,
+   "total": 3430
+  }
+ }
+}
