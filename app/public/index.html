@@ -37,6 +37,153 @@
   .stats{color:#666;font-size:14px;margin-bottom:20px}
   .filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;background:#fff;padding:15px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
   .filters input,.filters select{padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px;outline:none}
+
+  /* ---- BOTON HOME ----
+     Va DENTRO del buscador, a la izquierda, porque es ahi donde el usuario lo
+     busca al querer "limpiar" lo que hizo. El input se corre con padding-left
+     para no quedar debajo. */
+  .home-btn {
+    position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; padding: 0; z-index: 2;
+    border: 1px solid #ccc; border-radius: 6px; background: #fff;
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .12s, opacity .12s;
+  }
+  /* Silueta negra plana, sin el amarillo/naranja del emoji del sistema. */
+  .home-btn svg { width: 18px; height: 18px; display: block; }
+  .home-btn svg path { fill: #000; }
+  .home-btn:hover:not(:disabled) { background: #e8e8e8; border-color: #888; }
+  .home-btn:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
+  /* Deshabilitado = ya estas en el inicio. Se ve apagado y no hace nada. */
+  .home-btn:disabled { opacity: .35; cursor: default; }
+  #q { padding-left: 44px !important; }
+
+  /* ---- ALERTAS ---- */
+  #alertas-modal { max-width: 640px; }
+  /* La campanita de cada fila va DEBAJO de la estrella, en la misma celda:
+     una columna nueva para dos iconos dejaba la mitad de la tabla vacia. */
+  .col-favorito .campana {
+    display: block; margin-top: 2px; cursor: pointer; font-size: 13px;
+    opacity: .35; transition: opacity .12s, transform .12s;
+    filter: grayscale(1);
+  }
+  .col-favorito .campana:hover { opacity: .8; transform: scale(1.15); }
+  .col-favorito .campana.on { opacity: 1; filter: none; }
+  .alerta-item {
+    display: flex; gap: 8px; align-items: center; padding: 7px 10px;
+    border-bottom: 1px solid #f0f0f0; font-size: 12px;
+  }
+  .alerta-item:last-child { border-bottom: none; }
+  .alerta-item .nom { flex: 1; min-width: 0; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  .alerta-item .quitar { color: #c00; cursor: pointer; font-weight: bold;
+    padding: 0 4px; }
+  .alerta-baja { color: #0a6630; font-weight: bold; }
+  .alerta-promo { color: #8a6d00; font-weight: bold; }
+  .alerta-dudosa { color: #999; font-size: 10px; }
+
+  /* ---- PESTAÑAS PRINCIPALES ---- */
+  .tabs-principales { display: flex; gap: 4px; margin: 12px 0 0; border-bottom: 2px solid #e5e5e5; }
+  .tab-principal {
+    border: none; border-bottom: 3px solid transparent; background: none;
+    padding: 8px 16px; font-size: 14px; font-weight: 600; color: #777;
+    cursor: pointer; border-radius: 6px 6px 0 0;
+  }
+  .tab-principal:hover { background: #f2f2f2; color: #333; }
+  .tab-principal.active { color: #06c; border-bottom-color: #06c; background: #fff; }
+
+  /* ---- INVENTARIO ---- */
+  .inv-wrap { display: flex; gap: 14px; align-items: flex-start; padding-top: 12px; }
+  .inv-listas {
+    flex: 0 0 210px; border: 1px solid #e5e5e5; border-radius: 8px;
+    padding: 10px; background: #fafafa;
+  }
+  .inv-titulo { display: flex; align-items: center; font-weight: 700;
+    font-size: 13px; margin-bottom: 8px; }
+  .inv-lista-btn {
+    display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+    border: none; background: none; padding: 7px 8px; border-radius: 6px;
+    font-size: 13px; cursor: pointer; color: #333;
+  }
+  .inv-lista-btn:hover { background: #ececec; }
+  .inv-lista-btn.active { background: #06c; color: #fff; font-weight: 600; }
+  .inv-lista-btn .cuenta { margin-left: auto; font-size: 11px; opacity: .7; }
+  .inv-contenido { flex: 1; min-width: 0; }
+  .inv-cabecera { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    flex-wrap: wrap; }
+  .inv-cabecera h3 { margin: 0; font-size: 16px; }
+  .inv-cuenta { font-size: 12px; color: #888; }
+  .inv-masiva { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    padding: 6px 8px; background: #f7f7f7; border-radius: 6px; flex-wrap: wrap; }
+  .inv-items { border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+  .inv-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+    border-bottom: 1px solid #f2f2f2; font-size: 13px; }
+  .inv-item:last-child { border-bottom: none; }
+  .inv-item:hover { background: #fafcff; }
+  .inv-item .nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+  .inv-item .precio { white-space: nowrap; font-weight: 600; color: #0a6630; }
+  .inv-item .campana-item { cursor: pointer; opacity: .3; font-size: 14px; }
+  .inv-item .campana-item.on { opacity: 1; }
+  .inv-item .quitar { color: #c00; cursor: pointer; font-weight: bold; padding: 0 4px; }
+  .inv-vacio { padding: 26px 16px; text-align: center; color: #888; font-size: 13px; }
+  .inv-resultados { border: 1px solid #e5e5e5; border-radius: 6px; margin-top: 4px;
+    max-height: 190px; overflow-y: auto; }
+  .inv-resultados:empty { display: none; }
+  .inv-res { display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+    font-size: 12px; border-bottom: 1px solid #f2f2f2; cursor: pointer; }
+  .inv-res:hover { background: #eef5ff; }
+  .inv-res:last-child { border-bottom: none; }
+
+  /* ---- AUTOCOMPLETADO DE LA BUSQUEDA ----
+     Caja flotante debajo del buscador. Va con position:absolute dentro de
+     .buscador-wrap y z-index alto para quedar por encima de la tabla y de la
+     cinta de semaforos. */
+  .sugerencias {
+    position: absolute; top: calc(100% + 2px); left: 0; right: 0;
+    background: #fff; border: 1px solid #ccc; border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.15);
+    max-height: 380px; overflow-y: auto; z-index: 70;
+  }
+  .sug-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px; cursor: pointer; font-size: 13px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .sug-item:last-child { border-bottom: none; }
+  /* El resaltado es el que se mueve con las flechas del teclado. */
+  .sug-item.sel { background: #e8f0fb; }
+  .sug-item .sug-punto {
+    width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto;
+  }
+  .sug-item .sug-texto { flex: 1; min-width: 0; }
+  .sug-item .sug-nombre {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* La parte que coincide con lo escrito va en negrita: asi se ve POR QUE
+     ese producto esta en la lista. */
+  .sug-item .sug-nombre b { color: #06c; }
+  .sug-item .sug-marca {
+    font-size: 11px; color: #888; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .sug-item .sug-precio {
+    font-weight: bold; white-space: nowrap; font-size: 12px;
+  }
+  .sug-item .sug-ean {
+    font-family: ui-monospace, Consolas, monospace; font-size: 10px;
+    color: #aaa; white-space: nowrap;
+  }
+  .sug-ayuda {
+    padding: 7px 10px; font-size: 11px; color: #999; font-style: italic;
+    background: #fafafa; border-top: 1px solid #eee;
+  }
+  .sug-vacio { padding: 10px; font-size: 12px; color: #888; font-style: italic; }
+  .sug-titulo {
+    padding: 6px 10px; font-size: 10px; color: #888; font-weight: bold;
+    letter-spacing: .5px; background: #fafafa; border-bottom: 1px solid #eee;
+  }
   
   /* Botón Favoritos */
   .watchlist-btn {
@@ -205,7 +352,12 @@
     color: #b91c1c; font-weight: 700; font-family: inherit;
     background: #fee2e2; padding: 0 4px; border-radius: 3px; margin-left: 4px;
   }
-  /* El nombre que usa OTRA cadena para el mismo EAN. Va chiquito y en gris
+  /* SKU: codigo interno de la cadena. Va entre la marca y el EAN, en verde
+     apagado para distinguirlo del EAN (que es comun a todos los supers). */
+  .sku-marca {
+    color: #2f6b3f; font-family: ui-monospace, Consolas, monospace;
+    font-size: 10px; letter-spacing: .02em;
+  }  /* El nombre que usa OTRA cadena para el mismo EAN. Va chiquito y en gris
      para que no compita con el nombre principal, pero quede a la vista. */
   .nombre-alt {
     color: #999; font-size: 10px; font-style: italic;
@@ -566,7 +718,7 @@
   #cart-panel.abierto { transform: translateX(0); }
   .cart-head { padding: 14px 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
   .cart-head h2 { margin: 0; font-size: 18px; flex: 1; }
-  .cart-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+  .cart-body { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 16px; }
   .cart-foot { border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; }
 
   .cart-item { display: flex; gap: 10px; align-items: flex-start;
@@ -609,9 +761,22 @@
 <div class="stats" id="stats">Cargando estadísticas...</div>
 
 <div class="filters">
-  <input id="q" placeholder="Buscar producto o marca..." style="flex:1;min-width:250px">
-  <select id="cat"><option value="">Todas las categorías</option></select>
+  <!-- Contenedor relativo: el dropdown de sugerencias se ancla aca abajo. -->
+  <div class="buscador-wrap" style="flex:1;min-width:250px;position:relative">
+    <!-- Home: vuelve al listado inicial (sin busqueda ni producto fijado).
+         Se deshabilita cuando ya estas en el estado inicial, para que no
+         parezca que el boton no hace nada. -->
+    <button id="home-btn" class="home-btn" onclick="volverAlInicio()"
+            title="Volver al inicio (sin búsqueda)" disabled aria-label="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 1.4 12.1h3.2v9.3h5.2v-5.9h4.4v5.9h5.2v-9.3h3.2z"/></svg></button>
+    <input id="q" placeholder="Buscar producto o marca..." style="width:100%"
+           autocomplete="off" spellcheck="false"
+           onfocus="abrirSugerencias()"
+           onblur="cerrarSugerenciasDemorado()">
+    <div id="sugerencias" class="sugerencias" style="display:none"></div>
+  </div>  <select id="cat"><option value="">Todas las categorías</option></select>
   <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Favoritos</button>
+  <button id="alertas-btn" class="watchlist-btn" onclick="abrirAlertas()"
+          title="Productos que te avisan cuando hay oferta o baja de precio">🔔 Alertas</button>
   <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="openManualModal()">+ Producto Manual</button>
   <button id="auth-btn" class="watchlist-btn" onclick="openAuth('')">👤 Ingresar</button>
 </div>
@@ -625,8 +790,72 @@
           onclick="openAuth('Ingresá para guardar tus favoritos')">Ingresar</button>
 </div>
 
-<!-- Supers a tener en cuenta + modo de promos. Los checkboxes definen que
-     supers entran en TODAS las comparaciones (diferencia, empates, exclusivos). -->
+<!-- ===================== PESTAÑAS =====================
+     Comparar = la tabla de siempre. Inventario = listas, favoritos y alertas.
+     La de inventario oculta la tabla; no borra sus datos, solo la tapa. -->
+<div class="tabs-principales" role="tablist">
+  <button type="button" class="tab-principal active" data-pestana="comparar"
+          onclick="setPestana('comparar')">🛒 Comparar</button>
+  <button type="button" class="tab-principal" data-pestana="inventario"
+          onclick="setPestana('inventario')">📋 Inventario</button>
+</div>
+
+<!-- ===================== PESTAÑA INVENTARIO =====================
+     No lleva cantidades ni consumo: no hay forma de mantenerlo sin trabajo
+     manual diario (ver ESTADO_DEL_PROYECTO.md). Lo que se gestiona son LISTAS
+     nombradas y la campanita. Los favoritos son la lista "Favoritos" de
+     siempre, que ya existia: no se duplica. -->
+<div id="pestana-inventario" style="display:none">
+  <div class="inv-wrap">
+
+    <!-- Listas a la izquierda -->
+    <aside class="inv-listas">
+      <div class="inv-titulo">
+        Listas
+        <button class="watchlist-btn" style="margin-left:auto;font-size:11px;padding:3px 8px"
+                onclick="crearLista()" title="Crear una lista nueva">+ Nueva</button>
+      </div>
+      <div id="inv-listas-botones"></div>
+    </aside>
+
+    <!-- Contenido de la lista elegida -->
+    <section class="inv-contenido">
+      <div class="inv-cabecera">
+        <h3 id="inv-titulo-lista">Favoritos</h3>
+        <span id="inv-cuenta" class="inv-cuenta"></span>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="anadirAListaActual()">+ Añadir producto</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="exportarLista()" title="Copiar la lista al portapapeles">📋 Copiar</button>
+      </div>
+
+      <div id="inv-buscador" style="display:none;margin-bottom:8px">
+        <input id="inv-q" placeholder="Escribí para buscar y Enter para añadir…"
+               style="width:100%" autocomplete="off"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();anadirDesdeBuscador();}">
+        <div id="inv-resultados" class="inv-resultados"></div>
+      </div>
+
+      <div id="inv-fila-masiva" class="inv-masiva">
+        <input type="checkbox" id="inv-todos" onchange="marcarTodos(this.checked)">
+        <label for="inv-todos" style="font-size:12px;color:#666;cursor:pointer">Todos</label>
+        <span id="inv-sel-cuenta" style="font-size:12px;color:#666"></span>
+        <button class="watchlist-btn" style="margin-left:auto;font-size:11px;padding:3px 8px"
+                onclick="campanaDeSeleccion(true)">🔔 Avisar</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="campanaDeSeleccion(false)">🔕 No avisar</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px;color:#c00"
+                onclick="quitarDeLista()">Quitar de la lista</button>
+      </div>
+
+      <div id="inv-items" class="inv-items"></div>
+    </section>
+  </div>
+</div>
+
+<!-- A partir de aca es la pestaña Comparar -->
+<div id="panel-comparar">
+
 <div class="barra-supers">
   <div id="leyenda" class="leyenda"></div>
   <span class="sepa-nota" title="Precios Claros publica sobre todo almacén, bebidas y limpieza. El resto del catálogo (hogar, bazar, electro) queda fuera del alcance del programa.">El <b>!</b> marca precios que no coinciden con Precios Claros</span>
@@ -646,8 +875,7 @@
     <button type="button" data-vista="excl" onclick="setVista('excl')">Exclusivos</button>
     <button type="button" data-vista="caida" onclick="setVista('caida')">Caídas</button>
   </div>
-  <div id="vista-extra" class="vista-extra">
-    <!-- Diferencias: umbral minimo -->
+  <div id="vista-extra" class="vista-extra">    <!-- Diferencias: umbral minimo -->
     <label id="ctl-mindif" class="ctl">
       Diferencia mínima:
       <input type="range" id="mindif" min="0" max="90" step="5" value="0"
@@ -660,6 +888,7 @@
     <label id="ctl-dias" class="ctl" style="display:none">
       Contra el máximo de los últimos
       <select id="dias" onchange="loadProducts(true)">
+        <option value="1">1 día (las de hoy)</option>
         <option value="7">7 días</option>
         <option value="15">15 días</option>
         <option value="30" selected>30 días</option>
@@ -685,13 +914,15 @@
     <th class="text-center">Link</th>
     <th class="text-center">Detalles</th>
     <th class="text-center">Diferencia</th>
-    <th class="text-center" id="th-variacion" style="display:none">Variación</th>
+    <th class="text-center" id="th-variacion" style="display:none"
+        title="Cuánto bajó el precio contra el máximo del rango elegido">Caída</th>
     <th class="text-center">Carrito</th>
     <th class="text-center" style="white-space: normal; line-height: 1.2;">Reportar<br>Producto</th>
   </tr></thead>
   <tbody id="rows"></tbody>
 </table>
 <div id="paginador"></div>
+</div><!-- /#panel-comparar -->
 
 <!-- Boton flotante del carrito: aparece cuando hay algo adentro -->
 <button id="cart-fab" class="cart-fab" onclick="abrirCarrito()">
@@ -707,6 +938,36 @@
   <div class="cart-body" id="cart-body"></div>
   <div class="cart-foot" id="cart-foot"></div>
 </aside>
+
+<!-- ================= ALERTAS (campanita) =================
+     No hay inventario: se monitorea un producto y se avisa cuando hay oferta o
+     baja de precio. Cada usuario tiene su propia campanita; el grupo familiar
+     NO la comparte (ver ESTADO_DEL_PROYECTO.md, seccion 21). -->
+<dialog id="alertas-modal">
+  <div class="modal-header">
+    <h2>🔔 Mis alertas</h2>
+    <button class="close-btn" onclick="cerrarAlertas()">Cerrar</button>
+  </div>
+
+  <div style="padding:0 16px 12px">
+    <div style="font-size:12px;color:#666;margin-bottom:10px">
+      Te aviso cuando un producto de esta lista baje de precio o tenga una
+      oferta. Además de la fecha de compra no llevo ningún registro.
+    </div>
+
+    <!-- Lo que avisaría HOY. No se manda nada: se mira acá. -->
+    <div id="alertas-pendientes" style="margin-bottom:14px"></div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <strong style="font-size:13px">Productos monitoreados</strong>
+      <span id="alertas-cantidad" style="font-size:11px;color:#888"></span>
+      <button class="watchlist-btn" style="margin-left:auto;font-size:11px;padding:3px 8px"
+              onclick="alternarAlertasDeFavoritos()"
+              title="Pone en la campanita todos tus favoritos de una sola vez">🔔 Mis favoritos</button>
+    </div>
+    <div id="alertas-lista" style="max-height:320px;overflow-y:auto;border:1px solid #eee;border-radius:6px"></div>
+  </div>
+</dialog>
 
 <!-- Modal de Detalles e Historial -->
 <dialog id="details-modal">
@@ -830,6 +1091,35 @@
     <small>Cada cuenta tiene sus propios favoritos.</small>
   </form>
 </dialog>
+
+<!-- ===================== MODO LOCAL =====================
+     Cuando la pagina viene del paquete (PC sin servidor Node) se carga
+     modo-local.js, que intercepta la API y responde desde datos.json.
+     VA ANTES del script principal y de forma SINCRONICA: el principal arranca
+     apenas se parsea y hace sus fetch de inmediato; si el adaptador se carga
+     despues, esas primeras llamadas ya salieron y se reciben 404.
+     Con el servidor Node de verdad, /api/stats contesta modo:"servidor" y el
+     adaptador no se carga nunca.
+     El mini-servidor de cliente/marketmax.py sirve modo-local.js y datos.json. -->
+<script>
+(function () {
+  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/stats', false);      // sincronico a proposito
+    xhr.send(null);
+    var d = xhr.status === 200 ? JSON.parse(xhr.responseText) : null;
+    if (d && d.modo !== 'local') return;        // servidor real: no tocar nada
+  } catch (e) { /* sin stats: se prueba igual, si hay datos.json anda */ }
+  // La sesion se siembra ANTES del script principal, que decide en su primera
+  // linea si muestra la pantalla de ingreso. Sin backend, el perfil ya viene
+  // dentro del paquete y no hay a quien autenticarse.
+  window.MM_MODO = 'local';
+  if (!localStorage.getItem('marketmax_token')) localStorage.setItem('marketmax_token', 'local');
+  if (!localStorage.getItem('marketmax_user')) localStorage.setItem('marketmax_user', 'local');
+  document.write('<script src="modo-local.js"><\/script>');
+})();
+</script>
 
 <script>
 const isQuarantine = new URLSearchParams(window.location.search).get('quarantine') === '1';
@@ -1025,6 +1315,14 @@ async function refreshWatchlist() {
 async function toggleWatchlist(ean) {
   if (!authToken()) { openAuth('Ingresá para guardar tus favoritos'); return; }
   const inList = watchlistCache.includes(ean);
+  // 1. La estrella cambia YA, sin esperar al servidor. El POST tarda ~200 ms y
+  //    antes se esperaba el POST + otro GET de la lista + recargar la tabla
+  //    entera: tres idas y vueltas para tildar una estrella.
+  pintarEstrella(ean, !inList);
+  watchlistCache = inList
+    ? watchlistCache.filter(e => e !== ean)
+    : [...watchlistCache, ean];
+
   try {
     const res = await fetch(
       inList ? '/api/watchlist/' + encodeURIComponent(ean) : '/api/watchlist',
@@ -1036,21 +1334,501 @@ async function toggleWatchlist(ean) {
     );
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
+      // Se revierte: lo que se ve tiene que coincidir con el servidor.
+      pintarEstrella(ean, inList);
+      watchlistCache = inList
+        ? [...watchlistCache, ean]
+        : watchlistCache.filter(e => e !== ean);
       alert(err.error || 'No se pudo guardar');
       return;
     }
   } catch (e) {
+    pintarEstrella(ean, inList);
+    watchlistCache = inList
+      ? [...watchlistCache, ean]
+      : watchlistCache.filter(e => e !== ean);
     alert('No se pudo conectar con el servidor');
     return;
   }
-  await refreshWatchlist();
-  loadProducts();
+  // 2. En la vista normal la fila se queda (los favoritos no filtran la tabla).
+  //    En la vista "Favoritos", sacar uno tiene que sacar la fila: se quita del
+  //    DOM en vez de recargar las 50 de nuevo.
+  if (showWatchlistOnly && inList) {
+    const fila = document.querySelector(`#rows .star[data-estrella="${CSS.escape(ean)}"]`)?.closest('tr');
+    if (fila) fila.remove();
+    if (!document.querySelector('#rows tr')) loadProducts();
+  }
+}
+
+// Cambia la estrella de una fila sin repintar la tabla ni consultar al server.
+function pintarEstrella(ean, activa) {
+  for (const el of document.querySelectorAll(
+      `.star[data-estrella="${CSS.escape(ean)}"]`)) {
+    el.classList.toggle('active', activa);
+    el.textContent = activa ? '★' : '☆';
+  }
 }
 
 function toggleWatchlistFilter() {
   showWatchlistOnly = !showWatchlistOnly;
+  // "Favoritos" manda: si estaba fijado un producto del autocompletado, se
+  // suelta para que la vista muestre la lista de favoritos.
+  eansFijo = null;
   document.getElementById('watchlist-btn').classList.toggle('active', showWatchlistOnly);
+  actualizarBotonHome();
   loadProducts();
+}
+
+// ---------------- ALERTAS (campanita) ----------------
+// No hay inventario: se elige un producto y se avisa cuando hay oferta o baja.
+// La lista vive en el servidor (`notificaciones`); aca solo se pinta.
+let alertasCache = [];      // EANs con la campanita puesta
+let alertasNombres = new Map();  // EAN -> nombre, para no mostrar el EAN pelado
+let alertasPendientes = null;
+
+async function refreshAlertas() {
+  if (!authToken()) { alertasCache = []; alertasNombres = new Map(); return alertasCache; }
+  try {
+    const res = await fetch('/api/alertas', { headers: authHeaders() });
+    const d = res.ok ? await res.json() : { eans: [] };
+    alertasCache = Array.isArray(d.eans) ? d.eans : [];
+    // /api/alertas ya devuelve el nombre: no hay que pedir otra cosa.
+    alertasNombres = new Map(
+      (d.filas || []).filter(f => f.activo).map(f => [f.ean, f.name || f.ean]));
+  } catch (e) { alertasCache = []; alertasNombres = new Map(); }
+  return alertasCache;
+}
+
+// Prende o apaga la campanita de UN producto. Igual que la estrella, el icono
+// cambia YA y se revierte si el servidor dice que no.
+async function toggleCampana(ean) {
+  if (!authToken()) { openAuth('Ingresá para activar las alertas'); return; }
+  const activa = alertasCache.includes(ean);
+  pintarCampana(ean, !activa);
+  alertasCache = activa ? alertasCache.filter(e => e !== ean) : [...alertasCache, ean];
+  try {
+    const res = await fetch(
+      activa ? '/api/alertas/' + encodeURIComponent(ean) : '/api/alertas',
+      {
+        method: activa ? 'DELETE' : 'POST',
+        headers: authHeaders(activa ? {} : { 'Content-Type': 'application/json' }),
+        body: activa ? undefined : JSON.stringify({ ean, activo: true }),
+      });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      pintarCampana(ean, activa);
+      alertasCache = activa ? [...alertasCache, ean] : alertasCache.filter(e => e !== ean);
+      alert(err.error || 'No se pudo guardar la alerta');
+    }
+  } catch (e) {
+    pintarCampana(ean, activa);
+    alertasCache = activa ? [...alertasCache, ean] : alertasCache.filter(e => e !== ean);
+    alert('No se pudo conectar con el servidor');
+  }
+  // El cambio mueve el "avisaria hoy": se invalida la copia que se muestra.
+  alertasPendientes = null;
+}
+
+function pintarCampana(ean, activa) {
+  for (const el of document.querySelectorAll(
+      `.campana[data-campana="${CSS.escape(ean)}"]`)) {
+    el.classList.toggle('on', activa);
+    el.textContent = activa ? '🔔' : '🔕';
+  }
+}
+
+async function abrirAlertas() {
+  if (!authToken()) { openAuth('Ingresá para usar las alertas'); return; }
+  document.getElementById('alertas-modal').showModal();
+  await dibujarAlertas();
+}
+
+function cerrarAlertas() {
+  document.getElementById('alertas-modal').close();
+}
+
+async function dibujarAlertas() {
+  const lista = document.getElementById('alertas-lista');
+  const pend = document.getElementById('alertas-pendientes');
+  lista.innerHTML = '<div style="padding:10px;color:#888;font-size:12px">Cargando…</div>';
+  await refreshAlertas();
+
+  // 1. Lo que avisaria hoy. Es informativo: el envio real (Telegram) es el
+  //    Nivel 3 y todavia no existe.
+  if (alertasPendientes === null) {
+    try {
+      const r = await fetch('/api/alertas/pendientes', { headers: authHeaders() });
+      alertasPendientes = r.ok ? await r.json() : { items: [] };
+    } catch (e) { alertasPendientes = { items: [] }; }
+  }
+  const items = alertasPendientes.items || [];
+  const diasSinFoto = alertasPendientes.dias_sin_foto;
+
+  if (items.length) {
+    const filas = items.map(it => {
+      const baja = it.motivo === 'baja';
+      const txt = baja
+        ? `<span class="alerta-baja">−${it.pct}%</span> ${fmt(it.precio_antes)} → <b>${fmt(it.precio)}</b>`
+        : `<span class="alerta-promo">${esc(it.etiqueta || 'oferta')}</span> ${fmt(it.precio)}`;
+      const dudosa = it.comparacion_vieja
+        ? '<div class="alerta-dudosa">sin foto del día anterior: el % puede ser falso</div>' : '';
+      return `<div class="alerta-item">
+        <span class="nom" title="${esc(it.nombre || it.ean)}">${esc(it.nombre || it.ean)}</span>
+        <span style="white-space:nowrap">${txt}</span>
+        <span style="color:#888;font-size:10px">${esc(nombreSuper(it.store_id))}</span>
+      </div>${dudosa}`;
+    }).join('');
+    pend.innerHTML = `<div style="font-size:11px;color:#666;font-weight:600;margin-bottom:4px">
+        Avisaría hoy (${items.length})</div>
+      <div style="border:1px solid #d8ecd8;background:#f7fdf8;border-radius:6px;max-height:200px;overflow-y:auto">${filas}</div>`;
+  } else {
+    pend.innerHTML = `<div style="font-size:12px;color:#888">
+        Hoy no hay nada para avisar de tus ${alertasCache.length} producto(s).</div>`;
+  }
+  if (diasSinFoto) {
+    pend.innerHTML += `<div style="font-size:11px;color:#a00;margin-top:4px">
+      Faltan ${diasSinFoto} día(s) de historial: las bajas se miden contra una foto vieja.</div>`;
+  }
+
+  // 2. La lista de monitoreados, con su nombre.
+  document.getElementById('alertas-cantidad').textContent =
+    alertasCache.length ? `(${alertasCache.length})` : '';
+  if (!alertasCache.length) {
+    lista.innerHTML = `<div style="padding:14px;color:#888;font-size:12px;text-align:center">
+      Todavía no monitoreás nada. Tocá la 🔕 al lado de la ☆ en cualquier
+      producto, o usá "🔔 Mis favoritos" para monitorearlos todos.</div>`;
+    return;
+  }
+  const res = await fetch('/api/watchlist', { headers: authHeaders() });
+  const favoritos = res.ok ? await res.json() : [];
+  const nombres = new Map(favoritos.map(f => [f.ean, f.name]));
+  // El nombre sale de la watchlist si esta guardado; si no, del que ya trae
+  // /api/alertas. Nunca se muestra solo el EAN salvo que no haya ningun nombre.
+  const nombreDe = ean => nombres.get(ean) || alertasNombres.get(ean) || ean;
+  lista.innerHTML = alertasCache.map(ean => `
+    <div class="alerta-item">
+      <span class="nom" title="${esc(nombreDe(ean))}">${esc(nombreDe(ean))}</span>
+      <span class="quitar" title="Dejar de monitorear" onclick="quitarAlerta('${esc(ean)}')">✕</span>
+    </div>`).join('');
+}
+
+async function quitarAlerta(ean) {
+  try {
+    await fetch('/api/alertas/' + encodeURIComponent(ean),
+                { method: 'DELETE', headers: authHeaders() });
+  } catch (e) { /* si falla, el refresco de abajo lo vuelve a mostrar */ }
+  pintarCampana(ean, false);
+  alertasPendientes = null;
+  await dibujarAlertas();
+  await loadProducts();
+}
+
+// Pone en la campanita todos los favoritos que todavia no esten.
+// Va de a uno y sin bloquear: son pocos y el endpoint no tiene lote.
+async function alternarAlertasDeFavoritos() {
+  await refreshWatchlist();
+  await refreshAlertas();
+  const faltan = watchlistCache.filter(e => !alertasCache.includes(e));
+  if (!faltan.length) {
+    alert(watchlistCache.length
+      ? 'Ya tenés todos tus favoritos en la campanita.'
+      : 'No tenés favoritos todavía. Marcá algunos con la ☆.');
+    return;
+  }
+  for (const ean of faltan) {
+    try {
+      await fetch('/api/alertas', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ ean, activo: true }),
+      });
+      pintarCampana(ean, true);
+    } catch (e) { /* sigue con el resto */ }
+  }
+  alertasPendientes = null;
+  await dibujarAlertas();
+  await refreshAlertas();
+  await loadProducts();
+}
+
+// ---------------- PESTAÑA INVENTARIO ----------------
+// Las LISTAS son las de la watchlist de siempre (watchlist.list_name). No hay
+// tabla nueva: los favoritos son la lista "Favoritos" y punto. Eso quiere decir
+// que lo que se agregue aca aparece tambien en ⭐ Favoritos de Comparar: es la
+// misma lista, no una copia.
+//
+// No hay cantidades ni consumo a proposito: sin un registro diario manual el
+// numero queda viejo y miente. Ver ESTADO_DEL_PROYECTO.md, seccion "alertas".
+const NOMBRE_FAVORITOS = 'Favoritos';
+let pestanaActual = 'comparar';
+let listaActual = NOMBRE_FAVORITOS;
+let listasPorUsuario = [];   // [{list_name, total}]
+let seleccion = new Set();
+
+function setPestana(cual) {
+  // "inventario" no es una vista de la tabla: es otra pantalla. Los filtros y
+  // la busqueda quedan guardados por si se vuelve.
+  // El desplegable de sugerencias se tapa a mano: ningun click en la pagina
+  // cierra el foco del buscador, asi que quedaba abierto y tapaba la pestaña.
+  cerrarSugerencias();
+  try { document.getElementById('q').blur(); } catch (e) {}
+  pestanaActual = cual;
+  for (const b of document.querySelectorAll('.tab-principal')) {
+    b.classList.toggle('active', b.dataset.pestana === cual);
+  }
+  document.getElementById('panel-comparar').style.display = cual === 'comparar' ? '' : 'none';
+  document.getElementById('pestana-inventario').style.display = cual === 'inventario' ? '' : 'none';
+  if (cual === 'inventario') dibujarInventario();
+}
+
+let listaContenido = [];
+// Listas creadas que todavia no tienen productos. La watchlist es por PRODUCTO,
+// asi que una lista vacia no existe en la base: vive aca y en localStorage.
+// Tiene que estar declarada ANTES de cargarListas(), que la usa.
+let listasCreadasSesion = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+
+async function cargarListas() {
+  if (!authToken()) return [];
+  try {
+    const res = await fetch('/api/watchlist', { headers: authHeaders() });
+    const rows = res.ok ? await res.json() : [];
+    const cuenta = new Map();
+    for (const r of rows) {
+      const n = r.list_name || NOMBRE_FAVORITOS;
+      cuenta.set(n, (cuenta.get(n) || 0) + 1);
+    }
+    // "Favoritos" siempre aparece, aunque este vacia.
+    listaContenido = rows;
+    listasPorUsuario = [...cuenta.entries()].map(([list_name, total]) => ({ list_name, total }));
+    if (!cuenta.has(NOMBRE_FAVORITOS)) listasPorUsuario.unshift({ list_name: NOMBRE_FAVORITOS, total: 0 });
+
+    // Las listas creadas (vacias o no) siguen existiendo. NO se sacan de
+    // `listasCreadasSesion` cuando les aparece un producto: si se sacaran, al
+    // quitar el ULTIMO producto la lista desaparecia en ese mismo repintado.
+    // Solo se sacan si el usuario la borra explicitamente.
+    for (const n of listasCreadasSesion) {
+      if (!listasPorUsuario.some(l => l.list_name === n)) {
+        listasPorUsuario.push({ list_name: n, total: 0 });
+      }
+    }
+    localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  } catch (e) { listasPorUsuario = [{ list_name: NOMBRE_FAVORITOS, total: 0 }]; }
+  return listasPorUsuario;
+}
+
+async function dibujarInventario() {
+  if (!authToken()) {
+    document.getElementById('inv-listas-botones').innerHTML = '';
+    document.getElementById('inv-items').innerHTML =
+      `<div class="inv-vacio">Ingresá para usar las listas.</div>`;
+    return;
+  }
+  await Promise.all([cargarListas(), refreshAlertas()]);
+  // Si la lista elegida ya no existe, se vuelve a Favoritos.
+  if (!listasPorUsuario.some(l => l.list_name === listaActual)) listaActual = NOMBRE_FAVORITOS;
+
+  document.getElementById('inv-listas-botones').innerHTML = listasPorUsuario.map(l => `
+    <button class="inv-lista-btn ${l.list_name === listaActual ? 'active' : ''}"
+            onclick="elegirLista(${JSON.stringify(l.list_name)})">
+      <span>${l.list_name === NOMBRE_FAVORITOS ? '⭐' : '📋'} ${esc(l.list_name)}</span>
+      <span class="cuenta">${l.total}</span>
+    </button>`).join('');
+
+  document.getElementById('inv-titulo-lista').textContent =
+    (listaActual === NOMBRE_FAVORITOS ? '⭐ ' : '📋 ') + listaActual;
+
+  const items = listaContenido.filter(r => (r.list_name || NOMBRE_FAVORITOS) === listaActual);
+  document.getElementById('inv-cuenta').textContent =
+    items.length ? `${items.length} producto(s)` : '';
+
+  // Se limpia lo seleccionado que ya no esta en la lista.
+  const eansAqui = new Set(items.map(r => r.ean));
+  seleccion = new Set([...seleccion].filter(e => eansAqui.has(e)));
+  actualizarCuentaSeleccion();
+
+  if (!items.length) {
+    document.getElementById('inv-items').innerHTML = `<div class="inv-vacio">
+      Esta lista está vacía.<br>Tocá <b>+ Añadir producto</b> o andá a
+      <b>🛒 Comparar</b> y marcá la ☆ en cualquier producto.</div>`;
+    return;
+  }
+
+  document.getElementById('inv-items').innerHTML = items.map(r => {
+    const avisada = alertasCache.includes(r.ean);
+    const precio = mejorPrecioDe(r.prices);
+    return `<div class="inv-item" data-ean="${esc(r.ean)}">
+      <input type="checkbox" ${seleccion.has(r.ean) ? 'checked' : ''}
+             onchange="marcar(${JSON.stringify(r.ean)}, this.checked)">
+      <span class="campana-item ${avisada ? 'on' : ''}"
+            data-campana="${esc(r.ean)}"
+            title="${avisada ? 'Avisando ofertas' : 'Avisar ofertas'}"
+            onclick="toggleCampana('${esc(r.ean)}');dibujarInventario()">${avisada ? '🔔' : '🔕'}</span>
+      <span class="nom" title="${esc(r.name || r.ean)}">${esc(r.name || r.ean)}</span>
+      <span class="precio">${precio}</span>
+      <span class="quitar" title="Sacar de la lista"
+            onclick="sacarDeLista('${esc(r.ean)}')">✕</span>
+    </div>`;
+  }).join('');
+}
+
+// Mejor precio disponible del producto, o "—" si no hay. Nunca se inventa.
+function mejorPrecioDe(prices) {
+  let mejor = null;
+  for (const [storeId, p] of Object.entries(prices || {})) {
+    if (!p || p.available !== 1 || !(p.price > 0)) continue;
+    if (mejor === null || p.price < mejor.precio) mejor = { precio: p.price, super: storeId };
+  }
+  if (!mejor) return '<span style="color:#aaa">—</span>';
+  return `${fmt(mejor.precio)} <span style="color:#888;font-size:10px;font-weight:400">${esc(nombreSuper(mejor.super))}</span>`;
+}
+
+function elegirLista(nombre) {
+  listaActual = nombre;
+  seleccion = new Set();
+  document.getElementById('inv-buscador').style.display = 'none';
+  document.getElementById('inv-resultados').innerHTML = '';
+  dibujarInventario();
+}
+
+function marcar(ean, on) {
+  if (on) seleccion.add(ean); else seleccion.delete(ean);
+  actualizarCuentaSeleccion();
+}
+
+function marcarTodos(on) {
+  const items = listaContenido.filter(r => (r.list_name || NOMBRE_FAVORITOS) === listaActual);
+  seleccion = on ? new Set(items.map(r => r.ean)) : new Set();
+  dibujarInventario();
+}
+
+function actualizarCuentaSeleccion() {
+  const el = document.getElementById('inv-sel-cuenta');
+  if (el) el.textContent = seleccion.size ? `${seleccion.size} seleccionado(s)` : '';
+}
+
+async function crearLista() {
+  if (!authToken()) { openAuth('Ingresá para crear listas'); return; }
+  const nombre = (prompt('Nombre de la lista nueva:') || '').trim();
+  if (!nombre) return;
+  if (listasPorUsuario.some(l => l.list_name === nombre)) {
+    alert('Ya tenés una lista con ese nombre.');
+    return;
+  }
+  // La lista vacia se guarda en localStorage: la watchlist es por PRODUCTO, asi
+  // que una lista sin items no existe en la base. Se persiste sola cuando se le
+  // agrega el primer producto.
+  if (!listasCreadasSesion.includes(nombre)) listasCreadasSesion.push(nombre);
+  localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  // Se agrega a la lista EN MEMORIA antes de elegirla. dibujarInventario() vuelve
+  // a pedir al servidor y, como la nueva no tiene productos, si no estuviera aca
+  // la descartaria y volveria a Favoritos.
+  listasPorUsuario.push({ list_name: nombre, total: 0 });
+  listaActual = nombre;
+  await dibujarInventario();
+}
+
+function anadirAListaActual() {
+  const caja = document.getElementById('inv-buscador');
+  const visible = caja.style.display !== 'none';
+  caja.style.display = visible ? 'none' : 'block';
+  if (!visible) document.getElementById('inv-q').focus();
+}
+
+// Busca con el MISMO motor de la app (/api/products?q=) y solo muestra los que
+// ya existen en la base: un producto sin precio no tiene sentido en una lista.
+async function anadirDesdeBuscador() {
+  const q = document.getElementById('inv-q').value.trim();
+  const caja = document.getElementById('inv-resultados');
+  if (q.length < 2) { caja.innerHTML = ''; return; }
+  caja.innerHTML = '<div class="inv-res" style="color:#888">Buscando…</div>';
+  try {
+    const res = await fetch(`/api/products?q=${encodeURIComponent(q)}&limit=8`);
+    const d = res.ok ? await res.json() : { rows: [] };
+    const filas = d.rows || d.products || [];
+    caja.innerHTML = filas.length ? filas.map(r => `
+      <div class="inv-res" onclick="meterEnLista('${esc(r.ean)}')">
+        <span class="nom" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          ${esc(r.name || r.ean)}</span>
+        <span style="font-weight:600;color:#0a6630">${r.price ? fmt(r.price) : ''}</span>
+        <span style="color:#06c;font-weight:bold">+</span>
+      </div>`).join('') : '<div class="inv-res" style="color:#888">Sin resultados.</div>';
+  } catch (e) {
+    caja.innerHTML = '<div class="inv-res" style="color:#c00">No se pudo buscar.</div>';
+  }
+}
+
+async function meterEnLista(ean) {
+  try {
+    const res = await fetch('/api/watchlist', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ean, list_name: listaActual }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'No se pudo agregar');
+      return;
+    }
+  } catch (e) { alert('No se pudo conectar con el servidor'); return; }
+  // Se vuelve a pintar la lista y la tabla de Comparar (la ☆ depende de esto).
+  document.getElementById('inv-resultados').innerHTML = '';
+  document.getElementById('inv-q').value = '';
+  await refreshWatchlist();
+  await dibujarInventario();
+}
+
+async function sacarDeLista(ean) {
+  try {
+    await fetch('/api/watchlist/' + encodeURIComponent(ean)
+                + '?list_name=' + encodeURIComponent(listaActual),
+                { method: 'DELETE', headers: authHeaders() });
+  } catch (e) { /* el repintado de abajo lo vuelve a mostrar si fallo */ }
+  seleccion.delete(ean);
+  await refreshWatchlist();
+  await dibujarInventario();
+}
+
+async function quitarDeLista() {
+  if (!seleccion.size) { alert('Elegí al menos un producto.'); return; }
+  const eans = [...seleccion];
+  for (const ean of eans) {
+    try {
+      await fetch('/api/watchlist/' + encodeURIComponent(ean)
+                  + '?list_name=' + encodeURIComponent(listaActual),
+                  { method: 'DELETE', headers: authHeaders() });
+    } catch (e) { /* sigue */ }
+  }
+  seleccion = new Set();
+  await refreshWatchlist();
+  await dibujarInventario();
+}
+
+// Prende o apaga la campanita de TODO lo seleccionado de una vez.
+async function campanaDeSeleccion(on) {
+  if (!seleccion.size) { alert('Elegí al menos un producto.'); return; }
+  for (const ean of seleccion) {
+    try {
+      await fetch(on ? '/api/alertas' : '/api/alertas/' + encodeURIComponent(ean),
+                  {
+                    method: on ? 'POST' : 'DELETE',
+                    headers: authHeaders(on ? { 'Content-Type': 'application/json' } : {}),
+                    body: on ? JSON.stringify({ ean, activo: true }) : undefined,
+                  });
+    } catch (e) { /* sigue con el resto */ }
+  }
+  alertasPendientes = null;
+  await refreshAlertas();
+  await dibujarInventario();
+}
+
+// Copia la lista en texto plano para pegarla en WhatsApp o donde sea.
+function exportarLista() {
+  const items = listaContenido.filter(r => (r.list_name || NOMBRE_FAVORITOS) === listaActual);
+  if (!items.length) { alert('La lista está vacía.'); return; }
+  const texto = `📋 ${listaActual}\n` + items.map(r => `• ${r.name || r.ean}`).join('\n');
+  navigator.clipboard.writeText(texto)
+    .then(() => alert(`Copiados ${items.length} producto(s) de "${listaActual}".`))
+    .catch(() => alert('No se pudo copiar al portapapeles.'));
 }
 
 // --- HEALTH CHECK ---
@@ -1436,6 +2214,11 @@ async function loadCategories() {
 let paginaActual = 0;
 let porPagina = 50;
 let totalResultados = 0;
+
+// EAN elegido en el autocompletado. Si tiene valor, la tabla muestra SOLO ese
+// producto y el texto del buscador se ignora (se llenó con su nombre).
+// Se limpia en cuanto el usuario vuelve a escribir o cambia un filtro.
+let eansFijo = null;
 let cargando = false;
 
 async function loadProducts(reiniciar) {
@@ -1443,7 +2226,9 @@ async function loadProducts(reiniciar) {
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('cat').value;
   // El filtro 'ganador' se sacó: lo reemplazan los checkboxes de supers y el selector Ver:
-  await refreshWatchlist();
+  // Las dos listas van juntas: la fila pinta la estrella y la campanita, y si
+  // una llega tarde la otra queda desincronizada con el servidor.
+  await Promise.all([refreshWatchlist(), refreshAlertas()]);
   const watchlist = watchlistCache;
 
   let url = `/api/products?limit=${porPagina}&offset=${paginaActual * porPagina}`
@@ -1465,6 +2250,11 @@ async function loadProducts(reiniciar) {
       return;
     }
     url += `&eans=${watchlist.join(',')}`;
+  } else if (eansFijo) {
+    // Un producto elegido en el autocompletado: la tabla muestra SOLO ese.
+    // Tiene prioridad sobre el texto de busqueda, porque el usuario eligio un
+    // producto concreto y el campo se lleno con su nombre.
+    url += `&eans=${encodeURIComponent(eansFijo)}`;
   } else {
     if (q) url += `&q=${encodeURIComponent(q)}`;
     if (cat) url += `&cat=${encodeURIComponent(cat)}`;
@@ -1539,12 +2329,31 @@ async function loadProducts(reiniciar) {
       ? `<span class="diff-badge">-${difPct}%</span>`
       : '-';
 
-    // Variacion: cuanto movio el precio base contra el ultimo cambio.
-    // Es informativa, NO entra en el calculo del ahorro.
+    // Columna "Variación".
+    //
+    // OJO: son DOS numeros distintos y antes se mezclaban.
+    //   caida     = 1 - (precio de hoy / maximo del rango elegido). Es por lo
+    //               que ORDENA la vista Caidas. Siempre >= 0.
+    //   variacion = precio de hoy contra ayer, con signo (puede subir).
+    // La lista se ordenaba por `caida` pero la columna mostraba `variacion`:
+    // se veia "-35%, -78.6%, 0.2%, 22%" y parecia desordenada, porque no era
+    // el numero por el que estaba ordenada.
+    // En la vista Caidas la columna muestra la CAIDA (que es lo que se pidio:
+    // de mayor a menor). Fuera de Caidas la columna esta oculta.
+    const enCaidas = vistaActual === 'caida';
+    const caidaPct = (r.caida == null || !isFinite(r.caida)) ? null
+      : Math.round(r.caida * 1000) / 10;
     const mov = numeroVariacion(r);
-    const varHtml = mov == null ? '-'
-      : `<span class="var-badge ${mov > 0 ? 'sube' : mov < 0 ? 'baja' : 'igual'}">`
-        + `${mov > 0 ? '+' : ''}${mov.toFixed(1)}%</span>`;
+    let varHtml;
+    if (enCaidas) {
+      varHtml = caidaPct == null || caidaPct <= 0
+        ? '-'
+        : `<span class="var-badge baja">-${caidaPct.toFixed(1)}%</span>`;
+    } else {
+      varHtml = mov == null ? '-'
+        : `<span class="var-badge ${mov > 0 ? 'sube' : mov < 0 ? 'baja' : 'igual'}">`
+          + `${mov > 0 ? '+' : ''}${mov.toFixed(1)}%</span>`;
+    }
 
     // Un link por cada super con stock. Si empatan, se abre la burbuja
     // "Abrir X o Y?" en vez de elegir uno por el usuario.
@@ -1604,10 +2413,11 @@ async function loadProducts(reiniciar) {
     // El EAN va debajo de la marca: es la unica clave comun entre cadenas.
     // Sirve para rastrear un producto cuando el nombre no alcanza (el SKU es
     // interno de cada cadena y no se puede buscar con el).
+    const isAlert = alertasCache.includes(r.ean);
     const tr = document.createElement('tr');
     tr.className = `fila-super fila-${colorFila}`;
     tr.innerHTML = `
-      <td class="text-center col-favorito"><span class="star ${isFav ? 'active' : ''}" onclick="toggleWatchlist('${esc(r.ean)}')">${isFav ? '★' : '☆'}</span></td>
+      <td class="text-center col-favorito"><span class="star ${isFav ? 'active' : ''}" data-estrella="${esc(r.ean)}" onclick="toggleWatchlist('${esc(r.ean)}')">${isFav ? '★' : '☆'}</span><span class="campana ${isAlert ? 'on' : ''}" data-campana="${esc(r.ean)}" onclick="toggleCampana('${esc(r.ean)}')" title="${isAlert ? 'Dejar de avisarme cuando haya oferta' : 'Avisarme cuando haya oferta o baja de precio'}">${isAlert ? '🔔' : '🔕'}</span></td>
       <td class="col-producto"><strong>${safeName}</strong> ${badgeSepa(r.ean)}<br><small>- ${esc(r.brand)}</small><br><small class="ean-marca">EAN ${esc(r.ean)}${alertaNom}</small>${nombreAlt ? '<br><small class="nombre-alt">' + nombreAlt + '</small>' : ''}</td>
       <td class="price">${menorHtml}</td>
       <td class="text-center">${linkHtml}</td>
@@ -1732,8 +2542,292 @@ function esc(txt) {
     .replace(/[\r\n\t]+/g, ' ');
 }
 
-document.getElementById('q').addEventListener('input', debounce(loadProducts, 300));
-document.getElementById('cat').addEventListener('change', loadProducts);
+// ============================================================
+//  AUTOCOMPLETADO DEL BUSCADOR
+// ============================================================
+// Al enfocar el buscador (o al escribir) aparece una lista debajo con los
+// productos que mas coinciden. Click en uno -> se completa el campo con ese
+// nombre y la tabla muestra ESE producto.
+//
+// Reusa /api/products: no hay endpoint nuevo. Con `limit=8` el servidor ya
+// devuelve las filas ordenadas por relevancia, que es justo lo que hace falta.
+
+let sugItems = [];        // [{ean, nombre, marca, precio, super, ean}]
+let sugSel = -1;          // indice resaltado con las flechas
+let sugTimer = null;      // debounce para no pedir en cada tecla
+let sugUltima = '';       // ultima consulta pedida
+// Cuando se aprieta Enter, la respuesta que ya estaba en vuelo llegaba despues
+// del cierre y volvia a abrir el desplegable encima de la tabla. Con esta
+// bandera la respuesta tardia se descarta.
+let sugCancelar = false;
+let sugCerrando = false;  // evita que el blur cierre antes del click
+
+const COLOR_PUNTO = { vea: '#3f9a48', coto: '#e02424', jumbo: '#0d5c2b',
+                      carrefour: '#e0001b', atomo: '#ffd200' };
+
+function abrirSugerencias() {
+  const q = document.getElementById('q').value.trim();
+  pedirSugerencias(q);
+}
+
+function cerrarSugerencias() {
+  const caja = document.getElementById('sugerencias');
+  if (!caja) return;
+  caja.style.display = 'none';
+  caja.innerHTML = '';
+  sugSel = -1;
+}
+
+// El blur del input se dispara ANTES del click del item. Con este retraso, el
+// click llega primero. Sin esto el dropdown se cierra y el click se pierde.
+function cerrarSugerenciasDemorado() {
+  sugCerrando = true;
+  setTimeout(() => { sugCerrando = false; cerrarSugerencias(); }, 180);
+}
+
+function pedirSugerencias(q) {
+  clearTimeout(sugTimer);
+  sugCancelar = false;
+  sugTimer = setTimeout(async () => {
+    // Con el campo vacio se muestran los primeros productos del listado, que
+    // sirven de punto de partida.
+    if (q === sugUltima && q) return;
+    sugUltima = q;
+    try {
+      const params = new URLSearchParams({
+        limit: 8,
+        vista: vistaActual,
+        supers: supersDeLaConsulta(),
+        promos: modoPromos,
+      });
+      if (q) params.set('q', q);
+      if (modoPromos === 'sin' || q) params.delete('vista'); // misma regla que la tabla
+      if (vistaActual === 'caida') params.set('dias', document.getElementById('dias').value);
+      const d = await (await fetch('/api/products?' + params)).json();
+      // Si el campo cambio mientras se esperaba, se descarta esta respuesta.
+      if (document.getElementById('q').value.trim() !== q) return;
+      // Llego tarde: se apreto Enter o se cambio de pestaña mientras tanto.
+      if (sugCancelar) return;
+      // Ni estando en la pestaña Inventario: el desplegable tapaba los
+      // botones de arriba y no se podia volver.
+      if (pestanaActual !== 'comparar') return;
+      pintarSugerencias(d.rows || [], q);
+    } catch (e) {
+      // Si falla, el dropdown simplemente no aparece: la busqueda normal sigue.
+      cerrarSugerencias();
+    }
+  }, q ? 180 : 0);
+}
+
+function escaparRegex(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Marca en negrita las palabras que coinciden con lo escrito.
+function resaltar(texto, q) {
+  const t = esc(texto);
+  if (!q) return t;
+  const palabras = q.split(/\s+/).filter(p => p.length >= 2)
+    .map(escaparRegex);
+  if (!palabras.length) return t;
+  // Se resalta sobre el texto ya escapado: las palabras de la consulta no
+  // traen caracteres especiales despues de escaparRegex.
+  return t.replace(new RegExp(`(${palabras.join('|')})`, 'gi'), '<b>$1</b>');
+}
+
+function pintarSugerencias(filas, q) {
+  const caja = document.getElementById('sugerencias');
+  if (!caja) return;
+  sugItems = [];
+  if (!filas.length) {
+    caja.innerHTML = `<div class="sug-vacio">Sin resultados para "${esc(q)}"</div>`
+      + htmlAyudaEnter(q);
+    caja.style.display = 'block';
+    return;
+  }
+
+  const items = filas.map((r, i) => {
+    const ganador = r.winner && r.winner.store_id;
+    const v = ganador ? r.prices[ganador] : null;
+    const precio = v && v.price ? fmt(v.price) : '';
+    const nombreMostrado = r.nombre_ganador
+      ? r.nombre_ganador.replace(/\b\w/g, c => c.toUpperCase())
+      : r.name;
+    sugItems.push({
+      ean: r.ean,
+      nombre: nombreMostrado,
+      // El nombre global, por si el de la cadena es distinto.
+      nombreBase: r.name,
+    });
+    const color = COLOR_PUNTO[ganador] || '#888';
+    return `<div class="sug-item" data-i="${i}"
+                 onmousedown="elegirSugerencia(${i}, event)">
+      <span class="sug-punto" style="background:${color}"></span>
+      <span class="sug-texto">
+        <div class="sug-nombre">${resaltar(nombreMostrado, q)}</div>
+        <div class="sug-marca">${esc(r.brand || '')}${
+          ganador ? ' · ' + esc(nombreSuper(ganador)) : ''}</div>
+      </span>
+      <span class="sug-precio">${precio}</span>
+      <span class="sug-ean">${esc(r.ean)}</span>
+    </div>`;
+  }).join('');
+
+  caja.innerHTML = `<div class="sug-titulo">${
+    q ? 'MEJORES COINCIDENCIAS' : 'PRODUCTOS'}</div>` + items
+    + htmlAyudaEnter(q);
+  caja.style.display = 'block';
+  sugSel = -1;
+}
+
+// Click (o Enter) en una sugerencia: completa el campo y muestra ESE producto.
+async function elegirSugerencia(i, ev) {
+  if (ev) ev.preventDefault();   // que el input no pierda el foco antes
+  const item = sugItems[i];
+  if (!item) return;
+  cerrarSugerencias();
+
+  const input = document.getElementById('q');
+  input.value = item.nombre;
+
+  // Poner SOLO este producto en la tabla. Se filtra por EAN y no por nombre:
+  // el nombre puede coincidir con varios parecidos y el usuario eligio uno
+  // concreto. `loadProducts` ya sabe pintar; solo hay que decirle que use este.
+  eansFijo = item.ean;
+  paginaActual = 0;
+  actualizarBotonHome();
+  await loadProducts(true);
+}
+
+// Teclado: flechas para moverse, Enter para elegir/buscar, Escape para cerrar.
+// Al ejecutar la accion se CIERRA el desplegable y se suelta el foco: si no,
+// queda flotando sobre las pestañas y tapa los botones que estan debajo.
+function cerrarPorAccion() {
+  cerrarSugerencias();
+  sugUltima = null;   // si se vuelve a escribir, se piden sugerencias de nuevo
+  // La sugerencia que estaba en vuelo al apretar Enter llega despues del
+  // cierre y volvia a abrir la caja: con la pestana marcada, se descarta.
+  sugCancelar = true;
+  try { document.getElementById('q').blur(); } catch (e) {}
+}
+
+function sugerenciasTeclado(e) {
+  if (e.key === 'Enter') {
+    // Enter tiene dos usos, en este orden:
+    //   1. si hay una sugerencia resaltada con las flechas, se elige esa;
+    //   2. si no, se BUSCA lo escrito.
+    if (sugSel >= 0 && sugItems[sugSel]) {
+      e.preventDefault();
+      elegirSugerencia(sugSel, e);
+      return true;
+    }
+    const q = document.getElementById('q').value.trim();
+    if (q) {
+      e.preventDefault();
+      cerrarPorAccion();
+      eansFijo = null;
+      paginaActual = 0;
+      loadProducts(true);
+      return true;
+    }
+    return false;
+  }
+
+  const caja = document.getElementById('sugerencias');
+  if (!caja || caja.style.display === 'none') return false;
+  const n = sugItems.length;
+  if (!n) return false;
+
+  if (e.key === 'ArrowDown') {
+    sugSel = (sugSel + 1) % n;
+  } else if (e.key === 'ArrowUp') {
+    sugSel = sugSel <= 0 ? n - 1 : sugSel - 1;
+  } else if (e.key === 'Escape') {
+    cerrarSugerencias();
+    return true;
+  } else {
+    return false;
+  }
+
+  e.preventDefault();
+  [...caja.querySelectorAll('.sug-item')].forEach((el, i) => {
+    el.classList.toggle('sel', i === sugSel);
+  });
+  const sel = caja.querySelector('.sug-item.sel');
+  if (sel) sel.scrollIntoView({ block: 'nearest' });
+  return true;
+}
+
+// ---- VOLVER AL INICIO ----
+// Deja la pantalla como recien abierta: sin texto en el buscador, sin producto
+// fijado del autocompletado, en la primera pagina y en la vista "Diferencias".
+// NO toca los supers tildados ni el modo de promos: eso es una preferencia de
+// la persona, no parte de la busqueda. Tampoco cierra el carrito ni borra favoritos.
+function volverAlInicio() {
+  const input = document.getElementById('q');
+  input.value = '';
+  eansFijo = null;
+  paginaActual = 0;
+  cerrarSugerencias();
+
+  // La categoria es parte del filtro de busqueda: se limpia tambien.
+  const cat = document.getElementById('cat');
+  if (cat) cat.value = '';
+  // "Favoritos" es otra pantalla, no el inicio: se apaga.
+  if (showWatchlistOnly) {
+    showWatchlistOnly = false;
+    document.getElementById('watchlist-btn').classList.remove('active');
+  }
+  // El rango de dias y el umbral de caidas vuelven a su valor por defecto.
+  const dia = document.getElementById('dias');
+  if (dia) dia.value = '30';
+  const mc = document.getElementById('mincaida');
+  if (mc) { mc.value = 0; document.getElementById('mincaida-val').textContent = '0%'; }
+  const md = document.getElementById('mindif');
+  if (md) { md.value = 0; document.getElementById('mindif-val').textContent = '0%'; }
+
+  // Vista por defecto. setVista() limpia eansFijo y recarga la tabla.
+  actualizarBotonHome();
+  setVista('diff');
+}
+
+// El boton se apaga cuando ya estas en el estado inicial.
+function actualizarBotonHome() {
+  const btn = document.getElementById('home-btn');
+  if (!btn) return;
+  const q = (document.getElementById('q').value || '').trim();
+  const cat = document.getElementById('cat') ? document.getElementById('cat').value : '';
+  const enInicio = !q && !eansFijo && !cat && !showWatchlistOnly
+    && vistaActual === 'diff';
+  btn.disabled = enInicio;
+}
+
+document.getElementById('q').addEventListener('input', () => {
+  const q = document.getElementById('q').value.trim();
+  // Volvio a escribir: ya no esta "fijado" un producto del autocompletado.
+  eansFijo = null;
+  // La TABLA NO SE TOCA al escribir: solo se refresca el dropdown.
+  //
+  // Antes cada tecla (con 300 ms de debounce) recargaba las 50 filas: se veia
+  // la tabla cambiar mientras se seguia escribiendo, y con cada recarga se
+  // perdia el lugar. Ahora la busqueda se dispara al:
+  //   - elegir un producto del dropdown, o
+  //   - apretar Enter.
+  if (q) pedirSugerencias(q); else cerrarSugerencias();
+  actualizarBotonHome();
+});
+
+// "Presioná Enter para buscar": va al PIE del dropdown, en gris claro.
+// Lo pinta `pintarSugerencias()` al final: si se agregara antes, el
+// innerHTML de esa funcion lo borraria.
+function htmlAyudaEnter(q) {
+  return q ? '<div class="sug-ayuda">Presioná Enter para buscar</div>' : '';
+}
+document.getElementById('q').addEventListener('keydown', sugerenciasTeclado);
+document.getElementById('cat').addEventListener('change', () => {
+  actualizarBotonHome();
+  loadProducts();
+});
 // (el listener del viejo filtro 'ganador' ya no existe)
 
 // ============================================================
@@ -1761,8 +2855,10 @@ let supersCargados = [];
 const COLORES_SUPER = { vea: '#e30613', coto: '#004b8d', jumbo: '#009a44', carrefour: '#0057a0', atomo: '#f5a000' };
 
 function nombreSuper(id) {
+  // Sin id no se puede armar un nombre (antes explotaba con "undefined").
+  if (id == null || id === '') return '';
   const s = supersCargados.find(x => x.id === id);
-  return s ? s.nombre : id.toUpperCase();
+  return s ? s.nombre : String(id).toUpperCase();
 }
 
 // Etiqueta de descuento con UN SOLO formato: "X%Dto".
@@ -1840,6 +2936,8 @@ function alternarSuper(id, tildado) {
   supersActivos = act;
   guardarPreferencias();
   pintarSelectExcl();
+  // Cambiar los supers rehace el listado completo, no un producto suelto.
+  eansFijo = null;
   loadProducts(true);
 }
 
@@ -1848,6 +2946,9 @@ function alternarSuper(id, tildado) {
 var vistaActual = 'diff';
 
 function setVista(v) {
+  // Cambiar de vista suelta el producto fijado del autocompletado: la vista
+  // aplica a TODO el listado, no a un producto suelto.
+  eansFijo = null;
   vistaActual = v;
   document.querySelectorAll('.vista-tabs button').forEach(b => {
     b.classList.toggle('activo', b.dataset.vista === v);
@@ -1863,6 +2964,7 @@ function setVista(v) {
   document.querySelectorAll('#rows td.var-col').forEach(td => {
     td.style.display = ver.caida ? '' : 'none';
   });
+  actualizarBotonHome();
   loadProducts(true);
 }
 
@@ -1879,10 +2981,13 @@ function pintarSelectExcl() {
 }
 function setModoPromos(modo) {
   modoPromos = modo;
+  // El modo de promos filtra el listado entero, no un producto suelto.
+  eansFijo = null;
   document.querySelectorAll('.modo-promos button').forEach(b => {
     b.classList.toggle('activo', b.dataset.modo === modo);
   });
   guardarPreferencias();
+  actualizarBotonHome();
   loadProducts(true);
 }
 
@@ -1933,8 +3038,12 @@ function renderLeyenda() {
   //   COTO       fondo BLANCO, letras blancas y delineado rojo.
   //   Jumbo      fondo BLANCO, letras blancas y delineado verde.
   //   Carrefour  cuadro AZUL NAVY con letras blancas y borde rojo.
+  // VEA lleva ademas CINTA: el cuadrito amarillo va dentro de un marco VERDE
+  // de 2px, igual que en el titulo de la metrica y que en el boton del link.
+  // Sin la cinta el cuadrito se veia amarillo liso y no coincidia con el resto.
   const MUESTRA_SUPER = {
-    vea:       { fondo: '#ffe680', texto: '#a51212', borde: '#ffe680' },
+    vea:       { fondo: '#ffe680', texto: '#a51212', borde: '#e0001b',
+                 cinta: '#3f9a48' },
     coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424' },
     jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b' },
     carrefour: { fondo: '#08243f', texto: '#ffffff', borde: '#e0001b' },
@@ -1959,7 +3068,16 @@ function renderLeyenda() {
     // line-height:1 + flex centrado: la letra queda CENTRADA en el cuadrito.
     // El tamano de la letra lo pone el CSS (.leyenda .muestra): aca no se fija
     // porque un `font-size` inline le ganaba al de la hoja y la dejaba chica.
-    return `background:${m.fondo};color:${m.texto};box-shadow:inset 0 0 0 5px ${m.borde};` +
+    // borde: linea fina de 1px del color de la marca, adentro del relleno.
+    // cinta: marco grueso de afuera (solo VEA). Va como `outline` y no como
+    // box-shadow porque el box-shadow inset ya lo usa el borde: con la cinta
+    // en el borde quedaba un solo color y no se veia el amarillo adentro.
+    // outline-offset negativo para que la cinta no corra el layout.
+    const borde = `box-shadow:inset 0 0 0 5px ${m.borde};`;
+    const cinta = m.cinta
+      ? `outline:2px solid ${m.cinta};outline-offset:-2px;`
+      : '';
+    return `background:${m.fondo};color:${m.texto};${borde}${cinta}` +
            `line-height:1;${trazo}`;
   };
 
@@ -2255,22 +3373,75 @@ async function calcularAhorro() {
       }),
     });
     const d = await res.json();
-
-    // Ahorro nominal (pesos) y porcentual, uno al lado del otro.
-    // Lo que suma la variacion de precios, solo si la casilla esta tildada.
-    // Se declara ANTES de usarse mas abajo; si no, revienta con ReferenceError.
-    const varAhorro = d.ahorro_variaciones || 0;
-    const detalleVar = (varAhorro > 0 && incluirVariaciones)
+    const varAhorro = incluirVariaciones ? (d.ahorro_variaciones || 0) : 0;
+    const detalleVar = varAhorro > 0
       ? `<div style="font-size:12px;color:#0a6630;margin-top:4px">
            Incluye ${fmt(varAhorro)} por productos que bajaron de precio</div>`
       : '';
-    const tieneAhorro = d.ahorro > 0 || varAhorro > 0;
-    const detalleDesc = (d.descuentos && Object.values(d.descuentos).some(x => x > 0))
-      ? '<div style="font-size:12px;color:#0a6630;margin-top:4px">Incluye descuentos vigentes</div>'
+
+    // Desglose POR PRODUCTO: lo que se pidio y antes no existia.
+    // Cada fila dice en que super conviene, cuanto sale ahi, cual es el mas
+    // caro que lo tiene y cuanto se ahorra contra ESE.
+    const filas = (d.detalle || []).map(it => {
+      const c = carrito.find(x => x.ean === it.ean);
+      const nombre = c ? String(c.nombre).slice(0, 40) : it.ean;
+      if (it.sin_datos) {
+        return `<tr><td style="padding:2px 0">${esc(nombre)}</td>
+          <td colspan="3" style="color:#a00;font-style:italic;padding:2px 0">
+            sin precio con stock</td></tr>`;
+      }
+      const dto = it.dto_pct > 0
+        ? ` <span style="background:#eaf7ee;color:#0a6630;border-radius:3px;
+             padding:0 3px;font-weight:bold;font-size:10px">${esc(it.dto_texto)}</span>`
+        : '';
+      const caro = it.precio_caro != null
+        ? `<div style="color:#333">${fmt(it.precio_caro)}</div>
+           <div style="color:#888;font-size:10px">${esc(nombreSuper(it.unidad_cara))}</div>`
+        : '<span style="color:#888">único</span>';
+      return `<tr>
+        <td style="padding:3px 0;overflow:hidden;text-overflow:ellipsis;
+                   white-space:nowrap;max-width:0;width:100%" title="${esc(nombre)}">${esc(nombre)}</td>
+        <td style="padding:3px 0;white-space:nowrap">
+          ${fmt(it.precio_compra)} <b>${esc(nombreSuper(it.unidad_compra))}</b>${dto}</td>
+        <td style="padding:3px 0;text-align:right;white-space:nowrap">${caro}</td>
+        <td style="padding:3px 0;text-align:right;color:#0a6630;font-weight:bold;
+                   white-space:nowrap">${it.ahorro > 0 ? '+' + fmt(it.ahorro) : '—'}</td>
+      </tr>`;
+    }).join('');
+
+    // table-layout:fixed + anchos en % para que la columna del nombre sea la
+    // unica elastica. Con auto, el nombre largo empujaba el precio y el
+    // "+$30.524" se salia del panel (se cortaba a la derecha).
+    const tabla = filas ? `
+      <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse;margin-top:8px">
+        <colgroup>
+          <col style="width:auto">
+          <col style="width:104px">
+          <col style="width:74px">
+          <col style="width:74px">
+        </colgroup>
+        <thead><tr style="color:#666;font-size:10px">
+          <th style="text-align:left;font-weight:600;padding-bottom:3px">PRODUCTO</th>
+          <th style="text-align:left;font-weight:600">LO PAGÁS</th>
+          <th style="text-align:right;font-weight:600">MÁS CARO</th>
+          <th style="text-align:right;font-weight:600">AHORRO</th>
+        </tr></thead>
+        <tbody>${filas}</tbody>
+      </table>` : '';
+
+    // El ahorro es contra el precio mas caro DISPONIBLE de cada producto.
+    // Si no hay con que comparar, se dice tal cual, sin inventar un 0.
+    const tieneAhorro = d.ahorro > 0;
+    const potencial = d.ahorro_potencial > 0
+      ? `<div style="font-size:12px;color:#8a6d00;margin-top:6px">
+           Comprando cada cosa en su super más barato gastarías
+           ${fmt(d.ahorro_potencial)} menos.</div>`
       : '';
 
     if (!tieneAhorro) {
-      el.innerHTML = `<div style="color:#666;font-size:14px">Sin ahorro que mostrar: este carrito cuesta lo mismo en todos los supermercados.</div>`;
+      el.innerHTML = `<div style="color:#666;font-size:14px">
+        No hay otro supermercado con estos productos para comparar: no se
+        puede medir un ahorro.</div>${tabla}`;
       return;
     }
 
@@ -2285,10 +3456,14 @@ async function calcularAhorro() {
           <div style="font-size:22px;font-weight:bold;color:#0a6630">${d.ahorro_pct}%</div>
         </div>
       </div>
+      ${tabla}
       <div style="font-size:12px;color:#777;margin-top:6px">
-        Comparado con ${fmt(d.referencia)} en el super más caro que tiene todo el carrito.
+        Comparado con ${fmt(d.referencia)}, que es la suma de lo que cuesta cada
+        producto en el súper más caro que lo tenga.
+        ${d.ahorro_dto > 0 ? `Incluye ${fmt(d.ahorro_dto)} de descuentos.` : ''}
+        ${varAhorro > 0 ? `Y ${fmt(varAhorro)} por bajas de precio.` : ''}
       </div>
-      ${detalleDesc}${detalleVar}`;
+      ${potencial}`;
   } catch (e) {
     // Se muestra el error de verdad: "No pude calcular" a secas escondia
     // tanto una red caida como un bug de formato.
@@ -2350,6 +3525,12 @@ cargarPreferencias();
 cargarVariaciones();
 
 // Cargar supermercados una vez: los usa la tabla, la leyenda y el carrito.
+//
+// La PRIMERA carga de productos espera a tener la lista de supers. Antes se
+// pedia una vez con `supers=` vacio (al final del script) y otra vez aca al
+// aplicar la vista: DOS consultas completas (353 + 558 ms medidos) y dos
+// `/api/sepa/checks`, para mostrar la misma tabla.
+let primeraCargaHecha = false;
 fetch('/api/stores').then(r => r.json()).then(lista => {
   supersCargados = lista;
   // Los colores del CSS salen de la base, para que un super nuevo los tome solo.
@@ -2358,8 +3539,13 @@ fetch('/api/stores').then(r => r.json()).then(lista => {
   }
   renderLeyenda();
   pintarModoPromos();
+  // setVista() ya llama a loadProducts(): ese es el unico pedido de la tabla.
+  primeraCargaHecha = true;
   setVista(vistaActual);
-}).catch(() => {});
+}).catch(() => {
+  // Si no se pudo, igual hay que mostrar algo.
+  if (!primeraCargaHecha) { primeraCargaHecha = true; loadProducts(); }
+});
 
 initAuth();
 checkHealth();
@@ -2367,7 +3553,7 @@ loadStats();
 loadCategories(); 
 cargarCarrito();
 actualizarBotonCarrito();
-loadProducts();
+// loadProducts() NO se llama aca: lo hace setVista() cuando llega /api/stores.
 </script>
 </body>
 </html>

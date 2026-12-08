@@ -31,6 +31,7 @@ RENDIMIENTO Y CONFIABILIDAD (medido 1/12/2026, tests/rendimiento/):
     reintenta y, si igual falla, lo parte al medio y avisa.
 """
 import json
+import re
 import sys
 import threading
 import time
@@ -67,9 +68,33 @@ _fallidos = []
 
 
 def interpretar(promo):
-    """Devuelve (fraccion_descontada, precio_final_o_None) de una promo."""
+    """Devuelve (fraccion_descontada, precio_final_o_None) de una promo.
+
+    Devuelve (None, None) cuando la promo NO cambia el precio de UNA unidad.
+    """
     categoria = (promo.get("categoryType") or promo.get("discountType") or "").lower()
     eff = promo.get("effectiveDiscount")
+
+    # CONDICIONALES: no cambian el precio de una unidad.
+    #
+    #   nxm       -> "4x3": el `effectiveDiscount` (0.25) es el promedio si te
+    #                llevas 4, NO el precio de una unidad. Aplicarlo dejaba el
+    #                Vaso Valencia a $5.092 con "-25%" cuando en góndola dice
+    #                $6.790 y "4x3".
+    #   buy_x_get_y / segunda unidad: idem.
+    #
+    # OJO: se devuelve (None, None) para NO tocar el precio, pero la promo NO
+    # se pierde: `etiqueta_condicional()` la convierte en el texto "4x3" que la
+    # pagina muestra al lado del precio y que el carrito aplica segun la
+    # cantidad. El precio unitario queda en el de gondola.
+    CONDICIONALES = {"nxm", "buy_x_get_y", "second_unit", "secondunit",
+                     "percentual_2da", "bogo"}
+    if categoria in CONDICIONALES:
+        return None, None
+    # El script suele decir "4x3" aunque categoryType venga vacio.
+    if texto_condicional(promo.get("name") or "") or \
+       texto_condicional(promo.get("code") or ""):
+        return None, None
 
     # Precio fijo ("SGC Promotion precio fijo"): el campo `value` es el final.
     if categoria == "fixed_price":
@@ -88,6 +113,75 @@ def interpretar(promo):
             return f, None
 
     return None, None
+
+
+def etiqueta_condicional(promo):
+    """Texto de la promo condicional para mostrar en la pagina: "4x3", "2x1".
+
+    Devuelve None si la promo no es condicional. Esto es lo que se guarda en
+    `discount` sin tocar `price_final`: la tabla muestra "$6.790 4x3" / "$5.092
+    c/u 4x3" y el carrito lo aplica solo si se lleva la cantidad justa.
+    """
+    categoria = (promo.get("categoryType") or promo.get("discountType") or "").lower()
+    # El campo `code` es el que trae el "4x3" limpio.
+    for fuente in (promo.get("code"), promo.get("name")):
+        m = re.search(r"\b(\d+)\s*[xX]\s*(\d+)\b", str(fuente or ""))
+        if m:
+            lleva, paga = int(m.group(1)), int(m.group(2))
+            if 0 < paga < lleva:
+                return f"{lleva}x{paga}"
+
+    # "2DA UNIDAD AL 70%": el texto puede venir en name o en code.
+    textos = " ".join(str(promo.get(k) or "")
+                      for k in ("name", "code", "shortDescription"))
+    es_segunda = (categoria in {"second_unit", "secondunit", "percentual_2da"}
+                  or re.search(r"\b(2da|2do|segunda|segundo)\b", textos, re.I))
+    if es_segunda:
+        # El % puede venir en el texto o en effectiveDiscount.
+        m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", textos)
+        pct = None
+        if m:
+            pct = float(m.group(1).replace(",", "."))
+        else:
+            try:
+                pct = abs(float(str(promo.get("effectiveDiscount")).replace(",", "."))) * 100
+            except (TypeError, ValueError):
+                pct = None
+        if pct and 0 < pct < 100:
+            return f"{int(round(pct))}% 2da"
+        return "2da"
+
+    if categoria in {"nxm", "buy_x_get_y", "bogo"}:
+        return "2x1"           # sin el dato explicito, el mas comun
+    return None
+
+
+def precio_con_promo(cantidad, precio_unit, etq):
+    """Cuanto sale esa cantidad aplicando la promo condicional.
+
+    4x3 con 12 unidades -> paga 9. Con 3 no aplica. Lo mismo que hace
+    `evaluarPromo()` en la pagina, pero aca para poder verificarlo.
+    """
+    t = str(etq or "")
+    m = re.match(r"^(\d+)\s*x\s*(\d+)$", t, re.I)
+    if not m or not precio_unit:
+        return None
+    lleva, paga = int(m.group(1)), int(m.group(2))
+    if lleva <= 0 or paga >= lleva or cantidad < lleva:
+        return None
+    grupos = cantidad // lleva
+    resto = cantidad % lleva
+    return (grupos * paga + resto) * precio_unit
+
+
+def texto_condicional(txt):
+    """True si el texto de la promo describe una condicion (4x3, 2da al 70%)."""
+    t = str(txt or "")
+    if re.search(r"\d+\s*x\s*\d+", t, re.I):
+        return True
+    if re.search(r"\b(2da|2do|segunda|segundo)\b", t, re.I):
+        return True
+    return False
 
 
 def get_promos(skus, intento=0):
@@ -130,23 +224,39 @@ def get_promos(skus, intento=0):
         return out
 
     # Se recorren los tres grupos: sgc (precio fijo), generic y jumbo_prime.
+    #
+    # Cada entrada de `out` es (fraccion, precio_fijo, etiqueta_condicional):
+    #   - Si es promo normal: (0.25, None, None) o (None, 14990.0, None).
+    #   - Si es condicional:  (None, None, "4x3"). NO cambia el precio unitario,
+    #     pero la etiqueta se guarda para que la pagina muestre "4x3" al lado
+    #     del precio y el carrito lo aplique segun la cantidad.
     for canal in ("generic", "sgc", "jumbo_prime"):
         promos = (grupos.get(canal) or {}).get("promotions", {}) or {}
         for sku, info in promos.items():
             if not isinstance(info, dict):
                 continue
             fraccion, fijo = interpretar(info)
+            cond = None
             if fraccion is None and fijo is None:
-                continue
-            # Si ya habia una promo de este sku, gana la que mas descuenta.
+                # No toca el precio. Puede ser una condicional: se guarda la
+                # etiqueta sola, sin precio.
+                cond = etiqueta_condicional(info)
+                if not cond:
+                    continue
             prev = out.get(str(sku))
             if prev is None:
-                out[str(sku)] = (fraccion, fijo)
-            else:
-                pf, pv = prev
-                mejor = (fraccion or 0) > (pf or 0)
-                if mejor:
-                    out[str(sku)] = (fraccion, fijo)
+                out[str(sku)] = (fraccion, fijo, cond)
+                continue
+            pf, pv, pc = prev
+            # Prioridad: un descuento REAL (sobre el precio) gana sobre una
+            # condicional, porque ya cambia lo que se paga por unidad.
+            if fraccion is not None or fijo is not None:
+                if pf is None and pv is None:
+                    out[str(sku)] = (fraccion, fijo, None)
+                elif (fraccion or 0) > (pf or 0):
+                    out[str(sku)] = (fraccion, fijo, pc)
+            elif pc is None:
+                out[str(sku)] = (pf, pv, cond)
     return out
 
 
@@ -192,6 +302,7 @@ def main():
     # Krea con $1.633 y "-60%" cuando la ficha decia $4.082.
     # Con esto, solo queda con descuento lo que el endpoint devuelve HOY.
     con_promo = 0
+    condicional = 0
     with JSONL_TMP.open("w", encoding="utf-8") as f:
         for r in filas:
             # Se parte de cero: lo viejo no se hereda.
@@ -201,21 +312,31 @@ def main():
             info = promos.get(s)
             precio = r.get("price")
             if info and precio:
-                fraccion, fijo = info
-                if fijo:
-                    precio_final = round(fijo, 2)
-                    desc = round((1 - fijo / precio) * 100) if precio > fijo else None
+                fraccion, fijo, cond = info
+                if cond:
+                    # CONDICIONAL (4x3, 2x1, 2da unidad): el precio unitario NO
+                    # cambia. Se deja `price_final` sin tocar (se guarda el de
+                    # gondola) y se pone la etiqueta en `discount`. La pagina
+                    # muestra "4x3" al lado del precio y el carrito lo aplica
+                    # solo si se lleva la cantidad justa.
+                    r["discount"] = cond
+                    condicional += 1
                 else:
-                    precio_final = round(precio * (1 - fraccion), 2)
-                    desc = round(fraccion * 100)
-                if desc and 0 < desc < 100:
-                    r["price_final"] = precio_final
-                    r["discount"] = f"-{desc}%"
-                    con_promo += 1
+                    if fijo:
+                        precio_final = round(fijo, 2)
+                        desc = round((1 - fijo / precio) * 100) if precio > fijo else None
+                    else:
+                        precio_final = round(precio * (1 - fraccion), 2)
+                        desc = round(fraccion * 100)
+                    if desc and 0 < desc < 100:
+                        r["price_final"] = precio_final
+                        r["discount"] = f"-{desc}%"
+                        con_promo += 1
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     JSONL_TMP.replace(JSONL_FILE)
-    print(f"[OK] {con_promo} productos con descuento en {JSONL_FILE.name}")
+    print(f"[OK] {con_promo} productos con descuento directo en {JSONL_FILE.name}")
+    print(f"[OK] {condicional} productos con promo condicional (4x3, 2da, 2x1)")
     if _fallidos:
         print(f"[AVISO] {len(_fallidos)} lotes se perdieron ({sum(_fallidos)} SKUs "
               f"sin consultar): esos productos quedan sin descuento.")

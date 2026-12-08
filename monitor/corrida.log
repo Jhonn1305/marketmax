@@ -1,0 +1,142 @@
+[*] primera vez: armando la muestra base...
+[*] nombres cargados para COTO: 40
+[*] monitor hasta 09/12 18:12
+[*] muestra: 40 productos por super
+
+[ronda 1] 18:12:11 -> vea, coto, jumbo, carrefour, atomo
+    vea: 40/40 leidos
+    coto: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 40 leidos
+    consultado en 49.7s
+    vea         17 cambios -> espera 1.0h  (9 descartados por dato imposible)
+    coto         0 cambios -> espera 2.0h
+    jumbo       30 cambios -> espera 1.0h  (4 descartados por dato imposible)
+    carrefour   21 cambios -> espera 1.0h
+    atomo        0 cambios -> espera 2.0h
+[ronda 2] 21:05:58 -> vea, coto, jumbo, carrefour, atomo
+    vea: 40/40 leidos
+    coto: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 40 leidos
+    consultado en 57.4s
+    vea          0 cambios -> espera 2.0h  (9 descartados por dato imposible)
+    coto         0 cambios -> espera 4.0h
+    jumbo        0 cambios -> espera 2.0h  (5 descartados por dato imposible)
+    carrefour    0 cambios -> espera 2.0h
+    atomo        0 cambios -> espera 4.0h
+[ronda 3] 23:05:58 -> vea, jumbo, carrefour
+    vea: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    consultado en 9.3s
+    vea          0 cambios -> espera 4.0h  (9 descartados por dato imposible)
+    jumbo        0 cambios -> espera 4.0h  (5 descartados por dato imposible)
+    carrefour    0 cambios -> espera 4.0h
+[ronda 4] 01:05:58 -> coto, atomo
+    coto: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 40 leidos
+    consultado en 42.8s
+    coto         0 cambios -> espera 8.0h
+    atomo        0 cambios -> espera 8.0h
+[ronda 5] 03:05:58 -> vea, jumbo, carrefour
+    vea: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    consultado en 7.2s
+    vea          0 cambios -> espera 8.0h  (9 descartados por dato imposible)
+    jumbo        1 cambios -> espera 3.0h  (5 descartados por dato imposible)
+    carrefour    0 cambios -> espera 8.0h
+[ronda 6] 08:02:29 -> jumbo
+    jumbo: 40/40 leidos
+    consultado en 2.9s
+    jumbo        0 cambios -> espera 6.0h  (5 descartados por dato imposible)
+[ronda 7] 09:05:58 -> coto, atomo
+    coto: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 40 leidos
+    consultado en 42.5s
+    coto         5 cambios -> espera 6.0h
+    atomo        0 cambios -> espera 16.0h
+[ronda 8] 11:05:58 -> vea, carrefour
+    vea: 40/40 leidos
+    carrefour: 40/40 leidos
+    consultado en 5.0s
+    vea          0 cambios -> espera 16.0h  (9 descartados por dato imposible)
+    carrefour    1 cambios -> espera 6.0h
+[ronda 9] 14:02:29 -> jumbo
+    jumbo: 40/40 leidos
+    consultado en 2.8s
+    jumbo        0 cambios -> espera 12.0h  (5 descartados por dato imposible)
+[ronda 10] 15:05:58 -> coto
+    coto: 40/40 leidos
+    consultado en 22.5s
+    coto         0 cambios -> espera 12.0h
+[ronda 11] 17:05:58 -> carrefour
+    carrefour: 40/40 leidos
+    consultado en 3.6s
+    carrefour    0 cambios -> espera 12.0h
+[ronda 12] 01:05:58 -> atomo
+    atomo: 40 eans, 40 links en memoria
+    atomo: 40 leidos
+    consultado en 39.7s
+    atomo        1 cambios -> espera 12.0h
+[ronda 13] 02:02:29 -> jumbo
+    jumbo: 40/40 leidos
+    consultado en 2.5s
+    jumbo        0 cambios -> espera 24.0h  (6 descartados por dato imposible)
+[ronda 14] 03:05:58 -> vea
+    vea: 40/40 leidos
+    consultado en 2.4s
+    vea          0 cambios -> espera 24.0h  (9 descartados por dato imposible)
+[ronda 15] 03:06:01 -> coto
+    coto: 40/40 leidos
+    consultado en 2.0s
+    coto         1 cambios -> espera 9.0h
+[ronda 16] 05:05:58 -> carrefour
+    carrefour: 40/40 leidos
+    consultado en 3.4s
+    carrefour    0 cambios -> espera 24.0h
+[ronda 17] 22:01:35 -> coto, atomo
+    coto: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 38 leidos
+    consultado en 47.9s
+    coto         0 cambios -> espera 18.0h
+    atomo        7 cambios -> espera 14.0h
+[ronda 18] 02:02:29 -> jumbo
+    jumbo: 40/40 leidos
+    consultado en 2.5s
+    jumbo        0 cambios -> espera 24.0h  (6 descartados por dato imposible)
+[ronda 19] 03:05:58 -> vea
+    vea: 40/40 leidos
+    consultado en 2.3s
+    vea          0 cambios -> espera 24.0h  (8 descartados por dato imposible)
+[ronda 20] 05:05:58 -> carrefour
+    carrefour: 40/40 leidos
+    consultado en 3.0s
+    carrefour    1 cambios -> espera 18.0h
+[ronda 21] 12:01:35 -> atomo
+    atomo: 40 eans, 40 links en memoria
+    atomo: 38 leidos
+    consultado en 39.2s
+    atomo        0 cambios -> espera 24.0h
+[ronda 22] 06:24:27 -> vea, coto, jumbo, carrefour
+    vea: 40/40 leidos
+    coto: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    consultado en 9.9s
+    vea          0 cambios -> espera 24.0h  (8 descartados por dato imposible)
+    coto         2 cambios -> espera 13.5h
+    jumbo        1 cambios -> espera 24.0h  (5 descartados por dato imposible)
+    carrefour    0 cambios -> espera 24.0h  (1 descartados por dato imposible)
+[ronda 23] 12:01:35 -> atomo
+    atomo: 40 eans, 40 links en memoria
+    atomo: 38 leidos
+    consultado en 40.0s

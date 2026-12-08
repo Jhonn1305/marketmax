@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS store_prices (
     available      INTEGER DEFAULT 0,
     discount       TEXT,
     updated_at     TEXT,
+    sku            TEXT,
     PRIMARY KEY (ean, store_id)
 );
 
@@ -85,6 +86,16 @@ CREATE INDEX IF NOT EXISTS idx_sp_ean   ON store_prices(ean);
 CREATE INDEX IF NOT EXISTS idx_sp_store ON store_prices(store_id);
 CREATE INDEX IF NOT EXISTS idx_ph_ean   ON price_history(ean);
 CREATE INDEX IF NOT EXISTS idx_ph_date  ON price_history(date);
+
+-- RENDIMIENTO DE LA PAGINA (medido el 7/12 con 59.380 productos):
+-- `selloDeLaBase()` corre en cada busqueda y hace COUNT(*) + MAX(updated_at).
+-- Sin este indice el MAX recorre toda la tabla: 42 ms -> 6,7 ms.
+CREATE INDEX IF NOT EXISTS idx_products_updated ON products(updated_at);
+
+-- El EXISTS de "tiene stock" del listado recorre producto por producto.
+-- Indice parcial (solo las filas comprables) sobre (store_id, ean).
+CREATE INDEX IF NOT EXISTS idx_sp_disponible
+    ON store_prices(store_id, ean) WHERE available = 1 AND price IS NOT NULL;
 """
 
 # Los supers que hoy tienen scraper. Para sumar uno nuevo: agregarlo aca y a
@@ -195,6 +206,15 @@ def load_jsonl(filepath, source_name, min_lines):
 def main():
     con = sqlite3.connect(DB_FILE)
     con.executescript(SCHEMA_SQL)
+
+    # MIGRACION: `CREATE TABLE IF NOT EXISTS` no toca una tabla que ya existe,
+    # asi que en una base vieja la columna `sku` no aparece. Se agrega a mano
+    # (ALTER TABLE ADD COLUMN es barato y no reescribe la tabla).
+    columnas = {r[1] for r in con.execute("PRAGMA table_info(store_prices)")}
+    if "sku" not in columnas:
+        con.execute("ALTER TABLE store_prices ADD COLUMN sku TEXT")
+        con.commit()
+        print("[MIGRACION] agregada la columna store_prices.sku")
     
     vea_data = load_jsonl(VEA_FILE, "VEA", MIN_LINES_VEA)
     coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
@@ -255,13 +275,30 @@ def main():
         # a la pagina, el nombre se mete en un atributo onclick y el salto de
         # linea CORTA el atributo: el boton deja de existir y la fila queda muerta.
         # Se limpia aca, en el origen.
-        name = (v or {}).get("name") or (c or {}).get("name") or (j or {}).get("name") or "Sin nombre"
+        #
+        # El orden importa y NO es arbitrario:
+        #   1. VEA, COTO, Jumbo  -> nombre "de vidriera", con mayusculas y marca.
+        #   2. Carrefour         -> nombre normal, pero sus links no siempre lo
+        #                           traen; igual es mejor que nada.
+        #   3. Atomo             -> nombre en MINUSCULAS y abreviado ("sach",
+        #                           "descr"): el ultimo recurso.
+        # Atomo y Carrefour ANTES no estaban en la cadena: un producto que
+        # existia SOLO en Atomo entraba a la base con "Sin nombre" aunque el
+        # scraper le habia traido el nombre. Era el 37,6% de Atomo (1.308
+        # productos) que la pagina no podia mostrar.
+        cf0 = carrefour_data.get(ean)
+        at0 = atomo_data.get(ean)
+        name = ((v or {}).get("name") or (c or {}).get("name")
+                or (j or {}).get("name") or (cf0 or {}).get("name")
+                or (at0 or {}).get("name") or "Sin nombre")
         name = " ".join(str(name).split())
         brand = ((v or {}).get("brand") or (c or {}).get("brand")
-                 or (j or {}).get("brand") or "")
+                 or (j or {}).get("brand") or (cf0 or {}).get("brand")
+                 or (at0 or {}).get("brand") or "")
         brand = " ".join(str(brand).split())
         cats = ((v or {}).get("cats") or (c or {}).get("cats")
-                or (j or {}).get("cats") or [])
+                or (j or {}).get("cats") or (cf0 or {}).get("cats")
+                or (at0 or {}).get("cats") or [])
         cats_json = json.dumps(cats, ensure_ascii=False)
         
         # price_final = precio con promo aplicada; price = precio de lista del catalog_system
@@ -540,13 +577,25 @@ def main():
         )
 
     if filas_precio:
+        # SKU por (super, ean). Hoy solO Atomo lo trae en el JSONL (`id`, que es
+        # el data-id-product del sitio). Se resuelve aca con un dict en vez de
+        # agregar un campo mas a cada tuple: los tuples se desempaquetan por
+        # POSICION y ya se rompieron antes al agregar un super.
+        skus = {}
+        for ean, at in (atomo_data or {}).items():
+            if at.get("id"):
+                skus[(ean, "atomo")] = str(at["id"])
+        filas_precio = [
+            f + (skus.get((f[0], f[1])),) for f in filas_precio
+        ]
         con.executemany("""
-            INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at, sku)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(ean, store_id) DO UPDATE SET
                 price=excluded.price, unit_price=excluded.unit_price,
                 link=excluded.link, available=excluded.available,
-                discount=excluded.discount, updated_at=excluded.updated_at
+                discount=excluded.discount, updated_at=excluded.updated_at,
+                sku=COALESCE(excluded.sku, store_prices.sku)
         """, filas_precio)
 
     # Barrido final: una fila SIN STOCK no debe conservar precio ni descuento.
@@ -651,7 +700,11 @@ def main():
         hoy = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         historial_rows = []
         for fila in filas_precio:
-            ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila
+            # Los primeros 8 campos son ean, store, price, unit, link, avail,
+            # desc, ts. El 9no es el SKU (se agrego despues): se ignora aca.
+            # Se toma por POSICION y no con `*` para que agregar un campo mas
+            # adelante no rompa este desempaquetado.
+            ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila[:8]
             if avail == 1:
                 historial_rows.append((ean, hoy, store_id, price, unit_price, avail))
 

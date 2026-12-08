@@ -47,7 +47,7 @@ cd /d "%APP%"
 ::   - deja el diagnostico en logs\cadena_<fecha>.log y .json
 ::   - la ultima etapa (informe) imprime el changelog del dia y el control de
 ::     integridad. Se ve ACa Y queda en el log.
-call :di "[1/3] Scraping (VEA, COTO, Jumbo, Carrefour, Atomo) + carga..."
+call :di "[1/5] Scraping (VEA, COTO, Jumbo, Carrefour, Atomo) + carga..."
 "%PY%" -u "%APP%utils\cadena.py" 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
 set "CADENA_CODIGO=%ERRORLEVEL%"
 if not "%CADENA_CODIGO%"=="0" (
@@ -60,15 +60,35 @@ if not "%CADENA_CODIGO%"=="0" (
 :: ---- 2. Certificacion SEPA (1/7 de los productos cada dia) ----
 :: Es opcional: si SEPA no responde, la actualizacion sigue igual.
 :: El ZIP de 320 MB se borra al terminar; no se guarda en el repo.
-call :di "[2/3] Certificacion SEPA..."
+call :di "[2/5] Certificacion SEPA..."
 "%PY%" -u "%APP%db\sepa.py" --verificar >> "%SALIDA%" 2>&1
 if errorlevel 1 (
     call :di "   [AVISO] SEPA fallo: los precios quedan sin certificar hoy."
 )
 
 :: ---- 3. Historial de graficos + respaldo en GitHub ----
-call :di "[3/3] Historial y respaldo..."
+call :di "[3/5] Historial y respaldo..."
 "%PY%" -u "%APP%db\export_history.py" >> "%SALIDA%" 2>&1
+
+:: ---- 4. Paquete de datos para la PC de mama ----
+:: Arma dist\marketmax-paquete.zip (datos.json + index.html + modo-local.js) y
+:: lo publica como asset del GitHub Release del dia. La PC de mama lo baja sola
+:: al abrir MarketMax.bat. Si gh no esta instalado o no hay sesion, sigue igual.
+call :di "[4/5] Paquete de datos..."
+"%PY%" -u "%APP%utils\build_paquete.py" --publicar 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
+if errorlevel 1 (
+    call :di "   [AVISO] no se pudo generar o publicar el paquete."
+)
+
+:: ---- 5. Avisos de la campanita (Nivel 2) ----
+:: Registra en la base que ofertas/bajas de hoy corresponden avisar. NO manda
+:: nada: enviar es el Nivel 3 (Telegram). Si el servidor no esta arriba, el
+:: script falla solo y anota el aviso: no corta la actualizacion.
+call :di "[5/5] Avisos de la campanita..."
+"%PY%" -u "%APP%utils\avisos_diarios.py" 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
+if errorlevel 1 (
+    call :di "   [AVISO] no se pudieron registrar los avisos (el servidor esta arriba?)."
+)
 
 :: El push NUNCA pide credenciales ni bloquea: si falla, queda anotado.
 set "GIT_TERMINAL_PROMPT=0"
