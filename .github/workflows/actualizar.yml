@@ -72,14 +72,20 @@ jobs:
 
       - name: Resumen de los catalogos
         if: always()
+        # SIN `|| true`: si un catalogo queda vacio o por debajo del piso, ESTE
+        # paso tiene que quedar en rojo. Ese es el sentido de verificar_catalogo.
+        continue-on-error: true
         run: python utils/verificar_catalogo.py --todos
 
       - name: Cargar a la base
-        if: ${{ !inputs.solo_scraping }}
+        # Corre aunque el resumen haya fallado: un super caido no puede impedir
+        # que se carguen los otros cuatro, que es lo que ya viene pasando en la
+        # PC (la cadena nunca corta por un fallo).
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
         run: python -u db/load.py
 
       - name: Avisos de Telegram
-        if: ${{ !inputs.solo_scraping }}
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
         run: python -u utils/avisar_roturas.py || true
 
       - name: Guardar los logs de la corrida

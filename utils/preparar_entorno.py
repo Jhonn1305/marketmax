@@ -32,6 +32,13 @@ RAIZ = Path(__file__).resolve().parent.parent
 REGION_MENDOZA = "U1cjanVtYm9hcmdlbnRpbmF2MTcxc2FybWllbnRveWFsZW4="
 CANAL = "34"
 
+# Sucursal de COTO de la que se lee el stock. En el catalogo viene como el sufijo
+# de `record_id` ("00000446-00000446-200" -> 200). COTO lo usa para armar el
+# atributo `product.sDisp_<id>`; con un id equivocado TODOS los productos quedan
+# sin stock y la etapa falla con "39.187 filas pero 0 con stock" — que es
+# exactamente lo que paso en el primer intento con "1".
+COTO_STORE_ID = "200"
+
 
 def segmento(region_id=REGION_MENDOZA, canal=CANAL):
     """La cookie `vtex_segment`: base64 del JSON con la sucursal elegida."""
@@ -51,7 +58,7 @@ def escribir_config():
         "vea_regionId": REGION_MENDOZA,
         "vea_salesChannel": CANAL,
         "vea_segment_cookie": segmento(),
-        "coto_storeId": "1",
+        "coto_storeId": COTO_STORE_ID,
     }
     ruta = RAIZ / "config.json"
     ruta.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
@@ -98,6 +105,11 @@ def main():
     escribir_config()
     escribir_sesion_jumbo()
     escribir_config_txt()
+    # Atomo bloquea las IPs de datacenter de los runners de GitHub: medido el
+    # 9/12, desde la PC responde 200 y desde el runner corto el puerto a los
+    # pocos pedidos. La cadena lo reintenta y falla solo; los otros 4 supers
+    # cargan igual. No se puede arreglar desde aca (haria falta un proxy).
+    print("[env] AVISO: Atomo suele quedar bloqueado desde IPs de Actions")
     return 0
 
 
