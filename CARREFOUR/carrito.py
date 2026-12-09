@@ -70,7 +70,14 @@ import json
 import threading
 
 CANTIDAD = 50       # maximo por linea; ver punto 2 del encabezado
-LOTE = 300          # tope de productos distintos por carrito
+# TOPE REAL DEL CARRITO: 300 items por orden. Medido el 9/12:
+#   lote 240 -> acepto 240 (0 perdidos)
+#   lote 300 -> acepto 295 (5 perdidos: se tiran por el tope)
+#   lote 400 -> acepto 300 (100 perdidos)
+# Lo que se tira por el tope queda SIN STOCK en la base sin serlo: un falso
+# "no hay". Con LOTE=300 se perdian ~5 por carrito x 70 carritos = ~350
+# productos por corrida. 250 deja 50 de margen y no pierde ninguno.
+LOTE = 250          # tope de productos distintos por carrito (bajo el corte de 300)
 HILOS = 12
 REINTENTOS = 3
 
