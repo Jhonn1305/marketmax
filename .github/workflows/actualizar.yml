@@ -1,0 +1,92 @@
+name: Actualizar precios
+
+# PASO 4 de la migracion (ver ESTADO_DEL_PROYECTO.md, seccion 30).
+#
+# Por ahora SOLO se dispara a mano (`workflow_dispatch`): es la prueba de que la
+# cadena completa corre en un runner limpio. El cron se agrega en el paso 5,
+# cuando esta corrida este verificada — hasta entonces la actualizacion diaria
+# sigue siendo la tarea programada de la PC de casa, que es la que funciona.
+
+on:
+  workflow_dispatch:
+    inputs:
+      solo_scraping:
+        description: "Saltear la carga a la base y el paquete (solo bajar catalogos)"
+        type: boolean
+        default: false
+
+# Un solo scraping a la vez. Si se dispara dos veces, el segundo espera: dos
+# corridas pegandole a los mismos supers en paralelo se estorban (Carrefour
+# limita el carrito y Atomo bloquea la IP si se insiste).
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # para commitear los catalogos y publicar el Release
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  actualizar:
+    # Carrefour tarda ~12 min y la cadena entera ~20. 90 min deja aire para un
+    # reintento sin quedarse sin tiempo.
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Bajar el repo
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Preparar el entorno (sucursal de Mendoza y credenciales)
+        # Los valores de Mendoza no son secretos. El token de Telegram y la
+        # cookie de Jumbo SI, y van como Secrets. Si faltan, se sigue igual.
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT: ${{ secrets.TELEGRAM_BOT }}
+          JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
+        run: python utils/preparar_entorno.py
+
+      - name: Scraping completo
+        # `cadena.py` ya sabe reintentar, reanudar y verificar cada catalogo con
+        # `verificar_catalogo.py`. Se usa `continue-on-error` para llegar al
+        # resumen de abajo: un super caido no tiene que ocultar que los otros
+        # anduvieron. El paso SI queda marcado en rojo si la cadena fallo.
+        run: python -u utils/cadena.py
+        continue-on-error: true
+
+      - name: Resumen de los catalogos
+        if: always()
+        run: python utils/verificar_catalogo.py --todos
+
+      - name: Cargar a la base
+        if: ${{ !inputs.solo_scraping }}
+        run: python -u db/load.py
+
+      - name: Avisos de Telegram
+        if: ${{ !inputs.solo_scraping }}
+        run: python -u utils/avisar_roturas.py || true
+
+      - name: Guardar los logs de la corrida
+        # Aunque algo falle, el log es lo que permite ver por que.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ github.run_id }}
+          path: logs/
+          retention-days: 14
