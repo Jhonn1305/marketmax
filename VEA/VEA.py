@@ -109,13 +109,30 @@ def _offer(item, off):
     }
 
 
+def _refid(item):
+    """SKU estable del vendedor (el "SKU" que muestra la ficha web).
+
+    Hace falta porque la verduleria y los productos a granel NO tienen un EAN
+    real: VEA les pone un numero de la banda 200-299 (uso interno GS1) que
+    cambia entre corridas. El RefId es el mismo entre corridas y ademas es el
+    que la web muestra como SKU, asi que sirve de clave estable.
+    """
+    for r in item.get("referenceId") or []:
+        if r.get("Key") == "RefId" and r.get("Value"):
+            return r["Value"]
+    return None
+
+
 def slim(p):
     ean = None
+    refid = None
     best = None
 
     for item in p.get("items") or []:
         if ean is None and item.get("ean"):
             ean = item["ean"]
+        if refid is None:
+            refid = _refid(item)
 
         for s in item.get("sellers") or []:
             if str(s.get("sellerId")) != "1":
@@ -137,6 +154,7 @@ def slim(p):
         "price": best["price"] if best else None,
         "list_price": best["list_price"] if best else None,
         "ean": ean,
+        "refid": refid,
         "available": best["available"] if best else False,
     }
 

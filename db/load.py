@@ -102,11 +102,48 @@ CREATE INDEX IF NOT EXISTS idx_sp_disponible
 # `stores` (que ya trae los 5 preparados).
 SUPERS_ACTIVOS = ("vea", "coto")
 
+# La verduleria y los productos a granel de VEA no tienen un EAN de fabricante:
+# llevan un numero de la banda 200-299 que GS1 reserva para uso interno del
+# comercio, y VEA lo regenera entre corridas. Esos productos se identifican con
+# el RefId (el "SKU" de la ficha web), que si es estable.
+PREFIJO_INTERNO_MIN = 200
+PREFIJO_INTERNO_MAX = 299
+
+
+def es_granel(ean):
+    """EAN de la banda interna: existe, pero no identifica al producto en el tiempo."""
+    if not ean or not isinstance(ean, str) or not ean.isdigit():
+        return False
+    if len(ean) != 13:
+        return False
+    return PREFIJO_INTERNO_MIN <= int(ean[:3]) <= PREFIJO_INTERNO_MAX
+
+
+def clave_vea(p):
+    """Clave estable de un producto de VEA: el RefId si es granel, si no el EAN.
+
+    Antes se descartaba todo lo de la banda 200-299, y con eso se perdia el 71%
+    de la verduleria (554 de 780 productos). El EAN sigue guardandose en la fila
+    (para el link y para mirar la ficha), pero NO se usa como clave porque
+    cambia entre corridas y partiria el historial de precios en dos.
+    """
+    if not p:
+        return None
+    ean = p.get("ean")
+    if es_granel(ean):
+        refid = p.get("refid")
+        if refid and str(refid).isdigit():
+            return str(refid)
+        # Sin RefId no hay clave estable: se deja afuera antes que duplicar.
+        return None
+    return ean if is_valid_ean(ean) else None
+
+
 def is_valid_ean(ean):
     if not ean or not isinstance(ean, str) or not ean.isdigit(): return False
     if len(ean) not in (8, 12, 13, 14): return False
     p = int(ean[:3])
-    if 200 <= p <= 299 or 978 <= p <= 979: return False
+    if 978 <= p <= 979: return False
     return True
 
 
@@ -193,14 +230,25 @@ def load_jsonl(filepath, source_name, min_lines):
     if not filepath.exists(): return {}
     data = {}
     line_count = 0
+    granel = 0
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             line_count += 1
             try: p = json.loads(line)
             except: continue
+            # VEA trae granel: su clave sale del RefId, no del EAN.
+            if source_name == "VEA":
+                clave = clave_vea(p)
+                if clave:
+                    if es_granel(p.get("ean")):
+                        granel += 1
+                    data[clave] = p
+                continue
             ean = p.get("ean")
             if is_valid_ean(ean): data[ean] = p
     if line_count < min_lines: return {}
+    if granel:
+        print(f"[{source_name}] {granel} productos a granel identificados por RefId")
     return data
 
 def main():
@@ -569,12 +617,20 @@ def main():
         traidos = {f[0] for f in filas_precio if f[1] == sid}
         if not traidos:
             continue
-        ph = ",".join("?" * len(traidos))
+        # `NOT IN (?,?,...)` revienta con "too many SQL variables" cuando el
+        # super trae miles de productos (VEA llegaba a 23k tras recuperar el
+        # granel). Una tabla temporal no tiene ese limite.
+        con.execute("CREATE TEMP TABLE IF NOT EXISTS traidos (ean TEXT PRIMARY KEY)")
+        con.execute("DELETE FROM traidos")
+        con.executemany("INSERT OR IGNORE INTO traidos VALUES (?)",
+                        [(e,) for e in traidos])
         con.execute(
-            f"UPDATE store_prices SET available = 0, discount = NULL, updated_at = ? "
-            f"WHERE store_id = ? AND available = 1 AND ean NOT IN ({ph})",
-            [ahora, sid, *traidos],
+            "UPDATE store_prices SET available = 0, discount = NULL, updated_at = ? "
+            "WHERE store_id = ? AND available = 1 "
+            "AND ean NOT IN (SELECT ean FROM traidos)",
+            (ahora, sid),
         )
+    con.execute("DROP TABLE IF EXISTS temp.traidos")
 
     if filas_precio:
         # SKU por (super, ean). Hoy solO Atomo lo trae en el JSONL (`id`, que es

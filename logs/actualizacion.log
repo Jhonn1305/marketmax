@@ -10888,3 +10888,432 @@ To https://github.com/Jhonn1305/marketmax.git
    [OK] Respaldo subido a GitHub.
 FIN mi�. 09/12/2026  2:31:21,34
 [FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+===================================================
+INICIO mi�. 09/12/2026  6:30:01,80
+===================================================
+[1/5] Scraping (VEA, COTO, Jumbo, Carrefour, Atomo) + carga...
+======================================================================
+CADENA 2026-12-09 06:30:02 | 9 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+
+
+[1/9] VEA_CATALOGO  (VEA/VEA.py)
+        ~16 min restantes despues de esta etapa
+    [06:30:02] A) catalog_system (Canal: 34)
+    [06:30:04]    23 categorias de nivel 1
+    [06:30:06]    Almacén: 39492 SKUs
+    [06:30:08]     Almacén: 7 hojas por precio
+    [06:30:08]    Bebidas: 15561 SKUs
+    [06:30:10]     Bebidas: 9 hojas por precio
+    [06:30:10]    Frutas y Verduras: 4918 SKUs
+    [06:30:11]     Frutas y Verduras: 7 hojas por precio
+    [06:30:11]    Carnes: 4779 SKUs
+    [06:30:13]     Carnes: 5 hojas por precio
+    [06:30:13]    Pescados y Mariscos: 1475 SKUs
+    [06:30:13]    Quesos y Fiambres: 9260 SKUs
+    [06:30:16]     Quesos y Fiambres: 7 hojas por precio
+    [06:30:16]    Lácteos: 7309 SKUs
+    [06:30:17]     Lácteos: 5 hojas por precio
+    [06:30:17]    Congelados: 4206 SKUs
+    [06:30:20]     Congelados: 5 hojas por precio
+    [06:30:20]    Panaderia y Pasteleria: 3247 SKUs
+    [06:30:21]     Panaderia y Pasteleria: 5 hojas por precio
+    [06:30:21]    Rotiseria: 2511 SKUs
+    [06:30:23]     Rotiseria: 4 hojas por precio
+    [06:30:23]    Perfumería: 18539 SKUs
+    [06:30:25]     Perfumería: 6 hojas por precio
+    [06:30:25]    Limpieza: 12343 SKUs
+    [06:30:27]     Limpieza: 7 hojas por precio
+    [06:30:27]    Mascotas: 2424 SKUs
+    [06:30:29]     Mascotas: 7 hojas por precio
+    [06:30:29]    Electro: 22345 SKUs
+    [06:30:31]     Electro: 8 hojas por precio
+    [06:30:31]    Hogar y textil: 129693 SKUs
+    [06:30:33]     Hogar y textil: 9 hojas por precio
+    [06:30:33]    Mundo Bebe: 4678 SKUs
+    [06:30:35]     Mundo Bebe: 6 hojas por precio
+    [06:30:35]    Tiempo Libre: 67974 SKUs
+    [06:30:37]     Tiempo Libre: 7 hojas por precio
+    [06:30:37]    Sin Categoría: 16804 SKUs
+    [06:30:39]     Sin Categoría: 0 hojas por precio
+    [06:30:39]    Felices Fiestas: 6211 SKUs
+    [06:30:41]     Felices Fiestas: 5 hojas por precio
+    [06:30:41]    Panadería: 1593 SKUs
+    [06:30:41]    Huevos de pascua: 445 SKUs
+    [06:30:41]    Pastas Frescas: 74 SKUs
+    [06:30:41]    Luces c/toma: 0 SKUs
+    [06:30:41]    113 hojas, 533 paginas a descargar
+    [06:31:23] A FIN: 23059 con precio >0
+    [06:31:23] C) ISearch disponibles...
+    [06:31:25]    58 paginas de ISearch
+    [06:31:41] C FIN: 5175 ids disponibles
+    [06:31:41] FINAL: 23059 productos, 6843 disponibles
+    [06:31:41] Tiempo total: 99.0s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+    ==> FALLO (codigo 0) en 100.5s
+    [06:30:41]    Panadería: 1593 SKUs
+    [06:30:41]    Huevos de pascua: 445 SKUs
+    [06:30:41]    Pastas Frescas: 74 SKUs
+    [06:30:41]    Luces c/toma: 0 SKUs
+    [06:30:41]    113 hojas, 533 paginas a descargar
+    [06:31:23] A FIN: 23059 con precio >0
+    [06:31:23] C) ISearch disponibles...
+    [06:31:25]    58 paginas de ISearch
+    [06:31:41] C FIN: 5175 ids disponibles
+    [06:31:41] FINAL: 23059 productos, 6843 disponibles
+    [06:31:41] Tiempo total: 99.0s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+[SALTO] vea_promos: depende de vea_catalogo, que fallo
+
+[2/9] COTO  (COTO/COTO.py)
+        ~14 min restantes despues de esta etapa
+    [06:31:43] [checkpoint] el estado previo YA estaba terminado; se empieza de cero
+    [06:31:43] === catalogo completo ===
+    [06:31:43]   60 paginas a pedir (de 60)
+    [06:32:08]   descargadas en 24.9s
+    [06:32:28] FINAL: 39181 productos en D:\Escritorio\MARKETMAX\COTO\coto_catalogo_v1.jsonl (45.5s)
+    [06:32:28] [checkpoint] COTO: 60 tareas hechas, 0 pendientes, 0 errores
+    [check] OK    coto_catalogo_v1.jsonl: 39,181 filas, 26,140 con stock, 16,331 con promo
+    ==> OK en 47.1s
+
+[3/9] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~12 min restantes despues de esta etapa
+    [06:32:32] Catalogo total: 323261 | con stock: 19615
+    [06:32:40]   Almacén: 4725 -> partiendo por precio
+    [06:32:45]   Hogar y textil: 4102 -> partiendo por precio
+    [06:32:45] 62 consultas, 19753 productos esperados
+    [06:32:45] 426 paginas a descargar con 24 hilos
+    [06:33:27]   100/426 paginas | 2715 productos | 57s
+    [06:33:29]   200/426 paginas | 4940 productos | 59s
+    [06:33:34]   300/426 paginas | 7539 productos | 64s
+    [06:33:37]   400/426 paginas | 10329 productos | 67s
+    [06:33:39] FINAL: 10891 productos en jumbo_catalogo_v1.jsonl en 69s
+    [check] OK    jumbo_catalogo_v1.jsonl: 10,891 filas, 10,891 con stock, 0 con promo
+    ==> OK en 69.8s
+
+[4/9] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~10 min restantes despues de esta etapa
+    [*] 10891 productos en jumbo_catalogo_v1.jsonl
+    [*] 10891 SKUs distintos
+    [*] 22 lotes en 8.9s -> 4539 con promo
+    [OK] 3736 productos con descuento directo en jumbo_catalogo_v1.jsonl
+    [OK] 791 productos con promo condicional (4x3, 2da, 2x1)
+    [check] OK    jumbo_catalogo_v1.jsonl: 4,527 con promocion de 10,891
+    ==> OK en 12.2s
+
+[5/9] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~8 min restantes despues de esta etapa
+    [06:33:54] Region Mendoza: 9 sucursales
+    [06:33:54]    - Hiper Mendoza Azul
+    [06:33:54]    - Hiper Merlo
+    [06:33:54]    - carrefourar0137
+    [06:33:54]    - Market  Jujuy I (Maxi Lozano)
+    [06:33:54]    - Market Mar del Plata II
+    [06:33:54]    - Market Maipú
+    [06:33:54] 20 categorias de nivel 1 (sin la categoria de prueba)
+    [06:33:59]   Electro y tecnología: 23721 -> 9 consultas
+    [06:34:01]   Hogar: 21483 -> 12 consultas
+    [06:34:02]   Almacén: 6233 -> 9 consultas
+    [06:34:05]   Desayuno y merienda: 6847 -> 11 consultas
+    [06:34:06]   Bebidas: 4887 -> 11 consultas
+    [06:34:08]   Lácteos y productos frescos: 3348 -> 10 consultas
+    [06:34:10]   Limpieza: 3456 -> 10 consultas
+    [06:34:11]   Perfumería y farmacia: 8500 -> 11 consultas
+    [06:34:15]   Indumentaria: 3380 -> 9 consultas
+    [06:34:18]   Juguetería y Librería: 10761 -> 12 consultas
+    [06:34:20]   Aire Libre y Ocio: 5532 -> 10 consultas
+    [06:34:20] 122 consultas, 39828 productos en teoria
+    [06:34:20] 859 paginas a descargar con 16 hilos
+    [06:36:07] descargadas en 107.2s
+    [06:36:44] 20861 productos unicos (18692 descartados sin EAN)
+    [06:37:47] carrito: 20737/20861 productos en 84 carritos (0 fallidos)
+    [06:45:18] sucursal: 20861/20861 con disponibilidad real
+    [06:45:18] carrito: 1337 precios corregidos, 13469 sin stock (1 desplomes descartados, 13345 los dio por agotados el catalogo)
+    [06:45:18] 20861 productos | 7392 con stock | 4610 con descuento real | 19153 con promo condicional
+    [06:45:18] precios: min=$10 max=$6,999,000 (69 por debajo de $100: son verduras)
+    [06:45:22]   [CONTROL] Mouse Noganet NG-611 Negro           $2,900.00 (catalogo igual) OK
+    [06:45:23]   [CONTROL] Bolsas para aspiradora doméstica Car $4,190.00 (catalogo igual) OK
+    [06:45:23]   [CONTROL] Bolsas para aspiradora Domestic Blue $4,190.00 (catalogo igual) OK
+    [06:45:24] 2462 promociones activas: {'2do': 1244, 'otra': 555, 'medio_pago': 399, '2x1': 104, '3x2': 89, 'online': 61, '4x2': 10}
+    [06:45:24] guardadas en carrefour_promociones.jsonl
+    [06:45:24] FINAL: 20861 productos en carrefour_catalogo_v1.jsonl (691s)
+    [06:45:26] Verificando 12 fichas contra la web (navegador)...
+    [06:46:08]     5/12
+    [06:46:39]     10/12
+    [06:46:52] Verificacion web: 9 coinciden, 0 distintos, 3 sin dato
+    [06:46:52] Coincidencia con la web: 100%
+    [check] OK    carrefour_catalogo_v1.jsonl: 20,861 filas, 7,392 con stock, 4,610 con promo
+    ==> OK en 781.3s
+
+[6/9] ATOMO  (ATOMO/Atomo.py)
+        ~6 min restantes despues de esta etapa
+    === ATOMO ===
+    host: https://atomoconviene.com/atomo-ecommerce
+    [*] 13 categorias a recorrer, 2 hilos
+        [ 1/13] ofertas                    + 665 nuevos
+        [ 2/13] bebidas                    + 231 nuevos
+        [ 3/13] lacteos-fiambres           + 113 nuevos
+        [ 4/13] suplementos-y-dietetica    +  36 nuevos
+        [ 5/13] carnes-y-congelados        +  24 nuevos
+        [ 6/13] sin-tacc                   + 156 nuevos
+        [ 7/13] almacen                    +1056 nuevos
+        [ 8/13] limpieza                   + 238 nuevos
+        [ 9/13] mundo-bebe                 +  34 nuevos
+        [10/13] mascotas                   +  38 nuevos
+        [11/13] perfumeria                 + 402 nuevos
+        [12/13] hogar-bazar                +  79 nuevos
+        [13/13] modanino-y-libreria        + 249 nuevos
+    [*] barrido en 83.8s
+    
+    [*] productos: 3321 (con stock 3308, con precio 3308)
+    [*] errores HTTP: 0
+    [*] guardia: 3308 precios comparados, 0 cambiaron >5x (0.0%)
+    
+    [OK] 3321 productos -> atomo_catalogo_v1.jsonl
+    [OK] total 83.9s
+    [check] OK    atomo_catalogo_v1.jsonl: 3,321 filas, 3,308 con stock, 0 con promo
+    ==> OK en 84.5s
+
+[7/9] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    [VEA] 3409 productos a granel identificados por RefId
+    [OK] Carga finalizada. Comparables: 9316 | Baneados: 30528 | Fuera de cat�logo: 0 | Recuperados de VEA: 0
+    ==> OK en 45.2s
+
+[8/9] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    
+    ======================================================================
+      CHANGELOG 09/12/2026 — MARKETMAX
+    ======================================================================
+      comparado contra la corrida del 2026-12-09
+    
+                                                        CANTIDAD
+      ----------------------------------------------------------
+      Descuentos vencidos (se quitaron)                    1.787
+      Descuentos nuevos (se agregaron)                     6.230
+      Productos que se quedaron sin stock                     50
+      Productos que volvieron a tener stock                9.209
+      Precios que subieron                                 1.607
+      Precios que bajaron                                    196
+      Precios sospechosos (>2.5x)                             23
+    
+                                                       CON STOCK
+      ----------------------------------------------------------
+      VEA                                                  6.642
+      COTO                                                25.513
+      Jumbo                                               10.459
+      Carrefour                                            7.274
+      Átomo                                                3.308
+    
+      [!] VEA: precios que cambiaron mas de 2.5x
+          7792052177894: $4.990 -> $18.449 (3.7x)
+          38561238: $2.990 -> $10.490 (3.5x)
+          38597756: $14.990 -> $37.990 (2.5x)
+    
+    ======================================================================
+      INTEGRIDAD: OK — los precios se actualizaron exitosamente
+    ======================================================================
+    
+      informe guardado: changelog_20261209.json
+    ==> OK en 1.1s
+
+--- REINTENTO 1: vea_catalogo ---
+[>] vea_catalogo: intento 2/3
+    esperando 10s antes de reintentar...
+    [06:49:14] A) catalog_system (Canal: 34)
+    [06:49:16]    23 categorias de nivel 1
+    [06:49:18]    Almacén: 39492 SKUs
+    [06:49:22]     Almacén: 7 hojas por precio
+    [06:49:22]    Bebidas: 15561 SKUs
+    [06:49:24]     Bebidas: 9 hojas por precio
+    [06:49:24]    Frutas y Verduras: 4918 SKUs
+    [06:49:26]     Frutas y Verduras: 7 hojas por precio
+    [06:49:26]    Carnes: 4779 SKUs
+    [06:49:27]     Carnes: 5 hojas por precio
+    [06:49:27]    Pescados y Mariscos: 1475 SKUs
+    [06:49:27]    Quesos y Fiambres: 9260 SKUs
+    [06:49:30]     Quesos y Fiambres: 7 hojas por precio
+    [06:49:30]    Lácteos: 7309 SKUs
+    [06:49:32]     Lácteos: 5 hojas por precio
+    [06:49:32]    Congelados: 4206 SKUs
+    [06:49:34]     Congelados: 5 hojas por precio
+    [06:49:34]    Panaderia y Pasteleria: 3247 SKUs
+    [06:49:37]     Panaderia y Pasteleria: 5 hojas por precio
+    [06:49:37]    Rotiseria: 2511 SKUs
+    [06:49:38]     Rotiseria: 4 hojas por precio
+    [06:49:38]    Perfumería: 18539 SKUs
+    [06:49:40]     Perfumería: 6 hojas por precio
+    [06:49:40]    Limpieza: 12343 SKUs
+    [06:49:42]     Limpieza: 7 hojas por precio
+    [06:49:42]    Mascotas: 2424 SKUs
+    [06:49:45]     Mascotas: 7 hojas por precio
+    [06:49:45]    Electro: 22345 SKUs
+    [06:49:47]     Electro: 8 hojas por precio
+    [06:49:47]    Hogar y textil: 129693 SKUs
+    [06:49:49]     Hogar y textil: 9 hojas por precio
+    [06:49:49]    Mundo Bebe: 4678 SKUs
+    [06:49:51]     Mundo Bebe: 6 hojas por precio
+    [06:49:51]    Tiempo Libre: 67974 SKUs
+    [06:49:53]     Tiempo Libre: 7 hojas por precio
+    [06:49:53]    Sin Categoría: 16804 SKUs
+    [06:49:55]     Sin Categoría: 0 hojas por precio
+    [06:49:55]    Felices Fiestas: 6211 SKUs
+    [06:49:56]     Felices Fiestas: 5 hojas por precio
+    [06:49:56]    Panadería: 1593 SKUs
+    [06:49:56]    Huevos de pascua: 445 SKUs
+    [06:49:56]    Pastas Frescas: 74 SKUs
+    [06:49:56]    Luces c/toma: 0 SKUs
+    [06:49:56]    113 hojas, 533 paginas a descargar
+    [06:50:41] A FIN: 23059 con precio >0
+    [06:50:41] C) ISearch disponibles...
+    [06:50:44]    58 paginas de ISearch
+    [06:51:03] C FIN: 5177 ids disponibles
+    [06:51:04] FINAL: 23059 productos, 6842 disponibles
+    [06:51:04] Tiempo total: 109.8s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+    ==> FALLO en 212.1s
+    [06:49:56]    Panadería: 1593 SKUs
+    [06:49:56]    Huevos de pascua: 445 SKUs
+    [06:49:56]    Pastas Frescas: 74 SKUs
+    [06:49:56]    Luces c/toma: 0 SKUs
+    [06:49:56]    113 hojas, 533 paginas a descargar
+    [06:50:41] A FIN: 23059 con precio >0
+    [06:50:41] C) ISearch disponibles...
+    [06:50:44]    58 paginas de ISearch
+    [06:51:03] C FIN: 5177 ids disponibles
+    [06:51:04] FINAL: 23059 productos, 6842 disponibles
+    [06:51:04] Tiempo total: 109.8s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+
+--- REINTENTO 2: vea_catalogo ---
+[>] vea_catalogo: intento 3/3
+    esperando 30s antes de reintentar...
+    [06:51:36] A) catalog_system (Canal: 34)
+    [06:51:38]    23 categorias de nivel 1
+    [06:51:41]    Almacén: 39492 SKUs
+    [06:51:44]     Almacén: 7 hojas por precio
+    [06:51:44]    Bebidas: 15561 SKUs
+    [06:51:47]     Bebidas: 9 hojas por precio
+    [06:51:47]    Frutas y Verduras: 4918 SKUs
+    [06:51:48]     Frutas y Verduras: 7 hojas por precio
+    [06:51:48]    Carnes: 4779 SKUs
+    [06:51:50]     Carnes: 5 hojas por precio
+    [06:51:50]    Pescados y Mariscos: 1475 SKUs
+    [06:51:50]    Quesos y Fiambres: 9260 SKUs
+    [06:51:53]     Quesos y Fiambres: 7 hojas por precio
+    [06:51:53]    Lácteos: 7309 SKUs
+    [06:51:55]     Lácteos: 5 hojas por precio
+    [06:51:55]    Congelados: 4206 SKUs
+    [06:51:57]     Congelados: 5 hojas por precio
+    [06:51:57]    Panaderia y Pasteleria: 3247 SKUs
+    [06:51:59]     Panaderia y Pasteleria: 5 hojas por precio
+    [06:51:59]    Rotiseria: 2511 SKUs
+    [06:52:01]     Rotiseria: 4 hojas por precio
+    [06:52:01]    Perfumería: 18539 SKUs
+    [06:52:04]     Perfumería: 6 hojas por precio
+    [06:52:04]    Limpieza: 12343 SKUs
+    [06:52:06]     Limpieza: 7 hojas por precio
+    [06:52:06]    Mascotas: 2424 SKUs
+    [06:52:08]     Mascotas: 7 hojas por precio
+    [06:52:08]    Electro: 22345 SKUs
+    [06:52:11]     Electro: 8 hojas por precio
+    [06:52:11]    Hogar y textil: 129693 SKUs
+    [06:52:13]     Hogar y textil: 9 hojas por precio
+    [06:52:13]    Mundo Bebe: 4678 SKUs
+    [06:52:15]     Mundo Bebe: 6 hojas por precio
+    [06:52:15]    Tiempo Libre: 67974 SKUs
+    [06:52:18]     Tiempo Libre: 7 hojas por precio
+    [06:52:18]    Sin Categoría: 16804 SKUs
+    [06:52:20]     Sin Categoría: 0 hojas por precio
+    [06:52:20]    Felices Fiestas: 6211 SKUs
+    [06:52:22]     Felices Fiestas: 5 hojas por precio
+    [06:52:22]    Panadería: 1593 SKUs
+    [06:52:22]    Huevos de pascua: 445 SKUs
+    [06:52:22]    Pastas Frescas: 74 SKUs
+    [06:52:22]    Luces c/toma: 0 SKUs
+    [06:52:22]    113 hojas, 533 paginas a descargar
+    [06:53:09] A FIN: 23059 con precio >0
+    [06:53:09] C) ISearch disponibles...
+    [06:53:13]    58 paginas de ISearch
+    [06:53:32] C FIN: 5177 ids disponibles
+    [06:53:33] FINAL: 23059 productos, 6842 disponibles
+    [06:53:33] Tiempo total: 116.9s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+    ==> FALLO en 331.8s
+    [06:52:22]    Panadería: 1593 SKUs
+    [06:52:22]    Huevos de pascua: 445 SKUs
+    [06:52:22]    Pastas Frescas: 74 SKUs
+    [06:52:22]    Luces c/toma: 0 SKUs
+    [06:52:22]    113 hojas, 533 paginas a descargar
+    [06:53:09] A FIN: 23059 con precio >0
+    [06:53:09] C) ISearch disponibles...
+    [06:53:13]    58 paginas de ISearch
+    [06:53:32] C FIN: 5177 ids disponibles
+    [06:53:33] FINAL: 23059 productos, 6842 disponibles
+    [06:53:33] Tiempo total: 116.9s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+
+--- REINTENTO 3: vea_catalogo ---
+[x] vea_catalogo: se agotaron los 3 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       FALLO     codigo=0  (3 intento/s)
+  vea_promos         SALTEADA (dependencia rota)
+  coto               OK          47.1s  (1 intento/s)
+  jumbo_catalogo     OK          69.8s  (1 intento/s)
+  jumbo_promos       OK          12.2s  (1 intento/s)
+  carrefour          OK         781.3s  (1 intento/s)
+  atomo              OK          84.5s  (1 intento/s)
+  carga              OK          45.2s  (1 intento/s)
+  informe            OK           1.1s  (1 intento/s)
+
+TOTAL 1413.0s (23.6 min)
+Diagnostico: cadena_20261209_063002.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.
+   [OK] scraping y carga completos.
+[2/5] Certificacion SEPA...
+[SEPA] bajando sepa_lunes.zip ...
+[SEPA]   334 MB en 31s
+[SEPA] 183072 precios de Mendoza en sepa_marketmax.csv
+[SEPA] 15927 EAN distintos en el archivo
+[SEPA] verificando 5364 productos (la porcion de hoy)
+[SEPA] OK 761 | difiere 83 | no esta 4520
+
+[AVISO] 1289 productos llevan 3+ dias seguidos sin coincidir con SEPA:
+  8023277130661 vea   racha=4d no_esta  nuestro=75129.0 sepa=None
+  7807910026129 vea   racha=4d no_esta  nuestro=6990.0 sepa=None
+  7790045827641 vea   racha=4d no_esta  nuestro=2190.0 sepa=None
+  7790010002769 vea   racha=4d difiere  nuestro=2690.0 sepa=2750.0
+  7800155076683 vea   racha=4d no_esta  nuestro=215990.0 sepa=None
+  7793323004901 coto  racha=4d no_esta  nuestro=3199.0 sepa=None
+  7793617945729 vea   racha=4d no_esta  nuestro=6990.0 sepa=None
+  7622202328947 coto  racha=4d no_esta  nuestro=5440.0 sepa=None
+  7792052098076 vea   racha=4d no_esta  nuestro=2190.0 sepa=None
+  7798169448155 vea   racha=4d no_esta  nuestro=1999999.0 sepa=None
+  7790360982223 vea   racha=3d no_esta  nuestro=5590.0 sepa=None
+  7506306214989 vea   racha=4d difiere  nuestro=7490.0 sepa=7026.0
+  7790990003411 vea   racha=4d no_esta  nuestro=3990.0 sepa=None
+  8904150195246 vea   racha=4d no_esta  nuestro=2190.0 sepa=None
+  7790310988466 vea   racha=4d no_esta  nuestro=3890.0 sepa=None
+  7792052097871 vea   racha=4d no_esta  nuestro=12490.0 sepa=None
+  7796999011563 vea   racha=4d no_esta  nuestro=1101555.0 sepa=None
+  7800155649368 vea   racha=4d no_esta  nuestro=319990.0 sepa=None
+  7799155001767 vea   racha=3d no_esta  nuestro=1790.0 sepa=None
+  7792052180399 vea   racha=4d no_esta  nuestro=4890.0 sepa=None
+[SEPA] sepa_marketmax.zip no estaba
+[SEPA] borrado sepa_marketmax.csv (16 MB)
+sin avisos registrados para 2026-12-09: no se manda nada.

@@ -1,0 +1,114 @@
+======================================================================
+CADENA 2026-12-09 06:30:02 | 9 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+
+
+[1/9] VEA_CATALOGO  (VEA/VEA.py)
+        ~16 min restantes despues de esta etapa
+    ==> FALLO (codigo 0) en 100.5s
+    [06:30:41]    Panadería: 1593 SKUs
+    [06:30:41]    Huevos de pascua: 445 SKUs
+    [06:30:41]    Pastas Frescas: 74 SKUs
+    [06:30:41]    Luces c/toma: 0 SKUs
+    [06:30:41]    113 hojas, 533 paginas a descargar
+    [06:31:23] A FIN: 23059 con precio >0
+    [06:31:23] C) ISearch disponibles...
+    [06:31:25]    58 paginas de ISearch
+    [06:31:41] C FIN: 5175 ids disponibles
+    [06:31:41] FINAL: 23059 productos, 6843 disponibles
+    [06:31:41] Tiempo total: 99.0s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+[SALTO] vea_promos: depende de vea_catalogo, que fallo
+
+[2/9] COTO  (COTO/COTO.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 47.1s
+
+[3/9] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 69.8s
+
+[4/9] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 12.2s
+
+[5/9] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 781.3s
+
+[6/9] ATOMO  (ATOMO/Atomo.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 84.5s
+
+[7/9] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 45.2s
+
+[8/9] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 1.1s
+
+--- REINTENTO 1: vea_catalogo ---
+[>] vea_catalogo: intento 2/3
+    esperando 10s antes de reintentar...
+    ==> FALLO en 212.1s
+    [06:49:56]    Panadería: 1593 SKUs
+    [06:49:56]    Huevos de pascua: 445 SKUs
+    [06:49:56]    Pastas Frescas: 74 SKUs
+    [06:49:56]    Luces c/toma: 0 SKUs
+    [06:49:56]    113 hojas, 533 paginas a descargar
+    [06:50:41] A FIN: 23059 con precio >0
+    [06:50:41] C) ISearch disponibles...
+    [06:50:44]    58 paginas de ISearch
+    [06:51:03] C FIN: 5177 ids disponibles
+    [06:51:04] FINAL: 23059 productos, 6842 disponibles
+    [06:51:04] Tiempo total: 109.8s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+
+--- REINTENTO 2: vea_catalogo ---
+[>] vea_catalogo: intento 3/3
+    esperando 30s antes de reintentar...
+    ==> FALLO en 331.8s
+    [06:52:22]    Panadería: 1593 SKUs
+    [06:52:22]    Huevos de pascua: 445 SKUs
+    [06:52:22]    Pastas Frescas: 74 SKUs
+    [06:52:22]    Luces c/toma: 0 SKUs
+    [06:52:22]    113 hojas, 533 paginas a descargar
+    [06:53:09] A FIN: 23059 con precio >0
+    [06:53:09] C) ISearch disponibles...
+    [06:53:13]    58 paginas de ISearch
+    [06:53:32] C FIN: 5177 ids disponibles
+    [06:53:33] FINAL: 23059 productos, 6842 disponibles
+    [06:53:33] Tiempo total: 116.9s
+    [check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos.
+
+--- REINTENTO 3: vea_catalogo ---
+[x] vea_catalogo: se agotaron los 3 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       FALLO     codigo=0  (3 intento/s)
+  vea_promos         SALTEADA (dependencia rota)
+  coto               OK          47.1s  (1 intento/s)
+  jumbo_catalogo     OK          69.8s  (1 intento/s)
+  jumbo_promos       OK          12.2s  (1 intento/s)
+  carrefour          OK         781.3s  (1 intento/s)
+  atomo              OK          84.5s  (1 intento/s)
+  carga              OK          45.2s  (1 intento/s)
+  informe            OK           1.1s  (1 intento/s)
+
+TOTAL 1413.0s (23.6 min)
+Diagnostico: cadena_20261209_063002.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.

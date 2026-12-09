@@ -41,6 +41,37 @@ PROMOS = {
     "jumbo_promos": BASE / "JUMBO" / "jumbo_catalogo_v1.jsonl",
 }
 
+# Piso de verduleria. El 8/12 se midio que de 780 productos de frutas y verduras
+# en el catalogo de VEA solo 226 llegaban a la base: el otro 71% se descartaba
+# porque el filtro de EAN rechazaba la banda 200-299 (la que VEA usa para el
+# granel). Nada avisaba. Este piso es para que, si vuelve a pasar, la etapa
+# falle en vez de seguir de largo.
+#
+# Solo se exige el piso, no el valor exacto: la verduleria es estacional.
+MIN_VERDULERIA = {
+    "vea": 500,
+}
+
+
+def contar_verduleria(ruta):
+    """Cuantos productos de frutas y verduras tiene el JSONL."""
+    if not ruta.exists():
+        return 0
+    n = 0
+    with ruta.open(encoding="utf-8", errors="replace") as f:
+        for linea in f:
+            if not linea.strip():
+                continue
+            try:
+                d = json.loads(linea)
+            except ValueError:
+                continue
+            if any("/Frutas y Verduras/Verduras/" in c or
+                   "/Frutas y Verduras/Frutas/" in c
+                   for c in (d.get("cats") or [])):
+                n += 1
+    return n
+
 
 def contar(ruta):
     """Devuelve (filas, con_stock, con_promo) leyendo el JSONL."""
@@ -86,8 +117,19 @@ def verificar(nombre):
                        f"El scraping probablemente fallo.")
     if con_stock == 0:
         return False, f"{ruta.name}: {filas:,} filas pero 0 con stock"
+
+    # Verduleria: el descarte silencioso del filtro de EAN no se ve en los
+    # totales (23k filas seguian pareciendo sanas con 71% de la verduleria
+    # perdida). Por eso se mira aparte.
+    minimo_verd = MIN_VERDULERIA.get(nombre)
+    verd = contar_verduleria(ruta) if minimo_verd else 0
+    if minimo_verd and verd < minimo_verd:
+        return False, (f"{ruta.name}: {verd} frutas/verduras (minimo "
+                       f"{minimo_verd}). Se estan descartando productos.")
+
+    extra = f", {verd:,} frutas/verduras" if minimo_verd else ""
     return True, (f"{ruta.name}: {filas:,} filas, {con_stock:,} con stock, "
-                  f"{con_promo:,} con promo")
+                  f"{con_promo:,} con promo{extra}")
 
 
 def main():

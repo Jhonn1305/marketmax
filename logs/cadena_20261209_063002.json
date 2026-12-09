@@ -1,0 +1,88 @@
+{
+ "fecha": "2026-12-09T06:53:35",
+ "duracion_s": 1413.0,
+ "todo_ok": false,
+ "etapas": [
+  {
+   "nombre": "vea_catalogo",
+   "archivo": "VEA/VEA.py",
+   "ok": false,
+   "codigo": 0,
+   "intentos": 3,
+   "duracion_s": 331.8,
+   "ultimo_error": "[06:52:22]    Panadería: 1593 SKUs\n[06:52:22]    Huevos de pascua: 445 SKUs\n[06:52:22]    Pastas Frescas: 74 SKUs\n[06:52:22]    Luces c/toma: 0 SKUs\n[06:52:22]    113 hojas, 533 paginas a descargar\n[06:53:09] A FIN: 23059 con precio >0\n[06:53:09] C) ISearch disponibles...\n[06:53:13]    58 paginas de ISearch\n[06:53:32] C FIN: 5177 ids disponibles\n[06:53:33] FINAL: 23059 productos, 6842 disponibles\n[06:53:33] Tiempo total: 116.9s\n[check] VACIO vea_catalogo_v4.jsonl: 377 frutas/verduras (minimo 500). Se estan descartando productos."
+  },
+  {
+   "nombre": "vea_promos",
+   "archivo": "VEA/VEA_promotions.py",
+   "ok": false,
+   "codigo": "salteada",
+   "intentos": 0,
+   "duracion_s": 0.0,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "coto",
+   "archivo": "COTO/COTO.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 47.1,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_catalogo",
+   "archivo": "JUMBO/Jumbo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 69.8,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_promos",
+   "archivo": "JUMBO/Jumbo_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 12.2,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carrefour",
+   "archivo": "CARREFOUR/Carrefour.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 781.3,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "atomo",
+   "archivo": "ATOMO/Atomo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 84.5,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carga",
+   "archivo": "db/load.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 45.2,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "informe",
+   "archivo": "utils/informe.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 1.1,
+   "ultimo_error": ""
+  }
+ ]
+}
