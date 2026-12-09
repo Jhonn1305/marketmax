@@ -115,6 +115,19 @@ def leer_avisos(fecha):
     return [dict(f) for f in filas]
 
 
+def ocultar(texto, token):
+    """Saca el token de cualquier mensaje antes de imprimirlo.
+
+    `str(e)` de urllib INCLUYE LA URL, y la URL de Telegram lleva el token
+    adentro (https://api.telegram.org/bot<TOKEN>/sendMessage). Si ese error va a
+    un log, el token queda escrito. Y en GitHub Actions los logs son publicos.
+    """
+    texto = str(texto)
+    if token:
+        texto = texto.replace(token, "<TOKEN>")
+    return texto
+
+
 def enviar(token, chat_id, texto):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     datos = urllib.parse.urlencode({
@@ -129,9 +142,10 @@ def enviar(token, chat_id, texto):
             d = json.load(r)
             return d.get("ok", False), d
     except urllib.error.HTTPError as e:
-        return False, {"error": e.read().decode("utf-8", "replace")[:300]}
+        return False, {"error": ocultar(
+            e.read().decode("utf-8", "replace")[:300], token)}
     except (urllib.error.URLError, TimeoutError) as e:
-        return False, {"error": str(e)}
+        return False, {"error": ocultar(e, token)}
 
 
 def main():

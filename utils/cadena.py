@@ -40,23 +40,26 @@ LOG_DIR = BASE / "logs"
 
 # nombre, archivo, intentos extra, dependencias (etapas que deben haber ido bien)
 ETAPAS = [
-    ("vea_catalogo", "VEA/VEA.py", 2, ()),
-    ("vea_promos", "VEA/VEA_promotions.py", 2, ("vea_catalogo",)),
-    ("coto", "COTO/COTO.py", 2, ()),
-    ("jumbo_catalogo", "JUMBO/Jumbo.py", 2, ()),
-    ("jumbo_promos", "JUMBO/Jumbo_promotions.py", 2, ("jumbo_catalogo",)),
+    # El 4to campo es el `--check`: se corre DESPUES del scraper y, si falla, la
+    # etapa se marca FALLIDA aunque el proceso haya salido con 0. Sin esto, un
+    # catalogo vacio pasaba como "OK" (paso el 8/12 con VEA: 0 filas, marcado OK).
+    ("vea_catalogo", "VEA/VEA.py", 2, (), "vea"),
+    ("vea_promos", "VEA/VEA_promotions.py", 2, ("vea_catalogo",), "vea_promos"),
+    ("coto", "COTO/COTO.py", 2, (), "coto"),
+    ("jumbo_catalogo", "JUMBO/Jumbo.py", 2, (), "jumbo"),
+    ("jumbo_promos", "JUMBO/Jumbo_promotions.py", 2, ("jumbo_catalogo",), "jumbo_promos"),
     # Carrefour trae catalogo y promociones en la misma pasada (las promos
     # vienen dentro del catalogo: tarjetas de credito y 2do al X%).
-    ("carrefour", "CARREFOUR/Carrefour.py", 2, ()),
+    ("carrefour", "CARREFOUR/Carrefour.py", 2, (), "carrefour"),
     # Atomo: 1 intento extra nada mas. Si nos bloquea la IP (corta el puerto 443
     # por ~3 a 19 min), reintentar enseguida solo alarga el bloqueo. El propio
     # scraper avisa y deja el avance en atomo_parcial.jsonl para --continuar.
-    ("atomo", "ATOMO/Atomo.py", 1, ()),
-    ("carga", "db/load.py", 1, ()),
+    ("atomo", "ATOMO/Atomo.py", 1, (), "atomo"),
+    ("carga", "db/load.py", 1, (), None),
     # Ultima etapa: changelog del dia contra la corrida anterior + control de
     # integridad. Si algun super trajo poco, esta etapa devuelve 1 y la cadena
     # NO se da por buena: sus precios no se pueden mostrar.
-    ("informe", "utils/informe.py", 0, ("carga",)),
+    ("informe", "utils/informe.py", 0, ("carga",), None),
 ]
 
 
@@ -65,17 +68,33 @@ class Etapa:
     # guardarse solo para los errores. Lo usa la etapa `informe`.
     VERBOSA = {"informe"}
 
-    def __init__(self, nombre, archivo, intentos_extra, deps):
+    def __init__(self, nombre, archivo, intentos_extra, deps, check=None):
         self.nombre = nombre
         self.archivo = archivo
         self.intentos = 1 + intentos_extra
         self.deps = deps
+        # Nombre del catalogo que verifica `utils/verificar_catalogo.py`.
+        # None = esta etapa no tiene catalogo propio (carga, informe).
+        self.check = check
         self.intentos_usados = 0
         self.ok = False
         self.duracion = 0.0
         self.codigo = None
         self.ultimo_error = ""
         self.salida = ""
+
+    def verificar_salida(self):
+        """Corre el `--check` de la etapa. Devuelve (ok, motivo)."""
+        try:
+            r = subprocess.run(
+                [PY, "-u", str(BASE / "utils" / "verificar_catalogo.py"), self.check],
+                cwd=str(BASE), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=120,
+            )
+            motivo = (r.stdout or r.stderr or "").strip()
+            return r.returncode == 0, motivo or "(sin salida)"
+        except (OSError, subprocess.SubprocessError) as e:
+            return False, f"no se pudo verificar el catalogo: {e}"
 
     def correr(self, en_vivo=True):
         """Corre la etapa. `en_vivo` transmite la salida mientras corre.
@@ -112,6 +131,16 @@ class Etapa:
             if self.codigo != "timeout":
                 self.codigo = p.returncode
                 self.ok = p.returncode == 0
+                # Un proceso que sale con 0 NO garantiza que haya traido algo.
+                # El 8/12 VEA salio con 0 y dejo 0 filas. El `--check` se corre
+                # igual que el scraper y decide si la salida sirve.
+                if self.ok and self.check:
+                    self.ok, motivo = self.verificar_salida()
+                    lineas.append(("[check] " + motivo + "\n"))
+                    if en_vivo:
+                        print("    [check] " + motivo, flush=True)
+                    if not self.ok:
+                        self.ultimo_error = motivo
             else:
                 lineas.append("la etapa supero 1 hora\n")
         except Exception as e:  # noqa: BLE001

@@ -63,6 +63,12 @@ def api(token, metodo, params=None):
         return json.load(r)
 
 
+def ocultar(texto, token):
+    """Saca el token del mensaje: la URL lo lleva y los logs pueden ser publicos."""
+    texto = str(texto)
+    return texto.replace(token, "<TOKEN>") if token else texto
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--guardar", action="store_true",
@@ -78,7 +84,7 @@ def main():
     try:
         yo = api(token, "getMe")["result"]
     except (urllib.error.URLError, KeyError) as e:
-        print(f"No pude hablar con Telegram: {e}")
+        print(f"No pude hablar con Telegram: {ocultar(e, token)}")
         return 1
     print(f"bot: @{yo['username']} ({yo['first_name']})")
 
