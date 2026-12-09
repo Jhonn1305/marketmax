@@ -44,7 +44,9 @@ def estado_actual():
         filas, con_stock, con_promo = contar(ruta)
         item = {"filas": filas, "stock": con_stock, "promo": con_promo}
         if nombre in MIN_VERDULERIA:
-            item["verduleria"] = contar_verduleria(ruta)
+            # (total, con_stock): lo que importa para el aviso es el stock,
+            # porque es lo que la web muestra.
+            _total, item["verduleria"] = contar_verduleria(ruta)
         foto[nombre] = item
     return foto
 

@@ -41,23 +41,83 @@ PROMOS = {
     "jumbo_promos": BASE / "JUMBO" / "jumbo_catalogo_v1.jsonl",
 }
 
-# Piso de verduleria. El 8/12 se midio que de 780 productos de frutas y verduras
-# en el catalogo de VEA solo 226 llegaban a la base: el otro 71% se descartaba
-# porque el filtro de EAN rechazaba la banda 200-299 (la que VEA usa para el
-# granel). Nada avisaba. Este piso es para que, si vuelve a pasar, la etapa
-# falle en vez de seguir de largo.
+# Piso de "Frutas y Verduras" por cadena. Cuenta la CATEGORIA COMPLETA: no solo
+# verduras y frutas frescas, tambien especias, huevos, legumbres y lo envasado
+# que cuelga de ahi. Eso es lo que muestra la web de cada super.
 #
-# Solo se exige el piso, no el valor exacto: la verduleria es estacional.
+# Los numeros salen de contar CON STOCK, que es lo que se ve y se puede comprar:
+#   VEA       9/12:  221 con stock de 2.400 en el catalogo
+#   Jumbo     9/12:  249 con stock de 3.066 descargables; la web mostraba 252
+#   COTO      9/12:  145 con stock de 459
+#   Carrefour 9/12:   52 con stock de 989, TODOS frutos secos
+#
+# Carrefour va bajo a proposito: medido el 9/12 contra la sucursal de Mendoza
+# (region carrefourar0029, "Hiper Mendoza Azul"), sus frutas y verduras frescas
+# dan IsAvailable=False — banana, papa, cebolla, manzana y tomate los cinco.
+# El control (frutos secos) da True, asi que no es un fallo del chequeo: online
+# Carrefour Mendoza no vende frescos. Si algun dia los habilita, el numero sube.
+#
+# El piso va ~70% del valor medido: deja aire para un dia flojo pero corta si
+# el scraper empieza a descartar por su cuenta (que es lo que paso con VEA el
+# 8/12: 71% de la categoria descartada en silencio).
 MIN_VERDULERIA = {
-    "vea": 500,
+    "vea": 150,
+    "jumbo": 170,
+    "coto": 30,
+    "carrefour": 30,
 }
 
 
+def aplanar_cats(valor):
+    """Devuelve SIEMPRE una lista plana de rutas de categoria.
+
+    Cada scraper guarda `cats` a su manera y las tres formas rondan por ahi:
+
+        VEA    -> ["/Almacén/", ...]                 lista de strings
+        Jumbo  -> [["/Almacén/", ...]]               lista DENTRO de lista
+        otros  -> "[[\\"/Almacén/\\", ...]]"           string con una lista adentro
+
+    Comparar sin aplanar da conteos falsos: con Jumbo el `in` se aplicaba sobre
+    la lista entera pasada a texto, y contaba 103 verduras donde hay 2.550.
+    """
+    if valor is None:
+        return []
+    if isinstance(valor, str):
+        try:
+            valor = json.loads(valor)
+        except ValueError:
+            return [valor]
+    salida = []
+    pendientes = [valor]
+    while pendientes:
+        v = pendientes.pop()
+        if isinstance(v, str):
+            salida.append(v)
+        elif isinstance(v, (list, tuple)):
+            pendientes.extend(v)
+    return salida
+
+
+def es_verduleria(ruta_categoria):
+    """La ruta pertenece a Frutas y Verduras (incluye lo envasado).
+
+    Sin distinguir mayusculas: VEA y Jumbo escriben "Frutas y Verduras",
+    Carrefour "Frutas y verduras" con la v en minuscula. Comparar exacto daba
+    0 en Carrefour teniendo 1.978 productos en esa categoria.
+    """
+    return "frutas y verduras" in str(ruta_categoria).lower()
+
+
 def contar_verduleria(ruta):
-    """Cuantos productos de frutas y verduras tiene el JSONL."""
+    """Cuantos productos de Frutas y Verduras tiene el JSONL, y cuantos con stock.
+
+    Devuelve (total, con_stock). El chequeo usa `con_stock` porque es lo que
+    muestra la web de cada super: un producto sin stock no tiene ficha visible
+    ni precio.
+    """
     if not ruta.exists():
-        return 0
-    n = 0
+        return 0, 0
+    total = con_stock = 0
     with ruta.open(encoding="utf-8", errors="replace") as f:
         for linea in f:
             if not linea.strip():
@@ -66,11 +126,12 @@ def contar_verduleria(ruta):
                 d = json.loads(linea)
             except ValueError:
                 continue
-            if any("/Frutas y Verduras/Verduras/" in c or
-                   "/Frutas y Verduras/Frutas/" in c
-                   for c in (d.get("cats") or [])):
-                n += 1
-    return n
+            if not any(es_verduleria(c) for c in aplanar_cats(d.get("cats"))):
+                continue
+            total += 1
+            if d.get("available"):
+                con_stock += 1
+    return total, con_stock
 
 
 def contar(ruta):
@@ -118,16 +179,21 @@ def verificar(nombre):
     if con_stock == 0:
         return False, f"{ruta.name}: {filas:,} filas pero 0 con stock"
 
-    # Verduleria: el descarte silencioso del filtro de EAN no se ve en los
-    # totales (23k filas seguian pareciendo sanas con 71% de la verduleria
-    # perdida). Por eso se mira aparte.
+    # Frutas y Verduras: el descarte silencioso del filtro de EAN no se ve en
+    # los totales (23k filas seguian pareciendo sanas con 71% de la categoria
+    # perdida). Se mira aparte, y se cuenta CON STOCK porque es lo que muestra
+    # la web: un producto sin stock no tiene ficha ni precio.
     minimo_verd = MIN_VERDULERIA.get(nombre)
-    verd = contar_verduleria(ruta) if minimo_verd else 0
-    if minimo_verd and verd < minimo_verd:
-        return False, (f"{ruta.name}: {verd} frutas/verduras (minimo "
-                       f"{minimo_verd}). Se estan descartando productos.")
+    verd = verd_stock = 0
+    if minimo_verd:
+        verd, verd_stock = contar_verduleria(ruta)
+        if verd_stock < minimo_verd:
+            return False, (f"{ruta.name}: {verd_stock} frutas/verduras con stock "
+                           f"(minimo {minimo_verd}, de {verd} en el catalogo). "
+                           f"Se estan descartando productos.")
 
-    extra = f", {verd:,} frutas/verduras" if minimo_verd else ""
+    extra = (f", {verd_stock:,} frutas/verduras con stock de {verd:,}"
+             if minimo_verd else "")
     return True, (f"{ruta.name}: {filas:,} filas, {con_stock:,} con stock, "
                   f"{con_promo:,} con promo{extra}")
 
