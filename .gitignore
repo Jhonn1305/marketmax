@@ -55,6 +55,9 @@ __pycache__/
 # Lo que importa es el asset publicado en Releases, no el zip suelto.
 dist/
 
+# Carpeta de trabajo de PyInstaller (temporal, se rehace en cada build)
+build/
+
 # Carpetas que crean los scripts de prueba
 tests/revision/_*/
 
