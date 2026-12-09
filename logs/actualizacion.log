@@ -10842,3 +10842,29 @@ foto del dia: 2026-12-09   (anterior: 2026-12-07)
 Nadie tiene la campanita puesta: no hay nada que registrar.
 [5b] Avisos por Telegram...
 sin avisos registrados para 2026-12-09: no se manda nada.
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+[master 36233a2] Datos 2026-. -mi  2:30
+ 2 files changed, 49 insertions(+), 1 deletion(-)
+ delete mode 100644 logs/actualizando.lock
+To https://github.com/Jhonn1305/marketmax.git
+   30ea7e3..36233a2  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN mi‚. 09/12/2026  2:30:55,99
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+[OK] 451649 puntos | 18 fechas (2026-11-12..2026-12-09) | 3542 KB -> D:\Escritorio\MARKETMAX\db\history\price_history.jsonl.gz
+[4/5] Paquete de datos...
+fecha de los datos: 2026-12-09
+  productos: 28,170
+  precios: 44,037 filas
+  historial: 48,478 productos desde 2026-08-11
+  perfiles: juanserra, raderlycampos
+datos.json sin comprimir: 30.7 MB
+paquete: D:\Escritorio\MARKETMAX\dist\marketmax-paquete.zip  (3.3 MB)
+   datos.json
+   version.json
+   index.html
+   modo-local.js
+publicando release datos-2026-12-09 ...
+[OK] publicado: marketmax-paquete.zip (3.3 MB)
+   [OK] paquete publicado en GitHub Releases.
+sin avisos registrados para 2026-12-09: no se manda nada.
