@@ -179,9 +179,15 @@ def slim(prod):
     }
 
 
-CORTES = [1, 300, 500, 700, 900, 1200, 1500, 1800, 2200, 2600, 3000,
-          3500, 4000, 5000, 6000, 8000, 10000, 13000, 17000, 22000,
-          30000, 40000, 60000, 100000, 99999999]
+# Cortes de precio para partir categorias grandes. Medido el 9/12 en Frutas y
+# Verduras: el tramo [1 TO 300] se lleva TODO el catalogo (2.550 = el tope), asi
+# que el primer corte tiene que ser mucho mas fino. El precio que ve el filtro
+# no es el de la ficha: un producto de $3.290 cae en [0 TO 50]. Por eso hay
+# tramos chicos abajo y se van abriendo a medida que sube el precio.
+CORTES = [0, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 700,
+          900, 1200, 1500, 1800, 2200, 2600, 3000, 3500, 4000, 5000, 6000,
+          8000, 10000, 13000, 17000, 22000, 30000, 40000, 60000, 100000,
+          99999999]
 
 
 def _planificar(arbol):
@@ -189,22 +195,35 @@ def _planificar(arbol):
 
     Devuelve [(fqs, total, etiqueta)]. No descarga productos, solo totales.
 
-    VTEX solo aplica UN `fq=P:`, asi que un rango de precio no se puede
-    combinar con el filtro de disponibilidad: cada rango arranca en 1 y la
-    condicion "precio > 0" va implicita en el rango.
+    OJO con `DISPONIBLE` (fq=P:[1 TO 99999999]): NO se puede combinar con otro
+    `fq=P:`. Medido el 9/12 en Frutas y Verduras (C:3):
+
+        C:3 + P:[1 TO 300]   + DISPONIBLE -> 513    (siempre 513)
+        C:3 + P:[300 TO 500] + DISPONIBLE -> 513    (siempre 513)
+        C:3 + P:[1 TO 300]                ->   0
+        C:3 + P:[300 TO 500]              ->   1
+
+    Cuando van los dos, VEA/Jumbo aplica solo el de disponibilidad y descarta el
+    del rango: todos los tramos devuelven el MISMO conjunto. Asi el scraper
+    "planificaba" 24 tramos y bajaba 24 veces los mismos 513 productos, con lo
+    que la categoria quedaba en 103 de 249 reales.
+
+    El arreglo: los rangos de precio van SOLOS y el stock se filtra despues,
+    leyendo `IsAvailable` de cada producto (que es lo que ya hace `slim`).
     """
     consultas = []
-    # Todas las categorias con su total de una sola vez.
     cats = [(c["id"], c["name"]) for c in arbol]
-    tot_cat = _totales([[f"C:{cid}", DISPONIBLE] for cid, _ in cats], hilos=MAX_WORKERS)
+    # Total por categoria SIN el filtro de disponibilidad: es con lo que se
+    # decide si entra en una sola consulta o hay que partirla.
+    tot_cat = _totales([[f"C:{cid}"] for cid, _ in cats], hilos=MAX_WORKERS)
 
     for (cid, nombre), n in zip(cats, tot_cat):
         if n <= 0:
             continue
         if n <= TOPE_PRODUCTOS:
-            consultas.append(([f"C:{cid}", DISPONIBLE], n, nombre))
+            consultas.append(([f"C:{cid}"], n, nombre))
             continue
-        # Categoria grande: partir por los tramos de precio, todos en paralelo.
+        # Categoria grande: partir por tramos de precio, todos en paralelo.
         fqs_rango = [[f"C:{cid}", f"P:[{lo} TO {hi}]"] for lo, hi in zip(CORTES, CORTES[1:])]
         tot_rango = _totales(fqs_rango, hilos=MAX_WORKERS)
         log(f"  {nombre}: {n} -> partiendo por precio")
