@@ -295,7 +295,7 @@ def publicar(version):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--publicar", action="store_true",
-                    help="sube el zip al GitHub Release del dia (necesita gh instalado)")
+                    help="sube el zip al GitHub Release del dia")
     a = ap.parse_args()
 
     con = conectar()
@@ -305,7 +305,11 @@ def main():
         con.close()
     version = escribir_zip(datos)
     if a.publicar:
-        publicar(version)
+        # El codigo de salida importa: actualizar.bat lo usa para avisar.
+        # `False` como codigo de salida NO funciona (bool es subclass de int y
+        # False vale 0): la falla se reportaba como exito. Se usa 1 explicito.
+        if not publicar(version):
+            return 1
     return 0
 
 

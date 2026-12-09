@@ -2693,6 +2693,36 @@ y el cliente tendría que mandar `Authorization` en cada descarga.
 misma credencial que ya usa el push diario, así que si el respaldo funciona,
 la publicación también. El token nunca se imprime ni se guarda.
 
+### Publicado y verificado (8/12)
+
+El repo se pasó a público desde GitHub (la API no permite cambiar la
+visibilidad con un token).
+
+```
+python utils\build_paquete.py --publicar
+  productos: 33.854 | precios: 51.003 | paquete: 3,5 MB
+  publicando release datos-2026-12-07 ...
+  [OK] publicado: marketmax-paquete.zip (3.5 MB)
+```
+
+Comprobado **sin credenciales**, como lo hace la PC de mama:
+
+| Prueba | Resultado |
+|---|---|
+| `GET /repos/.../releases` sin token | 200, v1 release `datos-2026-12-07`, 1 asset |
+| Descarga del asset | HTTP 200, 3,5 MB |
+| Cliente en carpeta **vacía** | `bajando datos-2026-12-07` → `3.5 MB recibidos` → `actualizado` |
+| Segunda corrida | `ya tenés los datos del 2026-12-07` → `al_dia` (no baja nada) |
+
+Y la página ya abierta con esos datos bajados:
+
+```
+modo local · 50 filas · "33.854 productos · 10.094 comparables · Actualizado: 2026-12-07"
+búsqueda leche: 548 | inventario: Favoritos con 13 items | errores: ninguno
+```
+
+Captura: `tests\revision\pc_mama.png`.
+
 ---
 
 ## 18. Regla de mantenimiento

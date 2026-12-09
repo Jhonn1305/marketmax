@@ -44,6 +44,20 @@ exe/*.pdb
 
 tests/**/__pycache__/
 
+# Basura de Python: el .pyc cambia con cada corrida (y con cada version de
+# Python), asi que ensucia GitHub Desktop sin aportar nada. La regla anterior
+# cubria solo tests/, y por eso habia .pyc de utils/, cliente/ y CARREFOUR/
+# versionados.
+__pycache__/
+*.pyc
+
+# Salida del paquete de datos: pesa 3,5 MB y se regenera en cada actualizacion.
+# Lo que importa es el asset publicado en Releases, no el zip suelto.
+dist/
+
+# Carpetas que crean los scripts de prueba
+tests/revision/_*/
+
 # Archivos temporales de SQLite
 *.db-shm
 *.db-wal
