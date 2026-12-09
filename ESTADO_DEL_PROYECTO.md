@@ -798,6 +798,25 @@ La fila muestra `⚠ posible producto distinto`.
 (`R-00247555-00247555-200`). En el Silisur solo se compararon
 VEA/Jumbo contra Carrefour; COTO quedó afuera.
 
+### Cuidado: el JSONL no es la base (error propio, 9/12)
+
+Al comparar la verduleria de Jumbo y VEA reporte "31 de 36 productos con precio
+distinto" y "el Kiwi de VEA sale a 158.333". **Las dos cosas estaban mal.**
+
+El JSONL de un super conserva el precio de productos **sin stock** (VEA deja
+158.333, 295.826 y otros valores basura en granel). load.py los descarta
+porque vailable=False, asi que **nunca llegan a la base ni a la app**. La app
+mostraba el Kiwi de Jumbo a 11.990 y el de COTO a 9.999, que es lo correcto.
+
+La comparacion valida es **contra la base, y solo entre productos con stock de
+ambos supers**. Con ese filtro hay 32 productos comunes, **0 con precios
+absurdos**, y las diferencias son creibles (-25% en frutos secos de Jumbo por
+una promo 3x4 real; +-1-11% en perecederos).
+
+Es la misma clase de error que el caso price vs price_final de VEA
+(seccion 31): **mirar el dato equivocado**. Antes de afirmar que un precio esta
+mal, verificar de donde sale.
+
 ---
 
 ## 14. Pendientes
