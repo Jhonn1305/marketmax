@@ -1,0 +1,16 @@
+{
+ "fecha": "2026-12-09T02:09:53",
+ "duracion_s": 83.2,
+ "todo_ok": true,
+ "etapas": [
+  {
+   "nombre": "atomo",
+   "archivo": "ATOMO/Atomo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 83.2,
+   "ultimo_error": ""
+  }
+ ]
+}
