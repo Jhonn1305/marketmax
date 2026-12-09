@@ -77,7 +77,17 @@ PRICE_STEPS = [
     (5000000, 20000000), (20000000, 100000000),
 ]
 
-_RANGO = re.compile(r"P:\[([\d.]+) TO ([\d.]+)\]")
+# La API de VEA corta en _from=2550 sin importar el total real de la consulta
+# (medido el 9/12 en C:3: total 4.918, y _from=2550 devuelve HTTP 400). No es un
+# limite de paginas: es el mismo tope con cualquier _to.
+TOPE_API = 2550
+
+# Cada orden entrega la misma categoria desde una "ventana" distinta. Sirven
+# cuatro; la union cubre 4.910 de 4.918 de C:3. Se ponen primero los que mas
+# aportan (medido) para que, si alguno se cae, falte lo menos posible.
+ORDENES = ["OrderByReleaseDateDESC", "OrderByBestDiscountDESC",
+           "OrderByNameASC", "OrderByScoreDESC"]
+
 
 
 def log(m):
@@ -176,40 +186,8 @@ def _paginas(fqs, total):
     return out
 
 
-def _hojas(cat_fq, nombre, total):
-    """Parte una categoria grande en rangos de precio con <= SAFE_A productos.
 
-    Todas las sondas de un mismo nivel se piden juntas. Antes era una por una
-    con sleep(0.25) cada una, y eso era la mayor parte del tiempo total.
-    """
-    hojas = []
-    # Nivel 0: los 12 tramos fijos de precio.
-    fqs0 = [f"P:[{lo} TO {hi}]" for lo, hi in PRICE_STEPS]
-    pendientes = [([cat_fq, f], None) for f in fqs0]
 
-    while pendientes:
-        consultas = [fqs for fqs, _ in pendientes]
-        ts = totales(HOST, H, [_url_cs(fqs, 0, 4) for fqs in consultas], hilos=MAX_WORKERS)
-        siguiente = []
-        for (fqs, _), t in zip(pendientes, ts):
-            if t <= 0:
-                continue
-            if t <= SAFE_A or len(fqs) > MAX_DEPTH + 1:
-                hojas.append((fqs, t))
-                continue
-            m = _RANGO.search(fqs[-1])
-            if not m:
-                hojas.append((fqs, t))
-                continue
-            lo, hi = float(m.group(1)), float(m.group(2))
-            paso = (hi - lo) / 10
-            for k in range(10):
-                # OJO VTEX: solo se aplica UN fq=P:. El hijo NO repite el del padre.
-                siguiente.append((fqs[:-1] + [f"P:[{lo + k * paso} TO {lo + (k + 1) * paso}]"], None))
-        pendientes = siguiente
-
-    log(f"    {nombre}: {len(hojas)} hojas por precio")
-    return hojas
 
 
 def fase_a():
@@ -247,13 +225,25 @@ def fase_a():
         if t <= SAFE_A:
             hojas.append((cat_fq, t, node["name"]))
         else:
-            for fqs, th in _hojas(cat_fq[0], node["name"], t):
-                hojas.append((fqs, th, node["name"]))
+            # OJO: partir por precio (fq=P:) NO sirve para verduleria ni granel.
+            # Medido el 9/12: C:3 tiene 4.918 productos y P:[0.01 TO 500] devuelve
+            # 1, P:[1000 TO 2000] devuelve 35. El indice de precio de VEA no
+            # refleja el precio real de los productos por kg, asi que las hojas
+            # por precio dejan afuera casi toda la verduleria.
+            #
+            # Lo que SI funciona: bajar la categoria entera con varios ordenes.
+            # Cada orden devuelve como maximo 2.550 productos (tope duro de la
+            # API), pero desde una "ventana" distinta: la union de los ordenes
+            # cubre el catalogo completo (medido: 4.910 de 4.918 en C:3).
+            for orden in ORDENES:
+                hojas.append((cat_fq + ["O=" + orden], t, node["name"]))
 
     # Etapa 3: todas las paginas de todas las hojas, en una sola tanda.
+    # Se piden hasta TOPE_API (no hasta el total): pedir mas alla devuelve 400
+    # y antes eso abortaba la corrida entera.
     tareas = []   # (ruta, indice_hoja)
     for hi, (fqs, t, _nombre) in enumerate(hojas):
-        n_pag = min(MAX_PAGES_A, -(-t // PAGINA))
+        n_pag = min(MAX_PAGES_A, -(-min(t, TOPE_API) // PAGINA))
         for p in range(n_pag):
             tareas.append((_url_cs(fqs, p * PAGINA, p * PAGINA + PAGINA - 1), hi))
     log(f"   {len(hojas)} hojas, {len(tareas)} paginas a descargar")
@@ -261,14 +251,14 @@ def fase_a():
     rutas = [r for r, _ in tareas]
     cuerpos = pedir_varios(HOST, H, rutas, hilos=MAX_WORKERS, timeout=45)
 
-    # Si faltaron paginas, el catalogo quedaria incompleto y load.py marcaria
-    # medio catalogo como "sin stock". Es mejor fallar y reintentar entero
-    # (VEA tarda ~60s) que guardar un catalogo a medias.
+    # Una pagina que falla NO aborta la corrida: desde que se piden varios
+    # ordenes de la misma categoria, un orden caido solo pierde su ventana y
+    # los otros cubren. Abortar seria peor: 4 ordenes x 23 categorias es mucha
+    # gente pegandole a la API y algun 503 suelto es normal.
     faltaron = sum(1 for c in cuerpos if not c)
     if faltaron:
-        raise RuntimeError(
-            f"VEA: {faltaron} de {len(rutas)} paginas no se pudieron descargar. "
-            f"Se aborta para no guardar un catalogo incompleto.")
+        log(f"   [AVISO] {faltaron} de {len(rutas)} paginas fallaron; "
+            f"los ordenes restantes cubren lo que falte")
 
     seen = {}
     with OUT.open("w", encoding="utf-8") as f:

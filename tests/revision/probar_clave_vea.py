@@ -48,11 +48,17 @@ print("  978/979 (libros) sigue rechazado:", not is_valid_ean("9781234567897"))
 assert not is_valid_ean("9781234567897")
 
 print()
-print("=== load_jsonl con el catalogo REAL (sin refid todavia) ===")
+print("=== load_jsonl con el catalogo REAL (ya trae refid) ===")
 ruta = Path("D:/Escritorio/MARKETMAX/VEA/vea_catalogo_v4.jsonl")
 d = load_jsonl(ruta, "VEA", 1000)
 print(f"  filas cargadas: {len(d)}")
-granel_sin_refid = [k for k, v in d.items() if es_granel(v.get("ean"))]
-print(f"  granel cargado SIN refid (no deberia haber): {len(granel_sin_refid)}")
-assert not granel_sin_refid, "un granel sin refid no puede entrar"
-print("  OK: el catalogo viejo no mete granel huerfano")
+granel = [k for k, v in d.items() if es_granel(v.get("ean"))]
+print(f"  granel cargado (esperado: >0, el catalogo ya trae refid): {len(granel)}")
+# La clave de un granel es su RefId, no el EAN volatil. Si la clave ES el EAN,
+# es que entro un granel huerfano y el historial se va a partir en dos.
+clave_es_ean = [k for k in granel if d[k].get("ean") == k]
+print(f"  granel con clave = EAN (MAL, partiria el historial): {len(clave_es_ean)}")
+assert not clave_es_ean, "un granel no puede tener el EAN como clave"
+for k in granel[:3]:
+    print(f"     clave={k} ean={d[k].get('ean')} {d[k].get('name', '')[:34]}")
+print("  OK: el granel entra con RefId como clave")
