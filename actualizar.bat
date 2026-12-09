@@ -115,6 +115,17 @@ if errorlevel 1 (
     call :di "   [AVISO] no se pudieron registrar los avisos (el servidor esta arriba?)."
 )
 
+:: ---- 5c. Aviso si algo se ROMPIO o trajo menos que ayer ----
+:: El 9/12 se descubrio que VEA perdia el 71% de la verduleria y nadie se
+:: entero: el scraper salia con 0, traia 23k filas (numero que parecia sano) y
+:: el filtro de EAN descartaba frutas y verduras en silencio. Esta etapa compara
+:: contra la corrida anterior y avisa por Telegram. Nunca corta la actualizacion.
+call :di "[5c] Control de roturas..."
+"%PY%" -u "%APP%utils\avisar_roturas.py" >> "%SALIDA%" 2>&1
+if not "%ERRORLEVEL%"=="0" (
+    call :di "   [AVISO] no se pudo hacer el control de roturas."
+)
+
 :: El push NUNCA pide credenciales ni bloquea: si falla, queda anotado.
 set "GIT_TERMINAL_PROMPT=0"
 "%GIT%" add -A >> "%SALIDA%" 2>&1
