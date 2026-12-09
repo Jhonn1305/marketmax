@@ -11317,3 +11317,70 @@ Diagnostico: cadena_20261209_063002.json
 [SEPA] sepa_marketmax.zip no estaba
 [SEPA] borrado sepa_marketmax.csv (16 MB)
 sin avisos registrados para 2026-12-09: no se manda nada.
+warning: in the working copy of 'CARREFOUR/carrefour_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'CARREFOUR/carrefour_promociones.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'COTO/coto_catalogo_v1.jsonl.estado.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'JUMBO/jumbo_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/changelog_20261209.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizando.lock', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_063002.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_063002.log', CRLF will be replaced by LF the next time Git touches it
+[master 2eb3bdb] Datos 2026-. -mi  6:54
+ 56 files changed, 20655 insertions(+), 15494 deletions(-)
+ create mode 100644 logs/actualizando.lock
+ create mode 100644 logs/cadena_20261209_063002.json
+ create mode 100644 logs/cadena_20261209_063002.log
+ create mode 100644 tests/revision/alcance_vea.py
+ create mode 100644 tests/revision/alcanzar_resto.py
+ create mode 100644 tests/revision/barrido_limpio.py
+ create mode 100644 tests/revision/barrido_potencias.py
+ create mode 100644 tests/revision/buscar_particion.py
+ create mode 100644 tests/revision/comparar_buenos_malos.py
+ create mode 100644 tests/revision/comparar_fq_vea.py
+ create mode 100644 tests/revision/comparar_plana_vs_tramos.py
+ create mode 100644 tests/revision/comparar_sku_vs_refid.py
+ create mode 100644 tests/revision/comprobar_refid_vea.py
+ create mode 100644 tests/revision/confirmar_filtro_ean.py
+ create mode 100644 tests/revision/contar_vea_frutas_verduras.py
+ create mode 100644 tests/revision/contar_verduras.py
+ create mode 100644 tests/revision/desglose_rechazos.py
+ create mode 100644 tests/revision/diagnosticar_faltantes.py
+ create mode 100644 tests/revision/diagnosticar_fq_vea.py
+ create mode 100644 tests/revision/estado_granel_base.py
+ create mode 100644 tests/revision/investigar_magnitud.py
+ create mode 100644 tests/revision/medir_magnitud_precio.py
+ create mode 100644 tests/revision/medir_verduleria_catalogo.py
+ create mode 100644 tests/revision/por_que_faltan_4.py
+ create mode 100644 tests/revision/probar_clave_vea.py
+ create mode 100644 tests/revision/probar_estabilidad_refid.py
+ create mode 100644 tests/revision/probar_filtro_categoria.py
+ create mode 100644 tests/revision/probar_filtro_precio.py
+ create mode 100644 tests/revision/probar_hipotesis_full.py
+ create mode 100644 tests/revision/probar_paginacion_ordenada.py
+ create mode 100644 tests/revision/probar_slim_refid.py
+ create mode 100644 tests/revision/probar_union_precio_vea.py
+ create mode 100644 tests/revision/rastrear_descarte_vea.py
+ create mode 100644 tests/revision/replicar_fase_a.py
+ create mode 100644 tests/revision/reproducir_fase_a.py
+ create mode 100644 tests/revision/revisar_skus_vea.py
+ create mode 100644 tests/revision/sondear_vea_verduleria.py
+ create mode 100644 tests/revision/totales_con_header.py
+ create mode 100644 tests/revision/totales_vea.py
+ create mode 100644 tests/revision/trazar_variantes_tomate.py
+ create mode 100644 tests/revision/union_ordenes.py
+ create mode 100644 tests/revision/ver_cajon_sastre.py
+ create mode 100644 tests/revision/ver_esquema.py
+ create mode 100644 tests/revision/ver_todos_precios.py
+ create mode 100644 tests/revision/verificar_productid.py
+ create mode 100644 tests/revision/verificar_verduleria_vea.py
+ create mode 100644 utils/migrar_granel.py
+To https://github.com/Jhonn1305/marketmax.git
+   727fb10..2eb3bdb  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN mi‚. 09/12/2026  6:54:54,40
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+foto del dia: 2026-12-09   (anterior: 2026-12-07)
+Nadie tiene la campanita puesta: no hay nada que registrar.
+[5b] Avisos por Telegram...
+sin avisos registrados para 2026-12-09: no se manda nada.
