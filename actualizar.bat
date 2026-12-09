@@ -73,11 +73,21 @@ call :di "[3/5] Historial y respaldo..."
 :: ---- 4. Paquete de datos para la PC de mama ----
 :: Arma dist\marketmax-paquete.zip (datos.json + index.html + modo-local.js) y
 :: lo publica como asset del GitHub Release del dia. La PC de mama lo baja sola
-:: al abrir MarketMax.bat. Si gh no esta instalado o no hay sesion, sigue igual.
+:: al abrir MarketMax.bat.
+::
+:: OJO: no se puede poner "%PY% build_paquete.py | duplicar.py" y despues mirar
+:: errorlevel. En cmd, un pipe devuelve el codigo del ULTIMO comando
+:: (duplicar.py), no el de Python: la falla se perdia y nunca salia el [AVISO].
+:: Por eso primero corre y guarda el codigo, y recien despues duplica la salida.
 call :di "[4/5] Paquete de datos..."
-"%PY%" -u "%APP%utils\build_paquete.py" --publicar 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
-if errorlevel 1 (
-    call :di "   [AVISO] no se pudo generar o publicar el paquete."
+"%PY%" -u "%APP%utils\build_paquete.py" --publicar >> "%SALIDA%" 2>&1
+set "PAQUETE_CODIGO=%ERRORLEVEL%"
+"%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%" < nul > nul 2>&1
+if not "%PAQUETE_CODIGO%"=="0" (
+    call :di "   [AVISO] no se pudo generar o publicar el paquete (codigo %PAQUETE_CODIGO%)."
+    call :di "           Ver el final de logs\actualizacion.log."
+) else (
+    call :di "   [OK] paquete publicado en GitHub Releases."
 )
 
 :: ---- 5. Avisos de la campanita (Nivel 2) ----
