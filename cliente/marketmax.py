@@ -7,6 +7,17 @@ Hace todo solo, sin que ella toque nada:
   3. Si hay datos nuevos, baja el zip, lo descomprime y abre la pagina.
   4. Abre el navegador en http://127.0.0.1:3000 con lo que haya.
 
+DONDE SE GUARDA LO QUE LA PERSONA CAMBIA:
+en el `localStorage` del navegador, NO en esta carpeta. Eso quiere decir que
+los favoritos que agregue sobreviven a cerrar y volver a abrir (probado),
+pero viven atados al navegador y al puerto: siempre el mismo 127.0.0.1:3000.
+Si un dia cambia el puerto o abre la direccion con otro nombre, el navegador
+lo trata como otro sitio y parecen perdidos.
+
+OJO: esta carpeta NO se borra en cada apertura. Un `.exe` envolvente que se
+extraiga a una carpeta temporal borraria el historial acumulado cada vez; por
+eso se guarda en %LOCALAPPDATA%\MarketMax.
+
 Guarda el historial de precios de las versiones anteriores: el paquete nuevo
 trae los ultimos DIAS_HISTORIAL dias, y lo que ya tenia de antes se fusiona
 para que el grafico "Ver mas" no pierda el pasado.
@@ -26,6 +37,7 @@ import json
 import os
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 import webbrowser
@@ -239,8 +251,25 @@ class Manejador(BaseHTTPRequestHandler):
         pass   # sin ruido en la consola de mama
 
 
+class Servidor(ThreadingHTTPServer):
+    # En Windows, SO_REUSEADDR permite que DOS procesos escuchen el MISMO
+    # puerto. Con eso, si mama hace doble clic dos veces, los dos servidores
+    # arrancan y las peticiones van a cualquiera: una instancia puede servir
+    # una pagina que apunta a los datos de la otra. Poniendolo en False, la
+    # segunda vez falla con "puerto en uso" y se puede detectar.
+    allow_reuse_address = False
+
+
+def puerto_ocupado():
+    """True si ya hay algo escuchando en PUERTO (una instancia previa)."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", PUERTO)) == 0
+
+
 def arrancar_servidor():
-    srv = ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador)
+    srv = Servidor(("127.0.0.1", PUERTO), Manejador)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
@@ -254,6 +283,20 @@ def main():
     log("=" * 52)
     log("  MarketMax")
     log("=" * 52)
+
+    # Si ya hay una instancia abierta, no se levanta otra: se reusa. Si no,
+    # mama termina con dos ventanas y dos servidores peleando el puerto.
+    if puerto_ocupado():
+        url = f"http://127.0.0.1:{PUERTO}/"
+        log()
+        log("  MarketMax ya estaba abierto.")
+        log(f"  Abriendo de nuevo: {url}")
+        if not a.no_abrir:
+            webbrowser.open(url)
+        tiempo = 8
+        log(f"  Esta ventana se cierra sola en {tiempo} segundos.")
+        time.sleep(tiempo)
+        return 0
 
     if not a.offline:
         log("[1/2] Buscando datos nuevos...")
@@ -279,7 +322,17 @@ def main():
     else:
         log("[2/2] Abriendo con los datos que ya tenías...")
 
-    srv = arrancar_servidor()
+    try:
+        srv = arrancar_servidor()
+    except OSError as e:
+        # El puerto estaba ocupado pero la consulta previa dijo que no: es una
+        # carrera entre dos doble clics. Se avisa sin traceback crudo.
+        log()
+        log(f"  No pude abrir el puerto {PUERTO}: {e}")
+        log("  Probablemente ya hay otra ventana de MarketMax abierta.")
+        input("  Enter para cerrar...")
+        return 1
+
     url = f"http://127.0.0.1:{PUERTO}/"
     if not a.no_abrir:
         webbrowser.open(url)
