@@ -2723,6 +2723,65 @@ búsqueda leche: 548 | inventario: Favoritos con 13 items | errores: ninguno
 
 Captura: `tests\revision\pc_mama.png`.
 
+### Bug: el `[AVISO]` del paquete nunca salía
+
+En `actualizar.bat` el paso [4/5] era:
+
+```bat
+"%PY%" build_paquete.py --publicar 2>&1 | "%PY%" duplicar.py "%SALIDA%"
+if errorlevel 1 ( ... )
+```
+
+En **cmd, un pipe devuelve el código del ÚLTIMO comando** (`duplicar.py`), no el
+de Python. Comprobado: `exit /b 5 | findstr` deja `errorlevel` en **0**. La
+falla de publicación pasaba como éxito y el aviso nunca aparecía.
+
+Además `main()` llamaba a `publicar(version)` y devolvía `0` siempre. Y `False`
+como código de salida no sirve: **`bool` es subclase de `int` y `False` vale
+0**. Los dos arreglados:
+
+```bat
+"%PY%" build_paquete.py --publicar >> "%SALIDA%" 2>&1
+set "PAQUETE_CODIGO=%ERRORLEVEL%"
+if not "%PAQUETE_CODIGO%"=="0" ( ... AVISO ... ) else ( ... OK ... )
+```
+
+Verificado con un `.bat` aislado que reproduce la misma lógica:
+
+```
+=== caso: exito ===  [OK] paquete publicado en GitHub Releases.
+=== caso: falla ===  [AVISO] no se pudo generar o publicar el paquete (codigo 1).
+```
+
+### Basura de Python en el repo
+
+Había **8 archivos `.pyc` versionados** en `CARREFOUR/`, `cliente/` y `utils/`.
+La regla del `.gitignore` cubría solo `tests/**/__pycache__/`. Como cada
+corrida de Python reescribe esos archivos (y cambia de nombre según la versión:
+`cpython-314` vs `cpython-315`), aparecían como "modificados" en GitHub Desktop
+todos los días.
+
+Arreglado: regla global `__pycache__/` + `*.pyc`, y sacados del índice con
+`git rm --cached`. También se dejó de versionar `dist/` (el zip de 3,5 MB que se
+regenera en cada actualización: el que importa es el del Release).
+
+**Efecto secundario bueno:** el commit diario baja de ~10 archivos a los que de
+verdad cambian (catálogos e historial).
+
+### Double check del 8/12
+
+| Prueba | Resultado |
+|---|---|
+| `build_paquete.py --publicar` (1ª vez) | `[OK] publicado` |
+| Misma corrida otra vez | `reemplazando el asset del mismo dia` → `[OK]` |
+| Código de salida con falla (sin credencial) | **1** |
+| Código de salida con éxito | **0** |
+| Paso [4/5] aislado: éxito / falla | `[OK]` / `[AVISO] codigo 1` |
+| PC vacía → descarga → abre | 3,5 MB, `actualizado`, 33.854 productos |
+| Segunda apertura | `al_dia`, no baja nada |
+| Borrando `version.json` (simula día nuevo) | baja, **fusiona el historial** sin perder pasado |
+| Búsqueda / inventario / consola | 548 / 13 items / sin errores |
+
 ---
 
 ## 18. Regla de mantenimiento
