@@ -1,0 +1,16 @@
+# Dependencias para correr los scrapers en GitHub Actions.
+#
+# Solo hay UNA dependencia nativa y no necesita compilador: se instala desde un
+# wheel precompilado (abi3 + manylinux2014), que es exactamente la plataforma de
+# ubuntu-latest. El resto de los scrapers usa solo la libreria estandar.
+#
+# Verificado el 9/12 (ver ESTADO_DEL_PROYECTO.md, seccion 28).
+
+# Carrefour la necesita (TLS fingerprint), y las etapas de promociones de VEA y
+# Jumbo. Se fija la version: es la que se probo en el runner.
+curl_cffi==0.17.1
+
+# NO va playwright: lo usan `CARREFOUR/verificar_web.py` y
+# `db/VEA_prices_playwright.py`, que son herramientas de verificacion manual,
+# no parte de la cadena diaria. `Carrefour.py` importa verificar_web DENTRO de
+# la funcion que lo usa, asi que sin playwright la cadena corre igual.
