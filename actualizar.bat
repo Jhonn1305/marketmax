@@ -91,11 +91,26 @@ if not "%PAQUETE_CODIGO%"=="0" (
 )
 
 :: ---- 5. Avisos de la campanita (Nivel 2) ----
-:: Registra en la base que ofertas/bajas de hoy corresponden avisar. NO manda
-:: nada: enviar es el Nivel 3 (Telegram). Si el servidor no esta arriba, el
-:: script falla solo y anota el aviso: no corta la actualizacion.
+:: Registra en la base que ofertas/bajas de hoy corresponden avisar.
+:: Si el servidor no esta arriba, el script falla solo y anota el aviso:
+:: no corta la actualizacion.
 call :di "[5/5] Avisos de la campanita..."
-"%PY%" -u "%APP%utils\avisos_diarios.py" 2>&1 | "%PY%" -u "%APP%utils\duplicar.py" "%SALIDA%"
+"%PY%" -u "%APP%utils\avisos_diarios.py" >> "%SALIDA%" 2>&1
+set "AVISOS_CODIGO=%ERRORLEVEL%"
+if not "%AVISOS_CODIGO%"=="0" (
+    call :di "   [AVISO] no se pudieron registrar los avisos."
+)
+
+:: ---- 5b. Telegram: mandar los avisos al grupo ----
+:: Un mensaje por chat con lo del dia. Si no hay nada, no manda nada (un
+:: mensaje vacio todos los dias hace que silencien el bot).
+:: Va DESPUES de registrar: usa lo que quedo en alertas_enviadas.
+:: El token y el chat_id salen de config.txt, que NO va al repo.
+call :di "[5b] Avisos por Telegram..."
+"%PY%" -u "%APP%utils\enviar_telegram.py" >> "%SALIDA%" 2>&1
+if not "%ERRORLEVEL%"=="0" (
+    call :di "   [AVISO] no se pudo mandar el mensaje de Telegram."
+)
 if errorlevel 1 (
     call :di "   [AVISO] no se pudieron registrar los avisos (el servidor esta arriba?)."
 )
