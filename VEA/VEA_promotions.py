@@ -50,7 +50,15 @@ BATCH = 2000        # maximo real: con 5000 el endpoint responde 504
 HILOS = 4           # medido: 4 hilos, resultado identico al secuencial
 ESPERAS = (2, 5, 10)
 
-state = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+state = {}
+if SESSION_FILE.exists():
+    state = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+else:
+    # Medido el 9/12: el endpoint responde IDENTICO sin sesion (mismos 23.760
+    # bytes con 200 SKUs). La sesion solo aporta cookies de navegador que no
+    # cambian nada. Antes esto reventaba con FileNotFoundError y la etapa de
+    # promociones fallaba entera en GitHub Actions, donde no hay sesion.
+    print("[AVISO] sin vea_session.json: se piden las promociones sin cookies")
 cookies = [c for c in state.get("cookies", []) if "vea.com.ar" in c.get("domain", "")]
 cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in cookies)
 H = {
