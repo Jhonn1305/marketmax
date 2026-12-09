@@ -58,6 +58,16 @@ dist/
 # Carpeta de trabajo de PyInstaller (temporal, se rehace en cada build)
 build/
 
+# config.json: lo necesita VEA para el regionId de Mendoza. NO es un secreto
+# (es una direccion), pero cambia y no tiene por que viajar al repo. Si falta,
+# VEA baja 0 productos: paso el 8/12 y nadie se entero (ver seccion 27).
+config.json
+VEA/config.json
+
+# Historial exportado para Drive: son los precios crudos de cada dia.
+# El respaldo vive en Drive, no en el repo.
+db/historial-exportado/
+
 # Carpetas que crean los scripts de prueba
 tests/revision/_*/
 
