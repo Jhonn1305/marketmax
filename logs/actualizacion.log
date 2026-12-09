@@ -10793,3 +10793,52 @@ Diagnostico: cadena_20261209_021052.json
 [SEPA] sepa_marketmax.zip no estaba
 [SEPA] borrado sepa_marketmax.csv (16 MB)
 sin avisos registrados para 2026-12-09: no se manda nada.
+warning: in the working copy of 'CARREFOUR/carrefour_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'CARREFOUR/carrefour_promociones.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'COTO/coto_catalogo_v1.jsonl.estado.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'JUMBO/jumbo_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'config.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizando.lock', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_020830.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_020830.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_021052.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261209_021052.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/changelog_20261209.json', CRLF will be replaced by LF the next time Git touches it
+[master 30ea7e3] Datos 2026-. -mi  2:30
+ 36 files changed, 16669 insertions(+), 16 deletions(-)
+ create mode 100644 config.json
+ create mode 100644 db/historial-exportado/2026-11-12.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-18.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-19.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-23.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-24.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-25.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-26.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-27.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-28.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-11-30.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-01.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-02.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-03.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-04.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-05.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-06.jsonl.gz
+ create mode 100644 db/historial-exportado/2026-12-07.jsonl.gz
+ create mode 100644 logs/actualizando.lock
+ create mode 100644 logs/cadena_20261209_020830.json
+ create mode 100644 logs/cadena_20261209_020830.log
+ create mode 100644 logs/cadena_20261209_021052.json
+ create mode 100644 logs/cadena_20261209_021052.log
+ create mode 100644 logs/changelog_20261209.json
+ create mode 100644 utils/depurar_historial.py
+ create mode 100644 utils/verificar_catalogo.py
+To https://github.com/Jhonn1305/marketmax.git
+   48b5494..30ea7e3  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN mi‚. 09/12/2026  2:30:51,77
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+foto del dia: 2026-12-09   (anterior: 2026-12-07)
+Nadie tiene la campanita puesta: no hay nada que registrar.
+[5b] Avisos por Telegram...
+sin avisos registrados para 2026-12-09: no se manda nada.
