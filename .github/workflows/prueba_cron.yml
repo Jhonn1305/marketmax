@@ -4,9 +4,11 @@ name: Prueba de cron
 # Se borra apenas se tenga la respuesta.
 on:
   schedule:
-    # Cada 10 minutos: es lo mas seguido que CORTAR sin abusar.
-    # GitHub exige >= 5 min y puede saltarse corridas en horas pico.
-    - cron: "*/10 * * * *"
+    # Minuto 7 y 37, no en punto: GitHub descarta corridas en los minutos que
+    # todo el mundo usa (0, 15, 30, 45) y lo documenta como "best effort".
+    # Ademas se cambio la expresion a proposito: cambiar SOLO un comentario no
+    # basta, GitHub relee la expresion del cron.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 jobs:
