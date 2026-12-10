@@ -2,8 +2,8 @@
  "fecha": "2026-12-10",
  "catalogo": {
   "vea": {
-   "filas": 46792,
-   "stock": 6993,
+   "filas": 46789,
+   "stock": 6966,
    "promo": 1642,
    "verduleria": 223
   },
@@ -16,12 +16,12 @@
   "jumbo": {
    "filas": 16150,
    "stock": 16150,
-   "promo": 6409,
-   "verduleria": 433
+   "promo": 6414,
+   "verduleria": 432
   },
   "carrefour": {
-   "filas": 21187,
-   "stock": 7577,
+   "filas": 21175,
+   "stock": 7572,
    "promo": 4787,
    "verduleria": 52
   },
