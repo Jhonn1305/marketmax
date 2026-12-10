@@ -43,86 +43,22 @@ VEA_WORKERS = 8
 # 🔥 SCHEMA MULTI-SUPER: los precios viven por producto+supermercado.
 # Agregar Jumbo/Carrefour/Átomo es meter filas en `stores`, nada mas:
 # no hay que crear columnas ni tocar el servidor.
-SCHEMA_SQL = """
-CREATE TABLE IF NOT EXISTS products (
-    ean            TEXT PRIMARY KEY,
-    name           TEXT NOT NULL,
-    brand          TEXT,
-    cats           TEXT,
-    updated_at     TEXT NOT NULL,
-    quarantine        INTEGER DEFAULT 0,
-    quarantine_reason TEXT
-);
+# El esquema completo vive en db/esquema.py.
+# ANTES estaba escrito aca, y solo con 5 tablas (products, stores,
+# store_prices, price_history, manual_products). Las de usuarios las creaba
+# `app/server.js`, porque en la PC la base ya existe. En GitHub Actions la base
+# NO existe (esta en .gitignore) y el runner arranca de cero: la primera corrida
+# completa murio en `build_paquete.py` y en `avisos_diarios.py` con
+# `no such table: users`. Ver ESTADO_DEL_PROYECTO.md seccion 43.
+#
+# `CREATE TABLE IF NOT EXISTS` no toca lo que ya existe: en la PC esto no
+# cambia nada.
+# Se agrega la propia carpeta al path porque `load.py` se corre desde la raiz
+# del repo (`python -u db/load.py`), y ahi `esquema` no se encuentra solo.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from esquema import crear as _crear_esquema  # noqa: E402
 
-CREATE TABLE IF NOT EXISTS stores (
-    id        TEXT PRIMARY KEY,
-    nombre    TEXT NOT NULL,
-    color     TEXT,
-    orden     INTEGER NOT NULL DEFAULT 0,
-    activo    INTEGER NOT NULL DEFAULT 1
-);
-
-CREATE TABLE IF NOT EXISTS store_prices (
-    ean            TEXT NOT NULL,
-    store_id       TEXT NOT NULL,
-    price          REAL,
-    unit_price     REAL,
-    link           TEXT,
-    available      INTEGER DEFAULT 0,
-    discount       TEXT,
-    updated_at     TEXT,
-    sku            TEXT,
-    PRIMARY KEY (ean, store_id)
-);
-
-CREATE TABLE IF NOT EXISTS price_history (
-    ean         TEXT NOT NULL,
-    date        TEXT NOT NULL,
-    store_id    TEXT NOT NULL,
-    price       REAL,
-    unit_price  REAL,
-    available   INTEGER,
-    base        REAL,
-    list        REAL,
-    PRIMARY KEY (ean, date, store_id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_sp_ean   ON store_prices(ean);
-CREATE INDEX IF NOT EXISTS idx_sp_store ON store_prices(store_id);
-CREATE INDEX IF NOT EXISTS idx_ph_ean   ON price_history(ean);
-CREATE INDEX IF NOT EXISTS idx_ph_date  ON price_history(date);
-
--- PRODUCTOS MANUALES (seccion 39 / paso 7).
--- Un producto manual es un precio que carga una persona a mano, porque el
--- super no lo vende online o no lo tiene el scraper. Vive en las MISMAS tablas
--- que los demas (`products` + `store_prices`) para que la pagina lo muestre sin
--- tocar una linea del listado; esta tabla es la que lo distingue.
---
--- POR QUE HACE FALTA ESTA TABLA: `load.py` limpia todo lo que no vino del JSONL
--- de cada super ("un super que respondio y no trajo un producto significa que
--- ya no lo tiene"). Sin esta marca, el primer dia de actualizacion ponia
--- `available = 0` y el producto manual desaparecia en silencio.
-CREATE TABLE IF NOT EXISTS manual_products (
-    ean         TEXT NOT NULL,
-    store_id    TEXT NOT NULL,
-    owner_id    INTEGER NOT NULL,
-    created_at  TEXT NOT NULL,
-    updated_at  TEXT NOT NULL,
-    PRIMARY KEY (ean, store_id, owner_id)
-);
-CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
-CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
-
--- RENDIMIENTO DE LA PAGINA (medido el 7/12 con 59.380 productos):
--- `selloDeLaBase()` corre en cada busqueda y hace COUNT(*) + MAX(updated_at).
--- Sin este indice el MAX recorre toda la tabla: 42 ms -> 6,7 ms.
-CREATE INDEX IF NOT EXISTS idx_products_updated ON products(updated_at);
-
--- El EXISTS de "tiene stock" del listado recorre producto por producto.
--- Indice parcial (solo las filas comprables) sobre (store_id, ean).
-CREATE INDEX IF NOT EXISTS idx_sp_disponible
-    ON store_prices(store_id, ean) WHERE available = 1 AND price IS NOT NULL;
-"""
 
 # Los supers que hoy tienen scraper. Para sumar uno nuevo: agregarlo aca y a
 # `stores` (que ya trae los 5 preparados).
@@ -279,7 +215,7 @@ def load_jsonl(filepath, source_name, min_lines):
 
 def main():
     con = sqlite3.connect(DB_FILE)
-    con.executescript(SCHEMA_SQL)
+    _crear_esquema(con)
 
     # MIGRACION: `CREATE TABLE IF NOT EXISTS` no toca una tabla que ya existe,
     # asi que en una base vieja la columna `sku` no aparece. Se agrega a mano
