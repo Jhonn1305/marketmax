@@ -36,7 +36,6 @@
 {"id": "0500968b-8fa4-4b73-9133-1a8223272327", "name": "PROMO-25% Off Max 8 unidades -Reg-1-25-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "db3c13f4-0898-4992-8961-a6420d4caa7f", "name": "PROMO-2do al 70% Max 12 unidades Combinable Budines-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "adacc03b-9ae6-4fe4-b586-81b6bb721660", "name": "PROMO-2do al 70% Max 24 unidades Combinable sidras y sabores-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
-{"id": "98ffc06f-dd85-4062-bdd4-cf46de15b07f", "name": "APP CUPÓN Palta 2x1", "tipo": "2x1"}
 {"id": "8382e75a-f1f5-4cec-baed-17c5a4cdbec2", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 PANTENE", "tipo": "medio_pago"}
 {"id": "937cc926-eeac-4b7c-8418-cb878966a707", "name": "PROMO-20% Off Max 6 unidades -Reg-1-20-BazarCrfPilasCrf", "tipo": "otra"}
 {"id": "38f2d338-228f-47e9-96b9-108805a3dee9", "name": "PROMO-20% Off Max 12 unidades -Reg-1-20-BazarMascotas", "tipo": "otra"}
@@ -150,6 +149,8 @@
 {"id": "1c4d09b4-d681-4851-b991-4c3d216c49eb", "name": "PROMO-Descuento Exclusivo online -Reg-1-10-ElectroAireBgh", "tipo": "online"}
 {"id": "b507d7b4-e660-49b1-9359-22a1e15cc609", "name": "BENEFICIO 15% CLUB LA NACIÓN", "tipo": "otra"}
 {"id": "a4c8c182-a61d-47db-9e82-6c81375a70ac", "name": "CUPON 15% CLUB LA NACIÓN", "tipo": "otra"}
+{"id": "98ffc06f-dd85-4062-bdd4-cf46de15b07f", "name": "APP CUPÓN Palta 2x1", "tipo": "2x1"}
+{"id": "bd7be4c4-9b8a-4dc3-bae4-eaab0fb05f7e", "name": "PROMO-2do al 70% Max 24 unidades Combinable Espumantes-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "152f2402-b887-4d97-9f69-1c68b02127d3", "name": "PROMO-3x2 Combinable-Reg-3-100-BlackRepasadores", "tipo": "3x2"}
 {"id": "4c2dead9-5751-4db1-a913-92f1c6a138cd", "name": "PROMO-2do al 50% combinable-Reg-2-50-BlackSemillas", "tipo": "2do"}
 {"id": "dfe80a78-f31e-4889-89c6-b0ed947de71a", "name": "Descuento Empleados", "tipo": "otra"}
