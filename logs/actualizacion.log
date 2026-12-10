@@ -11777,3 +11777,34 @@ Nadie tiene la campanita puesta: no hay nada que registrar.
 sin avisos registrados para 2026-12-10: no se manda nada.
 [5c] Control de roturas...
 [roturas] todo normal, no se avisa nada
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/ultima_corrida.json', CRLF will be replaced by LF the next time Git touches it
+[master b98e1f7] Datos 2026-. -ju  6:53
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+ delete mode 100644 logs/actualizando.lock
+To https://github.com/Jhonn1305/marketmax.git
+   162c944..b98e1f7  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN jue. 10/12/2026  6:53:36,40
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+[OK] 512994 puntos | 19 fechas (2026-11-12..2026-12-10) | 3960 KB -> D:\Escritorio\MARKETMAX\db\history\price_history.jsonl.gz
+[4/5] Paquete de datos...
+fecha de los datos: 2026-12-10
+  productos: 50,324
+  precios: 68,003 filas
+  historial: 68,948 productos desde 2026-08-12
+  perfiles: juanserra, raderlycampos
+datos.json sin comprimir: 42.2 MB
+  sucursales: 12 localidades
+datos.json con sucursales: 42.2 MB
+paquete: D:\Escritorio\MARKETMAX\dist\marketmax-paquete.zip  (4.3 MB)
+   datos.json
+   version.json
+   index.html
+   modo-local.js
+publicando release datos-2026-12-10 ...
+[OK] publicado: marketmax-paquete.zip (4.3 MB)
+   [OK] paquete publicado en GitHub Releases.
+sin avisos registrados para 2026-12-10: no se manda nada.
+[5c] Control de roturas...
+[roturas] todo normal, no se avisa nada
