@@ -4431,6 +4431,82 @@ PowerShell **destroza el Python inline**: `python -c "..."` con comillas,
 `\n` o `{}` termina en `SyntaxError` una y otra vez. Pasó cinco veces en este
 turno. La regla es no pelear: **escribir un `.py` y correrlo.**
 
+### La primera corrida completa: VERDE con cinco etapas rotas
+
+La corrida #3 (#48613947911) salió **`success` en 20,7 min**. Pero el log
+mostraba otra cosa:
+
+| Etapa | Resultado real |
+|---|---|
+| 1. Scraping | OK — VEA 46.789 · COTO 39.213 · Jumbo 16.266 · Carrefour 21.026 |
+| Átomo | **FALLÓ** (bloqueo de IP, esperado desde Actions) |
+| 2. SEPA | OK — 334 MB, 7.507 productos verificados |
+| 3. Historial | OK — 52.072 puntos |
+| 4. Paquete | **FALLÓ** `no such table: users` |
+| 5. Avisos | **FALLÓ** `no such table: users` |
+| 6. Telegram | **FALLÓ** faltan los secretos |
+| 7. Roturas | OK |
+| 8. Commit | OK (con un rebase) |
+
+**El job decía "success" con dos etapas muertas.** Cada etapa lleva
+`continue-on-error` para que un súper caído no frene a los demás, y nada al
+final miraba el resultado. Es **el mismo "OK con 0 filas" de la sección 27**,
+otra vez, con otra ropa.
+
+### Bug 1: la base en Actions se crea a medias
+
+`db/load.py` creaba **5 tablas** (`products`, `stores`, `store_prices`,
+`price_history`, `manual_products`). Las **13 de usuarios** (`users`,
+`watchlist`, `notificaciones`, `alertas_*`, `grupos`…) las creaba
+`app/server.js`, porque en la PC el servidor siempre está y la base ya existe.
+
+**En un runner no existe nada:** `db/marketmax.db` está en `.gitignore` y la
+máquina arranca limpia. Así que `load.py` funcionaba, y después todo lo que toca
+usuarios se caía. Nunca pasó en la PC porque ahí la base ya tiene todo.
+
+**Arreglo:** las 18 tablas en `db/esquema.py`, un solo lugar, y `load.py` las
+crea todas antes de cargar. En la PC es inocuo (`CREATE TABLE IF NOT EXISTS`).
+
+La prueba que faltaba, `tests\probar_esquema_runner.py`, corre contra una base
+**que no existe**:
+
+```
+load.py sobre base nueva      -> 18 tablas, 103k productos
+avisos_diarios                -> OK (antes: no such table: users)
+build_paquete                 -> OK (antes: no such table: users)
+esquema sobre la base real    -> idempotente, sin error
+```
+
+**10 OK, 0 fallas.**
+
+### Bug 2: el verde escondía los fallos
+
+`utils/resumen_final.py` corre al final y **sale con 1 si algo se rompió de
+verdad**. Conoce un fallo esperado (Átomo desde Actions) y lo informa sin
+romper. Además chequea que la base tenga productos y que existan el historial y
+el paquete.
+
+Es la respuesta estructural al "OK con 0 filas": **el verde pasa a decidirse
+por lo que se produjo, no por el código de salida.**
+
+### Bug 3: las etapas de Telegram "fallaban" sin secreto
+
+`enviar_telegram.py` salía con **1** si faltaba `config.txt` con el token. En
+Actions los secretos son opcionales: no tenerlos no es un error. Ahora imprime
+`[SALTEADO]` y sale con 0, explicando qué secreto cargar.
+
+(`avisar_roturas.py` ya salía con 0; solo el texto confundía.)
+
+### Átomo desde Actions: no se arregla, se espera
+
+El sitio **bloquea las IPs de datacenter**. Es el mismo bloqueo del 2/12, ahora
+por la IP del runner. Reintentar no sirve. Mientras conviva con la PC, Átomo lo
+trae la PC; y si algún día es solo Actions, lo cubre `atomo_cola.yml` cuando
+corra desde otro lado.
+
+Está anotado como **fallo esperado** en `resumen_final.py` para que no ensucie
+el resultado.
+
 ---
 
 ## 18. Regla de mantenimiento
