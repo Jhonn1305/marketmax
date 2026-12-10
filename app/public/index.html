@@ -835,6 +835,14 @@
                 onclick="anadirAListaActual()">+ Añadir producto</button>
         <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
                 onclick="exportarLista()" title="Copiar la lista al portapapeles">📋 Copiar</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="respaldoFavoritos()"
+                title="Guardar un archivo con TODAS tus listas y alertas">💾 Respaldo</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="document.getElementById('respaldo-file').click()"
+                title="Recuperar las listas desde un archivo de respaldo">📥 Restaurar</button>
+        <input type="file" id="respaldo-file" accept=".json,application/json"
+               style="display:none" onchange="restaurarFavoritos(this)">
       </div>
 
       <div id="inv-buscador" style="display:none;margin-bottom:8px">
@@ -1876,6 +1884,211 @@ function exportarLista() {
   navigator.clipboard.writeText(texto)
     .then(() => alert(`Copiados ${items.length} producto(s) de "${listaActual}".`))
     .catch(() => alert('No se pudo copiar al portapapeles.'));
+}
+
+// --- RESPALDO DE FAVORITOS Y LISTAS ---
+// Los favoritos viven en DOS lugares distintos segun como se abra MarketMax:
+//   - con servidor: en la base (`watchlist`), atados a la cuenta
+//   - en modo local: en el `localStorage` de ese navegador (`mm_local_favoritos`)
+// En los dos casos se pierden si se limpia el navegador, se cambia de PC o se
+// borra la cuenta. Por eso el respaldo: un archivo JSON que se puede guardar en
+// cualquier lado y volver a levantar.
+//
+// El archivo guarda las listas, las alertas y el nombre de cada producto (para
+// que se pueda leer a ojo, aunque despues la restauracion use solo los EAN).
+const K_RESPALDO = 'marketmax_ultimo_respaldo';
+
+// ¿Esto corre sin servidor? `modo-local.js` deja `window.MM_MODO = 'local'`
+// cuando intercepta el fetch. Es la única marca confiable: `MM_LOCAL` no existe.
+function esModoLocal() {
+  return typeof window.MM_MODO !== 'undefined' && window.MM_MODO === 'local';
+}
+
+// Las alertas vienen con OTRA forma segun el modo: el servidor devuelve
+// `alertas` y `modo-local.js` devuelve `filas`. Se aceptan las dos.
+function filasDeAlertas(d) {
+  if (!d) return [];
+  return d.alertas || d.filas || [];
+}
+
+// Junta favoritos, listas y alertas desde donde esten.
+async function juntarParaRespaldo() {
+  let listas = [];
+  let alertas = [];
+  const esLocal = esModoLocal();
+
+  if (!esLocal && !authToken()) throw new Error('Ingresá para respaldar tus listas');
+
+  // En los dos modos se pide la misma ruta: modo-local.js intercepta el fetch.
+  const cabeceras = esLocal ? {} : authHeaders();
+  try {
+    const r = await fetch('/api/watchlist', { headers: cabeceras });
+    if (r.ok) listas = await r.json();
+  } catch (e) { /* sin respuesta: queda vacio */ }
+  try {
+    const a = await fetch('/api/alertas', { headers: cabeceras });
+    if (a.ok) alertas = filasDeAlertas(await a.json());
+  } catch (e) { /* las alertas no impiden el respaldo */ }
+
+  return {
+    formato: 'marketmax-respaldo',
+    version: 1,
+    generado: new Date().toISOString(),
+    usuario: (typeof currentUser === 'function' && (currentUser() || {}).username) || null,
+    listas: listas.map(l => ({
+      ean: l.ean,
+      list_name: l.list_name || NOMBRE_FAVORITOS,
+      note: l.note || null,
+      name: l.name || null,      // solo para leerlo a ojo; no se usa al restaurar
+      brand: l.brand || null,
+    })),
+    alertas: alertas.filter(a => a.activo !== 0).map(a => ({
+      ean: a.ean,
+      umbral_pct: a.umbral_pct == null ? 5 : a.umbral_pct,
+      dias_freno: a.dias_freno == null ? 7 : a.dias_freno,
+      activo: 1,
+    })),
+  };
+}
+
+async function respaldoFavoritos() {
+  let datos;
+  try {
+    datos = await juntarParaRespaldo();
+  } catch (e) {
+    alert(e.message || 'No se pudo armar el respaldo.');
+    return;
+  }
+  if (!datos.listas.length && !datos.alertas.length) {
+    alert('No tenés favoritos ni alertas para respaldar.');
+    return;
+  }
+
+  const texto = JSON.stringify(datos, null, 1);
+  const hoy = new Date().toISOString().slice(0, 10);
+  const nombre = `marketmax-respaldo-${hoy}.json`;
+
+  // Se baja como archivo. `Blob` + `<a download>` funciona en cualquier
+  // navegador y NO necesita permiso de escritura en el disco.
+  const blob = new Blob([texto], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  // Liberar la URL cuando el navegador ya empezo a bajarla.
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+  // Se anota la fecha: es lo que usa el recordatorio de cada 30 dias.
+  localStorage.setItem(K_RESPALDO, JSON.stringify({
+    fecha: datos.generado,
+    archivo: nombre,
+    listas: datos.listas.length,
+    alertas: datos.alertas.length,
+  }));
+
+  alert(`Respaldo guardado: ${datos.listas.length} favorito(s) en ` +
+        `${new Set(datos.listas.map(l => l.list_name)).size} lista(s)` +
+        (datos.alertas.length ? ` y ${datos.alertas.length} alerta(s)` : '') +
+        `.\n\nArchivo: ${nombre}\n\nGuardalo en un lugar que no sea este navegador.`);
+}
+
+async function restaurarFavoritos(input) {
+  const archivo = input.files && input.files[0];
+  input.value = '';   // para poder elegir el MISMO archivo otra vez
+  if (!archivo) return;
+
+  let datos;
+  try {
+    datos = JSON.parse(await archivo.text());
+  } catch (e) {
+    alert('Ese archivo no es un respaldo de MarketMax (no se pudo leer).');
+    return;
+  }
+  if (!datos || datos.formato !== 'marketmax-respaldo' || !Array.isArray(datos.listas)) {
+    alert('Ese archivo no es un respaldo de MarketMax.');
+    return;
+  }
+  if (!datos.listas.length) {
+    alert('El respaldo no tiene favoritos.');
+    return;
+  }
+
+  const cuando = (datos.generado || '').slice(0, 10) || 'fecha desconocida';
+  if (!confirm(`Restaurar ${datos.listas.length} favorito(s) del ${cuando}?\n\n` +
+               `Se AGREGAN a lo que ya tenés: no se borra nada.`)) return;
+
+  let ok = 0, fallidos = 0;
+  for (const l of datos.listas) {
+    if (!l || !l.ean) continue;
+    try {
+      const esLocal = esModoLocal();
+      const res = await fetch('/api/watchlist', {
+        method: 'POST',
+        headers: esLocal ? { 'Content-Type': 'application/json' }
+                         : authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          ean: l.ean,
+          list_name: l.list_name || NOMBRE_FAVORITOS,
+          note: l.note || null,
+        }),
+      });
+      if (res.ok) ok++; else fallidos++;
+    } catch (e) { fallidos++; }
+  }
+
+  // Alertas: se vuelven a marcar las que estaban activas. Si falla, no importa:
+  // el favorito ya quedo y las alertas se pueden volver a poner desde la
+  // campanita.
+  for (const a of (datos.alertas || [])) {
+    if (!a || !a.ean) continue;
+    try {
+      await fetch('/api/alertas', {
+        method: 'POST',
+        headers: esModoLocal() ? { 'Content-Type': 'application/json' }
+                               : authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          ean: a.ean, activo: 1,
+          umbral_pct: a.umbral_pct, dias_freno: a.dias_freno,
+        }),
+      });
+    } catch (e) { /* opcional */ }
+  }
+
+  await cargarListas();
+  dibujarInventario();
+  alert(`Restaurados ${ok} favorito(s)` +
+        (fallidos ? ` (${fallidos} no se pudieron)` : '') + '.');
+}
+
+// Recordatorio cada 30 dias. No bloquea la pagina: si no hay respaldo guardado,
+// espera 3 dias antes de insistir.
+function revisarRecordatorioRespaldo() {
+  let ultimo = null;
+  try { ultimo = JSON.parse(localStorage.getItem(K_RESPALDO) || 'null'); } catch (e) {}
+  const dias = ultimo && ultimo.fecha
+    ? (Date.now() - new Date(ultimo.fecha).getTime()) / 86400000
+    : Infinity;
+  if (dias < 30) return;
+
+  const ultimoAviso = Number(localStorage.getItem(K_RESPALDO + '_aviso') || 0);
+  if (Date.now() - ultimoAviso < 3 * 86400000) return;
+  localStorage.setItem(K_RESPALDO + '_aviso', String(Date.now()));
+
+  const barra = document.createElement('div');
+  barra.style.cssText = 'display:flex;align-items:center;gap:10px;background:#eef4ff;' +
+    'border:1px solid #b9cffb;color:#12387a;padding:8px 12px;border-radius:6px;' +
+    'margin:10px 0;font-size:14px;';
+  barra.innerHTML =
+    `<span>💾 Hace ${ultimo ? Math.floor(dias) + ' días' : 'un tiempo'} que no guardás ` +
+    `un respaldo de tus listas. Si se limpia el navegador se pierden.</span>` +
+    `<button class="watchlist-btn" style="margin-left:auto" onclick="respaldoFavoritos();` +
+    `this.parentNode.remove()">Guardar ahora</button>` +
+    `<button class="watchlist-btn" onclick="this.parentNode.remove()">Ahora no</button>`;
+  const ancla = document.getElementById('pestana-inventario');
+  if (ancla && ancla.parentNode) ancla.parentNode.insertBefore(barra, ancla);
 }
 
 // --- HEALTH CHECK ---
@@ -3749,6 +3962,10 @@ actualizarBotonCarrito();
   }
 })();
 // loadProducts() NO se llama aca: lo hace setVista() cuando llega /api/stores.
+
+// Respaldo: si pasaron 30 dias sin guardar uno, aparece una barra que lo ofrece.
+// Se hace al final y con retraso para no competir con la tabla del arranque.
+setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
 </script>
 </body>
 </html>

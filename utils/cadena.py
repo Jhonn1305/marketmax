@@ -54,6 +54,7 @@ ETAPAS = [
     # Atomo: 1 intento extra nada mas. Si nos bloquea la IP (corta el puerto 443
     # por ~3 a 19 min), reintentar enseguida solo alarga el bloqueo. El propio
     # scraper avisa y deja el avance en atomo_parcial.jsonl para --continuar.
+    # La cola horaria (utils/cola_atomo.py) es la que insiste fuera de la cadena.
     ("atomo", "ATOMO/Atomo.py", 1, (), "atomo"),
     ("carga", "db/load.py", 1, (), None),
     # Ultima etapa: changelog del dia contra la corrida anterior + control de
@@ -271,6 +272,28 @@ def main():
     total = time.time() - t_total
     log(f"\nTOTAL {total:.1f}s ({total / 60:.1f} min)")
 
+    # ---- cola de Atomo ----
+    # Si Atomo fallo en la cadena (tipicamente por bloqueo de IP), la cola
+    # horaria lo reintenta fuera de esta corrida. Se deja preparado el estado
+    # para que la primera hora sepa que ya hubo un intento y cuantos bloqueos.
+    atomo = por_nombre.get("atomo")
+    if atomo is not None:
+        try:
+            r = subprocess.run(
+                [PY, "-u", str(BASE / "utils" / "cola_atomo.py"), "--estado"],
+                cwd=str(BASE), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=60,
+            )
+            log("")
+            log("--- cola de Atomo ---")
+            for ln in (r.stdout or "").strip().splitlines():
+                log("  " + ln)
+            if not atomo.ok:
+                log("  [!] Atomo fallo en esta corrida: la cola horaria lo reintenta.")
+                log("      A mano:  python utils\\cola_atomo.py --correr-ahora")
+        except (OSError, subprocess.SubprocessError):
+            pass
+
     # ---- diagnostico para el archivo ----
     informe = {
         "fecha": datetime.now().isoformat(timespec="seconds"),
@@ -294,8 +317,6 @@ def main():
         return 1
     logf.close()
     return 0
-
-
 if __name__ == "__main__":
     sys.exit(main())
 

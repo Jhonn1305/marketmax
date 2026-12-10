@@ -833,6 +833,9 @@ mal, verificar de donde sale.
 | Verdulería de VEA: 2 bugs (EAN de granel + paginación por precio) | **CORREGIDO 9/12** (sección 33) |
 | Aviso automático si un catálogo se rompe | **HECHO 9/12** (sección 33) |
 | Jumbo: filtro de disponibilidad anulaba el de precio | **CORREGIDO 9/12** (sección 34) |
+| Botón `+ Producto Manual` → 3 pestañas (Agregar/Editar/Configuración) | **Definido, sin construir** (sección 39, paso 7) |
+| Átomo se quedaba viejo: reintentos horarios + cola | **HECHO 10/12** (sección 40) |
+| Respaldo de favoritos (export/import JSON) | **HECHO 10/12** (sección 41) |
 
 **A vigilar — Jumbo:** antes había 4.664 descuentos (40%), ahora 701 (6%). La
 muestra de 300 proyectaba ~370, así que el endpoint devuelve más de lo esperado,
@@ -3865,6 +3868,232 @@ cambian precios y stock).
 La estructura ya lo soporta: agregar una zona es agregar su `regionId` a la
 lista que baja el scraper. **Si alguien de Malargüe lo usa, se activa.**
 
+
+---
+
+## 39. Paso 7 (pendiente): `+ Producto Manual` con 3 pestañas
+
+**Estado: definido, sin construir.** Va después de los pasos 5 y 6.
+
+El botón `+ Producto Manual` de la cabecera abre hoy un solo formulario
+(Agregar). Tiene que pasar a un modal con **3 pestañas internas**:
+
+| Pestaña | Para qué |
+|---|---|
+| **Agregar** | El formulario de hoy: nombre, marca, EAN, súper, precio |
+| **Editar** | Lista de los productos manuales propios, para cambiar precio, corregir nombre/marca o borrar |
+| **Configuración** | Ajustes del inventario manual (ver abajo) |
+
+### Lo que hay que saber antes de tocarlo
+
+**Hoy no existe ni un producto manual.** Medido el 10/12 sobre `db/marketmax.db`:
+`SELECT COUNT(*) FROM products WHERE ean LIKE 'manual\_%'` → **0**, y
+`custom_products` → **0 filas** (esa tabla se crea en `server.js` pero **ningún
+endpoint la usa**: está muerta).
+
+**Hay que agregar endpoints que hoy no existen.** `POST /api/manual_product` está,
+pero faltan:
+
+- `GET /api/manual_product` — listar los propios (con su `ean` sintético)
+- `PUT /api/manual_product/:ean` — editar precio/nombre/marca
+- `DELETE /api/manual_product/:ean` — borrar
+
+Los tres tienen que ir con `requireUser` y **filtrar por dueño**. Hoy un producto
+manual escribe directo en `products` + `store_prices` sin guardar quién lo creó,
+así que **no hay forma de saber de quién es**: hace falta una columna
+(`owner_id` o `grupo_id`) o una tabla que ate `ean` sintético ↔ dueño. Sin eso la
+pestaña Editar no puede saber qué mostrar.
+
+**El `ean` sintético se genera mal para editar.** Hoy es
+`` `manual_${Date.now()}` `` cuando no se escribe EAN: cambia en cada carga y no
+se puede volver a encontrar. Para editar sirve un contador (`manual_1`,
+`manual_2`, …) o el `id` del `custom_products`, que ya es `AUTOINCREMENT`.
+
+**Pendiente de la sección 21:** los precios manuales tienen que colgar del
+**grupo**, no del usuario: `place_id` manual = `manual_<id_del_grupo>`. Eso se
+resuelve en este paso, porque `Configuración` es justamente donde se decide si
+el inventario manual es compartido con la familia.
+
+### Qué va en Configuración (propuesta)
+
+- Si el producto manual es **por persona** o **compartido con el grupo**
+- Qué hacer cuando el scraper **sí** encuentra ese EAN: el precio manual gana,
+  el del súper gana, o se avisa
+- Borrar **todos** los productos manuales (con confirmación)
+
+---
+
+## 40. Paso 5: reintentos horarios de Átomo (10/12)
+
+### El problema
+
+Átomo es el único de los 5 que falla por algo que **no se arregla reintentando**:
+el sitio **nos bloquea la IP** (corta el puerto 443 por 3 a 19 minutos). Medido
+el 2/12: con 8 hilos el bloqueo duró 19 minutos; con 4 no pasó nunca.
+
+Dentro de la cadena diaria no se puede insistir: la cadena ya terminó cuando
+el bloqueo se suelta. Por eso Átomo se quedaba viejo — el historial tiene
+`2026-12-07`, `2026-12-09`, y **falta el 8 entero**.
+
+### Lo que se construyó
+
+**`utils/cola_atomo.py`** — la cola. No es un cron ciego: antes de pedir nada
+aplica **8 reglas de corte**.
+
+| # | Regla | Qué hace |
+|---|---|---|
+| **1** | COMPLETO | Ya hay datos de hoy → no hace nada |
+| **2** | 24 HORAS | El intento salió bien → se da por hecho |
+| **3** | 12 INTENTOS | Se agotaron los 12 intentos del día |
+| **4** | 3 BLOQUEOS | Tres bloqueos seguidos → **espera 3 horas**, no 1 |
+| **5** | CONCURRENCIA | Ya hay un intento en curso → se descarta |
+| **6** | PC ENCENDIDA | Si corre en la PC, primero se intenta el proxy |
+| **7** | PROXY OK | Corrió por el proxy y trajo datos → se da por bueno |
+| **8** | FECHA AJENA | Los datos **no** son de hoy → se descartan, no se cargan |
+
+El estado vive en `logs/cola_atomo.json`: sin ese archivo "3 bloqueos
+seguidos" y "12 intentos" no se podrían contar.
+
+### Dos bugs encontrados construyéndola
+
+**`os.kill(pid, 0)` mata el proceso en Windows.** Se usaba para saber si el
+dueño de un lock seguía vivo — en Unix `señal 0` es solo una prueba, pero en
+Windows `os.kill` llama a `TerminateProcess` con cualquier señal. La prueba se
+mató a sí misma. Ahora usa `tasklist` en Windows y `os.kill` solo en Unix.
+
+**El lock de concurrencia tiene que vencer.** Un lock con un PID que ya no
+existe (la corrida anterior se cortó) dejaba la cola trabada para siempre. Ahora
+se recicla si el proceso dueño no existe o si tiene más de 2 h.
+
+### Dónde corre
+
+| Lugar | Cómo | Cuándo |
+|---|---|---|
+| GitHub Actions | `.github/workflows/atomo_cola.yml` | cron `0 * * * *` |
+| La PC | `cola_atomo.bat` | programar a mano |
+
+En Actions el estado no sobrevive entre corridas (cada una arranca en una
+máquina limpia), así que se guarda como **artefacto con nombre fijo** y se
+recupera al principio.
+
+**Va en su propio workflow y su propio `group` de concurrencia**: si Átomo falla
+no puede frenar a los otros 4 súpers.
+
+### La regla 8 y el commit
+
+`utils/verificar_frescura.py` es el guardián del commit: el workflow **solo
+commitea el JSONL si la fecha es de hoy**. Sin eso, un intento que trae datos
+viejos pisaría el catálogo bueno.
+
+### Cómo se probó
+
+```
+tests\probar_cola_atomo.py  ->  18 OK, 0 fallas
+```
+
+Cubre las 8 reglas con estado simulado, el lock (incluido el caso del PID
+muerto) y el paso a fecha de Mendoza.
+
+Un detalle que costó: `forzar=True` salteaba **todas** las esperas, así que la
+regla 1 (COMPLETO) ganaba siempre y no se podían medir la 2, la 3 ni la 4. Se
+separó en dos: `ignorar_frescura` saltea **sólo** la regla 1 (lo que usan las
+pruebas) y `forzar` saltea todo (para correr a mano).
+
+Corrida real, punta a punta:
+
+```
+[DATO] fecha anterior: 2026-12-09   (el 8 no existe)
+$ python utils\cola_atomo.py --correr-ahora
+    [*] barrido en 85.0s
+    [*] productos: 3443 (con stock 3419, con precio 3419)
+    [*] errores HTTP: 0
+[COMPLETO] datos de hoy (2026-12-10), 3443 productos  (85s)
+
+$ python utils\cola_atomo.py --correr-ahora
+[CORTE] COMPLETO: los datos ya son de hoy (2026-12-10)
+```
+
+La segunda corrida **no pidió nada**: la regla 1 la cortó.
+
+---
+
+## 41. Paso 6: respaldo de favoritos (10/12)
+
+### El problema
+
+Los favoritos viven en **dos lugares distintos** según cómo se abra MarketMax:
+
+| Modo | Dónde guarda | Se pierde si… |
+|---|---|---|
+| Con servidor | base `watchlist`, atado a la cuenta | se borra la cuenta o la base |
+| Modo local (PC de mama) | `localStorage` del navegador | se limpia el navegador, cambia de PC |
+
+En los dos casos, **un clic en "limpiar datos de navegación" borra meses de
+listas** y no había forma de recuperarlas.
+
+### Lo que se construyó
+
+Dos botones en la cabecera de la pestaña Inventario:
+
+- **💾 Respaldo** → baja `marketmax-respaldo-YYYY-MM-DD.json`
+- **📥 Restaurar** → lee ese archivo y vuelve a cargar las listas
+
+El archivo guarda las listas, las alertas **y el nombre de cada producto**. El
+nombre no se usa al restaurar (se usa el EAN), pero hace que el archivo se pueda
+leer a ojo o abrir en Excel para ver qué había.
+
+La restauración **no borra nada**: agrega. Si un favorito ya está, no se
+duplica (la clave es `(usuario, lista, ean)`).
+
+### Lo que lo hace simple: los dos modos usan la misma ruta
+
+`modo-local.js` intercepta `fetch` y sirve `/api/watchlist` y `/api/alertas`
+desde `localStorage`. Así que el respaldo **no necesita saber en qué modo está**:
+pide las mismas rutas y funcionan las dos. La única diferencia es el header de
+autenticación, y para eso está `esModoLocal()`.
+
+Dos trampas que costaron tiempo:
+
+- La marca del modo es **`window.MM_MODO === 'local'`**. `MM_LOCAL` no existe.
+- Las alertas vienen con **forma distinta** en cada modo: el servidor devuelve
+  `alertas`, `modo-local.js` devuelve `filas`. `filasDeAlertas()` acepta las dos.
+
+### Recordatorio cada 30 días
+
+Si pasaron 30 días sin respaldo, aparece una barra azul arriba del Inventario
+con un botón "Guardar ahora". Espera **3 días** entre avisos: si molesta, no se
+ignora, se silencia.
+
+### Cómo se probó
+
+```
+tests\probar_respaldo.py           ->  14 OK, 0 fallas   (con servidor)
+tests\probar_respaldo_rechazos.py  ->   4 OK, 0 fallas   (archivos invalidos)
+tests\probar_respaldo_local.py     ->  11 OK, 0 fallas   (paquete, modo local)
+```
+
+Los cuatro rechazos, con el mensaje que ve la persona:
+
+```
+no es JSON          -> "no se pudo leer"
+sin campo formato   -> "no es un respaldo de MarketMax"
+formato ajeno       -> "no es un respaldo de MarketMax"
+lista vacia         -> "El respaldo no tiene favoritos"
+```
+
+### Trampa al probar esto
+
+La prueba con el navegador falló tres veces por el **arnés**, no por el código:
+
+1. Los EAN inventados no existen en la base → el nombre salía `null`.
+2. `#register` limita a **5 por hora por IP y vive en memoria** → reiniciar el
+   server para volver a probar.
+3. La restauración hace **un POST por favorito, en serie**: con `sleep(3)` la
+   prueba miraba cuando todavía iba por el primero.
+
+Y una de verdad: **un usuario de prueba quedó en la base** cuando la primera
+prueba se cortó, y salió en el paquete de la PC de mama. `limpiar_usuarios_prueba.py`
+lo borró.
 
 ---
 
