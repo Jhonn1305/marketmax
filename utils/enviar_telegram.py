@@ -158,13 +158,18 @@ def main():
     cfg = leer_config()
     token = cfg.get("TELEGRAM_TOKEN", "")
     chat = cfg.get("TELEGRAM_CHAT_ID", "")
+    # FALTAN LAS CREDENCIALES -> NO ES UN ERROR.
+    # En GitHub Actions los secretos son opcionales: si no estan configurados,
+    # esta etapa no tiene nada que hacer y salir con 1 marcaba en rojo una
+    # corrida que estaba bien (paso el 10/12). Se sale con 0 y se explica.
     if not token:
-        print("[ERROR] falta TELEGRAM_TOKEN en config.txt")
-        return 1
-    if not chat and not a.simular:
-        print("[ERROR] falta TELEGRAM_CHAT_ID en config.txt.")
-        print("        Corre: python utils\\bot_chat_id.py --guardar")
-        return 1
+        print("[SALTEADO] sin TELEGRAM_TOKEN: no se mandan avisos por Telegram.")
+        print("           Si los querés, cargá el secreto TELEGRAM_TOKEN en")
+        print("           Settings -> Secrets and variables -> Actions.")
+        return 0
+    if not chat:
+        print("[SALTEADO] sin TELEGRAM_CHAT_ID: no se manda nada.")
+        return 0
 
     if a.probar:
         texto = ("✅ <b>MarketMax</b>\n\n"

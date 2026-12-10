@@ -91,6 +91,12 @@ jobs:
         # `verificar_catalogo.py`. Se usa `continue-on-error` para llegar al
         # resumen de abajo: un super caido no tiene que ocultar que los otros
         # anduvieron. El paso SI queda marcado en rojo si la cadena fallo.
+        #
+        # ÁTOMO DESDE ACTIONS: el sitio le bloquea la IP al runner (corta el
+        # puerto 443). Es esperado y NO se arregla reintentando mas. Por eso
+        # Átomo tiene su propia cola horaria (`atomo_cola.yml`) y, mientras
+        # tanto, sigue trayendolo la PC. La cadena sale con 1 por esto y es
+        # normal: el resumen de abajo muestra los otros 4 en verde.
         run: python -u utils/cadena.py
         continue-on-error: true
 
@@ -181,3 +187,14 @@ jobs:
           path: logs/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Resumen final (falla si una etapa se rompio)
+        # POR QUE EXISTE: la primera corrida completa (10/12) salio VERDE con
+        # `build_paquete.py` y `avisos_diarios.py` rotos, porque cada etapa
+        # lleva `continue-on-error` para que un super caido no frene el resto.
+        # Es exactamente el "OK con 0 filas" de la seccion 27.
+        #
+        # Este paso lee lo que cada etapa dejo escrito y decide al final. Un
+        # fallo conocido (Atomo bloqueado desde Actions) no cuenta.
+        if: ${{ !inputs.solo_scraping && always() }}
+        run: python -u utils/resumen_final.py

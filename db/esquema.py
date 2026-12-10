@@ -1,0 +1,209 @@
+"""esquema.py — las tablas de MarketMax en UN SOLO lugar.
+
+POR QUE EXISTE
+`db/load.py` creaba solo 5 tablas (products, stores, store_prices,
+price_history, manual_products). El resto -users, watchlist, notificaciones,
+alertas_*, grupos- las creaba `app/server.js`, porque el servidor siempre corre
+en una PC donde ya existe la base.
+
+En GitHub Actions NO existe: `db/marketmax.db` esta en `.gitignore` y el runner
+arranca de cero. La primera corrida completa (10/12) lo destapo: `load.py`
+funcionaba, pero despues `build_paquete.py` y `avisos_diarios.py` morian los dos
+con `no such table: users`. Como las etapas llevan `continue-on-error`, el job
+salia **verde** igual: el mismo "OK con 0 filas" de la seccion 27.
+
+Ahora `load.py` crea TODAS las tablas antes de cargar. Cuando la base ya existe
+(la PC), `CREATE TABLE IF NOT EXISTS` no toca nada: es inocuo.
+
+IMPORTANTE: esto tiene que seguir coincidiendo con las tablas que crea
+`app/server.js`. Si se agrega una tabla nueva alla, se agrega aca tambien.
+"""
+
+# El nucleo: lo que escriben los scrapers y lo que lee la pagina.
+NUCLEO = """
+CREATE TABLE IF NOT EXISTS products (
+    ean            TEXT PRIMARY KEY,
+    name           TEXT NOT NULL,
+    brand          TEXT,
+    cats           TEXT,
+    updated_at     TEXT NOT NULL,
+    quarantine        INTEGER DEFAULT 0,
+    quarantine_reason TEXT
+);
+
+CREATE TABLE IF NOT EXISTS stores (
+    id        TEXT PRIMARY KEY,
+    nombre    TEXT NOT NULL,
+    color     TEXT,
+    orden     INTEGER NOT NULL DEFAULT 0,
+    activo    INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS store_prices (
+    ean            TEXT NOT NULL,
+    store_id       TEXT NOT NULL,
+    price          REAL,
+    unit_price     REAL,
+    link           TEXT,
+    available      INTEGER DEFAULT 0,
+    discount       TEXT,
+    updated_at     TEXT,
+    sku            TEXT,
+    PRIMARY KEY (ean, store_id)
+);
+
+CREATE TABLE IF NOT EXISTS price_history (
+    ean         TEXT NOT NULL,
+    date        TEXT NOT NULL,
+    store_id    TEXT NOT NULL,
+    price       REAL,
+    unit_price  REAL,
+    available   INTEGER,
+    base        REAL,
+    list        REAL,
+    PRIMARY KEY (ean, date, store_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sp_ean   ON store_prices(ean);
+CREATE INDEX IF NOT EXISTS idx_sp_store ON store_prices(store_id);
+CREATE INDEX IF NOT EXISTS idx_ph_ean   ON price_history(ean);
+CREATE INDEX IF NOT EXISTS idx_ph_date  ON price_history(date);
+CREATE INDEX IF NOT EXISTS idx_products_updated ON products(updated_at);
+
+-- El EXISTS de "tiene stock" del listado recorre producto por producto.
+-- Indice parcial (solo las filas comprables) sobre (store_id, ean).
+CREATE INDEX IF NOT EXISTS idx_sp_disponible
+    ON store_prices(store_id, ean) WHERE available = 1 AND price IS NOT NULL;
+"""
+
+# Las tablas de datos de usuarios. Las usan el servidor, los avisos y el
+# paquete: si una sola falta, esas etapas se caen en un runner limpio.
+USUARIOS = """
+CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ean TEXT, name TEXT, reason TEXT, details TEXT, created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    username        TEXT UNIQUE NOT NULL,
+    password_hash   TEXT NOT NULL,
+    created_at      TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token      TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS watchlist (
+    user_id    INTEGER NOT NULL,
+    ean        TEXT NOT NULL,
+    list_name  TEXT NOT NULL DEFAULT 'General',
+    note       TEXT,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, list_name, ean)
+);
+CREATE INDEX IF NOT EXISTS idx_watchlist_user ON watchlist(user_id);
+
+CREATE TABLE IF NOT EXISTS notificaciones (
+    user_id      INTEGER NOT NULL,
+    ean          TEXT NOT NULL,
+    activo       INTEGER NOT NULL DEFAULT 1,
+    umbral_pct   REAL NOT NULL DEFAULT 5,
+    dias_freno   INTEGER NOT NULL DEFAULT 7,
+    ultimo_aviso TEXT,
+    creado_en    TEXT NOT NULL,
+    PRIMARY KEY (user_id, ean)
+);
+
+CREATE TABLE IF NOT EXISTS alertas_pendientes (
+    user_id      INTEGER NOT NULL,
+    ean          TEXT NOT NULL,
+    motivo       TEXT NOT NULL,
+    store_id     TEXT NOT NULL,
+    precio       REAL,
+    precio_antes REAL,
+    pct          REAL,
+    etiqueta     TEXT,
+    updated_at   TEXT NOT NULL,
+    PRIMARY KEY (user_id, ean, store_id)
+);
+
+CREATE TABLE IF NOT EXISTS alertas_enviadas (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id  INTEGER NOT NULL,
+    ean      TEXT NOT NULL,
+    store_id TEXT NOT NULL,
+    precio   REAL,
+    agua_en  TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_alertas_enviadas_unico
+    ON alertas_enviadas(user_id, ean, store_id, agua_en);
+
+CREATE TABLE IF NOT EXISTS grupos (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre    TEXT NOT NULL,
+    creado_en TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS grupo_invitaciones (
+    codigo_hash TEXT PRIMARY KEY,
+    grupo_id    INTEGER NOT NULL,
+    creado_por  INTEGER NOT NULL,
+    creado_en   TEXT NOT NULL,
+    expires_at  TEXT NOT NULL,
+    usado_por   INTEGER,
+    usado_en    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_grupo_inv_grupo ON grupo_invitaciones(grupo_id);
+
+CREATE TABLE IF NOT EXISTS sepa_checks (
+    ean      TEXT NOT NULL,
+    store_id TEXT NOT NULL,
+    date     TEXT NOT NULL,
+    estado   TEXT,
+    PRIMARY KEY (ean, store_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS cart_purchases (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    ean        TEXT,
+    store_id   TEXT,
+    price      REAL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cart_items (
+    user_id  INTEGER NOT NULL,
+    ean      TEXT NOT NULL,
+    cantidad REAL DEFAULT 1,
+    store_id TEXT,
+    PRIMARY KEY (user_id, ean)
+);
+"""
+
+# Productos manuales (paso 7): el precio vive en las tablas del nucleo; esta
+# tabla dice QUIEN lo cargo y le avisa a load.py que no lo borre.
+MANUALES = """
+CREATE TABLE IF NOT EXISTS manual_products (
+    ean        TEXT NOT NULL,
+    store_id   TEXT NOT NULL,
+    owner_id   INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (ean, store_id, owner_id)
+);
+CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
+CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
+"""
+
+TODO = NUCLEO + USUARIOS + MANUALES
+
+
+def crear(con):
+    """Crea todas las tablas que falten. No toca las que ya existen."""
+    con.executescript(TODO)
+    return con
