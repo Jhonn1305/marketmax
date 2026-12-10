@@ -2,9 +2,9 @@
  "fecha": "2026-12-10",
  "catalogo": {
   "vea": {
-   "filas": 46791,
-   "stock": 7009,
-   "promo": 1644,
+   "filas": 46788,
+   "stock": 7004,
+   "promo": 1643,
    "verduleria": 224
   },
   "coto": {
@@ -14,15 +14,15 @@
    "verduleria": 454
   },
   "jumbo": {
-   "filas": 16253,
-   "stock": 16253,
-   "promo": 6457,
+   "filas": 16201,
+   "stock": 16201,
+   "promo": 6413,
    "verduleria": 441
   },
   "carrefour": {
-   "filas": 21027,
-   "stock": 7524,
-   "promo": 4732,
+   "filas": 21030,
+   "stock": 7523,
+   "promo": 4726,
    "verduleria": 52
   },
   "atomo": {
