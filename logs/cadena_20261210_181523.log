@@ -1,0 +1,113 @@
+======================================================================
+CADENA 2026-12-10 18:15:23 | 9 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+
+
+[1/9] VEA_CATALOGO  (VEA/VEA.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 56.1s
+
+[2/9] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 6.4s
+
+[3/9] COTO  (COTO/COTO.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 19.2s
+
+[4/9] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 59.9s
+
+[5/9] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 7.0s
+
+[6/9] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 329.2s
+
+[7/9] ATOMO  (ATOMO/Atomo.py)
+        ~4 min restantes despues de esta etapa
+    ==> FALLO (codigo 2) en 285.7s
+        [ 6/13] sin-tacc                   + 165 nuevos
+        [ 7/13] almacen                    +1101 nuevos
+        [ 8/13] limpieza                   + 173 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 9/13] perfumeria                 + 260 nuevos
+        [10/13] mundo-bebe                 +   0 nuevos
+    [*] barrido en 285.7s
+    [*] productos: 2808 (con stock 2787, con precio 2787)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 2808 productos en atomo_parcial.jsonl.
+    [!] Faltan: perfumeria, mundo-bebe, mascotas, hogar-bazar, modanino-y-libreria
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+[8/9] CARGA  (db/load.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 4.7s
+
+[9/9] INFORME  (utils/informe.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.4s
+
+--- REINTENTO 1: atomo ---
+[>] atomo: intento 2/2
+    esperando 10s antes de reintentar...
+    ==> FALLO en 466.0s
+    [*] 13 categorias a recorrer, 2 hilos
+        [ 1/13] ofertas                    +   0 nuevos
+        [ 2/13] almacen                    +   0 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 3/13] lacteos-fiambres           +   0 nuevos
+        [ 4/13] bebidas                    +   0 nuevos
+    [*] barrido en 180.3s
+    [*] productos: 0 (con stock 0, con precio 0)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.
+    [!] Faltan: perfumeria, mundo-bebe, mascotas, hogar-bazar, modanino-y-libreria
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+--- REINTENTO 2: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+--- REINTENTO 3: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          56.1s  (1 intento/s)
+  vea_promos         OK           6.4s  (1 intento/s)
+  coto               OK          19.2s  (1 intento/s)
+  jumbo_catalogo     OK          59.9s  (1 intento/s)
+  jumbo_promos       OK           7.0s  (1 intento/s)
+  carrefour          OK         329.2s  (1 intento/s)
+  atomo              FALLO     codigo=2  (2 intento/s)
+  carga              OK           4.7s  (1 intento/s)
+  informe            OK           0.4s  (1 intento/s)
+
+TOTAL 958.9s (16.0 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-10
+    datos actuales: 3440 productos, fecha 2026-12-10
+    frescos: SÍ
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+  [!] Atomo fallo en esta corrida: la cola horaria lo reintenta.
+      A mano:  python utils\cola_atomo.py --correr-ahora
+Diagnostico: cadena_20261210_181523.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.
