@@ -1,0 +1,88 @@
+{
+ "fecha": "2026-12-10T23:23:36",
+ "duracion_s": 869.3,
+ "todo_ok": true,
+ "etapas": [
+  {
+   "nombre": "vea_catalogo",
+   "archivo": "VEA/VEA.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 95.5,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "vea_promos",
+   "archivo": "VEA/VEA_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 13.5,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "coto",
+   "archivo": "COTO/COTO.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 18.4,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_catalogo",
+   "archivo": "JUMBO/Jumbo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 81.0,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_promos",
+   "archivo": "JUMBO/Jumbo_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 7.4,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carrefour",
+   "archivo": "CARREFOUR/Carrefour.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 520.1,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "atomo",
+   "archivo": "ATOMO/Atomo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 127.6,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carga",
+   "archivo": "db/load.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 5.5,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "informe",
+   "archivo": "utils/informe.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 0.4,
+   "ultimo_error": ""
+  }
+ ]
+}
