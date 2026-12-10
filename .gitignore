@@ -78,3 +78,13 @@ tests/revision/_*/
 db/*.db
 db/*.bak*
 db/*roto*
+
+# Estado de la cola de Atomo (seccion 40). Es memoria de la MAQUINA, no codigo:
+# cuenta intentos, bloqueos seguidos y cuando toca el proximo. Si se versionara,
+# la PC y Actions se pisarian los contadores entre si.
+logs/cola_atomo.json
+logs/cola_atomo.log
+logs/cola_atomo.lock
+
+# Archivos que deja la propia prueba del respaldo
+tests/descargas/

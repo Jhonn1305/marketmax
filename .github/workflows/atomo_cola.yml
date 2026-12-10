@@ -1,0 +1,117 @@
+name: Átomo (reintentos horarios)
+
+# PASO 5 (ver ESTADO_DEL_PROYECTO.md, seccion 40).
+#
+# POR QUE UN WORKFLOW APARTE
+# Átomo es el unico super que falla por bloqueo de IP: el sitio corta el puerto
+# 443 por 3 a 19 minutos. Reintentarlo dentro de la cadena diaria no sirve
+# porque la cadena ya termino. Esta cola lo intenta CADA HORA hasta que trae
+# datos del dia.
+#
+# No toca a los otros 4 supers: si Átomo falla, VEA/COTO/Jumbo/Carrefour ya se
+# actualizaron en su propia corrida. Por eso va en su propio `group` de
+# concurrencia y no comparte el de `actualizar.yml`.
+#
+# LAS 8 REGLAS DE CORTE las aplica utils/cola_atomo.py (--correr-ahora).
+# El cron solo despierta; quien decide si hay que trabajar es la cola.
+#
+# OJO CON EL CRON DE GITHUB: no es puntual. Un `0 * * * *` puede arrancar a los
+# 5, 20 o 40 minutos de la hora. No importa: las reglas cuentan intentos y
+# horas desde el estado, no desde el reloj.
+
+on:
+  schedule:
+    # Cada hora en punto, todos los dias.
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  # Un solo intento de Átomo a la vez. Si la hora anterior todavia corre, este
+  # se descarta (la regla 5 lo volveria a frenar adentro igual).
+  group: atomo-cola
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # para commitear el JSONL cuando trae datos nuevos
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  intentar:
+    # El barrido tarda ~90 s, pero un bloqueo con esperas de 30/60/90 s por
+    # reintento puede estirarlo. 20 min es de sobra y no gasta cuota.
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Bajar el repo
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Dependencias
+        run: pip install -r requirements.txt
+
+      # El estado de la cola (intentos, bloqueos seguidos, espera) tiene que
+      # sobrevivir entre corridas de Actions: cada una arranca en una maquina
+      # limpia. Se guarda como artefacto con nombre fijo e `overwrite`.
+      - name: Recuperar el estado de la cola
+        uses: actions/download-artifact@v4
+        continue-on-error: true     # la primera vez no existe
+        with:
+          name: cola-atomo-estado
+          path: logs/
+
+      - name: Intentar Átomo (la cola decide)
+        id: intento
+        # `--correr-ahora` aplica las 8 reglas. Sale 0 si hay datos frescos o
+        # si una regla dice "ya esta"; 2 si hay que volver a intentar.
+        run: python -u utils/cola_atomo.py --correr-ahora
+
+      - name: Guardar el estado de la cola
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cola-atomo-estado
+          path: logs/cola_atomo.json
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: ¿El catalogo es de hoy?
+        # La regla 8 de la cola descarta los datos viejos. Este paso es el que
+        # impide que el commit de abajo pise el catalogo bueno con uno viejo.
+        id: frescos
+        continue-on-error: true
+        run: python utils/verificar_frescura.py atomo --github
+
+      - name: Commitear el catalogo nuevo
+        if: steps.frescos.outputs.frescos == 'true'
+        run: |
+          git config user.name  "MarketMax Bot"
+          git config user.email "bot@marketmax.local"
+          git add ATOMO/atomo_catalogo_v1.jsonl
+          if git diff --cached --quiet; then
+            echo "sin cambios en el catalogo"
+          else
+            git commit -m "Atomo: catalogo ${{ steps.frescos.outputs.fecha }}"
+            git push
+          fi
+
+      - name: Logs del intento
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atomo-cola-log-${{ github.run_id }}
+          path: |
+            logs/
+            ATOMO/atomo_*.jsonl
+          retention-days: 3
+          if-no-files-found: ignore
