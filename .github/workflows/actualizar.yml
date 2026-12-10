@@ -51,6 +51,14 @@ env:
   # Las etapas de abajo usan `if: always()` o `if: success()` explicitos;
   # no dependemos del default.
   GIT_TERMINAL_PROMPT: "0"
+  # TÚNEL DE CASA PARA ÁTOMO (utils/TUNEL_ATOMO.md).
+  # VAN A NIVEL DE JOB, NO DEL PASO: quien las usa es `ATOMO/Atomo.py`, que
+  # corre en el paso "1. Scraping". Al principio estaban solo en el paso
+  # "Preparar el entorno", así que ese paso informaba el túnel pero Atomo.py
+  # nunca veía las variables y salía directo → bloqueado por IP (corrida #6).
+  # Si no están cargadas, quedan vacías y Atomo.py va directo como siempre.
+  ATOMO_PROXY_URL: ${{ secrets.ATOMO_PROXY_URL }}
+  ATOMO_PROXY_TOKEN: ${{ secrets.ATOMO_PROXY_TOKEN }}
 
 jobs:
   actualizar:
