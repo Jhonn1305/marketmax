@@ -4324,6 +4324,115 @@ paquete de la PC de mama**.
 
 ---
 
+## 43. Migración de la actualización diaria a GitHub Actions (10/12)
+
+### El hallazgo que cambió el plan: **el cron de GitHub no dispara**
+
+Antes de migrar nada había que confirmar que el disparador funciona. **No
+funciona.**
+
+| Prueba | Resultado |
+|---|---|
+| `atomo_cola.yml`, cron cada hora, 6 horas | **0 corridas** por `schedule` |
+| `prueba_cron.yml`, cron cada 10 min, minutos 7 y 37 | **0 corridas** |
+| Todas las corridas del repo, sin filtro | **3, todas `workflow_dispatch`** |
+
+Descartado uno por uno: el workflow está `active`, vive en `master` (la rama por
+defecto), el repo es **público**, no está archivado, Actions está habilitado,
+la cuenta no está suspendida y hubo commits el mismo día (así que no es la
+suspensión por 60 días).
+
+Se probó también cambiar la **expresión** del cron (no solo un comentario),
+porque GitHub relee la expresión y a veces eso refresca el registro. Nada.
+
+Es un problema conocido de GitHub
+([1](https://github.com/orgs/community/discussions/213232),
+[2](https://github.com/orgs/community/discussions/213757),
+[3](https://github.com/orgs/community/discussions/213360)).
+
+**Consecuencia: el disparador NO puede ser el `schedule` de GitHub.** Se queda
+en el workflow (por si algún día empieza a andar) pero la actualización diaria
+la dispara **cron-job.org**.
+
+### Lo que se completó en `actualizar.yml`
+
+El workflow tenía **5 pasos**; la PC hace **8 etapas**. Faltaban cuatro, y sin
+ellas migrar habría sido una pérdida de funciones:
+
+| Etapa | Qué hacía la PC y Actions no |
+|---|---|
+| **2. SEPA** | Certificar 1/7 del catálogo por día contra el portal de datos abiertos |
+| **3. Historial** | `export_history.py`, los datos de los gráficos |
+| **4. Paquete** | Armar y **publicar en Releases** el paquete de la PC de mama |
+| **5/6/7. Avisos** | Campanita, Telegram y control de roturas |
+| **8. Commit** | Guardar los catálogos y el historial en el repo |
+
+Ahora son **14 pasos**, en el mismo orden que `actualizar.bat`.
+
+### El bloqueante real: `avisos_diarios.py` necesitaba un servidor
+
+Ese script hablaba con `http://127.0.0.1:3000` para pedir
+`/api/alertas/pendientes`. **En un runner de Actions no hay servidor**: la etapa
+se caía siempre.
+
+Se reescribió para calcular lo mismo **directo de la base**, con la misma SQL y
+las mismas reglas que `calcularAlertas()` de `server.js`. Para que las dos no se
+separen, `tests\probar_avisos.py` crea una cuenta con campanita puesta en 40
+productos reales y compara:
+
+```
+servidor: 21 avisos | python: 21 avisos
+los MOTIVOS coinciden      OK
+```
+
+### Cómo se probó
+
+```
+tests\probar_etapas_actions.py   4 OK, 0 fallas   (las 4 etapas nuevas en local)
+tests\probar_avisos.py           5 OK, 0 fallas   (python vs servidor)
+```
+
+Y la corrida completa en Actions, disparada con la **misma URL y el mismo
+cuerpo** que va a usar cron-job.org:
+
+```
+POST /repos/Jhonn1305/marketmax/actions/workflows/447551753/dispatches
+  HTTP 204  (disparado)
+corrida #3 id=48613947911
+```
+
+### Configurar cron-job.org
+
+Está todo en **`utils\CRONJOB.md`**: la URL, los 4 headers, el cuerpo y el paso
+a paso. El token se lee con:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\ver_credencial.ps1
+```
+
+(Es el mismo token que usa `git push`, guardado por el Credential Manager.)
+
+### Convivencia, no corte
+
+**La tarea de la PC NO se apaga todavía.** Durante 2 semanas corren las dos:
+
+| | PC | cron-job.org → Actions |
+|---|---|---|
+| Hora | 06:54 | 08:17 (11:17 UTC) |
+| Qué hace | las 8 etapas | las mismas 8 |
+
+No se pisan: la PC corre antes y Actions después. Si una falla, la otra deja los
+datos del día. **El rollback es volver a habilitar la tarea de la PC** — por eso
+no se borra, solo se deshabilita.
+
+### Trampa al escribir esto
+
+PowerShell **destroza el Python inline**: `python -c "..."` con comillas,
+`\n` o `{}` termina en `SyntaxError` una y otra vez. Pasó cinco veces en este
+turno. La regla es no pelear: **escribir un `.py` y correrlo.**
+
+---
+
 ## 18. Regla de mantenimiento
 
 **Este archivo se actualiza en el mismo turno en que se hace el cambio**, no
