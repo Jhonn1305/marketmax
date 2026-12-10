@@ -1,0 +1,149 @@
+[
+ {
+  "nombre": "Mendoza Jorge A. Calle 897",
+  "courierId": "sm191rt18",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza - Retiro en Tienda 855 Sexta"
+ },
+ {
+  "nombre": "Mendoza Ciudad Paso de los Andes 82",
+  "courierId": "sm9188rt21",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Capital Paso de los Andes 82 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza R Panamericana 2675",
+  "courierId": "sm9192RTpanamericana",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Capital R Panamericana 2675 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Vea Mendoza Godoy Cruz 3825",
+  "courierId": "sm171rt17",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz 3825 - Retiro en Tienda 172 Vea 3"
+ },
+ {
+  "nombre": "Mendoza Godoy Cruz América 2780 y Chuquisaca",
+  "courierId": "sm171rt2",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz América 2780 y Chuquisaca - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Godoy Cruz Av San Martín Sur 698",
+  "courierId": "sm171rtsat9",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz Av San Martin Sur 698 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Godoy Cruz Paso de los Andes 850",
+  "courierId": "sm171rt1",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz Paso de los Andes 850 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Godoy Cruz Perito Moreno 1481",
+  "courierId": "sm171rt3",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz Perito Moreno 1481 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Godoy Cruz Sarmiento 998",
+  "courierId": "sm9171rt",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Godoy Cruz Sarmiento 998 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Guaymallén Ignacio Molina 325",
+  "courierId": "sm173rt2",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Guaymallén Ignacio Molina 325"
+ },
+ {
+  "nombre": "Mendoza Guaymallén Lamadrid 300 Dorrego",
+  "courierId": "smrt1716",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Guaymallén Lamadrid 300 Dorrego - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Guaymallén Plaza Shopping",
+  "courierId": "sm171rt189",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Guaymallén Plaza Shopping - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza La Barraca Mall",
+  "courierId": "sm171rtsat10",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza La Barraca Mall - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Las Heras Independencia y Chacabuco",
+  "courierId": "sm171rt10",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Las Heras Independencia y Chacabuco - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Las Heras Lisandro Moyano 302",
+  "courierId": "sm171rt5",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Las Heras Lisandro Moyano 302 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Las Heras San Miguel 1650",
+  "courierId": "sm179rt2",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Las Heras San Miguel 1650"
+ },
+ {
+  "nombre": "Vea Mendoza Luján de Cuyo San Martin 880",
+  "courierId": "Sm171RT220",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Luján de Cuyo San Martin 880 - Retiro en tienda"
+ },
+ {
+  "nombre": "Mendoza Maipú",
+  "courierId": "sm171rt187",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Maipú - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Maipu Urquiza 3620",
+  "courierId": "sm171rt7",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Maipu Urquiza 3620 - Retiro en Tienda"
+ },
+ {
+  "nombre": "Vea Mendoza Patricia",
+  "courierId": "Sm402RTpatricia",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Patricia - Retiro en Tienda"
+ },
+ {
+  "nombre": "Mendoza Rodeo de la Cruz",
+  "courierId": "sm171rt398",
+  "warehouseId": "9171",
+  "dockId": "M9171SM171",
+  "courierName": "Vea Mendoza Rodeo de la Cruz - Retiro en Tienda"
+ }
+]

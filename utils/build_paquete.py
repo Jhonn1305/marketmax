@@ -99,6 +99,34 @@ def armar_datos(con):
     supers = [dict(r) for r in con.execute(
         "SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden")]
 
+    # --- cuando se actualizo CADA super ---
+    # `store_prices.updated_at` no sirve: load.py lo pisa con la hora de la
+    # carga, asi que los cinco quedan con el mismo valor aunque uno haya fallado
+    # hace dias. La fecha real esta en `price_history`, que escribe cada scraper
+    # con los datos que bajó ESE dia.
+    #
+    # Si un super no trajo nada hoy, su ultima fecha queda atras y la pagina
+    # puede decir "datos de ayer" en vez de mostrarlo como fresco.
+    actualizacion = {}
+    for r in con.execute("""
+        SELECT store_id, MAX(date) AS ultima, COUNT(*) AS puntos
+        FROM price_history
+        WHERE available = 1 AND price > 0
+        GROUP BY store_id
+    """):
+        actualizacion[r["store_id"]] = {
+            "fecha": r["ultima"],
+            "puntos": r["puntos"],
+            "al_dia": r["ultima"] == fecha,
+        }
+    # Un super que hoy no trajo nada igual tiene que aparecer, marcado como viejo.
+    for s in supers:
+        actualizacion.setdefault(s["id"], {
+            "fecha": None, "puntos": 0, "al_dia": False})
+    viejos = [k for k, v in actualizacion.items() if not v["al_dia"]]
+    if viejos:
+        print(f"  ATENCION: sin datos de hoy -> {', '.join(viejos)}")
+
     # --- perfiles: favoritos, listas, alertas ---
     # Se mandan los de todos los usuarios: el archivo de mama abre con SU perfil
     # y el paquete trae el de casa, por si algun dia entra desde otra maquina.
@@ -125,6 +153,7 @@ def armar_datos(con):
         "fecha_datos": fecha,
         "desde_historial": desde,
         "supers": supers,
+        "actualizacion": actualizacion,
         "productos": productos,
         "precios": precios,
         "historial": historial,

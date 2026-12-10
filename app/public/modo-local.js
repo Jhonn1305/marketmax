@@ -289,6 +289,15 @@
     }
 
     if (ruta === '/api/stores') return json(DATOS.supers);
+    // Fecha de actualizacion por super. Sale del paquete (`actualizacion`, que
+    // arma build_paquete.py). Paquetes viejos no la traen: se responde con un
+    // objeto vacio y la pagina simplemente no muestra la fecha.
+    if (ruta === '/api/actualizacion') {
+      return json({
+        fecha_datos: DATOS.fecha_datos || null,
+        supers: DATOS.actualizacion || {}
+      });
+    }
 
     // SEPA certifica precios contra la API oficial. Sin servidor no hay con que
     // comparar: se responde vacio y la tabla no muestra el badge "!".

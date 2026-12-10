@@ -395,6 +395,11 @@
   .chip-super:hover { background: #f0f0f0; }
   .chip-super input { cursor: pointer; margin: 0; }
   .chip-super.apagado { opacity: .45; }
+  /* Cuando se actualizo ESE super. Verde si es de hoy, ambar si quedo atras:
+     mostrar precios de ayer como si fueran de hoy es peor que no mostrarlos. */
+  .chip-fecha { font-size: 11px; padding: 1px 5px; border-radius: 999px;
+    background: #e8f5e9; color: #2e7d32; font-weight: 600; line-height: 1.4; }
+  .chip-fecha.viejo { background: #fff4e5; color: #b26a00; }
   .leyenda { display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
     padding: 10px 4px 6px; font-size: 13px; color: #444; }
   .leyenda .chip { display: inline-flex; align-items: center; gap: 7px; }
@@ -1324,12 +1329,24 @@ async function toggleWatchlist(ean) {
     : [...watchlistCache, ean];
 
   try {
+    // OJO: hay que mandar `list_name`. Sin el, server.js guardaba en 'General'
+    // mientras el inventario buscaba en 'Favoritos', asi que la estrella se
+    // pintaba pero el producto no aparecia nunca en el inventario. Se veia una
+    // lista 'General' con el contador pero vacia.
+    //
+    // El DELETE lleva la lista en la query: sin ella borra el EAN de TODAS las
+    // listas, y sacar un favorito lo borraria tambien de una lista propia.
+    const cuerpo = { ean, list_name: NOMBRE_FAVORITOS };
+    const url = inList
+      ? '/api/watchlist/' + encodeURIComponent(ean) +
+        '?list_name=' + encodeURIComponent(NOMBRE_FAVORITOS)
+      : '/api/watchlist';
     const res = await fetch(
-      inList ? '/api/watchlist/' + encodeURIComponent(ean) : '/api/watchlist',
+      url,
       {
         method: inList ? 'DELETE' : 'POST',
         headers: authHeaders(inList ? {} : { 'Content-Type': 'application/json' }),
-        body: inList ? undefined : JSON.stringify({ ean }),
+        body: inList ? undefined : JSON.stringify(cuerpo),
       },
     );
     if (!res.ok) {
@@ -3084,13 +3101,64 @@ function renderLeyenda() {
   cont.innerHTML = '<span style="font-weight:600">Supermercados a tener en cuenta:</span>'
     + supersCargados.map(s => {
         const tildado = estanTodos || activos.includes(s.id);
-        return `<label class="chip-super ${tildado ? '' : 'apagado'}" title="Incluir en las comparaciones">
+        // Fecha real de los datos de ESE super. Si quedo atras, se dice: mostrar
+        // precios de ayer como si fueran de hoy es peor que no mostrarlos.
+        const cuando = textoActualizacion(s.id);
+        return `<label class="chip-super ${tildado ? '' : 'apagado'}"
+                 title="Incluir en las comparaciones${cuando ? ' · ' + cuando.largo : ''}">
             <input type="checkbox" ${tildado ? 'checked' : ''}
                    onchange="alternarSuper('${esc(s.id)}', this.checked)">
             <span class="muestra" style="${muestra(s.id)}">${esc(s.nombre[0])}</span>
-            ${esc(s.nombre)}
+            ${esc(s.nombre)}${cuando ? `<span class="chip-fecha ${cuando.viejo ? 'viejo' : ''}">${cuando.corto}</span>` : ''}
           </label>`;
       }).join('');
+}
+
+// --- Fecha de actualizacion por super ---
+// Se pide una vez y se guarda. Si el servidor o el paquete no la tienen, queda
+// vacio y los chips se dibujan como siempre (sin fecha).
+let actualizacionPorSuper = null;
+
+async function cargarActualizacion() {
+  if (actualizacionPorSuper) return actualizacionPorSuper;
+  try {
+    const res = await fetch('/api/actualizacion');
+    const d = res.ok ? await res.json() : {};
+    actualizacionPorSuper = d.supers || {};
+  } catch (e) {
+    actualizacionPorSuper = {};
+  }
+  return actualizacionPorSuper;
+}
+
+function diasDesde(fecha) {
+  // 'YYYY-MM-DD' en UTC; se compara contra el mismo formato para no depender
+  // de la hora ni de la zona horaria del navegador.
+  if (!fecha) return null;
+  const hoy = new Date();
+  const hoyTxt = hoy.toISOString().slice(0, 10);
+  const a = Date.parse(hoyTxt + 'T00:00:00Z');
+  const b = Date.parse(fecha + 'T00:00:00Z');
+  if (!a || !b) return null;
+  return Math.round((a - b) / 86400000);
+}
+
+function textoActualizacion(sid) {
+  if (!actualizacionPorSuper) return null;
+  const info = actualizacionPorSuper[sid];
+  if (!info || !info.fecha) return { corto: 'sin datos', largo: 'Sin datos', viejo: true };
+  const d = diasDesde(info.fecha);
+  if (d === null) return null;
+  const viejo = d >= 1;
+  let corto, largo;
+  if (d <= 0) {
+    corto = 'hoy';  largo = 'Datos de hoy (' + info.fecha + ')';
+  } else if (d === 1) {
+    corto = '1 d';  largo = 'Datos de ayer (' + info.fecha + ')';
+  } else {
+    corto = d + ' d';  largo = 'Datos de hace ' + d + ' días (' + info.fecha + ')';
+  }
+  return { corto, largo, viejo };
 }
 function guardarCarrito() {
   try { localStorage.setItem('mm_carrito', JSON.stringify(carrito)); } catch (e) {}
@@ -3531,7 +3599,13 @@ cargarVariaciones();
 // aplicar la vista: DOS consultas completas (353 + 558 ms medidos) y dos
 // `/api/sepa/checks`, para mostrar la misma tabla.
 let primeraCargaHecha = false;
-fetch('/api/stores').then(r => r.json()).then(lista => {
+// La fecha por super se pide junto con la lista: la leyenda la muestra en cada
+// chip. Se esperan las dos antes de dibujar para que la fecha no aparezca
+// un parpadeo despues.
+Promise.all([
+  fetch('/api/stores').then(r => r.json()),
+  cargarActualizacion().catch(() => ({})),
+]).then(([lista]) => {
   supersCargados = lista;
   // Los colores del CSS salen de la base, para que un super nuevo los tome solo.
   for (const s of lista) {

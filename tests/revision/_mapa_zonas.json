@@ -1,0 +1,182 @@
+{
+ "Mendoza Capital / Godoy Cruz / Guaymallén": {
+  "seller": "jumboargentinav171sarmientoyalen",
+  "puntos": [
+   {
+    "nombre": "Mendoza Jorge A. Calle 897",
+    "courierId": "sm191rt18",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Ciudad Paso de los Andes 82",
+    "courierId": "sm9188rt21",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza R Panamericana 2675",
+    "courierId": "sm9192RTpanamericana",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Vea Mendoza Godoy Cruz 3825",
+    "courierId": "sm171rt17",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Godoy Cruz América 2780 y Chuquisaca",
+    "courierId": "sm171rt2",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Godoy Cruz Av San Martín Sur 698",
+    "courierId": "sm171rtsat9",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Godoy Cruz Paso de los Andes 850",
+    "courierId": "sm171rt1",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Godoy Cruz Perito Moreno 1481",
+    "courierId": "sm171rt3",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Godoy Cruz Sarmiento 998",
+    "courierId": "sm9171rt",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Guaymallén Ignacio Molina 325",
+    "courierId": "sm173rt2",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Guaymallén Lamadrid 300 Dorrego",
+    "courierId": "smrt1716",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Guaymallén Plaza Shopping",
+    "courierId": "sm171rt189",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza La Barraca Mall",
+    "courierId": "sm171rtsat10",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Las Heras Independencia y Chacabuco",
+    "courierId": "sm171rt10",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Las Heras Lisandro Moyano 302",
+    "courierId": "sm171rt5",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Las Heras San Miguel 1650",
+    "courierId": "sm179rt2",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Vea Mendoza Luján de Cuyo San Martin 880",
+    "courierId": "Sm171RT220",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Maipú",
+    "courierId": "sm171rt187",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Maipu Urquiza 3620",
+    "courierId": "sm171rt7",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Vea Mendoza Patricia",
+    "courierId": "Sm402RTpatricia",
+    "warehouseId": "9171"
+   },
+   {
+    "nombre": "Mendoza Rodeo de la Cruz",
+    "courierId": "sm171rt398",
+    "warehouseId": "9171"
+   }
+  ]
+ },
+ "Tunuyán": {
+  "seller": "jumboargentinav185sanmartin1211",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza Tunuyán San Martin 1211",
+    "courierId": "sm9185rt",
+    "warehouseId": "9185"
+   }
+  ]
+ },
+ "San Rafael": {
+  "seller": "jumboargentinav191irigoyen858",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza San Rafael B. Mitre 890",
+    "courierId": "sm191rt3",
+    "warehouseId": "9191"
+   },
+   {
+    "nombre": "Mendoza San Rafael Av. Libertador 755",
+    "courierId": "sm191rt2",
+    "warehouseId": "9191"
+   },
+   {
+    "nombre": "Vea Mendoza San Rafael Av. H. Yrigoyen 875",
+    "courierId": "sm9191rt",
+    "warehouseId": "9191"
+   }
+  ]
+ },
+ "Tupungato": {
+  "seller": "jumboargentinav545tupungato",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza Tupungato Liniers 235",
+    "courierId": "sm9545rt",
+    "warehouseId": "9545"
+   }
+  ]
+ },
+ "San Carlos": {
+  "seller": "jumboargentinav548sancarlos",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza San Carlos Don Bosco 462",
+    "courierId": "sm548rt",
+    "warehouseId": "548"
+   }
+  ]
+ },
+ "General Alvear": {
+  "seller": "jumboargentinav803avdellibertadornorte",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza General Alvear Av. Libertador y 25 de mayo",
+    "courierId": "sm9803rt",
+    "warehouseId": "9803"
+   }
+  ]
+ },
+ "Malargüe": {
+  "seller": "jumboargentinav914malargue",
+  "puntos": [
+   {
+    "nombre": "Vea Mendoza Malargue Av. Gral Roca 404",
+    "courierId": "sm245rt",
+    "warehouseId": "914"
+   }
+  ]
+ }
+}
