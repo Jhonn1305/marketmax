@@ -684,7 +684,11 @@ app.get('/api/watchlist', requireUser, (req, res) => {  const rows = db.prepare(
 
 app.post('/api/watchlist', requireUser, (req, res) => {
   const ean = String(req.body.ean || '').trim();
-  const listName = String(req.body.list_name || 'General').trim() || 'General';
+  // El default es 'Favoritos' y NO 'General': el inventario solo muestra
+  // 'Favoritos' para la estrella. Con 'General' el producto se guardaba en una
+  // lista invisible (la estrella quedaba pintada pero el inventario vacio).
+  // `modo-local.js` ya usaba 'Favoritos'; esto los deja iguales.
+  const listName = String(req.body.list_name || 'Favoritos').trim() || 'Favoritos';
   const note = req.body.note == null ? null : String(req.body.note);
   if (!ean) return res.status(400).json({ error: 'Falta el EAN' });
   db.prepare(`
@@ -1284,6 +1288,33 @@ app.get('/api/history_range', (req, res) => {
 });
 app.get('/api/stores', (req, res) => {
   res.json(SUPERS());
+});
+
+// Cuando se actualizo por ULTIMA VEZ cada super.
+// `store_prices.updated_at` no sirve: load.py lo pisa con la hora de la carga,
+// asi que los cinco quedan iguales aunque uno haya fallado hace dias. La fecha
+// real esta en `price_history`, que escribe cada scraper con lo que bajó ese dia.
+app.get('/api/actualizacion', (req, res) => {
+  const hoy = db.prepare('SELECT MAX(date) d FROM price_history').get().d;
+  const filas = db.prepare(`
+    SELECT store_id, MAX(date) AS fecha, COUNT(*) AS puntos
+    FROM price_history
+    WHERE available = 1 AND price > 0
+    GROUP BY store_id
+  `).all();
+  const out = {};
+  for (const f of filas) {
+    out[f.store_id] = {
+      fecha: f.fecha,
+      puntos: f.puntos,
+      al_dia: f.fecha === hoy,
+    };
+  }
+  // Un super sin datos igual tiene que figurar, marcado como viejo.
+  for (const s of SUPERS()) {
+    if (!out[s.id]) out[s.id] = { fecha: null, puntos: 0, al_dia: false };
+  }
+  res.json({ fecha_datos: hoy, supers: out });
 });
 
 app.get('/api/stats', (req, res) => {
