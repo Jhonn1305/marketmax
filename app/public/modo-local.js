@@ -85,6 +85,41 @@
     try { return JSON.parse(localStorage.getItem(K_ALERTAS) || '[]'); } catch (e) { return []; }
   }
   function guardarFavs(o) { localStorage.setItem(K_FAV, JSON.stringify(o)); }
+
+  // --- Sucursales por localidad (vienen en el paquete) ---
+  // Misma forma que responde el servidor en /api/sucursales/:localidad.
+  function sucursalesDe(pedida) {
+    var plano = function (t) {
+      return String(t || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    };
+    var S = DATOS.sucursales;
+    if (!S) return { error: 'sin sucursales en el paquete' };
+    var loc = (S.localidades || []).filter(function (l) {
+      return plano(l) === plano(pedida);
+    })[0];
+    if (!loc) return { error: 'localidad desconocida', localidades: S.localidades || [] };
+    var zonaNombre = (S.vea && S.vea.por_localidad && S.vea.por_localidad[loc] || {}).zona;
+    var zona = zonaNombre && S.vea.zonas ? S.vea.zonas[zonaNombre] : null;
+    var misma = function (sup) {
+      var lista = (S[sup] && S[sup].sucursales) || [];
+      return lista.filter(function (x) { return plano(x.localidad) === plano(loc); });
+    };
+    return {
+      localidad: loc,
+      vea: {
+        filtra_precio: Boolean(S.vea && S.vea.filtra_precio),
+        zona: zonaNombre || null,
+        seller: (zona && zona.seller) || null,
+        puntos: ((zona && zona.puntos) || []).map(function (p) { return p.nombre; })
+      },
+      carrefour: { filtra_precio: false, sucursales: misma('carrefour') },
+      jumbo: { filtra_precio: false, sucursales: misma('jumbo') },
+      coto: { filtra_precio: false, sucursales: misma('coto') },
+      atomo: { filtra_precio: false, sucursales: misma('atomo') }
+    };
+  }
+
   function guardarAlertas(a) { localStorage.setItem(K_ALERTAS, JSON.stringify(a)); }
 
   function json(obj, status) {
@@ -289,6 +324,21 @@
     }
 
     if (ruta === '/api/stores') return json(DATOS.supers);
+    // --- Sucursales y localidades ---
+    // Vienen en el paquete (build_paquete.py copia sucursales.json adentro).
+    // Si el paquete es viejo y no las trae, se responde 404 y la pagina
+    // simplemente no muestra el selector.
+    if (ruta === '/api/localidades') {
+      if (!DATOS.localidades) return json({ localidades: [], por_defecto: null });
+      return json({
+        localidades: DATOS.localidades,
+        por_defecto: 'Mendoza Capital'
+      });
+    }
+    if (ruta.indexOf('/api/sucursales/') === 0) {
+      var pedida = decodeURIComponent(ruta.slice('/api/sucursales/'.length));
+      return json(sucursalesDe(pedida));
+    }
     // Fecha de actualizacion por super. Sale del paquete (`actualizacion`, que
     // arma build_paquete.py). Paquetes viejos no la traen: se responde con un
     // objeto vacio y la pagina simplemente no muestra la fecha.

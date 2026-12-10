@@ -8,6 +8,21 @@ const DEFAULT_DB = path.join(__dirname, '..', 'db', 'marketmax.db');
 const DB_PATH = path.resolve(process.env.MARKETMAX_DB || DEFAULT_DB);
 const LOGS_DIR = path.join(__dirname, '..', 'logs');
 
+// Sucursales por localidad. Es un archivo del repo (no de la base): cambia poco
+// y lo arma tests/revision/armar_sucursales_json.py desde lo que cada super
+// expone. Se lee una vez al arrancar; si no esta, las rutas responden 404 y la
+// pagina simplemente no muestra el selector.
+const SUCURSALES_PATH = path.join(__dirname, '..', 'sucursales.json');
+let sucursalesCache = null;
+function leerSucursales() {
+  if (sucursalesCache) return sucursalesCache;
+  try {
+    return (sucursalesCache = JSON.parse(fs.readFileSync(SUCURSALES_PATH, 'utf8')));
+  } catch (e) {
+    return null;
+  }
+}
+
 if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR);
 
 let db;
@@ -1288,6 +1303,54 @@ app.get('/api/history_range', (req, res) => {
 });
 app.get('/api/stores', (req, res) => {
   res.json(SUPERS());
+});
+
+// --- Localidades y sucursales ---
+// Lista de localidades de Mendoza para el selector de bienvenida.
+app.get('/api/localidades', (req, res) => {
+  const s = leerSucursales();
+  if (!s) return res.status(404).json({ error: 'sin sucursales.json' });
+  res.json({
+    localidades: s.localidades || [],
+    por_defecto: 'Mendoza Capital',
+  });
+});
+
+// Todo lo de una localidad: la zona de VEA y las sucursales de cada super.
+app.get('/api/sucursales/:localidad', (req, res) => {
+  const s = leerSucursales();
+  if (!s) return res.status(404).json({ error: 'sin sucursales.json' });
+  const pedida = req.params.localidad;
+  // Comparacion sin acentos ni mayusculas: el usuario escribe "Guaymallen" y
+  // en el archivo esta "Guaymallén".
+  const plano = (t) => String(t || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const localidad = (s.localidades || []).find(l => plano(l) === plano(pedida));
+  if (!localidad) {
+    return res.status(404).json({
+      error: 'localidad desconocida',
+      localidades: s.localidades || [],
+    });
+  }
+  const zonaVea = (s.vea && s.vea.por_localidad || {})[localidad]?.zona;
+  const zona = zonaVea && s.vea.zonas ? s.vea.zonas[zonaVea] : null;
+
+  const misma = (sup) => (s[sup]?.sucursales || [])
+    .filter(x => plano(x.localidad) === plano(localidad));
+
+  res.json({
+    localidad,
+    vea: {
+      filtra_precio: Boolean(s.vea?.filtra_precio),
+      zona: zonaVea || null,
+      seller: zona?.seller || null,
+      puntos: (zona?.puntos || []).map(p => p.nombre),
+    },
+    carrefour: { filtra_precio: false, sucursales: misma('carrefour') },
+    jumbo: { filtra_precio: false, sucursales: misma('jumbo') },
+    coto: { filtra_precio: false, sucursales: misma('coto') },
+    atomo: { filtra_precio: false, sucursales: misma('atomo') },
+  });
 });
 
 // Cuando se actualizo por ULTIMA VEZ cada super.

@@ -1,0 +1,967 @@
+{
+ "_nota": "Sucursales por LOCALIDAD. `vea.filtra_precio` es true porque sus zonas tienen precios distintos; en los otros supers el precio es el mismo en todas las sucursales, asi que solo sirven para mostrar donde retirar.",
+ "localidades": [
+  "General Alvear",
+  "Godoy Cruz",
+  "Guaymallén",
+  "Las Heras",
+  "Luján de Cuyo",
+  "Maipú",
+  "Malargüe",
+  "Mendoza Capital",
+  "San Carlos",
+  "San Rafael",
+  "Tunuyán",
+  "Tupungato"
+ ],
+ "vea": {
+  "filtra_precio": true,
+  "zonas": {
+   "Mendoza Capital / Godoy Cruz / Guaymallén": {
+    "seller": "jumboargentinav171sarmientoyalen",
+    "puntos": [
+     {
+      "nombre": "Mendoza Jorge A. Calle 897",
+      "courierId": "sm191rt18",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Ciudad Paso de los Andes 82",
+      "courierId": "sm9188rt21",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza R Panamericana 2675",
+      "courierId": "sm9192RTpanamericana",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Vea Mendoza Godoy Cruz 3825",
+      "courierId": "sm171rt17",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Godoy Cruz América 2780 y Chuquisaca",
+      "courierId": "sm171rt2",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Godoy Cruz Av San Martín Sur 698",
+      "courierId": "sm171rtsat9",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Godoy Cruz Paso de los Andes 850",
+      "courierId": "sm171rt1",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Godoy Cruz Perito Moreno 1481",
+      "courierId": "sm171rt3",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Godoy Cruz Sarmiento 998",
+      "courierId": "sm9171rt",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Guaymallén Ignacio Molina 325",
+      "courierId": "sm173rt2",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Guaymallén Lamadrid 300 Dorrego",
+      "courierId": "smrt1716",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Guaymallén Plaza Shopping",
+      "courierId": "sm171rt189",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza La Barraca Mall",
+      "courierId": "sm171rtsat10",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Las Heras Independencia y Chacabuco",
+      "courierId": "sm171rt10",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Las Heras Lisandro Moyano 302",
+      "courierId": "sm171rt5",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Las Heras San Miguel 1650",
+      "courierId": "sm179rt2",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Vea Mendoza Luján de Cuyo San Martin 880",
+      "courierId": "Sm171RT220",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Maipú",
+      "courierId": "sm171rt187",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Maipu Urquiza 3620",
+      "courierId": "sm171rt7",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Vea Mendoza Patricia",
+      "courierId": "Sm402RTpatricia",
+      "warehouseId": "9171"
+     },
+     {
+      "nombre": "Mendoza Rodeo de la Cruz",
+      "courierId": "sm171rt398",
+      "warehouseId": "9171"
+     }
+    ]
+   },
+   "Tunuyán": {
+    "seller": "jumboargentinav185sanmartin1211",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza Tunuyán San Martin 1211",
+      "courierId": "sm9185rt",
+      "warehouseId": "9185"
+     }
+    ]
+   },
+   "San Rafael": {
+    "seller": "jumboargentinav191irigoyen858",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza San Rafael B. Mitre 890",
+      "courierId": "sm191rt3",
+      "warehouseId": "9191"
+     },
+     {
+      "nombre": "Mendoza San Rafael Av. Libertador 755",
+      "courierId": "sm191rt2",
+      "warehouseId": "9191"
+     },
+     {
+      "nombre": "Vea Mendoza San Rafael Av. H. Yrigoyen 875",
+      "courierId": "sm9191rt",
+      "warehouseId": "9191"
+     }
+    ]
+   },
+   "Tupungato": {
+    "seller": "jumboargentinav545tupungato",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza Tupungato Liniers 235",
+      "courierId": "sm9545rt",
+      "warehouseId": "9545"
+     }
+    ]
+   },
+   "San Carlos": {
+    "seller": "jumboargentinav548sancarlos",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza San Carlos Don Bosco 462",
+      "courierId": "sm548rt",
+      "warehouseId": "548"
+     }
+    ]
+   },
+   "General Alvear": {
+    "seller": "jumboargentinav803avdellibertadornorte",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza General Alvear Av. Libertador y 25 de mayo",
+      "courierId": "sm9803rt",
+      "warehouseId": "9803"
+     }
+    ]
+   },
+   "Malargüe": {
+    "seller": "jumboargentinav914malargue",
+    "puntos": [
+     {
+      "nombre": "Vea Mendoza Malargue Av. Gral Roca 404",
+      "courierId": "sm245rt",
+      "warehouseId": "914"
+     }
+    ]
+   }
+  },
+  "por_localidad": {
+   "Mendoza Capital": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "Godoy Cruz": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "Guaymallén": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "Las Heras": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "Luján de Cuyo": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "Maipú": {
+    "zona": "Mendoza Capital / Godoy Cruz / Guaymallén"
+   },
+   "San Rafael": {
+    "zona": "San Rafael"
+   },
+   "Tunuyán": {
+    "zona": "Tunuyán"
+   },
+   "Tupungato": {
+    "zona": "Tupungato"
+   },
+   "San Carlos": {
+    "zona": "San Carlos"
+   },
+   "General Alvear": {
+    "zona": "General Alvear"
+   },
+   "Malargüe": {
+    "zona": "Malargüe"
+   }
+  }
+ },
+ "carrefour": {
+  "filtra_precio": false,
+  "sucursales": [
+   {
+    "id": "17",
+    "nombre": "Carrefour Hipermercado",
+    "tipo": "Hipermercado",
+    "direccion": "Av. Acceso Este Lateral Sur",
+    "localidad": "Guaymallén",
+    "cp": null,
+    "lat": -32.908215,
+    "lon": -68.791588,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "172",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "San Juan 1128",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.8905,
+    "lon": -68.837174,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "261",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Rivadavia 57",
+    "localidad": "Mendoza Capital",
+    "cp": "5502",
+    "lat": -32.891499,
+    "lon": -68.8404,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "267",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Roque Saenz Peña 121",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.881577,
+    "lon": -68.851328,
+    "telefono": "0-800-444-8484"
+   },
+   {
+    "id": "269",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Tiburcio Benegas 2306",
+    "localidad": "Godoy Cruz",
+    "cp": "5504",
+    "lat": -32.875449,
+    "lon": -68.847699,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "282",
+    "nombre": "Carrefour Market",
+    "tipo": "Market",
+    "direccion": "Av. Colón 324",
+    "localidad": "Guaymallén",
+    "cp": "5550",
+    "lat": -32.89442,
+    "lon": -68.844848,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "283",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Av. Las Heras 306",
+    "localidad": "Mendoza Capital",
+    "cp": null,
+    "lat": -32.885667,
+    "lon": -68.844389,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "286",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Avenida Belgrano 1170",
+    "localidad": "Tupungato",
+    "cp": null,
+    "lat": -33.363975,
+    "lon": -69.143948,
+    "telefono": "0800-444-8484",
+    "_nota": "localidad inferida del listado de la web"
+   },
+   {
+    "id": "289",
+    "nombre": "Carrefour Market",
+    "tipo": "Market",
+    "direccion": "Azcuénaga 51",
+    "localidad": "Luján de Cuyo",
+    "cp": null,
+    "lat": -33.03671,
+    "lon": -68.880661,
+    "telefono": "0800-444-8484",
+    "_nota": "localidad inferida del listado de la web"
+   },
+   {
+    "id": "29",
+    "nombre": "Carrefour Hipermercado",
+    "tipo": "Hipermercado",
+    "direccion": "Las Heras 798",
+    "localidad": "Mendoza Capital",
+    "cp": null,
+    "lat": -32.884687,
+    "lon": -68.850555,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "290",
+    "nombre": "Carrefour Market",
+    "tipo": "Market",
+    "direccion": "Beltrán 2078",
+    "localidad": "Maipú",
+    "cp": null,
+    "lat": -32.9,
+    "lon": -68.854141,
+    "telefono": "0800-444-8484",
+    "_nota": "localidad inferida por la direccion (sin CP en el CMS)"
+   },
+   {
+    "id": "507",
+    "nombre": "Carrefour MAXI",
+    "tipo": "Maxi",
+    "direccion": "Balcarce 141",
+    "localidad": "Maipú",
+    "cp": "5570",
+    "lat": -33.081999,
+    "lon": -68.470491,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "59",
+    "nombre": "Carrefour MAXI",
+    "tipo": "Maxi",
+    "direccion": "San Martin 169",
+    "localidad": "Mendoza Capital",
+    "cp": null,
+    "lat": -32.922351,
+    "lon": -68.847747,
+    "telefono": null
+   },
+   {
+    "id": "6013",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Viamonte 3345",
+    "localidad": "Luján de Cuyo",
+    "cp": "5505",
+    "lat": -33.005988,
+    "lon": -68.886476,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6014",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Guardia Vieja 1235",
+    "localidad": "Luján de Cuyo",
+    "cp": "5505",
+    "lat": null,
+    "lon": null,
+    "telefono": "08004448484",
+    "_nota": "coordenadas invalidas en el origen"
+   },
+   {
+    "id": "6015",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "San Martin 8110",
+    "localidad": "Luján de Cuyo",
+    "cp": "5507",
+    "lat": -32.962485,
+    "lon": -68.853511,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6017",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Viamonte 4620",
+    "localidad": "Luján de Cuyo",
+    "cp": "5507",
+    "lat": -32.99311,
+    "lon": -68.887128,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6018",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Viamonte 5366",
+    "localidad": "Luján de Cuyo",
+    "cp": "5507",
+    "lat": -32.986434,
+    "lon": -68.882994,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6019",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Ruta 82 Esq. Calle Unión",
+    "localidad": "Luján de Cuyo",
+    "cp": "5505",
+    "lat": null,
+    "lon": null,
+    "telefono": "08004448484",
+    "_nota": "coordenadas invalidas en el origen"
+   },
+   {
+    "id": "6020",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Avenida Godoy Cruz 55",
+    "localidad": "Godoy Cruz",
+    "cp": "5501",
+    "lat": -32.883804,
+    "lon": -68.838387,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6022",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Hipolito Yrigoyen 2695",
+    "localidad": "Mendoza Capital",
+    "cp": "5502",
+    "lat": -32.959961,
+    "lon": -68.783645,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6023",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Av. San Martín 792",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.893958,
+    "lon": -68.840494,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6025",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Aristides 287",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.892242,
+    "lon": -68.854439,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6026",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Av. Colón 423",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.893751,
+    "lon": -68.846117,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6027",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Ozamis sur S/N",
+    "localidad": "Maipú",
+    "cp": "5570",
+    "lat": -33.000947,
+    "lon": -68.794826,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "6029",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Avenida San Martin Sur 1867",
+    "localidad": "Godoy Cruz",
+    "cp": "5501",
+    "lat": -32.943332,
+    "lon": -68.851376,
+    "telefono": "08004448484"
+   },
+   {
+    "id": "822",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Av. España 1244",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.888563,
+    "lon": -68.841634,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "833",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Av. José Vicente Zapata 42",
+    "localidad": "Guaymallén",
+    "cp": "5550",
+    "lat": null,
+    "lon": null,
+    "telefono": "08004448484",
+    "_nota": "coordenadas invalidas en el origen"
+   },
+   {
+    "id": "834",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "San Lorenzo 690",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.892388,
+    "lon": -68.848975,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "836",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Pueyrredón 283/291",
+    "localidad": "Luján de Cuyo",
+    "cp": "5505",
+    "lat": -32.899215,
+    "lon": -68.855454,
+    "telefono": "+54 9 11 3812-1306"
+   },
+   {
+    "id": "841",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Paso de los Andes 2212",
+    "localidad": "Las Heras",
+    "cp": "5547",
+    "lat": -32.903438,
+    "lon": -68.8605,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "842",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Juan Agustín Maza 2777",
+    "localidad": "Maipú",
+    "cp": "5515",
+    "lat": -32.952557,
+    "lon": -68.787829,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "843",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Montevideo 244",
+    "localidad": "Mendoza Capital",
+    "cp": "5500",
+    "lat": -32.892368,
+    "lon": -68.843126,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "851",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Ozamis 31",
+    "localidad": "Luján de Cuyo",
+    "cp": "5505",
+    "lat": -32.986432,
+    "lon": -68.793956,
+    "telefono": "+54 9 11 3812-2452"
+   },
+   {
+    "id": "857",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Perito Moreno 341",
+    "localidad": "Godoy Cruz",
+    "cp": "5501",
+    "lat": -32.928921,
+    "lon": -68.844873,
+    "telefono": "+54 9 11 3337-6240"
+   },
+   {
+    "id": "863",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Sarmiento 119",
+    "localidad": "Mendoza Capital",
+    "cp": "5533",
+    "lat": -32.720294,
+    "lon": -68.596502,
+    "telefono": "0800-444-8484"
+   },
+   {
+    "id": "875",
+    "nombre": "Carrefour Express",
+    "tipo": "Express",
+    "direccion": "Bandera de los Andes 9685",
+    "localidad": "Guaymallén",
+    "cp": "5521",
+    "lat": -32.925049,
+    "lon": -68.736742,
+    "telefono": "08004448484"
+   }
+  ]
+ },
+ "jumbo": {
+  "filtra_precio": false,
+  "sucursales": [
+   {
+    "nombre": "Jumbo Chacras",
+    "direccion": "San Martín 6279",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "Jumbo Godoy Cruz",
+    "direccion": "Gral. Balcarce 897",
+    "localidad": "Godoy Cruz"
+   }
+  ]
+ },
+ "coto": {
+  "filtra_precio": false,
+  "sucursales": [
+   {
+    "id": "209",
+    "nombre": "Centro Comercial Mendoza",
+    "direccion": "Av. Perú y Carlos Pellegrini",
+    "localidad": "Mendoza Capital",
+    "tipo": "HIPER",
+    "telefono": "0261 464-1200",
+    "pickup": true
+   }
+  ]
+ },
+ "atomo": {
+  "filtra_precio": false,
+  "sucursales": [
+   {
+    "nombre": "AMIGORENA",
+    "direccion": "Amigorena 26",
+    "localidad": "Mendoza Capital"
+   },
+   {
+    "nombre": "DOVIR",
+    "direccion": "Lavalle 255",
+    "localidad": "Mendoza Capital"
+   },
+   {
+    "nombre": "JUAN B. JUSTO",
+    "direccion": "Juan B. Justo 395",
+    "localidad": "Mendoza Capital"
+   },
+   {
+    "nombre": "PERÚ",
+    "direccion": "Perú 3022",
+    "localidad": "Mendoza Capital"
+   },
+   {
+    "nombre": "SOMECA",
+    "direccion": "Paraguay 2532",
+    "localidad": "Mendoza Capital"
+   },
+   {
+    "nombre": "CERVANTES",
+    "direccion": "Cervantes 1557",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "NUEVO COVIMET",
+    "direccion": "Sarmiento 2181",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "ESTANZUELA",
+    "direccion": "Juan Egea",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "JARDIN SERRANO",
+    "direccion": "Villa Mercedes 886",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "NUEVO MARINI",
+    "direccion": "Rivadavia 1653",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "PERITO MORENO",
+    "direccion": "Perito Moreno 1016",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "SPORTMAN",
+    "direccion": "Paso de los Andes 1634",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "CASTELLI",
+    "direccion": "Castelli 170",
+    "localidad": "Godoy Cruz"
+   },
+   {
+    "nombre": "BUENA NUEVA",
+    "direccion": "Godoy Cruz 6470",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "CANO",
+    "direccion": "Godoy Cruz 535",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "CAPILLA DEL ROSARIO",
+    "direccion": "Amigorena 6893",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "CORREA SAA",
+    "direccion": "B. Matienza 1481",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "DON BOSCO",
+    "direccion": "Cervantes 1585",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "EL CISNE",
+    "direccion": "Elpidio González 2890",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "ELPIDIO GONZALEZ",
+    "direccion": "Elpidio González esq. Urquiza",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "UNIMEV",
+    "direccion": "Pedro Vargas S/N",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "CORRALITOS",
+    "direccion": "Severo del Castillo 5723",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "AVELLANEDA",
+    "direccion": "Capilla de Nieve 4056",
+    "localidad": "Guaymallén"
+   },
+   {
+    "nombre": "BOWEN",
+    "direccion": "Sarmiento Norte 105",
+    "localidad": "General Alvear"
+   },
+   {
+    "nombre": "ALVEAR MOTOR",
+    "direccion": "Av. Alvear Oeste 720",
+    "localidad": "General Alvear"
+   },
+   {
+    "nombre": "FATIMA",
+    "direccion": "Alem Norte 358",
+    "localidad": "General Alvear"
+   },
+   {
+    "nombre": "GENERAL ALVEAR",
+    "direccion": "San Rafael 293",
+    "localidad": "General Alvear"
+   },
+   {
+    "nombre": "CENTRAL",
+    "direccion": "San Martín 2430",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "RAIZ",
+    "direccion": "Dr. Pose 120",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "ROTONDA",
+    "direccion": "Boulogne Sur Mer 740",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "USPALLATA",
+    "direccion": "Ruta Nacional 7 1747",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "ALGARROBAL",
+    "direccion": "Quintana 80",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "BOSQUE",
+    "direccion": "Perú 202",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "FRIMI 2",
+    "direccion": "San Martín 241",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "INDEPENDENCIA",
+    "direccion": "Independencia 2368",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "LISANDRO MOYANO",
+    "direccion": "Lisandro Moyano 528",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "MARTIN FIERRO",
+    "direccion": "Martin Fierro 906",
+    "localidad": "Las Heras"
+   },
+   {
+    "nombre": "CARRODILLA",
+    "direccion": "Rodríguez 122",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "ESTACIÓN",
+    "direccion": "Sargento Cabral & Siria",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "LUJAN",
+    "direccion": "Roque Saenz Peña 748",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "PERDRIEL",
+    "direccion": "RP15, 2913",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "UGARTECHE",
+    "direccion": "RP16 & RN40",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "VISTALBA",
+    "direccion": "Roque Saenz Peña 1990",
+    "localidad": "Luján de Cuyo"
+   },
+   {
+    "nombre": "BELTRAN",
+    "direccion": "M. Moreno 450",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "GIOL",
+    "direccion": "Lavalle 270",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "LUZURIAGA",
+    "direccion": "9 de Julio S/N",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "RODEO DEL MEDIO",
+    "direccion": "Ruta Prov. 50 S/N",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "MARROCO",
+    "direccion": "Patricias Argentinas 380",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "TROPERO SOSA",
+    "direccion": "Tropero Sosa 441",
+    "localidad": "Maipú"
+   },
+   {
+    "nombre": "MALARGÜE",
+    "direccion": "Adrián Illesca 127",
+    "localidad": "Malargüe"
+   },
+   {
+    "nombre": "BALLOFET SUR",
+    "direccion": "Balloffet 2661",
+    "localidad": "San Rafael"
+   },
+   {
+    "nombre": "BALLOFET",
+    "direccion": "Balloffet 858",
+    "localidad": "San Rafael"
+   },
+   {
+    "nombre": "PERDIGUEZ",
+    "direccion": "Av. Mitre 1073",
+    "localidad": "San Rafael"
+   },
+   {
+    "nombre": "COMODORO PI",
+    "direccion": "Comodoro Py 407",
+    "localidad": "San Rafael"
+   },
+   {
+    "nombre": "CONSTITUCIÓN",
+    "direccion": "Emilio Mitre 559",
+    "localidad": "San Rafael"
+   }
+  ]
+ }
+}
