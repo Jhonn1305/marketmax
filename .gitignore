@@ -106,3 +106,9 @@ logs/cloudflared-proxy.log*
 logs/tunel_atomo.log
 logs/tunel_atomo_stdout.log
 logs/proxy_atomo_stdout.log
+
+# Ventana de Atomo (seccion 45): estado y marcador de la maquina.
+logs/ventana_atomo.lock
+logs/ventana_atomo.json
+logs/ventana_atomo.log
+logs/_tarea_ventana.xml

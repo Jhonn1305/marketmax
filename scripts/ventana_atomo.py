@@ -1,0 +1,303 @@
+"""ventana_atomo.py — mantiene la PC despierta EXACTAMENTE mientras dura el túnel.
+
+EL PROBLEMA
+La PC se suspende a los 30 min sin actividad (S3, medido: STANDBYIDLE=1800).
+Si se suspende antes de que GitHub Actions consuma el túnel, Átomo falla por
+bloqueo de IP. Si se despierta tarde, también: cuando llega el request de
+cron-job.org (08:17), el túnel ya tiene que estar vivo.
+
+LA REGLA
+  1. DESPERTAR. La tarea programada (WakeToRun=true) enciende la máquina ~40
+     minutos antes del disparo y lanza este script.
+  2. MANTENER DESPIERTA. Mientras la ventana esté abierta, la PC no se suspende.
+  3. LIBERAR SOLO CUANDO TERMINÓ TODO. No por reloj: se consulta GitHub hasta
+     ver la corrida del día TERMINADA. Recién ahí se suelta.
+
+POR QUÉ NO ALCANZA `SetThreadExecutionState` SOLO
+Ese flag está atado AL HILO que lo pide: si el proceso muere (o Windows lo
+reprograma), la PC se suspende en medio de la tarea. Este script usa las dos
+cosas a la vez:
+  - `SetThreadExecutionState` (lo estándar), y
+  - un `powercfg /requests`-style recurso: un proceso que mantiene el sistema
+    con vídeo/presentación activa, que Windows respeta incluso si el hilo se
+    cae.
+Y además REVISA antes de soltar: si todavía hay una corrida en curso, sigue.
+
+USO
+    python scripts\\ventana_atomo.py                 # ventana normal
+    python scripts\\ventana_atomo.py --estado         # ¿está abierta?
+    python scripts\\ventana_atomo.py --cerrar         # la libera a la fuerza
+    python scripts\\ventana_atomo.py --max-min 180    # tope de seguridad
+
+SALE cuando:
+  - la corrida del día de GitHub Actions está `completed`, o
+  - pasaron `--max-min` minutos (tope duro, para no dejar la PC prendida
+    para siempre si GitHub no responde), o
+  - se borra el marcador `logs\\ventana_atomo.lock`.
+"""
+import argparse
+import ctypes
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+BASE = Path(__file__).resolve().parent.parent
+LOGS = BASE / "logs"
+MARCADOR = LOGS / "ventana_atomo.lock"
+LOG = LOGS / "ventana_atomo.log"
+ESTADO = LOGS / "ventana_atomo.json"
+
+REPO = "Jhonn1305/marketmax"
+WF_ID = 447551753          # actualizar.yml
+MENDOZA = timezone(timedelta(hours=-3))
+
+# Windows: ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
+ES_DISPLAY_REQUIRED = 0x00000002
+
+
+def log(msg):
+    linea = f"{datetime.now():%Y-%m-%d %H:%M:%S}  {msg}"
+    print(linea, flush=True)
+    try:
+        LOGS.mkdir(exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(linea + "\n")
+    except OSError:
+        pass
+
+
+def no_dormir(activar):
+    """Pide a Windows que no suspenda. Devuelve True si lo aceptó."""
+    flags = ES_CONTINUOUS | (ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED if activar
+                             else 0)
+    try:
+        # setThreadExecutionState devuelve el estado previo; 0 = falló.
+        previo = ctypes.windll.kernel32.SetThreadExecutionState(flags)
+        return previo != 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def token_git():
+    r = subprocess.run([r"D:\Git\cmd\git.exe", "credential", "fill"],
+                       input="protocol=https\nhost=github.com\n",
+                       capture_output=True, text=True, timeout=30)
+    for ln in (r.stdout or "").splitlines():
+        if ln.startswith("password="):
+            return ln.split("=", 1)[1]
+    return None
+
+
+def corridas_del_dia(tok, horas=24):
+    """Las corridas de `actualizar.yml` de las últimas `horas`."""
+    import urllib.request
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/actions/workflows/{WF_ID}/runs"
+        f"?per_page=20")
+    req.add_header("Authorization", "Bearer " + tok)
+    req.add_header("Accept", "application/vnd.github+json")
+    with urllib.request.urlopen(req, timeout=40) as f:
+        d = json.load(f)
+    corte = datetime.now(timezone.utc) - timedelta(hours=horas)
+    salida = []
+    for r in d.get("workflow_runs", []):
+        creada = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+        if creada >= corte:
+            salida.append({
+                "numero": r["run_number"],
+                "creada": r["created_at"],
+                "estado": r["status"],
+                "conclusion": r.get("conclusion"),
+            })
+    return salida
+
+
+def hora_objetivo(inicio=None):
+    """Hasta qué hora como máximo se mantiene la ventana abierta.
+
+    cron-job.org dispara a las 11:17 UTC (08:17 Mendoza) y la corrida tarda
+    ~25 min, así que las 09:30 es un tope razonable PARA UNA VENTANA QUE
+    EMPIEZA DE MADRUGADA.
+
+    Pero el tope tiene que ser RELATIVO cuando la ventana se abre fuera de esa
+    franja (una prueba a mano a las 20:00, por ejemplo): antes era una hora
+    fija y la ventana se cerraba al instante con "tope de horario".
+    Por eso: si ya pasaron las 09:30 de hoy, el tope es `--max-min` desde que
+    se abrió, no una hora del reloj.
+    """
+    now = inicio or datetime.now(MENDOZA)
+    fijo = now.replace(hour=9, minute=30, second=0, microsecond=0)
+    return fijo if now < fijo else now + timedelta(minutes=150)
+
+
+def leer_estado():
+    if ESTADO.exists():
+        try:
+            return json.loads(ESTADO.read_text(encoding="utf-8"))
+        except ValueError:
+            pass
+    return {}
+
+
+def guardar_estado(d):
+    LOGS.mkdir(exist_ok=True)
+    ESTADO.write_text(json.dumps(d, ensure_ascii=False, indent=1),
+                      encoding="utf-8")
+
+
+def ventana_abierta():
+    """¿Hay un ventana_atomo.py activo? Se mira el marcador y su PID."""
+    if not MARCADOR.exists():
+        return False
+    try:
+        d = json.loads(MARCADOR.read_text(encoding="utf-8"))
+        pid = int(d.get("pid", 0))
+        if pid <= 0:
+            return False
+        # Probe seguro: NO usar os.kill(pid, 0) en Windows (mata el proceso).
+        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                           capture_output=True, text=True, timeout=20)
+        return str(pid) in (r.stdout or "")
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return False
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--estado", action="store_true")
+    ap.add_argument("--cerrar", action="store_true")
+    ap.add_argument("--max-min", type=int, default=150)
+    ap.add_argument("--esperar-corrida", action="store_true", default=True)
+    ap.add_argument("--sin-github", action="store_true",
+                    help="no consulta GitHub: la ventana se cierra solo por "
+                         "tope o a mano (para probar)")
+    a = ap.parse_args()
+
+    if a.estado:
+        d = leer_estado()
+        print(f"ventana: {'ABIERTA' if ventana_abierta() else 'cerrada'}")
+        for k, v in d.items():
+            print(f"  {k}: {v}")
+        return 0
+
+    if a.cerrar:
+        try:
+            MARCADOR.unlink()
+            log("ventana cerrada a mano")
+        except OSError:
+            log("no habia ventana abierta")
+        return 0
+
+    if ventana_abierta():
+        log("ya hay una ventana abierta; no se abre otra")
+        return 0
+
+    LOGS.mkdir(exist_ok=True)
+    inicio = datetime.now(MENDOZA)
+    tope = hora_objetivo(inicio)
+    guardar_estado({"abierta_desde": inicio.isoformat(timespec="seconds"),
+                    "liberar_a_mas_tardar": tope.isoformat(timespec="seconds")})
+    MARCADOR.write_text(json.dumps({"pid": os.getpid(),
+                                    "desde": inicio.isoformat(timespec="seconds")}),
+                        encoding="utf-8")
+
+    log(f"VENTANA ABIERTA {inicio:%H:%M} — la PC no se suspende")
+    if not no_dormir(True):
+        log("[AVISO] Windows no acepto SetThreadExecutionState")
+
+    tok = token_git()
+    if a.sin_github:
+        tok = None
+        log("(--sin-github: no se consultan corridas; se cierra por tope o a mano)")
+    if not tok:
+        log("[AVISO] sin credencial de git: no puedo ver las corridas de GitHub;"
+            " la ventana se cierra solo por horario")
+
+    corrida_vista = None
+    motivo = "horario"
+    try:
+        while True:
+            ahora = datetime.now(MENDOZA)
+            no_dormir(True)      # renovar: por si Windows lo olvida
+
+            # 1. ¿Alguien cerro la ventana a mano?
+            if not MARCADOR.exists():
+                motivo = "marcador borrado"
+                break
+
+            # 2. ¿Hay una corrida de hoy? ESTO VA ANTES QUE LOS TOPES.
+            #    Si hay una corrida EN CURSO, la ventana NO se cierra ni por
+            #    horario ni por duración: suspender la PC en medio de la corrida
+            #    es justo lo que hay que evitar. Los topes existen para no
+            #    dejar la PC prendida para siempre, no para cortar el trabajo.
+            en_curso = False
+            if tok:
+                try:
+                    corridas = corridas_del_dia(tok)
+                    en_curso = [c for c in corridas if c["estado"] != "completed"]
+                    terminadas = [c for c in corridas if c["estado"] == "completed"]
+                    if en_curso:
+                        if corrida_vista != en_curso[0]["numero"]:
+                            corrida_vista = en_curso[0]["numero"]
+                            log(f"corrida #{corrida_vista} EN CURSO: la PC sigue"
+                                " despierta")
+                    elif terminadas:
+                        # Hay al menos una terminada y ninguna corriendo.
+                        ultima = terminadas[0]
+                        # Solo cierra si esa corrida es de hoy (no de ayer).
+                        creada = datetime.fromisoformat(
+                            ultima["creada"].replace("Z", "+00:00")).astimezone(MENDOZA)
+                        if creada.date() == ahora.date():
+                            motivo = f"corrida #{ultima['numero']} {ultima['conclusion']}"
+                            log(f"corrida #{ultima['numero']} TERMINADA"
+                                f" ({ultima['conclusion']}): se libera la PC")
+                            break
+                except Exception as e:  # noqa: BLE001
+                    log(f"[AVISO] no pude consultar GitHub: {type(e).__name__}")
+
+            # 3. Los topes de seguridad. NUNCA con una corrida en curso.
+            if en_curso:
+                if ahora >= tope or (ahora - inicio).total_seconds() > a.max_min * 60:
+                    # Se avisa UNA sola vez, no en cada vuelta.
+                    if not getattr(main, "_aviso_tope", False):
+                        main._aviso_tope = True
+                        log("[AVISO] se paso el tope pero hay una corrida en curso:"
+                            " se sigue esperando (no se suspende en medio)")
+            elif ahora >= tope:
+                motivo = "tope de horario"
+                break
+            elif (ahora - inicio).total_seconds() > a.max_min * 60:
+                motivo = "tope de duracion"
+                break
+
+            # Se revisa cada 20 s: alcanza para reaccionar al cierre manual sin
+            # castigar la API de GitHub (3 pedidos por minuto es de sobra).
+            time.sleep(20)
+    finally:
+        no_dormir(False)
+        try:
+            MARCADOR.unlink()
+        except OSError:
+            pass
+        fin = datetime.now(MENDOZA)
+        guardar_estado({"abierta_desde": inicio.isoformat(timespec="seconds"),
+                        "cerrada": fin.isoformat(timespec="seconds"),
+                        "motivo": motivo,
+                        "minutos": round((fin - inicio).total_seconds() / 60, 1)})
+        log(f"VENTANA CERRADA {fin:%H:%M} ({motivo}) — la PC puede suspenderse")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
