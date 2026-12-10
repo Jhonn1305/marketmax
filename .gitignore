@@ -88,3 +88,9 @@ logs/cola_atomo.lock
 
 # Archivos que deja la propia prueba del respaldo
 tests/descargas/
+
+# Respaldos (seccion 42). Pesan ~270 MB cada uno y contienen la base completa,
+# los telefonos de cada persona y las sesiones de los supers: NO van al repo
+# (que es publico).
+respaldos/
+*.zip.bak
