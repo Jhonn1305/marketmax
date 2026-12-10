@@ -10,7 +10,8 @@ scrapers Python → JSONL → SQLite → servidor Node/Express → página web
                               túnel Cloudflare
 ```
 
-Actualización automática diaria a las **08:00**.
+Actualización automática diaria a las **08:17** (cron-job.org → GitHub Actions).
+La tarea de la PC está deshabilitada desde el 10/12 (sección 43).
 
 ---
 
@@ -4506,6 +4507,67 @@ corra desde otro lado.
 
 Está anotado como **fallo esperado** en `resumen_final.py` para que no ensucie
 el resultado.
+
+### La migración quedó hecha (10/12, 17:20)
+
+**La PC ya no actualiza.** La tarea `MarketMax - Actualizar` está
+**deshabilitada**. Desde hoy la actualización diaria la dispara cron-job.org a
+las **11:17 UTC (08:17 Mendoza)** y la corre GitHub Actions.
+
+Verificado con una corrida **real de cron-job.org** (no mía):
+
+```
+corrida #5  id=48624819907  19:09 UTC  workflow_dispatch
+16/16 pasos en verde · 29 min
+  base: 90.097 productos · 121.648 precios · 18 tablas
+  OK vea_catalogo 73.8s   OK jumbo_promos     6.9s
+  OK vea_promos    7.2s   OK carrefour      341.8s
+  OK coto         18.0s   FALLO atomo      1192.5s (bloqueo de IP, previsto)
+  OK jumbo_catalogo 52.6s OK carga            6.0s
+  OK informe 0.4s · historial 0.4 MB · paquete 3.1 MB
+=== todo bien ===
+```
+
+Commit `Datos 2026-12-10 (Actions)` y release publicados. La PC tenía hoy
+**su última corrida propia** a las 06:30 (código 0) antes de apagarse.
+
+### Qué tarea de la PC se apagó y cuál NO
+
+| Tarea | Estado | Por qué |
+|---|---|---|
+| `MarketMax - Actualizar` | **Deshabilitada** | Era la actualización diaria de las 06:30 |
+| `MarketMax - Guardian` | **Sigue corriendo** | Mantiene el servidor y el túnel para la PC de mama. No tiene nada que ver con el scraping. |
+
+**Ojo con `NextRunTime`:** después de deshabilitarla, Windows **sigue mostrando
+"11/12/2026 06:30"** como próxima ejecución. Es la hora calculada, no que vaya a
+correr: `State = Disabled` es lo que manda.
+
+### Cómo volver atrás (30 segundos)
+
+```powershell
+Enable-ScheduledTask -TaskName "MarketMax - Actualizar"
+```
+
+Eso es todo: la PC vuelve a hacer las 8 etapas a las 06:30. La tarea **no se
+borró**, solo se deshabilitó, justamente para esto.
+
+### Qué conviene mirar las primeras 2 semanas
+
+`python tests\estado_migracion.py` muestra de un vistazo: si la tarea de la PC
+sigue apagada, las últimas corridas de Actions y el horario esperado.
+
+Si un día **no aparece corrida nueva**, el problema está en cron-job.org (el
+historial del job dice el código HTTP de cada intento), no en el workflow.
+
+### Dos cosas que quedaron anotadas
+
+- **El token de GitHub se pegó en el chat** y quedó escrito en el historial. Se
+  ofreció cambiarlo y el usuario prefirió dejarlo. Si algún día se rota, hay que
+  actualizar el header `Authorization` en cron-job.org. Se lee con
+  `tests\ver_credencial.ps1`.
+- **Átomo desde Actions es intermitente**: anduvo en las corridas #4 y #5 lo
+  bloqueó. Es el firewall del sitio contra IPs de datacenter, no un bug. Mientras
+  tanto el catálogo de Átomo se usa del último día que entró.
 
 ---
 
