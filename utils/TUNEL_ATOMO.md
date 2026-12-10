@@ -78,6 +78,36 @@ Se genera solo la primera vez y vive en `logs\proxy_atomo_token.txt`
 | **bore.pub** | Windows Defender **bloqueó el `.exe`** (falso positivo típico de Rust sin firmar). No se fuerza el antivirus. |
 | **Túnel de Cloudflare con nombre** | Necesita un **dominio propio**, y no hay. (Ya estaba anotado en el README.) |
 
+## El bug que casi lo dejó roto: las variables en el paso equivocado
+
+En la primera corrida con el túnel andando (#6), `preparar_entorno.py` informó
+correctamente:
+
+```
+[env] Átomo por el túnel de casa: https://...
+```
+
+…y **Átomo igual falló por bloqueo de IP**. En el log no aparecía
+`[tunel] usando el proxy`, o sea que `Atomo.py` había ido directo.
+
+**La causa:** en `actualizar.yml`, `ATOMO_PROXY_URL` y `ATOMO_PROXY_TOKEN`
+estaban declaradas en el `env` del paso **"Preparar el entorno"**. Pero quien
+las usa es `ATOMO/Atomo.py`, que corre en **otro paso** ("1. Scraping").
+
+> En GitHub Actions, el `env` de un paso existe **solo** durante ese paso.
+> No pasa al siguiente.
+
+Era invisible: el paso que las *escribe* las veía y reportaba todo bien; el paso
+que las *necesita* corría sin ellas. Y `Atomo.py` sin túnel va directo y se
+bloquea — que es exactamente el síntoma que ya tenía, así que parecía que el
+túnel no servía.
+
+**Arreglo:** pasarlas al `env` **global del workflow** (arriba de `jobs:`), que
+sí aplica a todos los pasos.
+
+Es el mismo tipo de trampa que las otras de este proyecto: **la etapa que
+informa no es la etapa que usa el dato.**
+
 ## Cómo verificarlo
 
 ```powershell
@@ -95,8 +125,17 @@ Prueba de punta a punta (lo que hace el scraper):
 
 ```
 Átomo por el túnel:  3435 productos · 0 errores HTTP · 116 s
-                     3436 de 3450 con stock
+                     3428 de 3435 con stock
 ```
+
+En el log de Actions tiene que aparecer esta línea:
+
+```
+    [tunel] usando el proxy de casa para Átomo
+```
+
+Si no aparece, `Atomo.py` salió directo: revisar que las variables estén en el
+`env` global y no en el de un paso.
 
 ## Cosas a tener en cuenta
 
