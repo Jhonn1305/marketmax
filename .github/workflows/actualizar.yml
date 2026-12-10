@@ -83,6 +83,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_BOT: ${{ secrets.TELEGRAM_BOT }}
           JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
+          # Túnel de casa para Átomo (ver utils/TUNEL_ATOMO.md). La URL la
+          # actualiza sola utils/tunel_atomo.py cuando la PC arranca.
+          ATOMO_PROXY_URL: ${{ secrets.ATOMO_PROXY_URL }}
+          ATOMO_PROXY_TOKEN: ${{ secrets.ATOMO_PROXY_TOKEN }}
         run: python utils/preparar_entorno.py
 
       # ---------------------------------------------------------------- 1

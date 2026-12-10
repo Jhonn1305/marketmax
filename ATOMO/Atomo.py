@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from utils.http_rapido import Sesion  # noqa: E402
+from utils.http_proxy_tunel import SesionTunel, hay_tunel  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent
 SALIDA = BASE_DIR / "atomo_catalogo_v1.jsonl"
@@ -205,13 +206,26 @@ class Barrido:
         self.abortado = False
 
     def sesion(self):
-        return Sesion(HOST, headers={
+        cabeceras = {
             "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                            "AppleWebKit/537.36 (KHTML, like Gecko) "
                            "Chrome/120.0 Safari/537.36"),
             "Accept": "text/html,application/xhtml+xml",
             "Accept-Language": "es-AR,es;q=0.9",
-        }, timeout=TIMEOUT, reintentos=3, esperas=ESPERAS, verboso=False)
+        }
+        # TÚNEL DE CASA. Desde GitHub Actions el sitio bloquea la IP del
+        # datacenter (corta el puerto 443 por 3 a 19 min). Si hay un túnel
+        # configurado, el pedido sale por la PC de casa y Átomo lo deja pasar.
+        # Sin túnel, esto hace exactamente lo mismo que antes: va directo.
+        # Ver utils/http_proxy_tunel.py y utils/TUNEL_ATOMO.md.
+        if hay_tunel():
+            if self.verboso and not getattr(self, "_aviso_tunel", False):
+                self._aviso_tunel = True
+                print("    [tunel] usando el proxy de casa para Átomo")
+            return SesionTunel(HOST, headers=cabeceras, timeout=TIMEOUT,
+                               reintentos=3, esperas=ESPERAS, verboso=False)
+        return Sesion(HOST, headers=cabeceras, timeout=TIMEOUT,
+                      reintentos=3, esperas=ESPERAS, verboso=False)
 
     def _avisar(self, msg):
         if self.verboso:
@@ -360,8 +374,16 @@ def verificar_muestra(productos, cada=20):
     listado empieza a mentir, esto lo detecta antes de guardar.
     """
     print(f"\n[*] verificando 1 de cada {cada} contra la ficha...")
-    ses = Sesion(HOST, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-                 timeout=TIMEOUT, reintentos=2, esperas=(10, 30), verboso=False)
+    # También por el túnel si está: la ficha vive en el mismo sitio.
+    if hay_tunel():
+        ses = SesionTunel(HOST, headers={"User-Agent": "Mozilla/5.0",
+                                         "Accept": "text/html"},
+                          timeout=TIMEOUT, reintentos=2, esperas=(10, 30),
+                          verboso=False)
+    else:
+        ses = Sesion(HOST, headers={"User-Agent": "Mozilla/5.0",
+                                    "Accept": "text/html"},
+                     timeout=TIMEOUT, reintentos=2, esperas=(10, 30), verboso=False)
     muestra = productos[::cada]
     ok = mal = sin_ficha = 0
     detalles = []

@@ -105,11 +105,22 @@ def main():
     escribir_config()
     escribir_sesion_jumbo()
     escribir_config_txt()
-    # Atomo bloquea las IPs de datacenter de los runners de GitHub: medido el
-    # 9/12, desde la PC responde 200 y desde el runner corto el puerto a los
-    # pocos pedidos. La cadena lo reintenta y falla solo; los otros 4 supers
-    # cargan igual. No se puede arreglar desde aca (haria falta un proxy).
-    print("[env] AVISO: Atomo suele quedar bloqueado desde IPs de Actions")
+    # ÁTOMO POR EL TÚNEL DE CASA.
+    # El sitio le bloquea la IP al runner (corta el puerto 443). Si hay un
+    # túnel configurado (ATOMO_PROXY_URL + ATOMO_PROXY_TOKEN), Atomo.py sale
+    # por la PC de casa y Átomo lo deja pasar. Sin túnel corre directo, como
+    # siempre. La URL del quick tunnel CAMBIA en cada reinicio: la actualiza
+    # utils/tunel_atomo.py en los secretos del repo.
+    url_tunel = os.environ.get("ATOMO_PROXY_URL", "").strip()
+    tok_tunel = os.environ.get("ATOMO_PROXY_TOKEN", "").strip()
+    if url_tunel and tok_tunel:
+        print(f"[env] Átomo por el túnel de casa: {url_tunel}")
+    elif url_tunel or tok_tunel:
+        print("[env] AVISO: falta ATOMO_PROXY_URL o ATOMO_PROXY_TOKEN;"
+              " Átomo va directo y puede quedar bloqueado")
+    else:
+        print("[env] sin túnel de Átomo: corre directo (puede quedar bloqueado"
+              " desde IPs de Actions)")
     return 0
 
 
