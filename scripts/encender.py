@@ -327,6 +327,28 @@ def main():
         return 0
 
     log(f"Escuchando en el puerto {PUERTO}...")
+
+    # TÚNEL DE ÁTOMO, en segundo plano.
+    # Atomo le bloquea la IP a GitHub Actions. Este tunel deja que Actions lea
+    # Atomo saliendo por esta PC (IP de casa). Se levanta aca porque el guardian
+    # ya arranca al iniciar sesion, y ademas deja la URL nueva en los secretos
+    # del repo: la URL del quick tunnel cambia en cada reinicio.
+    # Si falla (por ejemplo, Cloudflare devuelve 429), no rompe nada: el
+    # workflow sigue funcionando con Atomo directo.
+    try:
+        import subprocess
+        subprocess.Popen(
+            [sys.executable, "-X", "utf8", str(BASE_DIR / "utils" / "tunel_atomo.py")],
+            cwd=str(BASE_DIR),
+            stdout=open(BASE_DIR / "logs" / "tunel_atomo_stdout.log", "a",
+                        encoding="utf-8"),
+            stderr=subprocess.STDOUT,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+        log("Tunel de Atomo lanzado en segundo plano")
+    except Exception as e:  # noqa: BLE001
+        log(f"[AVISO] no se pudo lanzar el tunel de Atomo: {e}")
+
     try:
         srv = ThreadingHTTPServer(("0.0.0.0", PUERTO), Handler)
     except OSError as e:

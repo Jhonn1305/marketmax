@@ -94,3 +94,15 @@ tests/descargas/
 # (que es publico).
 respaldos/
 *.zip.bak
+
+# Tunel de Atomo (seccion 44). El token del proxy es una credencial: el repo es
+# PUBLICO. La URL del quick tunnel cambia en cada arranque y no aporta nada en
+# git, pero se ignora igual para no confundir.
+logs/proxy_atomo_token.txt
+logs/proxy_atomo.log
+logs/tunel_atomo_url.txt
+logs/cf-atomo.*
+logs/cloudflared-proxy.log*
+logs/tunel_atomo.log
+logs/tunel_atomo_stdout.log
+logs/proxy_atomo_stdout.log
