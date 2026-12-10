@@ -11749,3 +11749,31 @@ Diagnostico: cadena_20261210_063002.json
 sin avisos registrados para 2026-12-10: no se manda nada.
 [5c] Control de roturas...
 [roturas] todo normal, no se avisa nada
+warning: in the working copy of 'CARREFOUR/carrefour_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'CARREFOUR/carrefour_promociones.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'COTO/coto_catalogo_v1.jsonl.estado.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'JUMBO/jumbo_catalogo_v1.jsonl', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/actualizando.lock', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261210_063002.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/cadena_20261210_063002.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/changelog_20261210.json', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/ultima_corrida.json', CRLF will be replaced by LF the next time Git touches it
+[master 162c944] Datos 2026-. -ju  6:53
+ 12 files changed, 34092 insertions(+), 3 deletions(-)
+ create mode 100644 logs/actualizando.lock
+ create mode 100644 logs/cadena_20261210_063002.json
+ create mode 100644 logs/cadena_20261210_063002.log
+ create mode 100644 logs/changelog_20261210.json
+ create mode 100644 logs/ultima_corrida.json
+To https://github.com/Jhonn1305/marketmax.git
+   9ad7294..162c944  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN jue. 10/12/2026  6:53:27,98
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+foto del dia: 2026-12-10   (anterior: 2026-12-09)
+Nadie tiene la campanita puesta: no hay nada que registrar.
+[5b] Avisos por Telegram...
+sin avisos registrados para 2026-12-10: no se manda nada.
+[5c] Control de roturas...
+[roturas] todo normal, no se avisa nada
