@@ -1,13 +1,33 @@
 name: Actualizar precios
 
-# PASO 4 de la migracion (ver ESTADO_DEL_PROYECTO.md, seccion 30).
+# ACTUALIZACION DIARIA (paso 6 de la migracion, ver ESTADO_DEL_PROYECTO.md
+# seccion 43).
 #
-# Por ahora SOLO se dispara a mano (`workflow_dispatch`): es la prueba de que la
-# cadena completa corre en un runner limpio. El cron se agrega en el paso 5,
-# cuando esta corrida este verificada — hasta entonces la actualizacion diaria
-# sigue siendo la tarea programada de la PC de casa, que es la que funciona.
+# Corre la MISMA cadena que `actualizar.bat` en la PC, con las mismas 8 etapas:
+#   1. scraping de los 5 supers + carga a la base (utils/cadena.py)
+#   2. certificacion SEPA (1/7 del catalogo por dia)
+#   3. historial de graficos
+#   4. paquete de datos para la PC de mama (y lo publica en Releases)
+#   5. avisos de la campanita (registra que corresponde avisar)
+#   6. avisos por Telegram
+#   7. control de roturas (compara contra la corrida anterior)
+#   8. commit de los catalogos y del historial
+#
+# QUE CAMBIO RESPECTO DE LA PC
+#   - `utils/avisos_diarios.py` ya no habla con el servidor local (en un runner
+#     no hay servidor): ahora calcula lo mismo directo de la base.
+#   - Los avisos de Telegram solo se mandan si hay algo para avisar.
+#
+# EL CRON NO ES PUNTUAL. GitHub puede atrasarlo 5 a 40 minutos y descarta las
+# corridas de las horas pico. Por eso va a las 11:17 UTC (08:17 de Mendoza) y no
+# en punto. Si un dia no dispara, la tarea de la PC sigue como respaldo hasta
+# que esto tenga 2 semanas de historial.
 
 on:
+  schedule:
+    # 11:17 UTC = 08:17 en Mendoza (UTC-3 todo el ano).
+    # Minutos 17 y no 0: GitHub descarta las corridas de los minutos en punto.
+    - cron: "17 11 * * *"
   workflow_dispatch:
     inputs:
       solo_scraping:
@@ -28,11 +48,14 @@ permissions:
 env:
   PYTHONUNBUFFERED: "1"
   PYTHONIOENCODING: "utf-8"
+  # Las etapas de abajo usan `if: always()` o `if: success()` explicitos;
+  # no dependemos del default.
+  GIT_TERMINAL_PROMPT: "0"
 
 jobs:
   actualizar:
-    # Carrefour tarda ~12 min y la cadena entera ~20. 90 min deja aire para un
-    # reintento sin quedarse sin tiempo.
+    # Carrefour tarda ~12 min y la cadena entera ~20, mas SEPA (~2 min) y el
+    # paquete (~1 min). 90 min deja aire para un reintento sin quedarse corto.
     timeout-minutes: 90
     runs-on: ubuntu-latest
 
@@ -62,7 +85,8 @@ jobs:
           JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
         run: python utils/preparar_entorno.py
 
-      - name: Scraping completo
+      # ---------------------------------------------------------------- 1
+      - name: 1. Scraping de los 5 supers + carga
         # `cadena.py` ya sabe reintentar, reanudar y verificar cada catalogo con
         # `verificar_catalogo.py`. Se usa `continue-on-error` para llegar al
         # resumen de abajo: un super caido no tiene que ocultar que los otros
@@ -77,16 +101,76 @@ jobs:
         continue-on-error: true
         run: python utils/verificar_catalogo.py --todos
 
-      - name: Cargar a la base
-        # Corre aunque el resumen haya fallado: un super caido no puede impedir
-        # que se carguen los otros cuatro, que es lo que ya viene pasando en la
-        # PC (la cadena nunca corta por un fallo).
+      # ---------------------------------------------------------------- 2
+      - name: 2. Certificacion SEPA
+        # Baja el ZIP del portal de datos abiertos (~320 MB) y verifica 1/7 del
+        # catalogo por dia: en 7 dias se certifica todo. Si SEPA no responde,
+        # los precios quedan sin certificar pero la actualizacion sigue.
+        # El ZIP se borra al terminar (no se sube como artefacto).
         if: ${{ !inputs.solo_scraping && !cancelled() }}
-        run: python -u db/load.py
+        continue-on-error: true
+        run: python -u db/sepa.py --verificar
 
-      - name: Avisos de Telegram
+      # ---------------------------------------------------------------- 3
+      - name: 3. Historial de graficos
         if: ${{ !inputs.solo_scraping && !cancelled() }}
-        run: python -u utils/avisar_roturas.py || true
+        continue-on-error: true
+        run: python -u db/export_history.py
+
+      # ---------------------------------------------------------------- 4
+      - name: 4. Paquete de datos para la PC de mama
+        # Arma dist/marketmax-paquete.zip y lo publica como asset del Release
+        # del dia. Necesita el token del repo para publicar.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+        run: python -u utils/build_paquete.py --publicar
+
+      # ---------------------------------------------------------------- 5
+      - name: 5. Avisos de la campanita
+        # Registra en `alertas_enviadas` que ofertas/bajas de hoy corresponden
+        # avisar. YA NO usa el servidor: calcula lo mismo de la base.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        continue-on-error: true
+        run: python -u utils/avisos_diarios.py
+
+      # ---------------------------------------------------------------- 6
+      - name: 6. Avisos por Telegram
+        # Un mensaje por chat con lo del dia. Si no hay nada, no manda nada (un
+        # mensaje vacio todos los dias hace que silencien el bot).
+        # Va DESPUES de registrar: usa lo que quedo en alertas_enviadas.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        continue-on-error: true
+        run: python -u utils/enviar_telegram.py
+
+      # ---------------------------------------------------------------- 7
+      - name: 7. Control de roturas
+        # Compara contra la corrida anterior y avisa por Telegram si un catalogo
+        # se cayo o trajo mucho menos que ayer. Nunca corta la actualizacion.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        continue-on-error: true
+        run: python -u utils/avisar_roturas.py
+
+      # ---------------------------------------------------------------- 8
+      - name: 8. Commitear catalogos e historial
+        # Lo que la PC hace con `git add -A` + commit + push. Se hace al final y
+        # aunque alguna etapa haya fallado: los catalogos que SI se bajaron
+        # tienen que quedar guardados.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        run: |
+          git config user.name  "MarketMax Bot"
+          git config user.email "bot@marketmax.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "sin cambios: no se commitea nada"
+          else
+            FECHA=$(date -u +%Y-%m-%d)
+            git commit -m "Datos $FECHA (Actions)"
+            # Si el push falla porque alguien commiteo mientras corria, se
+            # rebasa una vez y se reintenta. Nunca pide credenciales.
+            git push || (git pull --rebase --autostash && git push)
+          fi
 
       - name: Guardar los logs de la corrida
         # Aunque algo falle, el log es lo que permite ver por que.
@@ -96,3 +180,4 @@ jobs:
           name: logs-${{ github.run_id }}
           path: logs/
           retention-days: 14
+          if-no-files-found: ignore
