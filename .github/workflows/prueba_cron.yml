@@ -1,0 +1,19 @@
+name: Prueba de cron
+
+# TEMPORAL. Verifica si GitHub dispara los `schedule` en este repo.
+# Se borra apenas se tenga la respuesta.
+on:
+  schedule:
+    # Cada 10 minutos: es lo mas seguido que CORTAR sin abusar.
+    # GitHub exige >= 5 min y puede saltarse corridas en horas pico.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  marcar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Registrar la hora
+        run: |
+          echo "corrio a las $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "disparado por: ${{ github.event_name }}"
