@@ -779,6 +779,9 @@
            onblur="cerrarSugerenciasDemorado()">
     <div id="sugerencias" class="sugerencias" style="display:none"></div>
   </div>  <select id="cat"><option value="">Todas las categorías</option></select>
+  <button id="localidad-btn" class="watchlist-btn" onclick="abrirLocalidad()"
+          title="Elegir tu localidad: cambia los precios de VEA y las sucursales">
+    <span id="btn-localidad">📍 Localidad</span></button>
   <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Favoritos</button>
   <button id="alertas-btn" class="watchlist-btn" onclick="abrirAlertas()"
           title="Productos que te avisan cuando hay oferta o baja de precio">🔔 Alertas</button>
@@ -1095,6 +1098,33 @@
     </div>
     <small>Cada cuenta tiene sus propios favoritos.</small>
   </form>
+</dialog>
+
+<!-- ===================== ELEGIR LOCALIDAD =====================
+     La primera vez se pide la localidad; despues se puede cambiar desde el
+     botoncito de la cabecera. Solo VEA tiene precios distintos por zona: en
+     los otros supers la sucursal solo dice DONDE retiras, no cuanto sale. -->
+<dialog id="localidad-modal" style="max-width:520px">
+  <div class="modal-header">
+    <h2>📍 ¿Dónde estás?</h2>
+    <button class="close-btn" onclick="cerrarLocalidad()">Cerrar</button>
+  </div>
+  <div style="padding:0 16px 16px">
+    <p style="margin:0 0 12px;color:#444;font-size:14px">
+      Elegí tu localidad para ver los precios y las sucursales de tu zona.
+    </p>
+    <select id="localidad-select" style="width:100%;padding:10px;font-size:15px;
+            border:1px solid #ccc;border-radius:6px;margin-bottom:14px">
+    </select>
+    <div id="localidad-detalle" style="font-size:13px;color:#555;margin-bottom:14px">
+    </div>
+    <button onclick="guardarLocalidad()"
+            style="width:100%;padding:11px;font-size:15px;font-weight:600;
+                   background:#1b5e20;color:#fff;border:none;border-radius:6px;
+                   cursor:pointer">
+      Guardar
+    </button>
+  </div>
 </dialog>
 
 <!-- ===================== MODO LOCAL =====================
@@ -3160,6 +3190,80 @@ function textoActualizacion(sid) {
   }
   return { corto, largo, viejo };
 }
+// --- LOCALIDAD ---
+// La localidad elegida decide la zona de VEA (unico super con precios distintos
+// por zona) y las sucursales que se muestran del resto.
+const K_LOCALIDAD = 'marketmax_localidad';
+const LOCALIDAD_POR_DEFECTO = 'Mendoza Capital';
+let localidadActual = null;
+let localidadesDisponibles = [];
+
+async function cargarLocalidades() {
+  try {
+    const res = await fetch('/api/localidades');
+    if (!res.ok) return [];
+    const d = await res.json();
+    localidadesDisponibles = d.localidades || [];
+  } catch (e) {
+    localidadesDisponibles = [];
+  }
+  return localidadesDisponibles;
+}
+
+function abrirLocalidad() {
+  const sel = document.getElementById('localidad-select');
+  if (!sel || !localidadesDisponibles.length) return;
+  sel.innerHTML = localidadesDisponibles
+    .map(l => `<option value="${esc(l)}"${l === localidadActual ? ' selected' : ''}>${esc(l)}</option>`)
+    .join('');
+  sel.onchange = mostrarDetalleLocalidad;
+  mostrarDetalleLocalidad();
+  document.getElementById('localidad-modal').showModal();
+}
+
+function cerrarLocalidad() {
+  document.getElementById('localidad-modal').close();
+}
+
+async function mostrarDetalleLocalidad() {
+  const sel = document.getElementById('localidad-select');
+  const cont = document.getElementById('localidad-detalle');
+  if (!sel || !cont) return;
+  const loc = sel.value;
+  cont.innerHTML = '<span style="color:#999">Buscando sucursales…</span>';
+  try {
+    const res = await fetch('/api/sucursales/' + encodeURIComponent(loc));
+    if (!res.ok) throw new Error('sin datos');
+    const d = await res.json();
+    const n = (o) => (o.sucursales || []).length;
+    cont.innerHTML = `
+      <div style="margin-bottom:6px"><b>${esc(d.localidad)}</b></div>
+      <div>VEA: ${d.vea.puntos.length} sucursal(es)${
+        d.vea.filtra_precio ? ' · <span style="color:#1b5e20">precios propios de la zona</span>' : ''}</div>
+      <div>Carrefour: ${n(d.carrefour)} · Jumbo: ${n(d.jumbo)} ·
+           COTO: ${n(d.coto)} · Átomo: ${n(d.atomo)}</div>`;
+  } catch (e) {
+    cont.innerHTML = '<span style="color:#999">No se pudieron cargar las sucursales.</span>';
+  }
+}
+
+function guardarLocalidad() {
+  const sel = document.getElementById('localidad-select');
+  if (!sel) return;
+  localidadActual = sel.value;
+  try { localStorage.setItem(K_LOCALIDAD, localidadActual); } catch (e) {}
+  cerrarLocalidad();
+  pintarLocalidad();
+  // La zona cambiaria que sucursales se listan; los productos se recargan
+  // porque en VEA el precio depende de la zona.
+  if (typeof loadProducts === 'function') loadProducts();
+}
+
+function pintarLocalidad() {
+  const el = document.getElementById('btn-localidad');
+  if (el) el.textContent = '📍 ' + (localidadActual || LOCALIDAD_POR_DEFECTO);
+}
+
 function guardarCarrito() {
   try { localStorage.setItem('mm_carrito', JSON.stringify(carrito)); } catch (e) {}
 }
@@ -3627,6 +3731,23 @@ loadStats();
 loadCategories(); 
 cargarCarrito();
 actualizarBotonCarrito();
+
+// Localidad: se restaura la guardada; si es la primera vez se pregunta.
+// Se hace DESPUES de los demas arranques para no demorar la tabla.
+(async () => {
+  const guardada = (() => {
+    try { return localStorage.getItem(K_LOCALIDAD); } catch (e) { return null; }
+  })();
+  localidadActual = guardada || null;
+  pintarLocalidad();
+  const lista = await cargarLocalidades();
+  if (!lista.length) return;            // sin sucursales.json: nada que elegir
+  if (!guardada) {
+    // Primera vez: se abre solo.
+    localidadActual = LOCALIDAD_POR_DEFECTO;
+    abrirLocalidad();
+  }
+})();
 // loadProducts() NO se llama aca: lo hace setVista() cuando llega /api/stores.
 </script>
 </body>

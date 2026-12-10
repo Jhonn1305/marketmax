@@ -186,6 +186,25 @@ def escribir_zip(datos):
     bruto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     print(f"datos.json sin comprimir: {len(bruto) / 1024 / 1024:.1f} MB")
 
+    # Sucursales por localidad: van DENTRO de datos.json para que el modo local
+    # pueda responder /api/sucursales sin servidor. Si el archivo no existe, el
+    # paquete sale igual y la pagina no ofrece el selector.
+    sucursales = None
+    ruta_suc = BASE / "sucursales.json"
+    if ruta_suc.exists():
+        try:
+            sucursales = json.loads(ruta_suc.read_text(encoding="utf-8"))
+            print(f"  sucursales: {len(sucursales.get('localidades', []))} localidades")
+        except ValueError:
+            print("  [AVISO] sucursales.json ilegible: el paquete va sin sucursales")
+
+    if sucursales:
+        # Se re-serializa con las sucursales adentro.
+        datos["localidades"] = sucursales.get("localidades", [])
+        datos["sucursales"] = sucursales
+        bruto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
+        print(f"datos.json con sucursales: {len(bruto) / 1024 / 1024:.1f} MB")
+
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr("datos.json", bruto)
         z.writestr("version.json", json.dumps(version, ensure_ascii=False, indent=1))

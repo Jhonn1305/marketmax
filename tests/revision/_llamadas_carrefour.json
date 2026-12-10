@@ -1,0 +1,242 @@
+[
+ {
+  "url": "https://www.carrefour.com.ar/sucursales",
+  "status": 200,
+  "bytes": 1354024
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/bundle/css/asset.min.css?v=3&files=theme,carrefourar.theme@83.34.0$style.common,carrefourar.theme@83.34.0$style.small,carrefourar.theme@83.34.0$style.notsmall,carrefourar.theme@83.34.0$style.large,carrefourar.theme@83.34.0$style.xlarge&files=fonts,989db2448f309bfdd99b513f37c84b8f5794d2b5&files=npm,animate.css@3.7.0/animate.min.css&files=react~vtex.render-runtime@8.136.3,common&files=react~vtex.store-components@3.179.1,Container,4,SearchBar,DiscountBadge,SKUSelector,3&files=react~vtex.styleguide@9.146.16,0,ButtonPlain,15,Spinner,27,1&files=react~vtex.flex-layout@0.21.6,0&files=react~vtex.admin-pages@4.59.3,HighlightOverlay&files=react~valtech.carrefourar-store-locator@0.2.3,StoreLocator&files=react~carrefourar.login-components@0.5.2,LoginOptionsClassifier,HeaderDropShadow&files=react~valtech.carrefourar-cross-device-cart@0.14.1,index&files=react~valtech.carrefourar-quickcommerce@1.1.0,ClosingCounter&files=react~vtex.rich-text@0.16.1,index&files=react~carrefourar.regionalizer@1.10.36,RegionalizerProvider&files=react~carrefourar.svg@0.0.1,Svg&files=react~vtex.login@2.70.0,1&files=react~carrefourar.minicart-split@0.11.7,Minicart,MinicartContent&files=react~valtech.carrefourar-logistics-availability@0.2.5,LogisticsAvailability&files=react~carrefourar.mega-menu@0.4.5,MegaMenu,TriggerButton&files=react~vtex.search@2.19.2,Autocomplete&files=react~carrefourar.warranty@3.0.9,0&files=react~valtech.carrefourar-cart-quantity@0.1.9,CartQuantity&files=react~valtech.carrefourar-minicart-repeat-order@0.1.0,RepeatLastOrder&files=react~valtech.carrefourar-quantity-rules-validator@0.4.1,0&files=react~valtech.carrefourar-tag-elements@2.3.0,TagElement&files=react~vtex.overlay-layout@0.1.3,1&files=react~valtech.carrefourar-external-seller@0.0.2,Seller&files=react~vtex.product-summary@2.92.1,ProductSummaryImage,ProductSummaryPrice&files=react~vtex.wish-list@1.20.1,AddProductBtn&files=react~valtech.carrefourar-add-to-cart-quantity@0.0.17,AddToCartQuantity&files=react~valtech.carrefourar-product-highlights@0.1.8,ProductHighlightText&files=overrides,vtex.product-list@0.37.5$overrides,valtech.carrefourar-rates@0.5.0$overrides,vtex.product-comparison@0.20.0$overrides,valtech.carrefourar-product-comparison@0.0.9$overrides,vtex.minicart@2.69.0$overrides,vtex.shelf-components@0.10.1$overrides,carrefourar.theme@83.34.0$overrides,carrefourar.theme@83.34.0$fonts&workspace=master",
+  "status": 200,
+  "bytes": 1028710
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-13e3dd48857acab8ccc094514b2672853bc24b58.min.js?v=1&files=valtech.carrefourar-search-result@3.6.11,common,useCitrusContext&files=vtex.disposition-layout@3.0.1,index&files=vtex.responsive-values@0.4.2,common,useResponsiveValues,useResponsiveValue&files=vtex.store-icons@0.19.4,common,IconSearch,IconCaret,Icon,IconArrowBack,IconEyeSight,IconClose,IconMenu,IconCart&files=valtech.carrefourar-content-visibility@0.0.2,ContentVisibility&files=vtex.disclosure-layout@1.0.3,common,0,DisclosureLayout,DisclosureTrigger,DisclosureContent&async=2&workspace=master",
+  "status": 200,
+  "bytes": 79422
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-0fa10599f01d6dd384920a73ade8b0b9fce170bf.min.js?v=1&files=vtex.disclosure-layout@1.0.3,DisclosureStateIndicator&files=vtex.react-portal@0.4.1,common,0,Overlay&files=valtech.carrefourar-tag-elements@2.3.0,common,PreHeaderContainer,TagElement&files=vtex.native-types@0.10.1,common,IOMessage,formatIOMessage,IOMessageWithMarkers&files=carrefourar.voice-to-search@0.2.2,common,VoiceSearch&files=vtex.order-manager@0.12.0,common,0,OrderForm,OrderQueue&files=vtex.store-resources@0.107.0,common,0,MutationAddToCart,1&async=2&workspace=master",
+  "status": 200,
+  "bytes": 113836
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-64fc93abde4b8fb2795695b0254fe13ac5266c3c.min.js?v=1&files=vtex.store-resources@0.107.0,MutationUpdateItems,MutationUpdateOrderFormCheckin,MutationUpdateOrderFormProfile,MutationUpdateOrderFormShipping,OrderFormContext,PWAContext,3,QueryOrderForm,QueryProductSearchV3,QueryItemsWithSimulation,QueryAutocompleteSearchSuggestions,QuerySuggestionProducts,QueryTopSearches&files=valtech.carrefourar-quickcommerce@1.1.0,common,ClosingCounter&files=carrefourar.svg@0.0.1,common,Svg&files=vtex.format-currency@0.4.1,common,FormattedCurrency,formatCurrency&files=vtex.condition-layout@2.8.3,common&async=2&workspace=master",
+  "status": 200,
+  "bytes": 163459
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-3fa850411de8c33ed40fd9a2267a8c78d53ce6e7.min.js?v=1&files=vtex.login@2.70.0,1,LoginContent&files=vtex.store-drawer@0.18.1,common,Drawer,DrawerCloseButton,DrawerHeader,DrawerContext&files=vtex.slider-layout@0.24.10,common,SliderLayout&files=valtech.carrefourar-logistics-availability@0.2.5,LogisticsAvailability&files=vtex.rich-text@0.16.1,index&files=vtex.store-image@0.24.0,common,Image&files=vtex.store-link@0.9.3,common,0,StoreLink&files=vtex.product-specifications@1.1.1,common,ProductSpecificationGroup,ProductSpecification,ProductSpecificationValues,ProductSpecificationText&async=2&workspace=master",
+  "status": 200,
+  "bytes": 142426
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-dc18b14a6145492d543a529b97ce4475610cb656.min.js?v=1&files=carrefourar.transparencia-fiscal@0.3.3,PriceWithoutTaxesShelf&files=valtech.carrefourar-add-to-cart-quantity@0.0.17,AddToCartQuantity&files=vtex.product-price@1.33.0,common,ListPrice,SellingPrice&files=valtech.carrefourar-dynamic-weight-price@0.0.1,DynamicWeightPrice&files=valtech.carrefourar-product-price@0.2.1,common,0,SellingPrice,ListPrice&files=vtex.store-components@3.179.1,common,Container,10,4,SearchBar,Image,CollectionBadges,DiscountBadge,5,SKUSelector,ProductName&async=2&workspace=master",
+  "status": 200,
+  "bytes": 170619
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-4c558cab4c5657a7ed06edbbe3e82f9abf94178f.min.js?v=1&files=vtex.condition-layout@2.8.3,ConditionLayoutProduct&files=valtech.carrefourar-external-seller@0.0.2,common,SellerOptions&files=vtex.wish-list@1.20.1,common,AddProductBtn&files=vtex.product-summary-context@0.13.0,common,ProductSummaryContext&files=vtex.overlay-layout@0.1.3,common,OverlayTrigger,0,2,1,OverlayLayout&files=vtex.modal-layout@0.14.2,common,ModalContext&files=valtech.carrefourar-store-locator@0.2.3,common,0,StoreLocator&files=vtex.login@2.70.0,common,0,2&async=2&workspace=master",
+  "status": 200,
+  "bytes": 331428
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-0f0834332b526cc877123b3d83a4521d7ed310cd.min.js?v=1&files=vtex.store-components@3.179.1,3,ProductPrice&files=vtex.delivery-promise-components@1.7.0,common,1,2,0,3,5,DeliveryPromiseContext&files=vtex.shipping-option-components@1.12.0,common,0,1,ShippingOptionContext&files=valtech.carrefourar-cart-quantity@0.1.9,common,CartQuantity&files=carrefourar.mega-menu@0.4.5,common,0,3,2,MegaMenu,TriggerButton&async=2&workspace=master",
+  "status": 200,
+  "bytes": 342373
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-a4fc4a2e5df888d700c1d81147e925e313a680e6.min.js?v=1&files=carrefourar.regionalizer@1.10.36,common,3,1,RegionalizerProvider,0,RegionalizerOpenModal,RegionalizerModal&files=valtech.carrefourar-quantity-rules-validator@0.4.1,common,0,QuantityValidator&files=vtex.store-header@2.29.2,common,index,Layout,0,Row,Border,Spacer&files=vtex.flex-layout@0.21.6,common,0,FlexLayout,Col&async=2&workspace=master",
+  "status": 200,
+  "bytes": 408736
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/bundle/public/react/asset-50a5b5865e63efc4518c32ca93b10fe44754ac37.min.js?v=1&files=vtex.product-summary@2.92.1,common,ProductSummaryCustom,ProductSummaryImage,ProductSummarySKUSelector,Spacer,ProductSummaryName,ProductSummaryPrice&files=vtex.store@2.147.2,common,1,0,StoreWrapper,DefaultChallenge&files=carrefourar.minicart-split@0.11.7,common,0,1,Minicart,MinicartContent&files=vtex.search@2.19.2,common,Autocomplete&async=2&workspace=master",
+  "status": 200,
+  "bytes": 484236
+ },
+ {
+  "url": "https://www.carrefour.com.ar/api/sessions?items=account.id,account.accountName,store.channel,store.countryCode,store.cultureInfo,store.currencyCode,store.currencySymbol,store.admin_cultureInfo,creditControl.creditAccounts,creditControl.deadlines,creditControl.minimumInstallmentValue,authentication.storeUserId,authentication.storeUserEmail,profile.firstName,profile.document,profile.email,profile.id,profile.isAuthenticated,profile.lastName,profile.phone,public.favoritePickup,public.utm_source,public.utm_medium,public.utm_campaign,public.utmi_cp,public.utmi_p,public.utmi_pc",
+  "status": 201,
+  "bytes": 351
+ },
+ {
+  "url": "https://12835736.fls.doubleclick.net/activityi;dc_pre=CKWW276TyJgDFWo_uQYdASQFQg;src=12835736;type=taggi0;cat=crf_s0;rcb=2;ord=753982789626;npa=0;auiddc=78553806.1796882109;u2=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales;gdid=dNWExOT;uaa=x86;uab=64;uafvl=HeadlessChrome%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0%7CChromium%3B147.0.7727.15;uamb=0;uam=;uap=Windows;uapv=10.0.0;uaw=0;pscdl=noapi;frm=0;_tu=KFA;gtm=45fe6c90h2v9182606559z8834762076za20gzb834762076zd834762076xeaxf1;gcd=13l3l3l3l1l1;dma=0;dc_fmt=2;tag_exp=115616985~115938466~115938468~118131808~119404697~120213116~120385423~123322203~124664543~124706729~124706737;epver=2;dc_random=1796882109_wg-QjeAJ-gZXNLEMxqw8Gd80hbktP7t1Pg;_dc_test=1;~oref=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales?",
+  "status": 200,
+  "bytes": 941
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR&operationName=pwaData&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%221407f44d1dcefcbb1bb02d6324943beca7b02bbb22fcb7d4b5b744f6bdb7e1ab%22%2C%22sender%22%3A%22vtex.store-resources%400.x%22%2C%22provider%22%3A%22vtex.pwa-graphql%401.x%22%7D%7D",
+  "status": 200,
+  "bytes": 824
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR&operationName=pwaData&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%222edd7e66d602ced132258924511dded7167ec69067cb827d6a8fefd5be7d3554%22%2C%22sender%22%3A%22vtex.store-resources%400.x%22%2C%22provider%22%3A%22vtex.pwa-graphql%401.x%22%7D%7D",
+  "status": 200,
+  "bytes": 106
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR&operationName=pwaData&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%2245f96384d08e38286c228af857e832b77f9b0a776b4c5ce9bf96e9cd10cdea49%22%2C%22sender%22%3A%22vtex.store-resources%400.x%22%2C%22provider%22%3A%22vtex.pwa-graphql%401.x%22%7D%7D",
+  "status": 200,
+  "bytes": 423
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR&operationName=pwaData&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%2236f57d74b4ad859ff109e725c396702a6c5b604ee144401defcd68a4fe341abd%22%2C%22sender%22%3A%22vtex.store-resources%400.x%22%2C%22provider%22%3A%22vtex.pwa-graphql%401.x%22%7D%7D",
+  "status": 200,
+  "bytes": 71
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/vtex.store-drawer@0.18.1/public/react/0.min.js",
+  "status": 200,
+  "bytes": 8210
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 195
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=GetAppSettings&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%22d2d252c1a1c967154b8ab2407f5c51a4cddfa5c496dcc7534f2fc4a37cdb3597%22%2C%22sender%22%3A%22carrefourar.regionalizer%401.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJjYXJyZWZvdXJhci5yZWdpb25hbGl6ZXIiLCJ2ZXJzaW9uIjoiMS54In0%3D%22%7D",
+  "status": 200,
+  "bytes": 447
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=GetAppSettings&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%221e8d7806a9a0ca2d12145ba5f88e574ef4acab12a1f17cae3bed8e333e4db0de%22%2C%22sender%22%3A%22valtech.carrefourar-citrus-ads%404.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJ2YWx0ZWNoLmNhcnJlZm91cmFyLWNpdHJ1cy1hZHMiLCJ2ZXJzaW9uIjoiNC54In0%3D%22%7D",
+  "status": 200,
+  "bytes": 218
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 1142
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 24
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=GetAppSettings&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%2211f2caee5b4c41a472812fc8df3568084a892f2f8dd7d96cbe64683e09d26580%22%2C%22sender%22%3A%22carrefourar.voice-to-search%400.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJjYXJyZWZvdXJhci52b2ljZS10by1zZWFyY2giLCJ2ZXJzaW9uIjoiMC54In0%3D%22%7D",
+  "status": 200,
+  "bytes": 107
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/bundle/css/asset.min.css?v=3&files=theme,carrefourar.theme@83.34.0$style.common,carrefourar.theme@83.34.0$style.small,carrefourar.theme@83.34.0$style.notsmall,carrefourar.theme@83.34.0$style.large,carrefourar.theme@83.34.0$style.xlarge&files=fonts,989db2448f309bfdd99b513f37c84b8f5794d2b5&files=npm,animate.css@3.7.0/animate.min.css&files=react~vtex.render-runtime@8.136.3,common&files=react~vtex.store-components@3.179.1,Container,4,SearchBar,DiscountBadge,SKUSelector,3&files=react~vtex.styleguide@9.146.16,0,ButtonPlain,15,Spinner,27,1&files=react~vtex.flex-layout@0.21.6,0&files=react~vtex.admin-pages@4.59.3,HighlightOverlay&files=react~valtech.carrefourar-store-locator@0.2.3,StoreLocator&files=react~carrefourar.login-components@0.5.2,LoginOptionsClassifier,HeaderDropShadow&files=react~valtech.carrefourar-cross-device-cart@0.14.1,index&files=react~valtech.carrefourar-quickcommerce@1.1.0,ClosingCounter&files=react~vtex.rich-text@0.16.1,index&files=react~carrefourar.regionalizer@1.10.36,RegionalizerProvider&files=react~carrefourar.svg@0.0.1,Svg&files=react~vtex.login@2.70.0,1&files=react~carrefourar.minicart-split@0.11.7,Minicart,MinicartContent&files=react~valtech.carrefourar-logistics-availability@0.2.5,LogisticsAvailability&files=react~carrefourar.mega-menu@0.4.5,MegaMenu,TriggerButton&files=react~vtex.search@2.19.2,Autocomplete&files=react~carrefourar.warranty@3.0.9,0&files=react~valtech.carrefourar-cart-quantity@0.1.9,CartQuantity&files=react~valtech.carrefourar-minicart-repeat-order@0.1.0,RepeatLastOrder&files=react~valtech.carrefourar-quantity-rules-validator@0.4.1,0&files=react~valtech.carrefourar-tag-elements@2.3.0,TagElement&files=react~vtex.overlay-layout@0.1.3,1&files=react~valtech.carrefourar-external-seller@0.0.2,Seller&files=react~vtex.product-summary@2.92.1,ProductSummaryImage,ProductSummaryPrice&files=react~vtex.wish-list@1.20.1,AddProductBtn&files=react~valtech.carrefourar-add-to-cart-quantity@0.0.17,AddToCartQuantity&files=react~valtech.carrefourar-product-highlights@0.1.8,ProductHighlightText&files=overrides,vtex.product-list@0.37.5$overrides,valtech.carrefourar-rates@0.5.0$overrides,vtex.product-comparison@0.20.0$overrides,valtech.carrefourar-product-comparison@0.0.9$overrides,vtex.minicart@2.69.0$overrides,vtex.shelf-components@0.10.1$overrides,carrefourar.theme@83.34.0$overrides,carrefourar.theme@83.34.0$fonts&workspace=master",
+  "status": 200,
+  "bytes": 1028710
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=GetAppSettings&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%229dc68508a16ee792eea9faba2f986207c2f1f66dc312189e4d1b9a3682195c8e%22%2C%22sender%22%3A%22carrefourar.login-components%400.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJjYXJyZWZvdXJhci5yZWdpb25hbGl6ZXIiLCJ2ZXJzaW9uIjoiMS54In0%3D%22%7D",
+  "status": 200,
+  "bytes": 447
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=publicSettingsForApp&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%220d1baad4142bdaad0938ea46504333c24b7b32db19203c3dfef19197323ef4a6%22%2C%22sender%22%3A%22valtech.carrefourar-dynamic-yield%401.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJjYXJyZWZvdXJhci1keW5hbWljLXlpZWxkIiwidmVyc2lvbiI6IjEuMC4yMSJ9%22%7D",
+  "status": 200,
+  "bytes": 81
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR&operationName=GetAppSettings&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%22b8f018376399969dad18349d16485a830024024079e7fddb5b6f48c12d6958f5%22%2C%22sender%22%3A%22valtech.carrefourar-external-seller%400.x%22%2C%22provider%22%3A%22vtex.apps-graphql%403.x%22%7D%2C%22variables%22%3A%22eyJhcHAiOiJ2YWx0ZWNoLmNhcnJlZm91cmFyLWV4dGVybmFsLXNlbGxlciIsInZlcnNpb24iOiIwLngifQ%3D%3D%22%7D",
+  "status": 200,
+  "bytes": 107
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 360078
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=long&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 912
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/public/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR&operationName=getStoreLocations&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%223bb42de7c9d6b3679ac8e15ea99674be0a17054b9575d861081ac8438d2335f2%22%2C%22sender%22%3A%22valtech.carrefourar-store-locator%400.x%22%2C%22provider%22%3A%22vtex.store-graphql%402.x%22%7D%2C%22variables%22%3A%22eyJhY2NvdW50IjoiY2FycmVmb3VyYXIifQ%3D%3D%22%7D",
+  "status": 200,
+  "bytes": 2015943
+ },
+ {
+  "url": "https://st.dynamicyield.com/st?sec=8781555&ref=&scriptVersion=2.105.0&inHead=true&id=0&jsession=usr94yed9oohg72mudt8ifcmie1al1lm&isSesNew=true&landingUrl=www.carrefour.com.ar%2Fsucursales&dyid_server=0&ctx=%7B%22type%22%3A%22OTHER%22%7D",
+  "status": 200,
+  "bytes": 278876
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/private/graphql/v1?workspace=master&maxAge=short&appsEtag=remove&domain=store&locale=es-AR",
+  "status": 200,
+  "bytes": 112
+ },
+ {
+  "url": "https://www.carrefour.com.ar/_v/segment/graphql/v1?workspace=master&maxAge=medium&appsEtag=remove&domain=store&locale=es-AR&operationName=topSearches&variables=%7B%7D&extensions=%7B%22persistedQuery%22%3A%7B%22version%22%3A1%2C%22sha256Hash%22%3A%22ae0ff1e754ad4f6e6def2d645dc10567f18f1f16cc8ee929d701314c18043cb5%22%2C%22sender%22%3A%22vtex.store-resources%400.x%22%2C%22provider%22%3A%22vtex.search-graphql%400.x%22%7D%7D",
+  "status": 200,
+  "bytes": 583
+ },
+ {
+  "url": "https://www.carrefour.com.ar/api/checkout/pub/regions?geoCoordinates=-58.46809469999999;%20-34.53213119999999&sc=1&country=ARG",
+  "status": 200,
+  "bytes": 195
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/3.min.js",
+  "status": 200,
+  "bytes": 1759
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/1.min.js",
+  "status": 200,
+  "bytes": 1382
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/5.min.js",
+  "status": 200,
+  "bytes": 10307
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/4.min.js",
+  "status": 200,
+  "bytes": 976
+ },
+ {
+  "url": "https://login-ds.dotomi.com/profile/visit/final/js?dtm_form_uid=463808923865436355&cachebuster=1796882111274&tcflag=true&dtm_token_assignment_type=0&dtm_cid=82944&dtm_fid=5802&dtm_clear_tag=all&dtm_zip_code=M5544%20AOP&dtm_user_dc=iad&dtm_id_assgn_type=0&dtm_state=M&dtm_user_agent=Mozilla%2F5.0%20(Windows%20NT%2010.0%3B%20Win64%3B%20x64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F147.0.7727.15%20Safari%2F537.36&dtm_country_code=AR&init_wl_code=3&ops_test_camp=false&dtm_token=AQAHbsbDQ236DAFw_Q28AQBFAQABAQCjX4QbvgEBAKNfhBu-&dtm_dma_code=-1&dtm_cmagic=136c29&init_ts=1796882111167&dtm_client_optout=false&dtm_tag_complete=false&wl_domains_key=%5E(.*%5C.)%3Fcarrefour%5C.com%5C.ar%24-www.carrefour.com.ar-%2Ftag_path-&dtm_promo_id=10&dtm_cookies_enabled=true&data_object_type_code=0&canonical_url=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales&dtmc_ref=&dtmc_loc=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales&dtm_token_sc=AQAHbsbDQ236DAFw_Q28AQBFAQABAQCjX4QbvgEBAKNfhBu-&cli_promo_id=10&cmps_queried=true",
+  "status": 200,
+  "bytes": 97051
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/865bdb9ad16de7434631e0d94a2849cc.svg",
+  "status": 200,
+  "bytes": 1097
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/357e82e8b69e78718a8f235dc15d98c4.svg",
+  "status": 200,
+  "bytes": 1097
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/6973067a978098155f54b044844939f4.svg",
+  "status": 200,
+  "bytes": 901
+ },
+ {
+  "url": "https://carrefourar.vtexassets.com/_v/public/assets/v1/published/valtech.carrefourar-store-locator@0.2.3/public/react/85d48a68e5d0dfebc224de4ba85d6a18.svg",
+  "status": 200,
+  "bytes": 1097
+ },
+ {
+  "url": "https://st.dynamicyield.com/spa/json?sec=8781555&ref=&scriptVersion=2.105.0&id=-5931240466931892547&jsession=usr94yed9oohg72mudt8ifcmie1al1lm&isSesNew=false&landingUrl=www.carrefour.com.ar%2Fsucursales&dyid_server=0&ctx=%7B%22type%22%3A%22OTHER%22%7D",
+  "status": 200,
+  "bytes": 277183
+ },
+ {
+  "url": "https://api.retargetly.com/api?id=5060&src=0&il=0&url=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales&ref=&n=Sucursales+-+Carrefour&md=Compr%C3%A1+online+con+las+mejores+ofertas%2C+promociones+y+descuentos+en+supermercados+todas+las+semanas.+Env%C3%ADos+a+domicilio+dentro+de+las+24+horas.&mk=&utmz=&limit_drop=&userid=7521d011-9e25-4cc3-bed5-2f1ed1f1c07d&_rlid=7521d011-9e25-4cc3-bed5-2f1ed1f1c07d&fp=1a49dc2a-db2b-4ba4-92a4-f0c09be7aff6&platform=Windows&fullVersionList=HeadlessChrome%2F147.0.7727.15%2C+Not.A%2FBrand%2F8.0.0.0%2C+Chromium%2F147.0.7727.15",
+  "status": 200,
+  "bytes": 0
+ },
+ {
+  "url": "https://api.retargetly.com/data?id=5060&tags=dtm_form_uid%3A463808923865436355&tags=cachebuster%3A1796882111274&tags=tcflag%3Atrue&tags=dtm_token_assignment_type%3A0&tags=dtm_cid%3A82944&tags=dtm_fid%3A5802&tags=dtm_clear_tag%3Aall&tags=dtm_zip_code%3AM5544%2520AOP&tags=dtm_user_dc%3Aiad&tags=dtm_id_assgn_type%3A0&tags=dtm_state%3AM&tags=dtm_user_agent%3AMozilla%252F5.0%2520(Windows%2520NT%252010.0%253B%2520Win64%253B%2520x64)%2520AppleWebKit%252F537.36%2520(KHTML%252C%2520like%2520Gecko)%2520HeadlessChrome%252F147.0.7727.15%2520Safari%252F537.36&tags=dtm_country_code%3AAR&tags=init_wl_code%3A3&tags=ops_test_camp%3Afalse&tags=dtm_token%3AAQAHbsbDQ236DAFw_Q28AQBFAQABAQCjX4QbvgEBAKNfhBu-&tags=dtm_dma_code%3A-1&tags=dtm_cmagic%3A136c29&tags=init_ts%3A1796882111167&tags=dtm_client_optout%3Afalse&tags=dtm_tag_complete%3Atrue&tags=wl_domains_key%3A%255E(.*%255C.)%253Fcarrefour%255C.com%255C.ar%2524-www.carrefour.com.ar-%252Ftag_path-&tags=dtm_promo_id%3A10&tags=dtm_cookies_enabled%3Atrue&tags=data_object_type_code%3A0&tags=canonical_url%3Ahttps%253A%252F%252Fwww.carrefour.com.ar%252Fsucursales&tags=dtmc_ref%3A&tags=dtmc_loc%3Ahttps%253A%252F%252Fwww.carrefour.com.ar%252Fsucursales&tags=dtm_token_sc%3AAQAHbsbDQ236DAFw_Q28AQBFAQABAQCjX4QbvgEBAKNfhBu-&tags=cli_promo_id%3A10&tags=cmps_queried%3Atrue&tags=dtm_form_uid%3A463808923865436355&tags=dtm_token_main%3AAQAHbsbDQ236DAFw_Q28AQBFAQABAQCjX4QbvgEBAKNfhBu-&sg=&partnerSg=&fp=1a49dc2a-db2b-4ba4-92a4-f0c09be7aff6&userid=7521d011-9e25-4cc3-bed5-2f1ed1f1c07d&_rlid=7521d011-9e25-4cc3-bed5-2f1ed1f1c07d&fp=1a49dc2a-db2b-4ba4-92a4-f0c09be7aff6&platform=Windows&fullVersionList=HeadlessChrome%2F147.0.7727.15%2C+Not.A%2FBrand%2F8.0.0.0%2C+Chromium%2F147.0.7727.15",
+  "status": 200,
+  "bytes": 0
+ },
+ {
+  "url": "https://12835736.fls.doubleclick.net/activityi;dc_pre=CKbE9cGTyJgDFdY9uQYdh7Uqww;src=12835736;type=taggi0;cat=crf_a000;rcb=2;ord=6034329036260;npa=0;auiddc=78553806.1796882109;u2=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales;gdid=dNWExOT;uaa=x86;uab=64;uafvl=HeadlessChrome%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0%7CChromium%3B147.0.7727.15;uamb=0;uam=;uap=Windows;uapv=10.0.0;uaw=0;pscdl=noapi;frm=0;_tu=KFA;gtm=45fe6c90h2v9182606559z8834762076za20gzb834762076zd834762076xeaxf1;gcd=13l3l3l3l1l1;dma=0;dc_fmt=2;tag_exp=115616985~115938466~115938468~118131808~119404697~120213116~120385423~123322203~124664543~124706729~124706737;epver=2;dc_random=1796882116_NPmuhMoiVVyUZU7jmSihcNaI7NORBHTdgQ;_dc_test=1;~oref=https%3A%2F%2Fwww.carrefour.com.ar%2Fsucursales?",
+  "status": 200,
+  "bytes": 944
+ }
+]
