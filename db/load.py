@@ -1,5 +1,6 @@
 import sqlite3
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -16,6 +17,10 @@ CARREFOUR_FILE = BASE_DIR / "CARREFOUR" / "carrefour_catalogo_v1.jsonl"
 ATOMO_FILE = BASE_DIR / "ATOMO" / "atomo_catalogo_v1.jsonl"
 CFG_FILE = BASE_DIR / "config.json"
 DB_FILE = Path(__file__).resolve().parent / "marketmax.db"
+# Misma variable que usa app/server.js. Sirve para correr la carga contra una
+# COPIA de la base (probar sin tocar la real) sin cambiar el codigo.
+if os.environ.get("MARKETMAX_DB"):
+    DB_FILE = Path(os.environ["MARKETMAX_DB"])
 
 MIN_LINES_VEA = 500
 MIN_LINES_COTO = 1000
@@ -86,6 +91,27 @@ CREATE INDEX IF NOT EXISTS idx_sp_ean   ON store_prices(ean);
 CREATE INDEX IF NOT EXISTS idx_sp_store ON store_prices(store_id);
 CREATE INDEX IF NOT EXISTS idx_ph_ean   ON price_history(ean);
 CREATE INDEX IF NOT EXISTS idx_ph_date  ON price_history(date);
+
+-- PRODUCTOS MANUALES (seccion 39 / paso 7).
+-- Un producto manual es un precio que carga una persona a mano, porque el
+-- super no lo vende online o no lo tiene el scraper. Vive en las MISMAS tablas
+-- que los demas (`products` + `store_prices`) para que la pagina lo muestre sin
+-- tocar una linea del listado; esta tabla es la que lo distingue.
+--
+-- POR QUE HACE FALTA ESTA TABLA: `load.py` limpia todo lo que no vino del JSONL
+-- de cada super ("un super que respondio y no trajo un producto significa que
+-- ya no lo tiene"). Sin esta marca, el primer dia de actualizacion ponia
+-- `available = 0` y el producto manual desaparecia en silencio.
+CREATE TABLE IF NOT EXISTS manual_products (
+    ean         TEXT NOT NULL,
+    store_id    TEXT NOT NULL,
+    owner_id    INTEGER NOT NULL,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (ean, store_id, owner_id)
+);
+CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
+CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
 
 -- RENDIMIENTO DE LA PAGINA (medido el 7/12 con 59.380 productos):
 -- `selloDeLaBase()` corre en cada busqueda y hace COUNT(*) + MAX(updated_at).
@@ -263,7 +289,14 @@ def main():
         con.execute("ALTER TABLE store_prices ADD COLUMN sku TEXT")
         con.commit()
         print("[MIGRACION] agregada la columna store_prices.sku")
-    
+
+    # MANUALES: se leen ANTES de cargar porque el barrido final y el de
+    # desaparecidos tienen que dejarlos en paz (ver MANUALES_PROTEGIDOS).
+    MANUALES = {r[0] for r in con.execute(
+        "SELECT DISTINCT ean FROM manual_products")}
+    if MANUALES:
+        print(f"[MANUAL] {len(MANUALES)} producto(s) manual(es): no se tocan en esta carga")
+
     vea_data = load_jsonl(VEA_FILE, "VEA", MIN_LINES_VEA)
     coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
     jumbo_data = load_jsonl(JUMBO_FILE, "JUMBO", MIN_LINES_JUMBO)
@@ -624,10 +657,14 @@ def main():
         con.execute("DELETE FROM traidos")
         con.executemany("INSERT OR IGNORE INTO traidos VALUES (?)",
                         [(e,) for e in traidos])
+        # Los manuales NO estan en `traidos` porque nunca vienen de un JSONL.
+        # Sin esta excepcion, cada actualizacion les ponia available = 0 y el
+        # producto desaparecia de la pagina el dia que se cargo.
         con.execute(
             "UPDATE store_prices SET available = 0, discount = NULL, updated_at = ? "
             "WHERE store_id = ? AND available = 1 "
-            "AND ean NOT IN (SELECT ean FROM traidos)",
+            "AND ean NOT IN (SELECT ean FROM traidos) "
+            "AND ean NOT IN (SELECT ean FROM manual_products)",
             (ahora, sid),
         )
     con.execute("DROP TABLE IF EXISTS temp.traidos")
@@ -680,12 +717,15 @@ def main():
     #
     # Si VEA fallo, "salio del catalogo" es mentira: no hay nada que comparar.
     # Se saltea el bloque entero para no flaggear todo el catalogo de una vez.
+    # Los MANUALES quedan afuera: por definicion no vienen de ningun scraper, y
+    # si entraran aca se los marcaria "ya no existe en VEA" y quedarian con
+    # quarantine = 1 (o sea, ocultos de la pagina).
     vigentes = {r[0] for r in rows_to_upsert}
     desaparecidos = [] if not vea_ok else [
         ean for (ean,) in con.execute(
             "SELECT DISTINCT ean FROM store_prices WHERE available = 1"
         ).fetchall()
-        if ean not in vigentes
+        if ean not in vigentes and ean not in MANUALES
     ]
 
     recuperados = {}

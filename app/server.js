@@ -32,9 +32,21 @@ try {
     CREATE TABLE IF NOT EXISTS reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT, ean TEXT, name TEXT, reason TEXT, details TEXT, created_at TEXT
     );
-    CREATE TABLE IF NOT EXISTS custom_products (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, brand TEXT, ean TEXT, supermarket TEXT, price REAL, created_at TEXT
+    -- Productos manuales (paso 7). El precio vive en products + store_prices
+    -- como cualquier otro; esta tabla es la que dice QUIEN lo cargo y le avisa a
+    -- load.py que no lo borre en la proxima actualizacion.
+    -- La tabla vieja custom_products se creaba aca pero ningun endpoint la uso
+    -- nunca (0 filas desde el principio): la reemplaza esta.
+    CREATE TABLE IF NOT EXISTS manual_products (
+      ean        TEXT NOT NULL,
+      store_id   TEXT NOT NULL,
+      owner_id   INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (ean, store_id, owner_id)
     );
+    CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
+    CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT UNIQUE NOT NULL,
@@ -1475,42 +1487,266 @@ app.post('/api/report', requireUser, (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Endpoint para agregar producto manual (ej. Oscar David)
-// Producto manual: tambien escribe en la base, asi que requiere sesion.
+// ---------------- PRODUCTOS MANUALES (paso 7, seccion 39) ----------------
+// Un producto manual es un precio que carga una persona porque el super no lo
+// vende online o el scraper no lo trae. Se guarda en las MISMAS tablas que los
+// demas (`products` + `store_prices`) para que la pagina lo muestre sin tocar
+// el listado, y ademas en `manual_products`, que es lo que le dice a `load.py`
+// que no lo borre en la proxima actualizacion.
+//
+// EL EAN SINTETICO: si la persona no escribe un EAN, se genera uno.
+//   ANTES: `manual_${Date.now()}` -> cambiaba en cada carga y no se podia
+//   volver a encontrar para editar. Ahora: `manual_<id>`, con el id del
+//   contador de la fila. Es estable y unico.
+
+// Valida lo que llega del formulario. Devuelve {error} o los datos limpios.
+function leerManual(body) {
+  const name = String(body.name || '').trim();
+  if (!name) return { error: 'Falta el nombre del producto' };
+  if (name.length > 200) return { error: 'El nombre es demasiado largo' };
+
+  const price = Number(body.price);
+  if (!Number.isFinite(price) || price <= 0) {
+    return { error: 'El precio tiene que ser un número mayor que 0' };
+  }
+  if (price > 100000000) return { error: 'El precio es demasiado alto' };
+
+  // El EAN es opcional. Si viene, se guardan solo los dígitos y se controla
+  // que no sea uno que ya existe como producto del scraper: pisarlo mezclaría
+  // el precio manual con el del super y después nadie sabría cuál es cuál.
+  const eanBruto = String(body.ean || '').trim();
+  let ean = null;
+  if (eanBruto) {
+    if (!/^\d{8,14}$/.test(eanBruto)) {
+      return { error: 'El EAN tiene que ser de 8 a 14 dígitos (o dejalo vacío)' };
+    }
+    ean = eanBruto;
+  }
+
+  const store = db.prepare('SELECT id, nombre FROM stores WHERE id = ?')
+    .get(String(body.supermarket || ''));
+  if (!store) return { error: 'Supermercado desconocido' };
+
+  const brand = String(body.brand || '').trim().slice(0, 100) || '';
+  return { name, brand, price, ean, store };
+}
+
+// ¿De quién es este producto manual? Se busca por EAN y super.
+// Devuelve la fila de `manual_products` o undefined.
+function duenoManual(ean, storeId) {
+  return db.prepare(
+    'SELECT owner_id FROM manual_products WHERE ean = ? AND store_id = ?')
+    .get(ean, storeId);
+}
+
+// Lista los productos manuales del usuario. Es lo que alimenta la pestaña
+// "Editar": sin esto la pestaña no tendría qué mostrar.
+app.get('/api/manual_product', requireUser, (req, res) => {
+  const rows = db.prepare(`
+    SELECT m.ean, m.store_id, m.created_at, m.updated_at,
+           p.name, p.brand,
+           sp.price, sp.available
+    FROM manual_products m
+    LEFT JOIN products p      ON p.ean = m.ean
+    LEFT JOIN store_prices sp ON sp.ean = m.ean AND sp.store_id = m.store_id
+    WHERE m.owner_id = ?
+    ORDER BY m.created_at DESC
+  `).all(req.user.id);
+
+  res.json({
+    productos: rows.map(r => ({
+      ean: r.ean,
+      name: r.name || '(sin nombre)',
+      brand: r.brand || '',
+      supermarket: r.store_id,
+      price: r.price,
+      available: !!r.available,
+      created_at: r.created_at,
+      updated_at: r.updated_at,
+      // `true` cuando el EAN lo escribio la persona y coincide con un producto
+      // que también trae un scraper: el precio manual convive con el del súper.
+      ean_propio: !String(r.ean).startsWith('manual_'),
+    })),
+  });
+});
+
 app.post('/api/manual_product', requireUser, (req, res) => {
-  const { name, brand, ean, supermarket, price } = req.body;
-  const finalEan = ean || `manual_${Date.now()}`;
-  // El super tiene que existir: si no, la fila quedaria huerfana en store_prices.
-  const store = db.prepare('SELECT id FROM stores WHERE id = ?').get(String(supermarket || ''));
-  if (!store) return res.status(400).json({ error: 'Supermercado desconocido' });
+  const d = leerManual(req.body);
+  if (d.error) return res.status(400).json({ error: d.error });
 
   try {
     const ts = now();
-    db.prepare(`
-      INSERT INTO products (ean, name, brand, updated_at, quarantine)
-      VALUES (?, ?, ?, ?, 0)
-      ON CONFLICT(ean) DO UPDATE SET name=excluded.name, brand=excluded.brand,
-        updated_at=excluded.updated_at
-    `).run(finalEan, name || 'Sin nombre', brand || '', ts);
 
-    db.prepare(`
-      INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
-      VALUES (?, ?, ?, ?, NULL, 1, ?)
-      ON CONFLICT(ean, store_id) DO UPDATE SET
-        price=excluded.price, unit_price=excluded.unit_price,
-        available=1, updated_at=excluded.updated_at
-    `).run(finalEan, store.id, price, price, ts);
+    // Si el EAN ya es un producto del scraper, NO se puede reclamar como manual:
+    // `load.py` lo pisa en cada actualización y el precio manual se perdería sin
+    // aviso. Es mejor decirlo que dejar que el dato desaparezca en silencio.
+    if (d.ean) {
+      const delScraper = db.prepare(
+        'SELECT 1 FROM store_prices WHERE ean = ? AND link IS NOT NULL LIMIT 1')
+        .get(d.ean);
+      if (delScraper && !duenoManual(d.ean, d.store.id)) {
+        return res.status(409).json({
+          error: 'Ese EAN ya es un producto de los catálogos y el súper le pisa ' +
+                 'el precio en cada actualización. Dejá el EAN vacío para ' +
+                 'cargarlo como producto propio.',
+        });
+      }
+    }
 
-    // Historial del dia: una fila por ean+super.
-    const today = ts.split('T')[0];
-    db.prepare(`
-      INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
-      VALUES (?, ?, ?, ?, ?, 1)
-      ON CONFLICT(ean, date, store_id) DO UPDATE SET
-        price=excluded.price, unit_price=excluded.unit_price, available=1
-    `).run(finalEan, today, store.id, price, price);
+    // EAN sintético estable. Se hace en una transacción junto con el INSERT
+    // para que dos pedidos simultáneos no se queden con el mismo número.
+    const crear = db.transaction(() => {
+      let ean = d.ean;
+      if (!ean) {
+        const info = db.prepare(
+          'INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at) ' +
+          "VALUES ('', ?, ?, ?, ?)").run(d.store.id, req.user.id, ts, ts);
+        ean = `manual_${info.lastInsertRowid}`;
+        db.prepare('DELETE FROM manual_products WHERE rowid = ?').run(info.lastInsertRowid);
+      }
 
-    res.json({ success: true, ean: finalEan });
+      db.prepare(`
+        INSERT INTO products (ean, name, brand, cats, updated_at, quarantine)
+        VALUES (?, ?, ?, '[]', ?, 0)
+        ON CONFLICT(ean) DO UPDATE SET name=excluded.name, brand=excluded.brand,
+          updated_at=excluded.updated_at, quarantine=0, quarantine_reason=NULL
+      `).run(ean, d.name, d.brand, ts);
+
+      db.prepare(`
+        INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
+        VALUES (?, ?, ?, ?, NULL, 1, ?)
+        ON CONFLICT(ean, store_id) DO UPDATE SET
+          price=excluded.price, unit_price=excluded.unit_price,
+          available=1, updated_at=excluded.updated_at
+      `).run(ean, d.store.id, d.price, d.price, ts);
+
+      db.prepare(`
+        INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(ean, store_id, owner_id) DO UPDATE SET updated_at=excluded.updated_at
+      `).run(ean, d.store.id, req.user.id, ts, ts);
+
+      // Historial del día: una fila por ean+super.
+      const hoy = ts.split('T')[0];
+      db.prepare(`
+        INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
+        VALUES (?, ?, ?, ?, ?, 1)
+        ON CONFLICT(ean, date, store_id) DO UPDATE SET
+          price=excluded.price, unit_price=excluded.unit_price, available=1
+      `).run(ean, hoy, d.store.id, d.price, d.price);
+
+      return ean;
+    });
+
+    res.json({ success: true, ean: crear() });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Editar un producto manual. Solo el dueño, y solo lo suyo.
+app.put('/api/manual_product/:ean', requireUser, (req, res) => {
+  const ean = String(req.params.ean);
+  const esMio = db.prepare(
+    'SELECT store_id FROM manual_products WHERE ean = ? AND owner_id = ?')
+    .get(ean, req.user.id);
+  if (!esMio) return res.status(404).json({ error: 'No es un producto manual tuyo' });
+
+  const d = leerManual(req.body);
+  if (d.error) return res.status(400).json({ error: d.error });
+
+  try {
+    const ts = now();
+    const guardar = db.transaction(() => {
+      db.prepare('UPDATE products SET name = ?, brand = ?, updated_at = ?, ' +
+                 'quarantine = 0, quarantine_reason = NULL WHERE ean = ?')
+        .run(d.name, d.brand, ts, ean);
+
+      // Si cambió de súper, se mueve la fila de precio y la marca de dueño.
+      if (d.store.id !== esMio.store_id) {
+        db.prepare('DELETE FROM store_prices WHERE ean = ? AND store_id = ?')
+          .run(ean, esMio.store_id);
+        db.prepare('DELETE FROM manual_products WHERE ean = ? AND owner_id = ?')
+          .run(ean, req.user.id);
+      }
+
+      db.prepare(`
+        INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
+        VALUES (?, ?, ?, ?, NULL, 1, ?)
+        ON CONFLICT(ean, store_id) DO UPDATE SET
+          price=excluded.price, unit_price=excluded.unit_price,
+          available=1, updated_at=excluded.updated_at
+      `).run(ean, d.store.id, d.price, d.price, ts);
+
+      db.prepare(`
+        INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(ean, store_id, owner_id) DO UPDATE SET updated_at=excluded.updated_at
+      `).run(ean, d.store.id, req.user.id, ts, ts);
+
+      const hoy = ts.split('T')[0];
+      db.prepare(`
+        INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
+        VALUES (?, ?, ?, ?, ?, 1)
+        ON CONFLICT(ean, date, store_id) DO UPDATE SET
+          price=excluded.price, unit_price=excluded.unit_price, available=1
+      `).run(ean, hoy, d.store.id, d.price, d.price);
+    });
+    guardar();
+    res.json({ success: true, ean });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Borrar un producto manual. Se lleva su precio y su historial: si quedara el
+// historial, el gráfico mostraría un producto que ya no está en ninguna lista.
+app.delete('/api/manual_product/:ean', requireUser, (req, res) => {
+  const ean = String(req.params.ean);
+  const mio = db.prepare(
+    'SELECT store_id FROM manual_products WHERE ean = ? AND owner_id = ?')
+    .get(ean, req.user.id);
+  if (!mio) return res.status(404).json({ error: 'No es un producto manual tuyo' });
+
+  try {
+    db.transaction(() => {
+      db.prepare('DELETE FROM manual_products WHERE ean = ? AND owner_id = ?')
+        .run(ean, req.user.id);
+      // Si nadie más lo tiene como manual, se borra de las tablas compartidas.
+      const otros = db.prepare('SELECT 1 FROM manual_products WHERE ean = ? LIMIT 1')
+        .get(ean);
+      db.prepare('DELETE FROM store_prices WHERE ean = ? AND store_id = ?')
+        .run(ean, mio.store_id);
+      if (!otros) {
+        db.prepare('DELETE FROM products WHERE ean = ?').run(ean);
+        db.prepare('DELETE FROM price_history WHERE ean = ?').run(ean);
+        db.prepare('DELETE FROM watchlist WHERE ean = ?').run(ean);
+        db.prepare('DELETE FROM notificaciones WHERE ean = ?').run(ean);
+      }
+    })();
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Configuración: borrar TODOS los manuales del usuario. La página pide
+// confirmación escribiendo el número, así que esto no se dispara por error.
+app.delete('/api/manual_product', requireUser, (req, res) => {
+  try {
+    const mios = db.prepare(
+      'SELECT ean, store_id FROM manual_products WHERE owner_id = ?').all(req.user.id);
+    db.transaction(() => {
+      for (const m of mios) {
+        db.prepare('DELETE FROM manual_products WHERE ean = ? AND owner_id = ?')
+          .run(m.ean, req.user.id);
+        const otros = db.prepare('SELECT 1 FROM manual_products WHERE ean = ? LIMIT 1')
+          .get(m.ean);
+        db.prepare('DELETE FROM store_prices WHERE ean = ? AND store_id = ?')
+          .run(m.ean, m.store_id);
+        if (!otros) {
+          db.prepare('DELETE FROM products WHERE ean = ?').run(m.ean);
+          db.prepare('DELETE FROM price_history WHERE ean = ?').run(m.ean);
+          db.prepare('DELETE FROM watchlist WHERE ean = ?').run(m.ean);
+          db.prepare('DELETE FROM notificaciones WHERE ean = ?').run(m.ean);
+        }
+      }
+    })();
+    res.json({ success: true, borrados: mios.length });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

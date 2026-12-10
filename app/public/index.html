@@ -93,6 +93,43 @@
   .tab-principal:hover { background: #f2f2f2; color: #333; }
   .tab-principal.active { color: #06c; border-bottom-color: #06c; background: #fff; }
 
+  /* ---- PESTAÑAS DEL MODAL DE PRODUCTO MANUAL (paso 7) ----
+     Mismo aspecto que las principales, mas chicas: el modal es un formulario,
+     no la pagina. Se reusan las clases .tab-principal con .tab-modal. */
+  .tab-modal { padding: 6px 13px; font-size: 13px; }
+  .manual-panel { padding: 4px 0 0; }
+  .manual-panel[hidden] { display: none; }
+  .manual-fila {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+    border-bottom: 1px solid #f2f2f2; font-size: 13px;
+  }
+  .manual-fila:last-child { border-bottom: none; }
+  .manual-fila:hover { background: #fafcff; }
+  .manual-vacio {
+    padding: 22px; text-align: center; color: #888; font-size: 13px;
+  }
+  .manual-precio { font-weight: 700; color: #1a7f37; white-space: nowrap; }
+  .manual-super {
+    font-size: 11px; padding: 1px 7px; border-radius: 10px;
+    background: #eef4ff; color: #12387a; white-space: nowrap;
+  }
+  .manual-super.propio { background: #fff3d6; color: #7a5a00; }
+  .manual-acciones { margin-left: auto; display: flex; gap: 6px; }
+  .manual-lista { border: 1px solid #eee; border-radius: 8px; overflow: hidden;
+    max-height: 340px; overflow-y: auto; }
+  .manual-nota {
+    background: #f7f7f7; border-radius: 6px; padding: 9px 11px;
+    font-size: 12px; color: #555; line-height: 1.5; margin-bottom: 12px;
+  }
+  .manual-peligro {
+    border: 1px solid #f3c2c2; background: #fff6f6; border-radius: 8px;
+    padding: 12px; margin-top: 12px;
+  }
+  .manual-peligro h4 { margin: 0 0 6px; font-size: 13px; color: #a11; }
+  .manual-error {
+    color: #c0392b; font-size: 13px; min-height: 16px; margin-bottom: 6px;
+  }
+
   /* ---- INVENTARIO ---- */
   .inv-wrap { display: flex; gap: 14px; align-items: flex-start; padding-top: 12px; }
   .inv-listas {
@@ -1046,41 +1083,150 @@
   </form>
 </dialog>
 
-<!-- Modal de Producto Manual -->
+<!-- ===================== PRODUCTO MANUAL (paso 7) =====================
+     Tres pestanas internas:
+       Agregar       el formulario de siempre
+       Editar        lista de los productos manuales propios
+       Configuracion que hacer con el EAN si el scraper tambien lo trae,
+                     y borrar todo
+     Los productos manuales viven en las mismas tablas que los demas, con una
+     marca en `manual_products` para que `load.py` no los borre. Ver seccion 39
+     de ESTADO_DEL_PROYECTO.md. -->
 <dialog id="manual-modal">
   <div class="modal-header">
-    <h2>Agregar Producto Manual</h2>
+    <h2>Producto Manual</h2>
     <button class="close-btn" onclick="document.getElementById('manual-modal').close()">Cerrar</button>
   </div>
-  <form id="manual-form">
-    <div class="form-group">
-      <label>Nombre del Producto:</label>
-      <input type="text" id="manual-name" required placeholder="Ej: Fideos Oscar David">
+
+  <div class="tabs-principales" role="tablist" style="margin-top:0">
+    <button type="button" class="tab-principal tab-modal active" data-tab-manual="agregar"
+            onclick="setTabManual('agregar')">➕ Agregar</button>
+    <button type="button" class="tab-principal tab-modal" data-tab-manual="editar"
+            onclick="setTabManual('editar')">✏️ Editar <span id="manual-cuenta"></span></button>
+    <button type="button" class="tab-principal tab-modal" data-tab-manual="config"
+            onclick="setTabManual('config')">⚙️ Configuración</button>
+  </div>
+
+  <!-- ---------- AGREGAR ---------- -->
+  <div class="manual-panel" id="manual-panel-agregar">
+    <form id="manual-form">
+      <div class="form-group">
+        <label>Nombre del Producto:</label>
+        <input type="text" id="manual-name" required placeholder="Ej: Fideos Oscar David">
+      </div>
+      <div class="form-group">
+        <label>Marca (opcional):</label>
+        <input type="text" id="manual-brand" placeholder="Ej: Oscar David">
+      </div>
+      <div class="form-group">
+        <label>EAN / Código de barras (opcional):</label>
+        <input type="text" id="manual-ean" inputmode="numeric" placeholder="Ej: 7791234567890">
+        <small style="color:#888">Si lo dejás vacío se genera un código propio.
+          No se puede usar el EAN de un producto que ya trae el súper.</small>
+      </div>
+      <div class="form-group">
+        <label>Supermercado:</label>
+        <select id="manual-super">
+          <option value="vea">VEA</option>
+          <option value="coto">COTO</option>
+          <option value="jumbo">Jumbo</option>
+          <option value="carrefour">Carrefour</option>
+          <option value="atomo">Átomo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Precio ($):</label>
+        <input type="number" id="manual-price" required step="0.01" min="0.01"
+               placeholder="Ej: 1500.50">
+      </div>
+      <div class="manual-error" id="manual-error-agregar"></div>
+      <button type="submit" class="btn-submit">Guardar Producto</button>
+    </form>
+  </div>
+
+  <!-- ---------- EDITAR ---------- -->
+  <div class="manual-panel" id="manual-panel-editar" hidden>
+    <div class="manual-nota">
+      Estos son los productos que cargaste a mano. Se guardan con tu cuenta y
+      <b>no los borra la actualización diaria</b>.
     </div>
-    <div class="form-group">
-      <label>Marca (opcional):</label>
-      <input type="text" id="manual-brand" placeholder="Ej: Oscar David">
+    <div id="manual-editar-lista" class="manual-lista">
+      <div class="manual-vacio">Cargando…</div>
     </div>
-    <div class="form-group">
-      <label>EAN / Código de barras (opcional si no lo tienes):</label>
-      <input type="text" id="manual-ean" placeholder="Ej: 7791234567890">
+
+    <!-- Formulario de edicion: se llena al tocar "Editar" -->
+    <form id="manual-form-editar" style="display:none; margin-top:14px">
+      <input type="hidden" id="manual-edit-ean">
+      <div class="manual-nota" id="manual-edit-titulo" style="margin-bottom:10px"></div>
+      <div class="form-group">
+        <label>Nombre del Producto:</label>
+        <input type="text" id="manual-edit-name" required>
+      </div>
+      <div class="form-group">
+        <label>Marca (opcional):</label>
+        <input type="text" id="manual-edit-brand">
+      </div>
+      <div class="form-group">
+        <label>Supermercado:</label>
+        <select id="manual-edit-super">
+          <option value="vea">VEA</option>
+          <option value="coto">COTO</option>
+          <option value="jumbo">Jumbo</option>
+          <option value="carrefour">Carrefour</option>
+          <option value="atomo">Átomo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Precio ($):</label>
+        <input type="number" id="manual-edit-price" required step="0.01" min="0.01">
+      </div>
+      <div class="manual-error" id="manual-error-editar"></div>
+      <div style="display:flex; gap:8px">
+        <button type="submit" class="btn-submit" style="flex:1">Guardar cambios</button>
+        <button type="button" class="watchlist-btn" onclick="cancelarEdicionManual()">
+          Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ---------- CONFIGURACIÓN ---------- -->
+  <div class="manual-panel" id="manual-panel-config" hidden>
+    <div class="manual-nota">
+      <b>Cómo se guardan.</b> Un producto manual es un precio tuyo: lo ves solo
+      vos y no lo pisa la actualización diaria. La app lo marca aparte para que
+      nunca se confunda con un precio que trae el scraper.
     </div>
+
     <div class="form-group">
-      <label>Supermercado:</label>
-      <select id="manual-super">
-        <option value="vea">VEA</option>
-        <option value="coto">COTO</option>
-        <option value="jumbo">Jumbo</option>
-        <option value="carrefour">Carrefour</option>
-        <option value="atomo">Átomo</option>
-      </select>
+      <label>Si el súper empieza a vender ese producto</label>
+      <div class="manual-nota" style="background:#eef4ff; color:#12387a">
+        No hay que hacer nada: el producto manual sigue en su lugar y el precio
+        del súper aparece al lado, en su propia columna. La app no mezcla los
+        dos. Si además querés cargar el EAN real, tenés que crear un producto
+        nuevo sin EAN: los EAN de los catálogos quedan reservados para el
+        scraper, porque se los pisa en cada actualización.
+      </div>
     </div>
-    <div class="form-group">
-      <label>Precio ($):</label>
-      <input type="number" id="manual-price" required step="0.01" placeholder="Ej: 1500.50">
+
+    <div class="manual-peligro">
+      <h4>Borrar todos mis productos manuales</h4>
+      <div style="font-size:12px; color:#666; margin-bottom:8px">
+        Se borran junto con su historial de precios. Esta acción no se puede
+        deshacer.
+      </div>
+      <div class="manual-error" id="manual-error-config"></div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <input type="text" id="manual-borrar-confirmar" inputmode="numeric"
+               placeholder="Escribí 0 para confirmar" style="max-width:200px">
+        <button type="button" class="watchlist-btn" id="manual-borrar-todos"
+                style="background:#c00;color:#fff;border-color:#c00"
+                onclick="borrarTodosManual()">Borrar todos</button>
+      </div>
+      <small style="color:#888">
+        Si no tenés ninguno cargado, no hace falta escribir nada.
+      </small>
     </div>
-    <button type="submit" class="btn-submit">Guardar Producto</button>
-  </form>
+  </div>
 </dialog>
 
 <dialog id="auth-modal">
@@ -2380,14 +2526,154 @@ function updateChartPeriod() {
   renderChart();
 }
 
-// --- PRODUCTO MANUAL ---
+// --- PRODUCTO MANUAL (paso 7: 3 pestañas) ---
 function openManualModal() {
   // Escribe en la base: un invitado no puede.
   if (!currentUser()) {
     openAuth('Ingresá o creá una cuenta para agregar productos');
     return;
   }
+  setTabManual('agregar');
   document.getElementById('manual-modal').showModal();
+}
+
+// Cambia de pestaña. `agregar` es la de arranque y la que menos sorprende.
+function setTabManual(cual) {
+  for (const b of document.querySelectorAll('[data-tab-manual]')) {
+    b.classList.toggle('active', b.dataset.tabManual === cual);
+  }
+  for (const p of ['agregar', 'editar', 'config']) {
+    const el = document.getElementById('manual-panel-' + p);
+    if (el) el.hidden = (p !== cual);
+  }
+  if (cual === 'editar') cargarManuales();
+  if (cual === 'config') cargarCuentaManuales();
+}
+
+// Trae los productos manuales del usuario y pinta la pestaña Editar.
+async function cargarManuales() {
+  const caja = document.getElementById('manual-editar-lista');
+  caja.innerHTML = '<div class="manual-vacio">Cargando…</div>';
+  let lista = [];
+  try {
+    const res = await fetch('/api/manual_product', { headers: authHeaders() });
+    if (res.ok) lista = (await res.json()).productos || [];
+  } catch (e) { /* queda vacia */ }
+
+  const cuenta = document.getElementById('manual-cuenta');
+  if (cuenta) cuenta.textContent = lista.length ? `(${lista.length})` : '';
+
+  if (!lista.length) {
+    caja.innerHTML = '<div class="manual-vacio">Todavía no cargaste ningún ' +
+      'producto manual.<br>Usá la pestaña <b>Agregar</b>.</div>';
+    return;
+  }
+
+  const nombres = { vea: 'VEA', coto: 'COTO', jumbo: 'Jumbo',
+                    carrefour: 'Carrefour', atomo: 'Átomo' };
+  caja.innerHTML = lista.map(p => `
+    <div class="manual-fila">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:600">${esc(p.name)}</div>
+        <div style="font-size:11px;color:#888">
+          ${p.brand ? esc(p.brand) + ' · ' : ''}${esc(p.ean)}
+        </div>
+      </div>
+      <span class="manual-super ${p.ean_propio ? 'propio' : ''}"
+            title="${p.ean_propio ? 'Cargaste un EAN real' : 'Código generado por MarketMax'}">
+        ${nombres[p.supermarket] || esc(p.supermarket)}</span>
+      <span class="manual-precio">${p.price == null ? '-' : '$' + p.price.toLocaleString('es-AR')}</span>
+      <div class="manual-acciones">
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="editarManual(${JSON.stringify({ ean: p.ean, name: p.name,
+                  brand: p.brand, supermarket: p.supermarket, price: p.price })
+                  .replace(/"/g, '&quot;')})">Editar</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px;color:#c00"
+                onclick="borrarManual('${esc(p.ean)}')"
+                title="Borrar este producto manual">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// Abre el formulario de edicion con los datos del producto.
+function editarManual(p) {
+  document.getElementById('manual-edit-ean').value = p.ean;
+  document.getElementById('manual-edit-name').value = p.name;
+  document.getElementById('manual-edit-brand').value = p.brand || '';
+  document.getElementById('manual-edit-super').value = p.supermarket;
+  document.getElementById('manual-edit-price').value = p.price == null ? '' : p.price;
+  document.getElementById('manual-edit-titulo').innerHTML =
+    'Editando <b>' + esc(p.name) + '</b> · código ' + esc(p.ean);
+  document.getElementById('manual-error-editar').textContent = '';
+  document.getElementById('manual-form-editar').style.display = 'block';
+  document.getElementById('manual-edit-name').focus();
+}
+
+function cancelarEdicionManual() {
+  document.getElementById('manual-form-editar').style.display = 'none';
+  document.getElementById('manual-form-editar').reset();
+}
+
+async function borrarManual(ean) {
+  if (!confirm('¿Borrar este producto manual?\n\nSe va de tus listas y del ' +
+               'historial. No se puede deshacer.')) return;
+  try {
+    const res = await fetch('/api/manual_product/' + encodeURIComponent(ean),
+                            { method: 'DELETE', headers: authHeaders() });
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      alert(e.error || 'No se pudo borrar.');
+      return;
+    }
+    await cargarManuales();
+    loadProducts();
+  } catch (e) { alert('Error de conexión.'); }
+}
+
+async function cargarCuentaManuales() {
+  try {
+    const res = await fetch('/api/manual_product', { headers: authHeaders() });
+    const lista = res.ok ? ((await res.json()).productos || []) : [];
+    const cuenta = document.getElementById('manual-cuenta');
+    if (cuenta) cuenta.textContent = lista.length ? `(${lista.length})` : '';
+    const n = lista.length;
+    // El texto de confirmación pide un número. Sin productos no se pide nada.
+    const inp = document.getElementById('manual-borrar-confirmar');
+    if (inp) {
+      inp.placeholder = n ? `Escribí ${n} para confirmar` : 'No tenés productos';
+      inp.disabled = !n;
+    }
+    document.getElementById('manual-error-config').textContent = '';
+  } catch (e) { /* no bloquea */ }
+}
+
+async function borrarTodosManual() {
+  const err = document.getElementById('manual-error-config');
+  err.textContent = '';
+  let lista = [];
+  try {
+    const res = await fetch('/api/manual_product', { headers: authHeaders() });
+    if (res.ok) lista = (await res.json()).productos || [];
+  } catch (e) { err.textContent = 'Error de conexión.'; return; }
+
+  if (!lista.length) { err.textContent = 'No tenés productos manuales.'; return; }
+
+  const escrito = (document.getElementById('manual-borrar-confirmar').value || '').trim();
+  if (escrito !== String(lista.length)) {
+    err.textContent = `Escribí ${lista.length} para confirmar (tenés ${lista.length}).`;
+    return;
+  }
+  try {
+    const res = await fetch('/api/manual_product',
+                            { method: 'DELETE', headers: authHeaders() });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { err.textContent = d.error || 'No se pudo borrar.'; return; }
+    document.getElementById('manual-borrar-confirmar').value = '';
+    await cargarCuentaManuales();
+    document.getElementById('manual-cuenta').textContent = '';
+    alert(`Se borraron ${d.borrados || 0} producto(s) manual(es).`);
+    loadProducts();
+  } catch (e) { err.textContent = 'Error de conexión.'; }
 }
 
 // --- SISTEMA DE REPORTES ---
@@ -2429,9 +2715,11 @@ document.getElementById('report-form').addEventListener('submit', async function
   } catch (err) { alert('Error de conexión al enviar el reporte.'); }
 });
 
-// --- PRODUCTO MANUAL ---
+// --- PRODUCTO MANUAL: guardar uno nuevo ---
 document.getElementById('manual-form').addEventListener('submit', async function(e) {
   e.preventDefault();
+  const err = document.getElementById('manual-error-agregar');
+  err.textContent = '';
   const body = {
     name: document.getElementById('manual-name').value,
     brand: document.getElementById('manual-brand').value,
@@ -2445,13 +2733,48 @@ document.getElementById('manual-form').addEventListener('submit', async function
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body)
     });
+    const d = await res.json().catch(() => ({}));
     if (res.ok) {
-      alert('Producto manual guardado con éxito.');
       this.reset();
-      document.getElementById('manual-modal').close();
+      // Se queda en el modal y muestra el resultado en la lista: cerrar de
+      // golpe y saltar a la tabla es lo que hacia antes y descolocaba.
+      setTabManual('editar');
       loadProducts();
-    } else { alert('Error al guardar el producto.'); }
-  } catch (err) { alert('Error de conexión.'); }
+    } else {
+      err.textContent = d.error || 'Error al guardar el producto.';
+    }
+  } catch (ex) { err.textContent = 'Error de conexión.'; }
+});
+
+// --- PRODUCTO MANUAL: guardar una edición ---
+document.getElementById('manual-form-editar').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const err = document.getElementById('manual-error-editar');
+  err.textContent = '';
+  const ean = document.getElementById('manual-edit-ean').value;
+  const body = {
+    name: document.getElementById('manual-edit-name').value,
+    brand: document.getElementById('manual-edit-brand').value,
+    // El EAN no se puede cambiar desde acá: es la clave del producto. Si hace
+    // falta otro código, se borra y se crea de nuevo.
+    supermarket: document.getElementById('manual-edit-super').value,
+    price: parseFloat(document.getElementById('manual-edit-price').value)
+  };
+  try {
+    const res = await fetch('/api/manual_product/' + encodeURIComponent(ean), {
+      method: 'PUT',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) {
+      cancelarEdicionManual();
+      await cargarManuales();
+      loadProducts();
+    } else {
+      err.textContent = d.error || 'No se pudo guardar la edición.';
+    }
+  } catch (ex) { err.textContent = 'Error de conexión.'; }
 });
 
 // --- CARGA DE PRODUCTOS ---
