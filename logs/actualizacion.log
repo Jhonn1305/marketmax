@@ -11808,3 +11808,18 @@ publicando release datos-2026-12-10 ...
 sin avisos registrados para 2026-12-10: no se manda nada.
 [5c] Control de roturas...
 [roturas] todo normal, no se avisa nada
+warning: in the working copy of 'logs/actualizacion.log', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'logs/ultima_corrida.json', CRLF will be replaced by LF the next time Git touches it
+[master a1352be] Datos 2026-. -ju  6:54
+ 2 files changed, 31 insertions(+)
+To https://github.com/Jhonn1305/marketmax.git
+   b98e1f7..a1352be  master -> master
+   [OK] Respaldo subido a GitHub.
+FIN jue. 10/12/2026  6:54:10,85
+[FIN] La PC puede suspenderse. Servidor y tunel quedan arriba.
+foto del dia: 2026-12-10   (anterior: 2026-12-09)
+Nadie tiene la campanita puesta: no hay nada que registrar.
+[5b] Avisos por Telegram...
+sin avisos registrados para 2026-12-10: no se manda nada.
+[5c] Control de roturas...
+[roturas] todo normal, no se avisa nada
