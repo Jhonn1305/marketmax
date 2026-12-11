@@ -26,6 +26,10 @@
   var K_FAV = 'mm_local_favoritos';      // {ean: list_name}
   var K_ALERTAS = 'mm_local_alertas';    // [ean]
   var K_PERFIL = 'mm_local_perfil';      // nombre de perfil elegido
+  // Gestionar (seccion 49). Todo esto vive en ESTA PC, igual que los favoritos.
+  var K_MANUALES = 'mm_local_manuales';  // [ {ean, store_id, producto_ean, price, nombre, marca, creado} ]
+  var K_LOCALES = 'mm_local_locales';    // [ {id, nombre, color, en_compra} ]
+  var K_CONFIG = 'mm_local_config';      // {en_rankings, en_comparaciones, ocultos}
 
   function cargar() {
     return fetch('/datos.json', { cache: 'no-store' })
@@ -228,12 +232,42 @@
 
     var total = lista.length;
     var pagina = lista.slice(offset, offset + limite);
+    var cfg = config();
+    // Los manuales de esta PC se suman como un precio mas, igual que en el
+    // servidor. `ocultos` los saca de todo; `en_comparaciones` los saca del
+    // calculo del ganador y la diferencia, pero los sigue mostrando.
+    var todos = manualesLista();
+    if (cfg.ocultos) {
+      var conManual = {};
+      for (var j = 0; j < todos.length; j++) conManual[todos[j].ean] = 1;
+      pagina = pagina.filter(function (p) { return !conManual[p.ean]; });
+      total = pagina.length;
+    }
+    // Por ean, para no recorrer la lista entera por cada fila.
+    var porEan = {};
+    for (var k = 0; k < todos.length; k++) {
+      var mn = todos[k];
+      (porEan[mn.ean] = porEan[mn.ean] || []).push(mn);
+    }
+
     var rows = pagina.map(function (p) {
-      var precios = DATOS.precios[p.ean] || {};
+      var precios = Object.assign({}, DATOS.precios[p.ean] || {});
+      var paraComparar = Object.assign({}, precios);
+      var mios = porEan[p.ean] || [];
+      for (var k2 = 0; k2 < mios.length; k2++) {
+        var m2 = mios[k2];
+        precios[m2.store_id] = {
+          price: m2.price, unit_price: m2.price, link: null,
+          available: 1, discount: null, manual: true,
+        };
+        if (cfg.en_comparaciones) {
+          paraComparar[m2.store_id] = { price: m2.price, available: 1 };
+        }
+      }
       // `winner` es lo que la tabla usa para pintar el precio. Sin esto, la
       // columna MENOR PRECIO sale en "-" aunque el precio exista (fue el bug
       // de la primera version del modo local).
-      var win = ganador(precios);
+      var win = ganador(paraComparar);
       return {
         ean: p.ean, name: p.name, brand: p.brand, cats: p.cats,
         price: p.menor, prices: precios, winner: win,
@@ -318,12 +352,12 @@
       return json({
         total: conPrecio, comparables: comparables,
         updated_at: DATOS.fecha_datos,
-        stores: DATOS.supers,
+        stores: listaSupers(),
         modo: 'local',
       });
     }
 
-    if (ruta === '/api/stores') return json(DATOS.supers);
+    if (ruta === '/api/stores') return json(listaSupers());
     // --- Sucursales y localidades ---
     // Vienen en el paquete (build_paquete.py copia sucursales.json adentro).
     // Si el paquete es viejo y no las trae, se responde 404 y la pagina
@@ -369,8 +403,34 @@
     }
 
     if (ruta === '/api/health') {
+      // El semaforo de arriba. Se cuenta con los datos del paquete, y los
+      // locales propios entran con sus propios precios manuales.
       var h = {};
-      DATOS.supers.forEach(function (s) { h[s.id] = { ok: true, modo: 'local' }; });
+      var cfgH = config();
+      var cuenta = {};
+      (DATOS.productos || []).forEach(function (p) {
+        var pr = DATOS.precios[p.ean] || {};
+        for (var sid in pr) {
+          if (pr[sid] && pr[sid].available === 1 && pr[sid].price > 0) {
+            cuenta[sid] = (cuenta[sid] || 0) + 1;
+          }
+        }
+      });
+      // Los manuales de esta PC cuentan salvo que "rankings" este apagado.
+      if (cfgH.en_rankings && !cfgH.ocultos) {
+        manualesLista().forEach(function (mi) {
+          cuenta[mi.store_id] = (cuenta[mi.store_id] || 0) + 1;
+        });
+      }
+      listaSupers().forEach(function (s) {
+        var n = cuenta[s.id] || 0;
+        h[s.id] = {
+          nombre: s.nombre,
+          status: s.es_local ? (n > 0 ? 'ok' : 'warning')
+                             : (n > 1000 ? 'ok' : (n > 0 ? 'warning' : 'error')),
+          total: n, modo: 'local',
+        };
+      });
       return json(h);
     }
 
@@ -473,12 +533,235 @@
       return json({ error: 'En esta PC no hace falta ingresar: tu perfil ya está cargado.',
                     local: true }, 200);
     }
-    if (ruta === '/api/manual_product' || ruta === '/api/report' ||
-        ruta === '/api/save_purchase') {
+
+    // ---------------- GESTIONAR en modo local (seccion 49) ----------------
+    // Sin servidor, todo esto se guarda en localStorage. Los LOCALES propios y
+    // los PRODUCTOS manuales son de esta PC: no viajan en el paquete y no se
+    // pisan cuando baja uno nuevo (se fusionan, como los favoritos).
+    var mm = ruta.match(/^\/api\/manual_product(?:\/([^/]+))?$/);
+    if (mm) {
+      var eanRuta = mm[1] ? decodeURIComponent(mm[1]) : null;
+      if (!eanRuta && metodo === 'GET') return json({ productos: manualesVista() });
+      if (!eanRuta && metodo === 'POST') return altaManual(cuerpo);
+      if (!eanRuta && metodo === 'DELETE') return borrarTodosManuales();
+      if (eanRuta && metodo === 'PUT') return editarManual(eanRuta, cuerpo);
+      if (eanRuta && metodo === 'DELETE') return borrarManual(eanRuta);
+    }
+
+    if (ruta === '/api/location' && metodo === 'GET') return json({ locales: locales() });
+    if (ruta === '/api/location' && metodo === 'POST') return altaLocal(cuerpo);
+    if (ruta.indexOf('/api/location/') === 0) {
+      var idLoc = decodeURIComponent(ruta.split('/').pop());
+      if (metodo === 'PUT') return editarLocal(idLoc, cuerpo);
+      if (metodo === 'DELETE') return borrarLocal(idLoc);
+    }
+
+    if (ruta === '/api/manual_config') {
+      if (metodo === 'GET') return json(config());
+      if (metodo === 'PUT') {
+        var c = config();
+        if (cuerpo.en_rankings !== undefined) c.en_rankings = !!cuerpo.en_rankings;
+        if (cuerpo.en_comparaciones !== undefined) c.en_comparaciones = !!cuerpo.en_comparaciones;
+        if (cuerpo.ocultos !== undefined) c.ocultos = !!cuerpo.ocultos;
+        localStorage.setItem(K_CONFIG, JSON.stringify(c));
+        return json(Object.assign({ success: true }, c));
+      }
+    }
+
+    if (ruta === '/api/report' || ruta === '/api/save_purchase') {
       return noDisponible('Guardar en la base');
     }
 
     return null;   // no la manejamos nosotros: se deja pasar
+  }
+
+  // ---------------------------------------- GESTIONAR: helpers
+  function leer(clave, porDefecto) {
+    try {
+      var v = JSON.parse(localStorage.getItem(clave) || 'null');
+      return v === null ? porDefecto : v;
+    } catch (e) { return porDefecto; }
+  }
+  function manualesLista() { return leer(K_MANUALES, []); }
+  function guardarManuales(a) { localStorage.setItem(K_MANUALES, JSON.stringify(a)); }
+  function locales() { return leer(K_LOCALES, []); }
+  function guardarLocales(a) { localStorage.setItem(K_LOCALES, JSON.stringify(a)); }
+  function config() {
+    return leer(K_CONFIG, { en_rankings: true, en_comparaciones: true, ocultos: false });
+  }
+
+  function nombreDe(id) {
+    var l = locales().find(function (x) { return x.id === id; });
+    if (l) return l.nombre;
+    var s = (DATOS.supers || []).find(function (x) { return x.id === id; });
+    return s ? s.nombre : String(id).toUpperCase();
+  }
+  function esLocal(id) { return locales().some(function (x) { return x.id === id; }); }
+
+  // Los 5 supers del paquete + los locales propios de esta PC. Es lo que arma
+  // las columnas de la comparacion y las opciones del selector.
+  function listaSupers() {
+    var cinco = (DATOS.supers || []).map(function (s) {
+      return { id: s.id, nombre: s.nombre, color: s.color, orden: s.orden, es_local: false };
+    });
+    var propios = locales().map(function (l, i) {
+      return { id: l.id, nombre: l.nombre, color: l.color, orden: 1000 + i, es_local: true };
+    });
+    return cinco.concat(propios);
+  }
+
+  // Igual que el servidor: el precio solo acepta numeros.
+  function leerPrecio(bruto) {
+    var t = String(bruto == null ? '' : bruto).trim().replace(',', '.');
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+    var n = Number(t);
+    return (isFinite(n) && n > 0 && n <= 100000000) ? n : null;
+  }
+
+  function manualesVista() {
+    return manualesLista().map(function (x) {
+      var delCat = !!x.producto_ean;
+      var p = DATOS.productos.find(function (y) { return y.ean === x.ean; }) || {};
+      return {
+        ean: x.ean,
+        name: delCat ? (p.name || x.nombre) : (x.nombre || '(sin nombre)'),
+        brand: delCat ? (p.brand || '') : (x.marca || ''),
+        supermarket: x.store_id,
+        supermarket_nombre: nombreDe(x.store_id),
+        es_local: esLocal(x.store_id),
+        del_catalogo: delCat,
+        price: x.price,
+        available: true,
+        created_at: x.creado || null,
+        updated_at: x.creado || null,
+        ean_propio: !String(x.ean).startsWith('manual_'),
+      };
+    });
+  }
+
+  function altaManual(cuerpo) {
+    var precio = leerPrecio(cuerpo.price);
+    if (precio === null) {
+      return json({ error: 'El precio tiene que ser un número (ej: 1500 o 1500.50)' }, 400);
+    }
+    var destino = String(cuerpo.supermarket || '');
+    if (!destino || !(esLocal(destino) || (DATOS.supers || []).some(function (s) { return s.id === destino; }))) {
+      return json({ error: 'Elegí un supermercado o un local válido' }, 400);
+    }
+    var lista = manualesLista();
+    var prodcat = String(cuerpo.producto_ean || '').trim() || null;
+    var ean;
+    if (prodcat) {
+      // Producto del catalogo: es un precio MAS de ese producto. Como en el
+      // servidor, solo sobre un LOCAL propio: el precio del super lo trae el
+      // paquete y pisarlo mentiria hasta la proxima actualizacion.
+      if (!esLocal(destino)) {
+        return json({ error: 'Para un producto del catálogo, elegí uno de tus locales. ' +
+                             'El precio del super lo trae la actualización diaria.' }, 400);
+      }
+      ean = prodcat;
+    }
+    if (!ean) {
+      var nombre = String(cuerpo.name || '').trim();
+      if (!nombre) return json({ error: 'Falta el nombre del producto' }, 400);
+      ean = 'manual_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    var ya = lista.some(function (x) { return x.ean === ean && x.store_id === destino; });
+    if (ya) {
+      return json({ error: 'Ya cargaste ese producto para ese super o local. ' +
+                           'Editá el precio desde la pestaña Editar.' }, 409);
+    }
+    lista.push({
+      ean: ean, store_id: destino, producto_ean: prodcat, price: precio,
+      nombre: String(cuerpo.name || '').trim(),
+      marca: String(cuerpo.brand || '').trim(),
+      creado: new Date().toISOString(),
+    });
+    guardarManuales(lista);
+    return json({ success: true, ean: ean, local: true });
+  }
+
+  function editarManual(ean, cuerpo) {
+    var lista = manualesLista();
+    var i = lista.findIndex(function (x) { return x.ean === ean; });
+    if (i < 0) return json({ error: 'No es un producto manual tuyo' }, 404);
+    var precio = leerPrecio(cuerpo.price);
+    if (precio === null) {
+      return json({ error: 'El precio tiene que ser un número (ej: 1500 o 1500.50)' }, 400);
+    }
+    var destino = String(cuerpo.supermarket || '');
+    if (!destino || !(esLocal(destino) || (DATOS.supers || []).some(function (s) { return s.id === destino; }))) {
+      return json({ error: 'Elegí un supermercado o un local válido' }, 400);
+    }
+    // Si pasa de un local a un super de los 5 y es del catalogo, no se puede.
+    if (lista[i].producto_ean && !esLocal(destino)) {
+      return json({ error: 'Ese precio es de un producto del catálogo: tiene que ' +
+                           'quedar en un local propio.' }, 400);
+    }
+    lista[i].price = precio;
+    lista[i].store_id = destino;
+    if (!lista[i].producto_ean) {
+      lista[i].nombre = String(cuerpo.name || lista[i].nombre).trim();
+      lista[i].marca = String(cuerpo.brand || lista[i].marca || '').trim();
+    }
+    guardarManuales(lista);
+    return json({ success: true, ean: ean, local: true });
+  }
+
+  function borrarManual(ean) {
+    var lista = manualesLista();
+    var antes = lista.length;
+    var queda = lista.filter(function (x) { return x.ean !== ean; });
+    guardarManuales(queda);
+    return json({ success: true, borrados: antes - queda.length, local: true });
+  }
+
+  function borrarTodosManuales() {
+    var n = manualesLista().length;
+    guardarManuales([]);
+    return json({ success: true, borrados: n, local: true });
+  }
+
+  function altaLocal(cuerpo) {
+    var nombre = String(cuerpo.nombre || '').trim();
+    if (!nombre) return json({ error: 'Falta el nombre del local' }, 400);
+    if (nombre.length > 60) return json({ error: 'El nombre es demasiado largo' }, 400);
+    var ls = locales();
+    if (ls.some(function (l) { return l.nombre.toLowerCase() === nombre.toLowerCase(); })) {
+      return json({ error: 'Ya tenés un local con ese nombre' }, 409);
+    }
+    var paleta = ['#8e44ad', '#16a085', '#d35400', '#2c3e50', '#c0392b',
+                  '#27ae60', '#2980b9', '#7f8c8d'];
+    var color = /^#[0-9a-fA-F]{6}$/.test(String(cuerpo.color || ''))
+      ? cuerpo.color : paleta[ls.length % paleta.length];
+    var id = 'loc_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var nuevo = { id: id, nombre: nombre, color: color, en_compra: true };
+    ls.push(nuevo);
+    guardarLocales(ls);
+    return json({ success: true, id: id, nombre: nombre, color: color,
+                  en_compra: true, local: true });
+  }
+
+  function editarLocal(id, cuerpo) {
+    var ls = locales();
+    var i = ls.findIndex(function (l) { return l.id === id; });
+    if (i < 0) return json({ error: 'Ese local no es tuyo' }, 404);
+    var nombre = String(cuerpo.nombre || ls[i].nombre).trim();
+    if (ls.some(function (l, j) {
+      return j !== i && l.nombre.toLowerCase() === nombre.toLowerCase();
+    })) {
+      return json({ error: 'Ya tenés un local con ese nombre' }, 409);
+    }
+    ls[i].nombre = nombre;
+    if (/^#[0-9a-fA-F]{6}$/.test(String(cuerpo.color || ''))) ls[i].color = cuerpo.color;
+    guardarLocales(ls);
+    return json({ success: true, local: true });
+  }
+
+  function borrarLocal(id) {
+    guardarLocales(locales().filter(function (l) { return l.id !== id; }));
+    guardarManuales(manualesLista().filter(function (x) { return x.store_id !== id; }));
+    return json({ success: true, local: true });
   }
 
   // ------------------------------------------------ interceptor de fetch
