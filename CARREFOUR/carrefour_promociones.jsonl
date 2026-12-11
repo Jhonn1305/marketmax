@@ -2432,7 +2432,6 @@
 {"id": "5449cd41-69da-4baf-b1af-b121ee9e6d0a", "name": "PROMO-2do al 70% Combinable-Reg-2-70-BlackSahumerios", "tipo": "2do"}
 {"id": "b4ce9cb1-0e74-4b13-8753-1c39ce35544e", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackVajilla", "tipo": "2do"}
 {"id": "c84a1163-9a55-4b14-a07d-b2c995174211", "name": "PROMO-2do al 80% 24 unidades Combinable-Reg-2-80-BlackVasosyCopas", "tipo": "2do"}
-{"id": "6e73f544-f251-4d14-b267-4b0e7dc8e369", "name": "PROMO-2x1 Combinable-Reg-2-100-BlackIndumentaria", "tipo": "2x1"}
 {"id": "2e5060f5-626b-414f-92b6-237c9ed49131", "name": "PROMO-25% Off Max 12 unidades -Reg-1-25-BlackMascotas", "tipo": "otra"}
 {"id": "d5341574-2236-474c-a5cc-ccaad53653ed", "name": "PROMO-30% Off -Reg-1-30-BlackBazar", "tipo": "otra"}
 {"id": "b54ae297-1a19-4f36-9b94-2ab481ddf099", "name": "2x1 Black Vajilla Tarjeta carrefour o cuenta digital", "tipo": "medio_pago"}
@@ -2487,3 +2486,4 @@
 {"id": "1c671d51-d74b-4e9d-8f8e-af27c33279d6", "name": "PROMO-25% Off -Reg-1-25-FdsBelleza", "tipo": "otra"}
 {"id": "38ce6b89-457f-4e62-844d-579acabcd13a", "name": "PROMO-40% Off -Reg-1-40-FdsBelleza", "tipo": "otra"}
 {"id": "60e68244-fd92-4f33-8ebd-e55b41889a32", "name": "Exclusivo online Cuenta Digital Crf 20% Off Lunes", "tipo": "online"}
+{"id": "6e73f544-f251-4d14-b267-4b0e7dc8e369", "name": "PROMO-2x1 Combinable-Reg-2-100-FdsSemillas", "tipo": "2x1"}
