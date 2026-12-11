@@ -25,6 +25,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -57,11 +58,30 @@ def log(msg):
         pass
 
 
-def servidor_activo():
-    """True si algo escucha en el 3000."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(1)
-        return s.connect_ex(("127.0.0.1", 3000)) == 0
+def servidor_activo(puerto=3000):
+    """True si sobre el puerto responde el servidor de MarketMax DE VERDAD.
+
+    POR QUE NO ALCANZA CON "hay algo escuchando"
+      El 10/12 se quedo abierto el `MarketMax.exe` de una prueba. Tambien usa el
+      3000, asi que el Guardian lo dio por bueno y no levanto `server.js`. La
+      pagina siguio andando... con el paquete estatico del .exe: sin semaforo
+      arriba (solo VEA), sin Jumbo/Carrefour/Atomo, y sin productos con
+      diferencia de precio. Ese `.exe` contesta `"modo":"local"`.
+
+    La diferencia es chica pero alcanza: el servidor de MarketMax nunca dice
+    `"modo":"local"` en /api/stats (lo agregaria el adaptador del paquete).
+    """
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{puerto}/api/stats",
+                                    timeout=4) as r:
+            cuerpo = r.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return False
+    if '"modo":"local"' in cuerpo.replace(" ", ""):
+        log("[AVISO] el 3000 lo ocupa OTRO MarketMax (el paquete .exe), no el"
+            " servidor: la pagina no tendria semaforo ni comparaciones")
+        return False
+    return True
 
 
 def levantar_servidor():
