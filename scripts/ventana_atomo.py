@@ -133,31 +133,60 @@ ESTADOS_ACTIVOS = {"queued", "pending", "in_progress", "waiting", "requested"}
 # no la crea), no se puede dejar la PC prendida todo el dia. Pasados estos
 # minutos sin que exista una corrida de hoy, se libera. Cron dispara a los 27
 # min de abrir; 90 deja un margen enorme y es MUCHO antes del tope de duracion.
+# Si la ventana se abre y NUNCA aparece la corrida del día (cron-job.org caído
+# o GitHub no la crea), no se puede dejar la PC prendida todo el día.
 TOPE_SIN_CORRIDA_MIN = 120
 
+# La corrida que la ventana espera es la que dispara cron-job.org a las 08:17.
+# Se acepta desde una hora antes (por si ya estaba en curso al abrir).
+HORA_DISPARO = 8
 
-def estado_ventana(corridas, ahora):
+
+def _es_corrida_del_dia(c, inicio):
+    """¿Esta corrida es la actualización diaria que la ventana espera?
+
+    POR QUÉ NO ALCANZA CON "es de hoy"
+      El 10/12 se dispararon corridas de PRUEBA a las 19:08, 19:39, 20:08 y
+      21:19. Todas son "de hoy", pero ninguna es la diaria. Con el criterio
+      "hoy", una prueba que corra entre las 07:50 y las 08:17 haría que la
+      ventana se cerrara creyendo que ya está todo hecho, y la corrida de
+      verdad se quedaría sin túnel.
+
+    EL CRITERIO
+      La diaria es la que se crea a la hora del disparo, o después. Una prueba
+      de las 21:19 no cuenta; la de las 08:17 sí; la de ayer tampoco.
+    """
+    creada = datetime.fromisoformat(
+        c["creada"].replace("Z", "+00:00")).astimezone(MENDOZA)
+    # El disparo de cron-job.org ESE día (08:17 Mendoza), con 15 min de margen
+    # por diferencias de reloj. Más margen dejaría que una prueba disparada a
+    # las 08:00 cierre la ventana creyendo que la diaria ya terminó.
+    #
+    # Una corrida que YA ESTABA EN CURSO al abrir la ventana no entra acá: esa
+    # la resuelve el chequeo de estados activos, que no mira la hora.
+    disparo = inicio.replace(hour=HORA_DISPARO, minute=17, second=0,
+                             microsecond=0) - timedelta(minutes=15)
+    return creada >= disparo
+
+
+def estado_ventana(corridas, inicio):
     """Qué hacer con la ventana, mirando las corridas de las últimas 24 h.
+
+    `inicio` es cuándo se abrió la ventana: define cuál es la corrida del día.
 
     Devuelve (decision, detalle) con decision en:
       "esperar_corrida" (N, estado) — hay una corrida ACTIVA
-      "listo" (N, conclusion)       — una corrida de HOY terminó y no queda nada
-      "sin_corrida" "sin_corrida_hoy" "esperando_hoy" — no cortar todavía
+      "listo" (N, conclusion)       — la corrida del día terminó; se libera
+      "sin_corrida" / "sin_corrida_hoy" — todavía no hay nada que esperar
     """
     activas = [c for c in corridas if c["estado"] in ESTADOS_ACTIVOS]
     if activas:
         return "esperar_corrida", (activas[0]["numero"], activas[0]["estado"])
 
-    terminadas_hoy = []
-    for c in corridas:
-        if c["estado"] != "completed":
-            continue
-        creada = datetime.fromisoformat(
-            c["creada"].replace("Z", "+00:00")).astimezone(MENDOZA)
-        if creada.date() == ahora.date():
-            terminadas_hoy.append(c)
-    if terminadas_hoy:
-        return "listo", (terminadas_hoy[0]["numero"], terminadas_hoy[0]["conclusion"])
+    del_dia = [c for c in corridas
+               if c["estado"] == "completed" and _es_corrida_del_dia(c, inicio)]
+    if del_dia:
+        return "listo", (del_dia[0]["numero"], del_dia[0]["conclusion"])
     if corridas:
         return "sin_corrida_hoy", None
     return "sin_corrida", None
@@ -285,7 +314,7 @@ def main():
             if tok:
                 try:
                     corridas = corridas_del_dia(tok)
-                    decision, det = estado_ventana(corridas, ahora)
+                    decision, det = estado_ventana(corridas, inicio)
                     if decision == "esperar_corrida":
                         en_curso = True
                         if det[0] != corrida_vista:

@@ -41,7 +41,7 @@ if errorlevel 1 (
 
 :: 2. La ventana: mantiene despierta hasta que la corrida termine.
 call :di "[2/2] Esperando a que la corrida de Actions termine..."
-call :di "      (la PC no se suspende mientras tanto; tope 150 min)"
+call :di "      (la PC no se suspende mientras tanto)"
 "%PY%" -X utf8 -u "%APP%scripts\ventana_atomo.py" >> "%LOG%\ventana_atomo.log" 2>&1
 
 call :di "=== FIN VENTANA %DATE% %TIME% ==="
