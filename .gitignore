@@ -112,3 +112,9 @@ logs/ventana_atomo.lock
 logs/ventana_atomo.json
 logs/ventana_atomo.log
 logs/_tarea_ventana.xml
+
+# Paquete para la PC de mama (seccion 47). Es un .exe de 8 MB que se regenera
+# con python utils\build_exe_cliente.py + comprimir; no tiene por que viajar
+# en un repo publico.
+MarketMax-para-mama.zip
+PARA_MAMA_MARKETMAX/
