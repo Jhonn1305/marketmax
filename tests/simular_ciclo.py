@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
@@ -30,7 +30,7 @@ PY = r"D:\Python\python.exe"
 GIT = r"D:\Git\cmd\git.exe"
 REPO = "Jhonn1305/marketmax"
 WF_ID = 447551753
-MENDOZA = timezone = None  # noqa: F841  (se usa datetime.now local de la PC)
+MENDOZA = timezone(timedelta(hours=-3))
 
 
 def paso(msg):
@@ -58,6 +58,19 @@ def api(tok, ruta, metodo="GET", cuerpo=None):
     with urllib.request.urlopen(req, timeout=40) as r:
         t = r.read()
         return json.loads(t) if t else None
+
+
+def corridas_reales(tok, horas=24):
+    """Las corridas de las últimas `horas`, igual que las lee la ventana."""
+    d = api(tok, f"/repos/{REPO}/actions/workflows/{WF_ID}/runs?per_page=20")
+    corte = datetime.now(timezone.utc) - timedelta(hours=horas)
+    salida = []
+    for r in d.get("workflow_runs", []):
+        creada = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+        if creada >= corte:
+            salida.append({"numero": r["run_number"], "creada": r["created_at"],
+                           "estado": r["status"], "conclusion": r.get("conclusion")})
+    return salida
 
 
 def ventana_abierta():
