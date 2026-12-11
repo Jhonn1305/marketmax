@@ -295,6 +295,15 @@ def main():
 
     corrida_vista = None
     motivo = "horario"
+    # Corridas que ESTA ventana vio en curso. Aunque no sean "la del día" por
+    # horario, si terminaron, se libera: la ventana ya cumplió su trabajo.
+    #
+    # POR QUÉ HACE FALTA: el 11/12 se abrió la ventana a las 05:50 para
+    # disparar una corrida a mano. Nació a las 05:50:00 y la ventana abrió
+    # 05:50:25, así que no es "la del día" (esa es la de las 08:02). La corrida
+    # terminó OK y la ventana siguió abierta hasta el tope: ~3,5 horas de más.
+    terminadas_vistas = set()
+    activas_antes = set()
     try:
         while True:
             ahora = datetime.now(MENDOZA)
@@ -314,6 +323,17 @@ def main():
             if tok:
                 try:
                     corridas = corridas_del_dia(tok)
+                    # Qué está activo AHORA. Se calcula SIEMPRE, no solo en la
+                    # rama de "esperar_corrida": si no, cuando la corrida
+                    # termina se entra a otra rama y la transición nunca se
+                    # registra (fue la primera versión de este arreglo y no
+                    # funcionó).
+                    activas_ahora = {c["numero"] for c in corridas
+                                     if c["estado"] in ESTADOS_ACTIVOS}
+                    for n in activas_antes - activas_ahora:
+                        terminadas_vistas.add(n)
+                    activas_antes = activas_ahora
+
                     decision, det = estado_ventana(corridas, inicio)
                     if decision == "esperar_corrida":
                         en_curso = True
@@ -325,6 +345,13 @@ def main():
                         motivo = f"corrida #{det[0]} {det[1]}"
                         log(f"corrida #{det[0]} TERMINADA ({det[1]}): se libera"
                             " la PC")
+                        break
+                    elif corrida_vista and corrida_vista in terminadas_vistas:
+                        # La corrida que vimos en curso ya terminó, aunque no
+                        # sea "la del día" por horario. Se libera igual.
+                        motivo = f"corrida #{corrida_vista} terminada"
+                        log(f"corrida #{corrida_vista} (la que estaba en curso)"
+                            " TERMINÓ: se libera la PC")
                         break
                     elif decision == "sin_corrida_hoy":
                         # OJO: este es el caso que rompio la simulacion del
