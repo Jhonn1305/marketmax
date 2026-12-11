@@ -1,16 +1,16 @@
 {
- "fecha": "2026-12-11",
+ "fecha": "2026-12-10",
  "catalogo": {
   "vea": {
-   "filas": 46793,
-   "stock": 7004,
-   "promo": 1635,
-   "verduleria": 223
+   "filas": 46787,
+   "stock": 6816,
+   "promo": 1591,
+   "verduleria": 222
   },
   "coto": {
-   "filas": 39217,
-   "stock": 39217,
-   "promo": 21805,
+   "filas": 39165,
+   "stock": 39165,
+   "promo": 21797,
    "verduleria": 456
   },
   "jumbo": {

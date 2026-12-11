@@ -136,3 +136,35 @@ muere, la PC se suspende aunque la tarea no haya terminado. Por eso:
 3. `ExecutionTimeLimit=PT3H`: Windows cierra el proceso solo si se colgó.
 4. El marcador tiene el PID, y se verifica con `tasklist` (nunca `os.kill`, que
    en Windows **mata** el proceso en vez de consultarlo).
+
+## La regla que hace que no se cierre antes de tiempo
+
+**La ventana NO se guía por el reloj, sino por corridas de GitHub.** Pero hay
+una trampa que costó una simulación entera (ver sección 46 del estado):
+
+> A las 07:50 **la corrida de hoy todavía no existe**. El listado de GitHub
+> trae solo la de **ayer**, ya terminada.
+
+La primera versión la tomaba como "terminó" y liberaba la PC **a los 2
+segundos de abrir**, 27 minutos antes del disparo. La PC se suspendía, el túnel
+moría, y Átomo volvía a fallar por bloqueo de IP.
+
+Por eso la decisión es explícita (`estado_ventana()`):
+
+| Situación | Qué hace |
+|---|---|
+| Hay una corrida `queued` / `pending` / `in_progress` / `waiting` / `requested` | Sigue despierta. **Ningún tope la corta.** |
+| Hay una corrida de **HOY** `completed` (éxito o falla) | Libera la PC. |
+| Solo hay corridas de ayer | Sigue esperando. |
+| No hay ninguna corrida | Sigue esperando. |
+| 120 min sin que aparezca ninguna de hoy | Libera la PC (red de seguridad). |
+
+Para probarlo sin esperar a mañana:
+
+```powershell
+# el ensayo completo: abre, dispara, vigila y verifica
+python tests\simular_ciclo.py
+
+# solo la regla de fechas (26 verificaciones, instantáneo)
+python tests\probar_ventana_antigua.py
+```

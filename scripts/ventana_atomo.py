@@ -27,13 +27,17 @@ USO
     python scripts\\ventana_atomo.py                 # ventana normal
     python scripts\\ventana_atomo.py --estado         # ¿está abierta?
     python scripts\\ventana_atomo.py --cerrar         # la libera a la fuerza
-    python scripts\\ventana_atomo.py --max-min 180    # tope de seguridad
+    python scripts\\ventana_atomo.py --max-min 210    # tope de seguridad
 
 SALE cuando:
-  - la corrida del día de GitHub Actions está `completed`, o
-  - pasaron `--max-min` minutos (tope duro, para no dejar la PC prendida
-    para siempre si GitHub no responde), o
+  - la corrida de HOY de GitHub Actions está `completed`, o
+  - pasaron `--max-min` minutos SIN una corrida en curso (tope duro, para no
+    dejar la PC prendida para siempre si GitHub no responde), o
+  - pasaron 120 min y nunca apareció una corrida de hoy, o
   - se borra el marcador `logs\\ventana_atomo.lock`.
+
+NADA DE ESTO CORTA UNA CORRIDA EN CURSO. Si hay una corrida activa, la ventana
+sigue abierta aunque venza cualquier tope (solo avisa).
 """
 import argparse
 import ctypes
@@ -123,6 +127,42 @@ def corridas_del_dia(tok, horas=24):
     return salida
 
 
+ESTADOS_ACTIVOS = {"queued", "pending", "in_progress", "waiting", "requested"}
+
+# Si la ventana se abre y NUNCA aparece una corrida (cron-job.org caido, o GitHub
+# no la crea), no se puede dejar la PC prendida todo el dia. Pasados estos
+# minutos sin que exista una corrida de hoy, se libera. Cron dispara a los 27
+# min de abrir; 90 deja un margen enorme y es MUCHO antes del tope de duracion.
+TOPE_SIN_CORRIDA_MIN = 120
+
+
+def estado_ventana(corridas, ahora):
+    """Qué hacer con la ventana, mirando las corridas de las últimas 24 h.
+
+    Devuelve (decision, detalle) con decision en:
+      "esperar_corrida" (N, estado) — hay una corrida ACTIVA
+      "listo" (N, conclusion)       — una corrida de HOY terminó y no queda nada
+      "sin_corrida" "sin_corrida_hoy" "esperando_hoy" — no cortar todavía
+    """
+    activas = [c for c in corridas if c["estado"] in ESTADOS_ACTIVOS]
+    if activas:
+        return "esperar_corrida", (activas[0]["numero"], activas[0]["estado"])
+
+    terminadas_hoy = []
+    for c in corridas:
+        if c["estado"] != "completed":
+            continue
+        creada = datetime.fromisoformat(
+            c["creada"].replace("Z", "+00:00")).astimezone(MENDOZA)
+        if creada.date() == ahora.date():
+            terminadas_hoy.append(c)
+    if terminadas_hoy:
+        return "listo", (terminadas_hoy[0]["numero"], terminadas_hoy[0]["conclusion"])
+    if corridas:
+        return "sin_corrida_hoy", None
+    return "sin_corrida", None
+
+
 def hora_objetivo(inicio=None):
     """Hasta qué hora como máximo se mantiene la ventana abierta.
 
@@ -177,7 +217,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--estado", action="store_true")
     ap.add_argument("--cerrar", action="store_true")
-    ap.add_argument("--max-min", type=int, default=150)
+    ap.add_argument("--max-min", type=int, default=210)
     ap.add_argument("--esperar-corrida", action="store_true", default=True)
     ap.add_argument("--sin-github", action="store_true",
                     help="no consulta GitHub: la ventana se cierra solo por "
@@ -245,28 +285,38 @@ def main():
             if tok:
                 try:
                     corridas = corridas_del_dia(tok)
-                    en_curso = [c for c in corridas if c["estado"] != "completed"]
-                    terminadas = [c for c in corridas if c["estado"] == "completed"]
-                    if en_curso:
-                        if corrida_vista != en_curso[0]["numero"]:
-                            corrida_vista = en_curso[0]["numero"]
-                            log(f"corrida #{corrida_vista} EN CURSO: la PC sigue"
-                                " despierta")
-                    elif terminadas:
-                        # Hay al menos una terminada y ninguna corriendo.
-                        ultima = terminadas[0]
-                        # Solo cierra si esa corrida es de hoy (no de ayer).
-                        creada = datetime.fromisoformat(
-                            ultima["creada"].replace("Z", "+00:00")).astimezone(MENDOZA)
-                        if creada.date() == ahora.date():
-                            motivo = f"corrida #{ultima['numero']} {ultima['conclusion']}"
-                            log(f"corrida #{ultima['numero']} TERMINADA"
-                                f" ({ultima['conclusion']}): se libera la PC")
-                            break
+                    decision, det = estado_ventana(corridas, ahora)
+                    if decision == "esperar_corrida":
+                        en_curso = True
+                        if det[0] != corrida_vista:
+                            corrida_vista = det[0]
+                            log(f"corrida #{det[0]} EN CURSO ({det[1]}): la PC"
+                                " sigue despierta")
+                    elif decision == "listo":
+                        motivo = f"corrida #{det[0]} {det[1]}"
+                        log(f"corrida #{det[0]} TERMINADA ({det[1]}): se libera"
+                            " la PC")
+                        break
+                    elif decision == "sin_corrida_hoy":
+                        # OJO: este es el caso que rompio la simulacion del
+                        # 10/12. Si la ventana se abre ANTES de que exista la
+                        # corrida (no hubo ninguna hoy), lo unico que hay en la
+                        # lista es la de AYER, ya terminada. Antes se tomaba esa
+                        # como "termino" y la ventana se cerraba a los 2 s,
+                        # justo antes de que cron-job.org disparara.
+                        if getattr(main, "_espera", None) != ahora.date():
+                            main._espera = ahora.date()
+                            log("todavia no hay corrida de hoy: se sigue esperando"
+                                " (no se suspende la PC)")
+                    else:
+                        if getattr(main, "_espera", None) != ahora.date():
+                            main._espera = ahora.date()
+                            log("no hay ninguna corrida: se sigue esperando")
                 except Exception as e:  # noqa: BLE001
                     log(f"[AVISO] no pude consultar GitHub: {type(e).__name__}")
 
             # 3. Los topes de seguridad. NUNCA con una corrida en curso.
+            minutos_abierta = (ahora - inicio).total_seconds() / 60
             if en_curso:
                 if ahora >= tope or (ahora - inicio).total_seconds() > a.max_min * 60:
                     # Se avisa UNA sola vez, no en cada vuelta.
@@ -279,6 +329,14 @@ def main():
                 break
             elif (ahora - inicio).total_seconds() > a.max_min * 60:
                 motivo = "tope de duracion"
+                break
+            elif not en_curso and minutos_abierta > TOPE_SIN_CORRIDA_MIN:
+                # Red de seguridad: GitHub mostro corridas pero ninguna es de
+                # hoy, y la de hoy nunca aparecio. No se puede dejar la PC
+                # prendida para siempre. Es MUY posterior al disparo de las
+                # 08:17, asi que solo actua si de verdad no paso nada.
+                motivo = "no aparecio ninguna corrida de hoy"
+                log("[AVISO] no aparecio ninguna corrida de hoy: se libera la PC")
                 break
 
             # Se revisa cada 20 s: alcanza para reaccionar al cierre manual sin
