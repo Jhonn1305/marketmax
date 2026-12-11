@@ -3,13 +3,20 @@ r"""Nivel 3: manda a Telegram los avisos del dia (un mensaje por chat).
 Lee `alertas_enviadas` (lo llena `avisos_diarios.py` en el paso [5/5] de la
 actualizacion) y arma UN mensaje por destino con los productos de ese dia.
 
+SI NO HAY NOVEDADES, IGUAL AVISA (11/12). Antes no mandaba nada, y eso deja la
+duda de si el bot anda: un dia sin mensajes puede ser "no cambio nada" o "se
+rompio". Ahora manda un "Nada nuevo hoy" corto, con la fecha y cuantos dias
+seguidos van sin cambios. Para el comportamiento viejo: --sin-novedades.
+
 Diseno: un mensaje, no uno por producto. Si se manda uno por producto, en una
 semana el grupo silencia el bot.
 
 Uso:
-  python utils\enviar_telegram.py             (manda lo de hoy)
-  python utils\enviar_telegram.py --probar    (manda un mensaje de prueba)
-  python utils\enviar_telegram.py --simular   (muestra el texto, no manda)
+  python utils\enviar_telegram.py                 (manda lo de hoy)
+  python utils\enviar_telegram.py --probar        (manda un mensaje de prueba)
+  python utils\enviar_telegram.py --simular       (muestra el texto, no manda)
+  python utils\enviar_telegram.py --sin-novedades (calza si no hay nada nuevo)
+  python utils\enviar_telegram.py --fecha 2026-12-10
 
 La config sale de config.txt:
   TELEGRAM_TOKEN=...        token del bot de @BotFather
@@ -59,11 +66,37 @@ def escapar(t):
     return (str(t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
+def mensaje_sin_novedades(fila_datos, seguidos=0, revisados=None):
+    """El mensaje de "no pasó nada". Es el caso MÁS común.
+
+    EL PROBLEMA QUE RESUELVE
+      Antes, si no había avisos, no se mandaba NADA. Eso deja la duda de si el
+      bot anda: un día sin mensajes puede ser "no cambió nada" o "se rompió".
+      Mandar el resumen aunque no haya novedades responde esa pregunta sola.
+
+    POR QUÉ NO ES SOLO "Nada nuevo hoy!"
+      Saber que el sistema miró y no encontró nada es información. Con la fecha
+      y cuántos productos se revisaron, se ve que la actualización corrió.
+    """
+    partes = ["😴 <b>MarketMax</b> · datos del " + str(fila_datos), ""]
+    partes.append("<b>Nada nuevo hoy</b>")
+    if revisados:
+        partes.append(f"Se revisaron {revisados:,} productos de tu campanita "
+                      f"y ninguno bajó de precio ni tiene oferta nueva."
+                      .replace(",", "."))
+    else:
+        partes.append("Ningún producto de tu campanita bajó de precio ni tiene "
+                      "oferta nueva.")
+    if seguidos > 1:
+        partes.append("")
+        partes.append(f"({seguidos} días seguidos sin cambios)")
+    return "\n".join(partes)
+
+
 def armar_mensaje(fila_datos, avisos):
     """Arma el texto del dia. Devuelve '' si no hay nada para avisar."""
     if not avisos:
         return ""
-
     bajas = [a for a in avisos if a["motivo"] == "baja"]
     promos = [a for a in avisos if a["motivo"] == "promo"]
 
@@ -115,6 +148,74 @@ def leer_avisos(fecha):
     return [dict(f) for f in filas]
 
 
+def cantidad_en_campanita():
+    """Cuantos productos con la campanita puesta hay (para el mensaje).
+
+    Si nadie tiene campanita, devuelve 0 y el mensaje lo dice distinto: no
+    tiene sentido "revisé 0 productos" como si fuera un trabajo hecho.
+    """
+    if not DB.exists():
+        return 0
+    try:
+        con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        n = con.execute(
+            "SELECT COUNT(*) FROM notificaciones WHERE activo = 1").fetchone()[0]
+        con.close()
+        return n or 0
+    except sqlite3.Error:
+        return 0
+
+
+# --- MEMORIA DE LOS DÍAS SIN NOVEDAD ---
+# Se guarda en un archivo aparte y no en la base: es estado de la máquina (como
+# la cola de Átomo), y en Actions cada corrida arranca con la base del repo.
+# Si no hay archivo o está roto, la cuenta empieza de cero: nunca rompe el envío.
+MEMORIA = BASE / "logs" / "telegram_sin_novedad.json"
+
+
+def _leer_memoria():
+    try:
+        return json.loads(MEMORIA.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _guardar_memoria(d):
+    try:
+        MEMORIA.parent.mkdir(exist_ok=True)
+        MEMORIA.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def dias_sin_novedad(fecha):
+    """Cuantos días seguidos (contando hoy) no hubo novedades.
+
+    Si hoy YA se registró como "sin novedades", devuelve lo que dice el
+    archivo: volver a preguntar el mismo día no suma otro día.
+    """
+    m = _leer_memoria()
+    if m.get("ultimo_con_novedad") == fecha:
+        return 0
+    if m.get("ultima_fecha") == fecha:
+        return int(m.get("seguidos", 1))
+    return int(m.get("seguidos", 0)) + 1
+
+
+def registrar_sin_novedad(fecha):
+    m = _leer_memoria()
+    if m.get("ultima_fecha") == fecha:
+        return                      # ya se contó hoy
+    m["seguidos"] = int(m.get("seguidos", 0)) + 1
+    m["ultima_fecha"] = fecha
+    _guardar_memoria(m)
+
+
+def registrar_con_novedad(fecha):
+    _guardar_memoria({"seguidos": 0, "ultima_fecha": fecha,
+                      "ultimo_con_novedad": fecha})
+
+
 def ocultar(texto, token):
     """Saca el token de cualquier mensaje antes de imprimirlo.
 
@@ -152,6 +253,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probar", action="store_true", help="manda un mensaje de prueba")
     ap.add_argument("--simular", action="store_true", help="muestra el texto sin mandar")
+    ap.add_argument("--sin-novedades", action="store_true",
+                    help="si no hay nada nuevo, NO manda el aviso de 'nada nuevo hoy'")
     ap.add_argument("--fecha", help="fecha de los datos (por defecto, hoy UTC)")
     a = ap.parse_args()
 
@@ -173,9 +276,13 @@ def main():
 
     if a.probar:
         texto = ("✅ <b>MarketMax</b>\n\n"
-                 "El bot quedó conectado. Cada mañana, después de actualizar "
-                 "los precios, te va a avisar acá cuando un producto de tu "
-                 "campanita baje de precio o tenga oferta.")
+                 "El bot quedó conectado.\n\n"
+                 "Cada mañana, después de actualizar los precios, te va a "
+                 "escribir acá:\n"
+                 "• si algún producto de tu campanita bajó de precio o tiene "
+                 "oferta, con el detalle;\n"
+                 "• y si no cambió nada, un <b>Nada nuevo hoy</b> para que sepas "
+                 "que sigue andando.")
         if a.simular:
             print(texto)
             return 0
@@ -186,8 +293,32 @@ def main():
     fecha = a.fecha or date.today().isoformat()
     avisos = leer_avisos(fecha)
     if not avisos:
-        print(f"sin avisos registrados para {fecha}: no se manda nada.")
-        return 0
+        # SIN NOVEDADES TAMBIÉN SE AVISA (por pedido del 11/12).
+        # Antes no se mandaba nada, y eso deja la duda de si el bot anda.
+        # Un mensaje corto todos los días responde solo esa pregunta.
+        #
+        # Pero NO se manda si el usuario apagó esto (--sin-novedades), ni en la
+        # PC de alguien que no tiene campanita puesta: ahí sería ruido diario.
+        if a.sin_novedades:
+            print(f"sin avisos registrados para {fecha}: no se manda nada "
+                  "(--sin-novedades).")
+            return 0
+        seguidos = dias_sin_novedad(fecha)
+        texto = mensaje_sin_novedades(fecha, seguidos,
+                                      revisados=cantidad_en_campanita())
+        print(f"sin avisos para {fecha}: se avisa igual "
+              f"({seguidos} día(s) sin cambios)")
+        if a.simular:
+            print()
+            print(texto)
+            return 0
+        ok, r = enviar(token, chat, texto)
+        if ok:
+            print("mensaje enviado al grupo (sin novedades)")
+            registrar_sin_novedad(fecha)
+            return 0
+        print(f"[ERROR] Telegram respondio: {r}")
+        return 1
 
     texto = armar_mensaje(fecha, avisos)
     print(f"{len(avisos)} aviso(s) para {fecha}")
@@ -199,6 +330,7 @@ def main():
     ok, r = enviar(token, chat, texto)
     if ok:
         print("mensaje enviado al grupo")
+        registrar_con_novedad(fecha)
         return 0
     print(f"[ERROR] Telegram respondio: {r}")
     return 1

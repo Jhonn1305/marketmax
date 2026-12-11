@@ -155,8 +155,15 @@ jobs:
 
       # ---------------------------------------------------------------- 6
       - name: 6. Avisos por Telegram
-        # Un mensaje por chat con lo del dia. Si no hay nada, no manda nada (un
-        # mensaje vacio todos los dias hace que silencien el bot).
+        # Un mensaje por chat. La regla es:
+        #   - si hay bajas u ofertas, el detalle de siempre;
+        #   - si NO hay nada nuevo, un "Nada nuevo hoy" corto.
+        #
+        # ANTES, sin novedades no se mandaba nada, y eso deja la duda de si el
+        # bot anda: un dia sin mensajes puede ser "no cambio nada" o "se
+        # rompio". El aviso diario responde esa pregunta solo (pedido 11/12).
+        # Para volver al comportamiento viejo: agregar --sin-novedades.
+        #
         # Va DESPUES de registrar: usa lo que quedo en alertas_enviadas.
         if: ${{ !inputs.solo_scraping && !cancelled() }}
         continue-on-error: true
