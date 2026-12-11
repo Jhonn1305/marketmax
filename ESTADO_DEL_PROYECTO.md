@@ -4799,20 +4799,29 @@ evitar.
 Es el caso **normal**, no raro: pasa todos los días, porque la ventana siempre
 abre antes del disparo.
 
-**La corrección.** Se separó la decisión en `estado_ventana()`:
+**La corrección (2 intentos).** El primer intento fue "solo cierra con una
+corrida de **HOY**". No alcanzó: durante las pruebas del 10/12 se dispararon
+corridas a las 19:08, 20:08 y 21:19. Todas son "de hoy", pero ninguna es la
+diaria. Una prueba que corra entre las 07:50 y las 08:17 haría que la ventana
+se cerrara creyendo que ya está todo hecho.
+
+El criterio que sí sirve: **la corrida del día es la que se crea desde las
+08:02** (15 min antes del disparo de cron-job.org) **en adelante.** Una corrida
+que ya estaba en curso al abrir la ventana se atiende igual, sin mirar la hora.
 
 | Situación | Antes | Ahora |
 |---|---|---|
-| Solo hay corridas de ayer | **cierra** (mal) | sigue esperando |
-| Hay una `queued`/`pending`/`in_progress` | espera | espera |
-| Hay una de HOY `completed` | cierra | cierra |
-| No hay ninguna corrida | **cierra** (mal) | sigue esperando |
+| Solo corridas de ayer | **cierra** | espera |
+| Prueba de las 21:19 | **cierra** | espera |
+| Corrida desde las 08:02, terminada | cierra | cierra |
+| Corrida activa (5 estados) | espera | espera |
+| No hay ninguna corrida | **cierra** | espera |
 
-También se agregaron `waiting` y `requested` a los estados que cuentan como
-"en curso" (antes solo `!= completed`, ahora una lista explícita).
+Los estados que cuentan como "en curso" ahora son una lista explícita
+(`queued`, `pending`, `in_progress`, `waiting`, `requested`), no `!= completed`.
 
-**Red de seguridad nueva:** si pasan **120 min** y nunca apareció una corrida
-de hoy (`TOPE_SIN_CORRIDA_MIN`), se libera igual. Sin esto, si cron-job.org se
+**Red de seguridad nueva:** si pasan **120 min** y nunca apareció la corrida
+del día (`TOPE_SIN_CORRIDA_MIN`), se libera igual. Sin esto, si cron-job.org se
 caía, la PC quedaba prendida para siempre. El tope de duración por defecto
 pasó de 150 a **210 min** para que esta red actúe antes que él.
 
@@ -4861,7 +4870,9 @@ viajan en los commits que se están rebasando.
   push tras -X ours: OK
 ```
 
-### El ciclo completo, con la corrección puesta
+### Qué quedó probado y qué no
+
+**Probado en vivo, de punta a punta** (corrida #11, 31 min):
 
 ```
 [   0s] #11 pending      ventana ABIERTA
@@ -4874,19 +4885,40 @@ ventana CERRADA sola despues de la corrida
   minutos: 31.3
 ```
 
-**31 minutos despierta**, sin cortarse, y se liberó sola. La corrida salió
-`failure` — por el bug 2, no por la ventana.
+31 minutos despierta sin cortarse, y se liberó sola. (La corrida salió
+`failure` por el bug 2, no por la ventana.)
+
+**Probado con las horas y los datos reales** de la API, simulando la ventana de
+mañana a las 07:50: `('sin_corrida_hoy', None)` — no se cierra. Con las
+corridas reales de hoy (#11 21:19, #9 21:11, #8 20:08) descartadas como "del
+día", porque ninguna es la del disparo.
+
+**NO probado en vivo:** el hueco de verdad de 07:50 → 08:17. Hoy es 10/12 a las
+22:00, así que la corrida diaria de hoy ya terminó y abrir la ventana ahora
+**hace bien** en cerrarse — verificado: libera con la #11 al instante, que es
+el comportamiento correcto para esa hora. Para reproducir el hueco de la
+mañana haría falta mentirle al reloj del sistema.
+
+Lo que cierra ese riesgo son las **22 verificaciones** de
+`probar_ventana_antigua.py` (con los `created_at` reales de esas corridas) y
+`probar_ventana_manana_real.py`, que le pide a GitHub las corridas de verdad y
+pregunta qué haría mañana a las 07:50. **La prueba de fuego es mañana a las
+07:50.**
 
 ### Pruebas agregadas
 
 | Archivo | Qué fija |
 |---|---|
-| `tests\probar_ventana_antigua.py` | **26 verificaciones.** Que una corrida de ayer nunca cierre la ventana; que los 5 estados activos cuenten como en curso; que una de hoy terminada (éxito **o** falla) la cierre; bordes de medianoche. |
+| `tests\probar_ventana_antigua.py` | **22 verificaciones.** Que corridas de ayer (y las pruebas de las 21:19) no cierren la ventana; que la de las 08:17 sí; los 5 estados activos; bordes de medianoche. Usa los `created_at` **reales**. |
+| `tests\probar_ventana_manana_real.py` | Consulta GitHub de verdad y pregunta qué haría mañana a las 07:50. |
 | `tests\simular_ciclo.py` | El ensayo completo reproducible: abre, dispara, vigila y verifica los datos. |
 | `tests\diagnostico_retraso_github.py` | Mide cuánto tarda GitHub en mostrar una corrida nueva. |
 
 **Regresión:** `probar_ventana.py` 15 OK, `probar_ventana_vivo.py` 6 OK,
-`probar_ventana_tope.py` 2 OK, `probar_ventana_antigua.py` 26 OK.
+`probar_ventana_tope.py` 2 OK, `probar_ventana_antigua.py` 22 OK,
+`probar_ventana_manana_real.py` OK, `probar_cola_atomo.py` 18 OK,
+`probar_esquema_runner.py` 10 OK, `probar_avisos.py` 5 OK,
+`probar_etapas_actions.py` 4 OK obligatorias.
 
 ### Ojo con la concurrencia
 
@@ -4918,22 +4950,52 @@ espera y corre igual. Por eso dos corridas del mismo día son posibles y el
 
 ### El archivo para mamá
 
-`dist\MarketMax.exe` — **8,3 MB**, un solo archivo, sin instalar Python.
-
-Se **regeneró**: el anterior era del 8/12 y la página cambió 4 veces desde
-entonces (el modal de 3 pestañas del producto manual, entre otras).
-
-**Probado de verdad, no solo compilado:** se ejecutó el `.exe`, bajó el
-paquete del día del Release y sirvió la página:
+**`MarketMax-para-mama.zip`** (8,1 MB, en la raíz del proyecto). Adentro:
 
 ```
-api/stats:  200 {"total":103486, "updated_at":"2026-12-10T09:51:50+00:00", ...}
-index.html: 200, 187.5 KB
+MarketMax.exe   8,3 MB   el programa (sin instalar Python)
+LEEME.txt       instrucciones en castellano, para ella
 ```
 
-Los datos que muestra son del **10/12** porque el Release `datos-2026-12-11`
-quedó publicado por la corrida #9; la #11 no pudo commitear (bug 2). Con el
-arreglo, mañana se publica el día normalmente.
+Se **regeneró**: el `.exe` anterior era del 8/12 y la página cambió 4 veces
+desde entonces (el modal de 3 pestañas del producto manual, entre otras).
+
+**Probado de punta a punta desde el ZIP descomprimido en una carpeta limpia:**
+
+```
+[1/2] Buscando datos nuevos...
+  bajando datos-2026-12-11 ...
+  3.0 MB recibidos
+[2/2] Datos del 2026-12-11 (51,949 productos). Abriendo...
+
+api/version: {"fecha_datos":"2026-12-11","productos":51949,
+              "desde_historial":"2026-08-13"}
+index.html:  200, 187.5 KB
+```
+
+Bajó el paquete del día del Release, con historial desde el **13/08**.
+
+El `LEEME.txt` va en **UTF-8 con BOM y saltos CRLF**: sin BOM, el Bloc de notas
+viejo mostraba `MARKETMAX â€” CÃ“MO USARLO` en vez de los acentos.
+
+### ⚠ El puerto 3000 lo comparten el servidor de desarrollo y el `.exe`
+
+`app\server.js` escucha en `process.env.PORT || 3000`, y `cliente\marketmax.py`
+también usa el **3000**. Si en la PC hay algo en ese puerto, el `.exe` de mamá
+no puede abrir el suyo y **sirve datos ajenos sin avisar**:
+
+```
+  MarketMax ya estaba abierto.
+  Abriendo de nuevo: http://127.0.0.1:3000/
+```
+
+Se ve que ese no es su programa porque responde `"modo":"servidor"`, pero ella
+no lo va a mirar. **Hoy no es un problema en la PC de ella** (ahí no corre el
+servidor de desarrollo), pero sí al probarlo acá: hay que cerrar `server.js`
+antes de probar el `.exe`, o los datos que se ven no son los del paquete.
+
+Es un riesgo conocido y **no se corrigió**: cambiarlo obliga a tocar el
+`localStorage` de mamá, que está atado al puerto, y perdería favoritos y listas.
 
 ---
 
