@@ -187,7 +187,26 @@ jobs:
             git commit -m "Datos $FECHA (Actions)"
             # Si el push falla porque alguien commiteo mientras corria, se
             # rebasa una vez y se reintenta. Nunca pide credenciales.
-            git push || (git pull --rebase --autostash && git push)
+            #
+            # OJO CON EL REBASE: los catalogos (.jsonl) y el historial (.gz) son
+            # BINARIOS de verdad (llevan precios crudos, no son texto legible) y
+            # dos corridas del mismo dia los escriben distintos. Un `git pull
+            # --rebase` ahi NO puede fusionar: se queda con conflictos y tumba
+            # la corrida entera.
+            #
+            # Paso en la corrida #11 del 10/12: se disparo #9 y #11 a la vez
+            # (`concurrency` encola, no descarta), las dos scrapearon el mismo
+            # dia, y el rebase murio con CONFLICT (content) en carrefour,
+            # jumbo, el historial y el changelog.
+            # Con `-X ours` gana el lado de esta corrida, que bajo sus datos
+            # despues: son del mismo dia y nadie pierde precios de dias
+            # anteriores (los de antes vienen en los commits que se rebasan).
+            git push || {
+              git pull --rebase --autostash -X ours && git push
+            } || {
+              echo "::error::no se pudo publicar el commit"
+              exit 1
+            }
           fi
 
       - name: Guardar los logs de la corrida

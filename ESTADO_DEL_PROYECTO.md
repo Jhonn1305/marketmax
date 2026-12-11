@@ -4764,6 +4764,179 @@ MarketMax - Ventana Atomo     07:50 todos los días
 
 ---
 
+## 46. Ensayo general del ciclo diario: dos bugs reales (10/12)
+
+Se simuló el ciclo completo a las 21:10 en vez de esperar a las 07:50 del día
+siguiente: abrir la ventana, disparar Actions a mano (como hace cron-job.org),
+vigilar que no se corte, y comprobar que se libera sola.
+
+**La simulación encontró dos fallas que la prueba de escritorio no veía.**
+
+### Bug 1: la ventana se cerraba 2 segundos después de abrir
+
+```
+=== 1. Abriendo la ventana (igual que la tarea a las 07:50) ===
+ventana ABIERTA
+=== 2. Disparando ACTUALIZAR (como cron-job.org a las 08:17) ===
+[   0s] #9 queued   ventana CERRADA
+[FALLA] la ventana se cerró CON LA CORRIDA EN CURSO
+```
+
+En el log:
+
+```
+21:10:56  VENTANA ABIERTA 21:10 — la PC no se suspende
+21:10:58  corrida #8 TERMINADA (success): se libera la PC
+```
+
+**La causa.** A las 07:50 todavía no existe la corrida de hoy, así que el
+listado de GitHub trae **solo la de ayer, ya `completed`**. El código la tomaba
+como "terminó" y liberaba la PC. Esto pasaba **27 minutos antes** de que
+cron-job.org disparara: la PC se suspendía, el túnel se moría, y Átomo volvía
+a fallar por bloqueo de IP — el problema exacto que la ventana existe para
+evitar.
+
+Es el caso **normal**, no raro: pasa todos los días, porque la ventana siempre
+abre antes del disparo.
+
+**La corrección.** Se separó la decisión en `estado_ventana()`:
+
+| Situación | Antes | Ahora |
+|---|---|---|
+| Solo hay corridas de ayer | **cierra** (mal) | sigue esperando |
+| Hay una `queued`/`pending`/`in_progress` | espera | espera |
+| Hay una de HOY `completed` | cierra | cierra |
+| No hay ninguna corrida | **cierra** (mal) | sigue esperando |
+
+También se agregaron `waiting` y `requested` a los estados que cuentan como
+"en curso" (antes solo `!= completed`, ahora una lista explícita).
+
+**Red de seguridad nueva:** si pasan **120 min** y nunca apareció una corrida
+de hoy (`TOPE_SIN_CORRIDA_MIN`), se libera igual. Sin esto, si cron-job.org se
+caía, la PC quedaba prendida para siempre. El tope de duración por defecto
+pasó de 150 a **210 min** para que esta red actúe antes que él.
+
+### Bug 2: dos corridas se pisan al commitear (encontrado por el bug 1)
+
+Cuando la ventana se cerró antes de tiempo, el disparo quedó suelto y se
+crearon **dos corridas simultáneas** (#9 y #11). Las dos bajaron los mismos
+catálogos y las dos intentaron commitear. La #11 murió así:
+
+```
+git pull --rebase --autostash
+CONFLICT (content): Merge conflict in CARREFOUR/carrefour_catalogo_v1.jsonl
+CONFLICT (content): Merge conflict in JUMBO/jumbo_catalogo_v1.jsonl
+CONFLICT (content): Merge conflict in db/history/price_history.jsonl.gz
+error: could not apply 7dd8001... Datos 2026-12-11 (Actions)
+```
+
+Los catálogos `.jsonl` y el historial `.gz` **están marcados como binarios**
+en `.gitattributes` (llevan precios crudos, no son texto legible), así que
+`git` no puede fusionarlos: dos corridas del mismo día los escriben distinto y
+el rebase no tiene salida.
+
+**La corrección** en `actualizar.yml`, paso 8:
+
+```bash
+git push || {
+  git pull --rebase --autostash -X ours && git push
+} || {
+  echo "::error::no se pudo publicar el commit"
+  exit 1
+}
+```
+
+`-X ours` hace que, cuando no se puede fusionar, **gane el lado de esta
+corrida** (que bajó sus datos después). Nadie pierde días anteriores: esos
+viajan en los commits que se están rebasando.
+
+**Verificado reproduciendo el conflicto en un repo temporal:**
+
+```
+--- SIN -X ours ---
+  CONFLICT (content): Merge conflict in cat.jsonl
+  error: could not apply 5f79170... B
+--- CON -X ours ---
+  Successfully rebased and updated refs/heads/master.
+  push tras -X ours: OK
+```
+
+### El ciclo completo, con la corrección puesta
+
+```
+[   0s] #11 pending      ventana ABIERTA
+[ 460s] #11 in_progress  ventana ABIERTA
+...
+[1570s] #11 completed    ventana ABIERTA
+corrida #11 TERMINADA: failure
+ventana CERRADA sola despues de la corrida
+  motivo: corrida #11 failure
+  minutos: 31.3
+```
+
+**31 minutos despierta**, sin cortarse, y se liberó sola. La corrida salió
+`failure` — por el bug 2, no por la ventana.
+
+### Pruebas agregadas
+
+| Archivo | Qué fija |
+|---|---|
+| `tests\probar_ventana_antigua.py` | **26 verificaciones.** Que una corrida de ayer nunca cierre la ventana; que los 5 estados activos cuenten como en curso; que una de hoy terminada (éxito **o** falla) la cierre; bordes de medianoche. |
+| `tests\simular_ciclo.py` | El ensayo completo reproducible: abre, dispara, vigila y verifica los datos. |
+| `tests\diagnostico_retraso_github.py` | Mide cuánto tarda GitHub en mostrar una corrida nueva. |
+
+**Regresión:** `probar_ventana.py` 15 OK, `probar_ventana_vivo.py` 6 OK,
+`probar_ventana_tope.py` 2 OK, `probar_ventana_antigua.py` 26 OK.
+
+### Ojo con la concurrencia
+
+`actualizar.yml` tiene `concurrency: group: actualizar`. **Eso encola, no
+descarta** (`cancel-in-progress: false`). Si se dispara dos veces, la segunda
+espera y corre igual. Por eso dos corridas del mismo día son posibles y el
+`-X ours` del bug 2 no es teórico.
+
+---
+
+## 47. Limpieza de la PC y archivo para mamá (10/12)
+
+### Lo que se borró
+
+| Qué | Tamaño | Por qué es seguro |
+|---|---|---|
+| `db\marketmax-antes-granel-2026*.db` | 202 MB | Foto previa a una migración ya hecha y verificada. |
+| `respaldos\2026-12-10_0546\` | 258 MB | Se verificó 66/66 archivos y el estado real vive en GitHub. |
+| `build\` | 11 MB | Carpeta temporal de PyInstaller, se rehace en cada build. |
+| `tests\revision\` | 41 MB | 427 archivos: **sondas de investigación de una sola vez**. Ninguna prueba mantenida ni el workflow las usan (0 referencias). |
+| Logs viejos | 6 MB | `cloudflared-descartado.log`, `cloudflared.log`, `actualizacion.log`, etc. El histórico de precios está en `db\history\`. |
+| `__pycache__` | 0,3 MB | Se regenera solo. |
+
+**De 1.075 MB a 563 MB.** El repo queda con 15 pruebas mantenidas
+(`probar_*.py`) y nada de andamiaje viejo.
+
+**playit ya no existía**: el servicio `playitd`, `D:\Playit` y las carpetas de
+`Program Files` no están. No hizo falta administrador.
+
+### El archivo para mamá
+
+`dist\MarketMax.exe` — **8,3 MB**, un solo archivo, sin instalar Python.
+
+Se **regeneró**: el anterior era del 8/12 y la página cambió 4 veces desde
+entonces (el modal de 3 pestañas del producto manual, entre otras).
+
+**Probado de verdad, no solo compilado:** se ejecutó el `.exe`, bajó el
+paquete del día del Release y sirvió la página:
+
+```
+api/stats:  200 {"total":103486, "updated_at":"2026-12-10T09:51:50+00:00", ...}
+index.html: 200, 187.5 KB
+```
+
+Los datos que muestra son del **10/12** porque el Release `datos-2026-12-11`
+quedó publicado por la corrida #9; la #11 no pudo commitear (bug 2). Con el
+arreglo, mañana se publica el día normalmente.
+
+---
+
 ## 18. Regla de mantenimiento
 
 **Este archivo se actualiza en el mismo turno en que se hace el cambio**, no
