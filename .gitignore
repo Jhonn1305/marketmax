@@ -118,3 +118,8 @@ logs/_tarea_ventana.xml
 # en un repo publico.
 MarketMax-para-mama.zip
 PARA_MAMA_MARKETMAX/
+
+# Memoria del aviso diario de Telegram (seccion 51): cuantos dias seguidos sin
+# novedades. Es estado de la maquina, no codigo. Si viajara al repo, la PC y
+# Actions se pisarian la cuenta entre si.
+logs/telegram_sin_novedad.json
