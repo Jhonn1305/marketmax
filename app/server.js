@@ -43,10 +43,37 @@ try {
       owner_id   INTEGER NOT NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
+      -- paso 8: si el precio es de un producto del CATALOGO (elegido en el
+      -- buscador), aca va su EAN. Si es NULL, es un producto inventado.
+      producto_ean TEXT,
       PRIMARY KEY (ean, store_id, owner_id)
     );
     CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
     CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
+
+    -- LOCALES PROPIOS (paso 8): una dietetica, la feria, un chino. No son uno
+    -- de los 5 supers. La tabla stores guarda la lista GLOBAL que arma las
+    -- columnas de la comparacion (con id 'loc_...'), y esta tabla dice de quien
+    -- es cada uno y si el dueño lo quiere ver ahi. Borrar el local NO borra la
+    -- fila de stores: locations manda.
+    CREATE TABLE IF NOT EXISTS locations (
+      id         TEXT PRIMARY KEY,
+      owner_id   INTEGER NOT NULL,
+      nombre     TEXT NOT NULL,
+      color      TEXT,
+      en_compra  INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_locations_owner ON locations(owner_id);
+
+    -- Los 3 switches de "Gestionar > Configurar". Ocultar no borra nada.
+    CREATE TABLE IF NOT EXISTS manual_config (
+      owner_id         INTEGER PRIMARY KEY,
+      en_rankings      INTEGER NOT NULL DEFAULT 1,
+      en_comparaciones INTEGER NOT NULL DEFAULT 1,
+      ocultos          INTEGER NOT NULL DEFAULT 0,
+      updated_at       TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT UNIQUE NOT NULL,
@@ -152,6 +179,14 @@ try {
     db.exec('ALTER TABLE users ADD COLUMN grupo_id INTEGER');
   }
   db.exec('CREATE INDEX IF NOT EXISTS idx_users_grupo ON users(grupo_id)');
+
+  // Migracion paso 8: en una base que ya existia, CREATE TABLE IF NOT EXISTS no
+  // agrega `producto_ean` a manual_products. Sin esto, todo INSERT con la
+  // columna nueva fallaria en la PC (que ya tiene la tabla de antes).
+  const mcols = db.prepare('PRAGMA table_info(manual_products)').all().map(c => c.name);
+  if (!mcols.includes('producto_ean')) {
+    db.exec('ALTER TABLE manual_products ADD COLUMN producto_ean TEXT');
+  }
 } catch (err) {
   console.error(`No se pudo abrir ${DB_PATH}: ${err.message}`);
   process.exit(1);
@@ -241,6 +276,13 @@ function requireUser(req, res, next) {
   const user = userFromRequest(req);
   if (!user) return res.status(401).json({ error: 'No autenticado' });
   req.user = user;
+  next();
+}
+
+// Para lo que se puede ver sin cuenta pero cambia si la hay (los locales
+// propios). Nunca corta el pedido: si no hay sesion, sigue sin usuario.
+function usuarioOpcional(req, res, next) {
+  req.user = userFromRequest(req);
   next();
 }
 
@@ -1168,20 +1210,43 @@ function buscarSoloCortas(cortas, limite) {
 
 // ---------------- DATOS ----------------
 // Supermercados activos, en el orden en que se muestran.
-const SUPERS = () => db.prepare(
-  'SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden'
-).all();
+// La lista de supermercados. Incluye los locales propios, pero SOLO los que
+// puede ver quien pregunta: los de los 5 supers son de todos, y cada local es
+// de su dueño (paso 8). Sin usuario (paquete estatico, avisos) van solo los 5.
+function SUPERS(userId) {
+  const filas = db.prepare(
+    'SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden'
+  ).all();
+  if (userId === undefined || userId === null) {
+    return filas.filter(s => !String(s.id).startsWith('loc_'));
+  }
+  const mios = new Set(db.prepare(
+    'SELECT id FROM locations WHERE owner_id = ?').all(userId).map(l => l.id));
+  return filas.filter(s => !String(s.id).startsWith('loc_') || mios.has(s.id));
+}
 
 // Precios de varios EANs de una sola vez: { ean: { vea: {...}, coto: {...} } }
 // Una consulta por vez y no N+1, porque la watchlist puede traer 200.
-function preciosDe(eans) {
+//
+// `sinManuales`: si viene un user_id, se SALTEAN los precios que ese usuario
+// cargo a mano sobre un super de los 5. Es lo que hace el switch "Mostrar en
+// comparaciones" (paso 8). Sin esto, el listado devolvia igual el precio manual
+// y el switch no cambiaba nada a la vista, aunque la CTE de diferencias si lo
+// respetaba: la pagina mostraba una cosa y calculaba otra.
+function preciosDe(eans, sinManuales) {
   if (!eans || !eans.length) return {};
   const vistos = [...new Set(eans)];
   const ph = vistos.map(() => '?').join(',');
-  const filas = db.prepare(`
-    SELECT ean, store_id, price, unit_price, link, available, discount, sku
-    FROM store_prices WHERE ean IN (${ph})
-  `).all(...vistos);
+  let sql = `SELECT ean, store_id, price, unit_price, link, available, discount, sku
+             FROM store_prices WHERE ean IN (${ph})`;
+  const args = [...vistos];
+  if (sinManuales) {
+    sql += ` AND NOT EXISTS (SELECT 1 FROM manual_products mm
+             WHERE mm.ean = store_prices.ean AND mm.store_id = store_prices.store_id
+               AND mm.owner_id = ?)`;
+    args.push(sinManuales);
+  }
+  const filas = db.prepare(sql).all(...args);
   const out = {};
   for (const f of filas) {
     (out[f.ean] = out[f.ean] || {})[f.store_id] = {
@@ -1313,8 +1378,12 @@ app.get('/api/history_range', (req, res) => {
   ).get();
   res.json(r || { desde: null, hasta: null, dias: 0 });
 });
-app.get('/api/stores', (req, res) => {
-  res.json(SUPERS());
+app.get('/api/stores', usuarioOpcional, (req, res) => {
+  // Con sesion entran sus locales propios; sin sesion, solo los 5 supers.
+  const lista = SUPERS(req.user ? req.user.id : null).map(s => ({
+    ...s, es_local: String(s.id).startsWith('loc_'),
+  }));
+  res.json(lista);
 });
 
 // --- Localidades y sucursales ---
@@ -1392,7 +1461,7 @@ app.get('/api/actualizacion', (req, res) => {
   res.json({ fecha_datos: hoy, supers: out });
 });
 
-app.get('/api/stats', (req, res) => {
+app.get('/api/stats', usuarioOpcional, (req, res) => {
   // Estos numeros solo cambian con la actualizacion diaria, asi que se cachean
   // con el mismo sello que el total del listado. Medido: 650 ms sin cache.
   const sello = selloDeLaBase();
@@ -1411,19 +1480,34 @@ app.get('/api/stats', (req, res) => {
     const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
     cacheStats = { sello, datos: { total, comparables: comp, updated_at: upd } };
   }
-  res.json({ ...cacheStats.datos, stores: SUPERS() });
+  res.json({ ...cacheStats.datos, stores: SUPERS(req.user ? req.user.id : null) });
 });
 
-app.get('/api/health', (req, res) => {
+app.get('/api/health', usuarioOpcional, (req, res) => {
   // Un super esta sano si tiene muchos productos con stock. Si trajo poco o
   // nada, el semaforo tiene que avisar antes de que la mama vea la pagina vacia.
   const filas = db.prepare(`
     SELECT store_id, COUNT(*) c FROM store_prices WHERE available = 1 GROUP BY store_id
   `).all();
   const conteo = Object.fromEntries(filas.map(f => [f.store_id, f.c]));
+  // SWITCH "Mostrar en rankings" (paso 8): si el usuario lo apago, sus precios
+  // manuales no cuentan en el conteo de cada super. No se borra nada.
+  const ocultarRank = req.user && !configManual(req.user.id).en_rankings;
+  let manualesDelSuper = null;
+  if (ocultarRank) {
+    const m = db.prepare(`
+      SELECT store_id, COUNT(*) c FROM manual_products
+      WHERE owner_id = ? AND store_id NOT LIKE 'loc\\_%' ESCAPE '\\'
+      GROUP BY store_id
+    `).all(req.user.id);
+    manualesDelSuper = Object.fromEntries(m.map(f => [f.store_id, f.c]));
+  }
   const salida = {};
-  for (const s of SUPERS()) {
-    const n = conteo[s.id] || 0;
+  for (const s of SUPERS(req.user ? req.user.id : null)) {
+    let n = conteo[s.id] || 0;
+    if (manualesDelSuper && manualesDelSuper[s.id]) {
+      n = Math.max(0, n - manualesDelSuper[s.id]);
+    }
     salida[s.id] = {
       nombre: s.nombre,
       status: n > 1000 ? 'ok' : (n > 0 ? 'warning' : 'error'),
@@ -1500,12 +1584,25 @@ app.post('/api/report', requireUser, (req, res) => {
 //   contador de la fila. Es estable y unico.
 
 // Valida lo que llega del formulario. Devuelve {error} o los datos limpios.
+//
+// DOS FORMAS DE CARGAR (paso 8):
+//   1. Producto del CATALOGO: se elige del buscador y `producto_ean` trae su
+//      EAN. El precio que se cargue es un precio MAS de ese producto, para un
+//      super existente o para un local propio.
+//   2. Producto NUEVO: no existe en el catalogo; se crea con su nombre.
 function leerManual(body) {
+  const productoEan = String(body.producto_ean || '').trim() || null;
   const name = String(body.name || '').trim();
-  if (!name) return { error: 'Falta el nombre del producto' };
+  if (!productoEan && !name) return { error: 'Falta el nombre del producto' };
   if (name.length > 200) return { error: 'El nombre es demasiado largo' };
 
-  const price = Number(body.price);
+  // EL PRECIO: solo numeros. Se aceptan coma decimal y se limpian simbolos,
+  // pero nada que no sea un numero positivo.
+  const bruto = String(body.price ?? '').trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(bruto)) {
+    return { error: 'El precio tiene que ser un número (ej: 1500 o 1500.50)' };
+  }
+  const price = Number(bruto);
   if (!Number.isFinite(price) || price <= 0) {
     return { error: 'El precio tiene que ser un número mayor que 0' };
   }
@@ -1523,12 +1620,39 @@ function leerManual(body) {
     ean = eanBruto;
   }
 
-  const store = db.prepare('SELECT id, nombre FROM stores WHERE id = ?')
-    .get(String(body.supermarket || ''));
-  if (!store) return { error: 'Supermercado desconocido' };
+  const storeId = String(body.supermarket || '');
+  const superConocido = db.prepare('SELECT id, nombre FROM stores WHERE id = ?')
+    .get(storeId);
+  // Los locales propios viven en `stores` con id 'loc_...': hay que confirmar
+  // que sean DEL USUARIO antes de aceptarlos.
+  const local = storeId.startsWith('loc_')
+    ? db.prepare('SELECT id FROM locations WHERE id = ? AND owner_id = ?')
+      .get(storeId, body._owner)
+    : null;
+  if (!superConocido || (storeId.startsWith('loc_') && !local)) {
+    return { error: 'Elegí un supermercado o un local válido' };
+  }
+  const store = { id: storeId, nombre: superConocido.nombre };
 
   const brand = String(body.brand || '').trim().slice(0, 100) || '';
-  return { name, brand, price, ean, store };
+
+  // Si es un producto del catalogo, el nombre y la marca salen de ahi.
+  if (productoEan) {
+    const p = db.prepare('SELECT name, brand FROM products WHERE ean = ?')
+      .get(productoEan);
+    if (!p) return { error: 'Ese producto ya no está en el catálogo' };
+    // Y NO se puede cargar un precio manual sobre un super de los 5: ese
+    // precio lo escribe el scraper todos los dias en `store_prices`, que es la
+    // MISMA fila. Guardarlo ahi lo pisaria el scraper (y mientras tanto
+    // mentiria a todos). Un precio propio va en un local propio.
+    if (!storeId.startsWith('loc_')) {
+      return { error: 'Para un producto del catálogo, elegí uno de tus locales. ' +
+                      'El precio del super lo trae la actualización diaria.' };
+    }
+    return { name: p.name, brand: p.brand || '', price, ean: null,
+             productoEan, store };
+  }
+  return { name, brand, price, ean, productoEan: null, store };
 }
 
 // ¿De quién es este producto manual? Se busca por EAN y super.
@@ -1539,11 +1663,31 @@ function duenoManual(ean, storeId) {
     .get(ean, storeId);
 }
 
+// Guarda (o actualiza) el precio de un manual. Sirve para el producto nuevo y
+// para el que se "matcheo" del catalogo: en los dos casos el precio vive en
+// store_prices, igual que el de cualquier super.
+function escribirPrecio(ean, storeId, price, ts) {
+  db.prepare(`
+    INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
+    VALUES (?, ?, ?, ?, NULL, 1, ?)
+    ON CONFLICT(ean, store_id) DO UPDATE SET
+      price=excluded.price, unit_price=excluded.unit_price,
+      available=1, updated_at=excluded.updated_at
+  `).run(ean, storeId, price, price, ts);
+  const hoy = ts.split('T')[0];
+  db.prepare(`
+    INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
+    VALUES (?, ?, ?, ?, ?, 1)
+    ON CONFLICT(ean, date, store_id) DO UPDATE SET
+      price=excluded.price, unit_price=excluded.unit_price, available=1
+  `).run(ean, hoy, storeId, price, price);
+}
+
 // Lista los productos manuales del usuario. Es lo que alimenta la pestaña
 // "Editar": sin esto la pestaña no tendría qué mostrar.
 app.get('/api/manual_product', requireUser, (req, res) => {
   const rows = db.prepare(`
-    SELECT m.ean, m.store_id, m.created_at, m.updated_at,
+    SELECT m.ean, m.store_id, m.created_at, m.updated_at, m.producto_ean,
            p.name, p.brand,
            sp.price, sp.available
     FROM manual_products m
@@ -1553,12 +1697,23 @@ app.get('/api/manual_product', requireUser, (req, res) => {
     ORDER BY m.created_at DESC
   `).all(req.user.id);
 
+  // Para los manuales de locales propios, el nombre del local.
+  const locales = {};
+  for (const l of db.prepare(
+    'SELECT id, nombre FROM locations WHERE owner_id = ?').all(req.user.id)) {
+    locales[l.id] = l.nombre;
+  }
+
   res.json({
     productos: rows.map(r => ({
       ean: r.ean,
       name: r.name || '(sin nombre)',
       brand: r.brand || '',
       supermarket: r.store_id,
+      supermarket_nombre: locales[r.store_id] || r.store_id,
+      es_local: !!locales[r.store_id],
+      // true si es un precio MAS de un producto que ya existe en el catalogo
+      del_catalogo: !!r.producto_ean,
       price: r.price,
       available: !!r.available,
       created_at: r.created_at,
@@ -1570,8 +1725,26 @@ app.get('/api/manual_product', requireUser, (req, res) => {
   });
 });
 
+// Los precios que el catalogo YA trae para un producto. Es lo que alimenta el
+// selector "usar un precio del catálogo" del formulario.
+app.get('/api/manual_product/precios/:ean', requireUser, (req, res) => {
+  const ean = String(req.params.ean);
+  const rows = db.prepare(`
+    SELECT sp.store_id, sp.price, s.nombre
+    FROM store_prices sp
+    JOIN stores s ON s.id = sp.store_id
+    WHERE sp.ean = ? AND sp.available = 1 AND sp.price > 0
+    ORDER BY sp.price ASC
+  `).all(ean);
+  res.json({
+    precios: rows.map(r => ({
+      supermarket: r.store_id, nombre: r.nombre, price: r.price,
+    })),
+  });
+});
+
 app.post('/api/manual_product', requireUser, (req, res) => {
-  const d = leerManual(req.body);
+  const d = leerManual({ ...req.body, _owner: req.user.id });
   if (d.error) return res.status(400).json({ error: d.error });
 
   try {
@@ -1593,47 +1766,49 @@ app.post('/api/manual_product', requireUser, (req, res) => {
       }
     }
 
-    // EAN sintético estable. Se hace en una transacción junto con el INSERT
-    // para que dos pedidos simultáneos no se queden con el mismo número.
+    // Un mismo producto + local + dueño no se carga dos veces: eso es editar.
+    // Para el producto del catalogo, la clave es el EAN del catalogo.
+    const claveExistente = d.productoEan || d.ean;
+    if (claveExistente) {
+      const ya = db.prepare(
+        'SELECT 1 FROM manual_products WHERE ean = ? AND store_id = ? AND owner_id = ?')
+        .get(claveExistente, d.store.id, req.user.id);
+      if (ya) {
+        return res.status(409).json({
+          error: 'Ya cargaste ese producto para ese super o local. Editá el ' +
+                 'precio desde la pestaña Editar.',
+        });
+      }
+    }
+
     const crear = db.transaction(() => {
-      let ean = d.ean;
+      let ean = d.productoEan || d.ean;
       if (!ean) {
+        // EAN sintetico estable: `manual_<id>`, con el id del contador de la
+        // fila. Se hace dentro de la transaccion para que dos pedidos
+        // simultaneos no se queden con el mismo numero.
         const info = db.prepare(
           'INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at) ' +
           "VALUES ('', ?, ?, ?, ?)").run(d.store.id, req.user.id, ts, ts);
         ean = `manual_${info.lastInsertRowid}`;
         db.prepare('DELETE FROM manual_products WHERE rowid = ?').run(info.lastInsertRowid);
+
+        db.prepare(`
+          INSERT INTO products (ean, name, brand, cats, updated_at, quarantine)
+          VALUES (?, ?, ?, '[]', ?, 0)
+          ON CONFLICT(ean) DO UPDATE SET name=excluded.name, brand=excluded.brand,
+            updated_at=excluded.updated_at, quarantine=0, quarantine_reason=NULL
+        `).run(ean, d.name, d.brand, ts);
       }
 
-      db.prepare(`
-        INSERT INTO products (ean, name, brand, cats, updated_at, quarantine)
-        VALUES (?, ?, ?, '[]', ?, 0)
-        ON CONFLICT(ean) DO UPDATE SET name=excluded.name, brand=excluded.brand,
-          updated_at=excluded.updated_at, quarantine=0, quarantine_reason=NULL
-      `).run(ean, d.name, d.brand, ts);
+      escribirPrecio(ean, d.store.id, d.price, ts);
 
       db.prepare(`
-        INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
-        VALUES (?, ?, ?, ?, NULL, 1, ?)
-        ON CONFLICT(ean, store_id) DO UPDATE SET
-          price=excluded.price, unit_price=excluded.unit_price,
-          available=1, updated_at=excluded.updated_at
-      `).run(ean, d.store.id, d.price, d.price, ts);
-
-      db.prepare(`
-        INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO manual_products
+          (ean, store_id, owner_id, created_at, updated_at, producto_ean)
+        VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(ean, store_id, owner_id) DO UPDATE SET updated_at=excluded.updated_at
-      `).run(ean, d.store.id, req.user.id, ts, ts);
-
-      // Historial del día: una fila por ean+super.
-      const hoy = ts.split('T')[0];
-      db.prepare(`
-        INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
-        VALUES (?, ?, ?, ?, ?, 1)
-        ON CONFLICT(ean, date, store_id) DO UPDATE SET
-          price=excluded.price, unit_price=excluded.unit_price, available=1
-      `).run(ean, hoy, d.store.id, d.price, d.price);
+      `).run(ean, d.store.id, req.user.id, ts, ts, d.productoEan);
 
       return ean;
     });
@@ -1646,21 +1821,31 @@ app.post('/api/manual_product', requireUser, (req, res) => {
 app.put('/api/manual_product/:ean', requireUser, (req, res) => {
   const ean = String(req.params.ean);
   const esMio = db.prepare(
-    'SELECT store_id FROM manual_products WHERE ean = ? AND owner_id = ?')
+    'SELECT store_id, producto_ean FROM manual_products WHERE ean = ? AND owner_id = ?')
     .get(ean, req.user.id);
   if (!esMio) return res.status(404).json({ error: 'No es un producto manual tuyo' });
 
-  const d = leerManual(req.body);
+  // Si es un precio de un producto del catalogo, no se puede convertir en otro
+  // producto: se editan el precio y el super/local.
+  const cuerpo = { ...req.body, _owner: req.user.id };
+  if (esMio.producto_ean) {
+    cuerpo.producto_ean = esMio.producto_ean;
+    cuerpo.name = '';
+  }
+  const d = leerManual(cuerpo);
   if (d.error) return res.status(400).json({ error: d.error });
 
   try {
     const ts = now();
     const guardar = db.transaction(() => {
-      db.prepare('UPDATE products SET name = ?, brand = ?, updated_at = ?, ' +
-                 'quarantine = 0, quarantine_reason = NULL WHERE ean = ?')
-        .run(d.name, d.brand, ts, ean);
+      // El nombre y la marca solo se tocan si es un producto inventado.
+      if (!esMio.producto_ean) {
+        db.prepare('UPDATE products SET name = ?, brand = ?, updated_at = ?, ' +
+                   'quarantine = 0, quarantine_reason = NULL WHERE ean = ?')
+          .run(d.name, d.brand, ts, ean);
+      }
 
-      // Si cambió de súper, se mueve la fila de precio y la marca de dueño.
+      // Si cambió de súper o de local, se mueve el precio y la marca de dueño.
       if (d.store.id !== esMio.store_id) {
         db.prepare('DELETE FROM store_prices WHERE ean = ? AND store_id = ?')
           .run(ean, esMio.store_id);
@@ -1668,27 +1853,15 @@ app.put('/api/manual_product/:ean', requireUser, (req, res) => {
           .run(ean, req.user.id);
       }
 
-      db.prepare(`
-        INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, updated_at)
-        VALUES (?, ?, ?, ?, NULL, 1, ?)
-        ON CONFLICT(ean, store_id) DO UPDATE SET
-          price=excluded.price, unit_price=excluded.unit_price,
-          available=1, updated_at=excluded.updated_at
-      `).run(ean, d.store.id, d.price, d.price, ts);
+      escribirPrecio(ean, d.store.id, d.price, ts);
 
       db.prepare(`
-        INSERT INTO manual_products (ean, store_id, owner_id, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT(ean, store_id, owner_id) DO UPDATE SET updated_at=excluded.updated_at
-      `).run(ean, d.store.id, req.user.id, ts, ts);
-
-      const hoy = ts.split('T')[0];
-      db.prepare(`
-        INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
-        VALUES (?, ?, ?, ?, ?, 1)
-        ON CONFLICT(ean, date, store_id) DO UPDATE SET
-          price=excluded.price, unit_price=excluded.unit_price, available=1
-      `).run(ean, hoy, d.store.id, d.price, d.price);
+        INSERT INTO manual_products
+          (ean, store_id, owner_id, created_at, updated_at, producto_ean)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(ean, store_id, owner_id) DO UPDATE SET
+          updated_at=excluded.updated_at, producto_ean=excluded.producto_ean
+      `).run(ean, d.store.id, req.user.id, ts, ts, esMio.producto_ean || null);
     });
     guardar();
     res.json({ success: true, ean });
@@ -1750,6 +1923,161 @@ app.delete('/api/manual_product', requireUser, (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// ---------------- LOCALES PROPIOS (paso 8) ----------------
+// Un local que no es uno de los 5 supers: una dietetica, la feria, un chino.
+// Se registra en `stores` (para que sea una columna mas en la comparacion) y en
+// `locations` (para saber de quien es y si su dueno lo quiere ver).
+
+const COLORES_LOCAL = ['#8e44ad', '#16a085', '#d35400', '#2c3e50', '#c0392b',
+                       '#27ae60', '#2980b9', '#7f8c8d'];
+
+function leerLocal(body) {
+  const nombre = String(body.nombre || '').trim();
+  if (!nombre) return { error: 'Falta el nombre del local' };
+  if (nombre.length > 60) return { error: 'El nombre es demasiado largo' };
+  let color = String(body.color || '').trim();
+  if (!/^#[0-9a-fA-F]{6}$/.test(color)) color = '';
+  // El dueño no puede tener dos locales con el mismo nombre.
+  return { nombre, color, en_compra: body.en_compra === false ? 0 : 1 };
+}
+
+app.get('/api/location', requireUser, (req, res) => {
+  const rows = db.prepare(`
+    SELECT id, nombre, color, en_compra, created_at
+    FROM locations WHERE owner_id = ? ORDER BY nombre COLLATE NOCASE
+  `).all(req.user.id);
+  res.json({
+    locales: rows.map(r => ({
+      id: r.id, nombre: r.nombre, color: r.color || '#7f8c8d',
+      en_compra: !!r.en_compra, created_at: r.created_at,
+    })),
+  });
+});
+
+app.post('/api/location', requireUser, (req, res) => {
+  const d = leerLocal(req.body);
+  if (d.error) return res.status(400).json({ error: d.error });
+
+  const repetido = db.prepare(
+    'SELECT 1 FROM locations WHERE owner_id = ? AND nombre = ? COLLATE NOCASE')
+    .get(req.user.id, d.nombre);
+  if (repetido) return res.status(409).json({ error: 'Ya tenés un local con ese nombre' });
+
+  try {
+    const ts = now();
+    // Id propio, prefijado, para no chocar nunca con un super de verdad.
+    const id = 'loc_' + req.user.id + '_' +
+      Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const color = d.color || COLORES_LOCAL[
+      db.prepare('SELECT COUNT(*) c FROM locations WHERE owner_id = ?')
+        .get(req.user.id).c % COLORES_LOCAL.length];
+
+    db.transaction(() => {
+      db.prepare(`
+        INSERT INTO stores (id, nombre, color, orden, activo)
+        VALUES (?, ?, ?, 1000, 1)
+      `).run(id, d.nombre, color);
+      db.prepare(`
+        INSERT INTO locations (id, owner_id, nombre, color, en_compra, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(id, req.user.id, d.nombre, color, d.en_compra, ts);
+    })();
+
+    res.json({ success: true, id, nombre: d.nombre, color, en_compra: !!d.en_compra });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.put('/api/location/:id', requireUser, (req, res) => {
+  const id = String(req.params.id);
+  const mio = db.prepare('SELECT id FROM locations WHERE id = ? AND owner_id = ?')
+    .get(id, req.user.id);
+  if (!mio) return res.status(404).json({ error: 'Ese local no es tuyo' });
+
+  const d = leerLocal(req.body);
+  if (d.error) return res.status(400).json({ error: d.error });
+
+  const repetido = db.prepare(
+    'SELECT 1 FROM locations WHERE owner_id = ? AND nombre = ? COLLATE NOCASE AND id != ?')
+    .get(req.user.id, d.nombre, id);
+  if (repetido) return res.status(409).json({ error: 'Ya tenés un local con ese nombre' });
+
+  try {
+    db.transaction(() => {
+      const actual = db.prepare('SELECT color FROM locations WHERE id = ?').get(id);
+      const color = d.color || actual.color || '#7f8c8d';
+      db.prepare('UPDATE locations SET nombre = ?, color = ?, en_compra = ? WHERE id = ?')
+        .run(d.nombre, color, d.en_compra, id);
+      // El nombre y el color de la columna salen de `stores`.
+      db.prepare('UPDATE stores SET nombre = ?, color = ? WHERE id = ?')
+        .run(d.nombre, color, id);
+    })();
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Borrar un local: se lleva sus precios. Las filas de `stores` y de
+// `store_prices` que ya no correspondan a ningun local DEL USUARIO se limpian.
+app.delete('/api/location/:id', requireUser, (req, res) => {
+  const id = String(req.params.id);
+  const mio = db.prepare('SELECT id FROM locations WHERE id = ? AND owner_id = ?')
+    .get(id, req.user.id);
+  if (!mio) return res.status(404).json({ error: 'Ese local no es tuyo' });
+
+  try {
+    db.transaction(() => {
+      db.prepare('DELETE FROM manual_products WHERE store_id = ? AND owner_id = ?')
+        .run(id, req.user.id);
+      db.prepare('DELETE FROM store_prices WHERE store_id = ?').run(id);
+      db.prepare('DELETE FROM price_history WHERE store_id = ?').run(id);
+      db.prepare('DELETE FROM locations WHERE id = ?').run(id);
+      db.prepare('DELETE FROM stores WHERE id = ?').run(id);
+    })();
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ---------------- CONFIGURACION DE MANUALES (3 switches) ----------------
+// Ocultar NO borra: los manuales siguen guardados y vuelven al prenderlo.
+
+function configManual(userId) {
+  const c = db.prepare(
+    'SELECT en_rankings, en_comparaciones, ocultos FROM manual_config WHERE owner_id = ?')
+    .get(userId);
+  return {
+    en_rankings: c ? !!c.en_rankings : true,
+    en_comparaciones: c ? !!c.en_comparaciones : true,
+    ocultos: c ? !!c.ocultos : false,
+  };
+}
+
+app.get('/api/manual_config', requireUser, (req, res) => {
+  res.json(configManual(req.user.id));
+});
+
+app.put('/api/manual_config', requireUser, (req, res) => {
+  const actual = configManual(req.user.id);
+  const siguiente = {
+    en_rankings: req.body.en_rankings === undefined
+      ? actual.en_rankings : !!req.body.en_rankings,
+    en_comparaciones: req.body.en_comparaciones === undefined
+      ? actual.en_comparaciones : !!req.body.en_comparaciones,
+    ocultos: req.body.ocultos === undefined ? actual.ocultos : !!req.body.ocultos,
+  };
+  try {
+    db.prepare(`
+      INSERT INTO manual_config
+        (owner_id, en_rankings, en_comparaciones, ocultos, updated_at)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(owner_id) DO UPDATE SET
+        en_rankings=excluded.en_rankings,
+        en_comparaciones=excluded.en_comparaciones,
+        ocultos=excluded.ocultos, updated_at=excluded.updated_at
+    `).run(req.user.id, +siguiente.en_rankings, +siguiente.en_comparaciones,
+           +siguiente.ocultos, now());
+    res.json({ success: true, ...siguiente });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.get('/api/categories', (req, res) => {
   // Las categorias se calculan recorriendo 46.750 filas de `cats` (texto JSON)
   // y parseandolas una por una: 1,6 s cada vez que se abre la pagina.
@@ -1775,16 +2103,17 @@ app.get('/api/categories', (req, res) => {
   res.json(cacheCategorias.lista);
 });
 
-app.get('/api/products', apiLimiter, (req, res) => {
+app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   const q = (req.query.q || '').trim();
   const cat = (req.query.cat || '').trim();
   const winner = req.query.winner || '';
   const audit = req.query.quarantine === '1';
+  const userId = req.user ? req.user.id : null;
   // Supers a tener en cuenta (checkboxes de la leyenda) y modo de promos.
   // Sin `supers` se usan TODOS los activos. Antes, las vistas que dependen de
   // supers (exclusivos, diferencias, empates) devolvian 0 filas si faltaba.
   const pedidos = (req.query.supers || '').split(',').map(s => s.trim()).filter(Boolean);
-  const supersPedidos = pedidos.length ? pedidos : SUPERS().map(s => s.id);
+  const supersPedidos = pedidos.length ? pedidos : SUPERS(userId).map(s => s.id);
   const modoPromos = ['sin', 'promos', 'off'].includes(req.query.promos) ? req.query.promos : 'off';
   const eans = req.query.eans ? req.query.eans.split(',') : null;
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
@@ -1817,6 +2146,29 @@ app.get('/api/products', apiLimiter, (req, res) => {
     // Solo productos que tienen stock en al menos un super.
     where.push(`EXISTS (SELECT 1 FROM store_prices sp
                         WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price IS NOT NULL)`);
+    // SWITCH "Ocultar todo" (paso 8): los manuales desaparecen de TODA la
+    // visualizacion (rankings, comparaciones, diferencias). No se borra nada:
+    // es solo una condicion en la consulta, y al apagarlo vuelven.
+    //
+    // Se ocultan los manuales DE ESTE USUARIO cuyos precios apuntan a un super
+    // de los 5. Los precios en un local propio no se ocultan: ese local lo creo
+    // el usuario y su columna solo existe por esos precios.
+    if (userId && configManual(userId).ocultos) {
+      where.push(`NOT EXISTS (SELECT 1 FROM manual_products mm
+                  WHERE mm.ean = p.ean AND mm.owner_id = @yo
+                    AND mm.store_id NOT LIKE 'loc\\_%' ESCAPE '\\')`);
+      params.yo = userId;
+    }
+    // SWITCH "Mostrar en comparaciones" (paso 8): al apagarlo, los precios
+    // manuales del usuario no cuentan para comparar precios entre supers.
+    //
+    // Solo hace falta para los manuales que apuntan a un super de los 5 (el
+    // producto inventado cargado en VEA, por ejemplo). Los precios de un local
+    // propio NO se filtran: esa columna existe justamente por ellos y apagarla
+    // la dejaria vacia sin decir por que.
+    if (userId && !configManual(userId).en_comparaciones) {
+      params.sinManuales = userId;
+    }
   }
 
   let totalBusqueda = 0;
@@ -1947,6 +2299,14 @@ app.get('/api/products', apiLimiter, (req, res) => {
   //
   // `csp` es el alias de la CTE en las expresiones de abajo.
   const filtroSupCte = phSup ? `AND sp.store_id IN (${phSup})` : '';
+  // Con `en_comparaciones` apagado, los precios manuales del usuario no entran
+  // en la comparacion: ni cuentan como super distinto, ni fijan el precio
+  // minimo/maximo, ni ganan. Es una condicion mas, no se borra nada.
+  const sinManualCte = params.sinManuales
+    ? `AND NOT EXISTS (SELECT 1 FROM manual_products mm
+                       WHERE mm.ean = sp.ean AND mm.store_id = sp.store_id
+                         AND mm.owner_id = @sinManuales)`
+    : '';
   const ctePrecios = `WITH precio AS (
       SELECT sp.ean AS c_ean,
              MIN(sp.price) AS mn,
@@ -1954,6 +2314,7 @@ app.get('/api/products', apiLimiter, (req, res) => {
              COUNT(DISTINCT sp.store_id) AS ns
       FROM store_prices sp
       WHERE sp.available = 1 AND sp.price IS NOT NULL ${filtroSupCte}
+      ${sinManualCte}
       GROUP BY sp.ean
     )`;
   // El JOIN con la CTE. LEFT para que la vista de cuarentena (que puede no
@@ -2308,7 +2669,7 @@ if (rows.length) {
   }
 }
 
-  const precios = preciosDe(rows.map(r => r.ean));
+  const precios = preciosDe(rows.map(r => r.ean), params.sinManuales);
   const revisados = revisarEans(rows.map(r => r.ean));
   res.json({
     total,

@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     }""")
 
     print("\n=== 2. Abrir el modal ===")
-    pg.click("text=+ Producto Manual")
+    pg.click("text=Gestionar")
     time.sleep(1)
     chequear("el modal se abre", pg.evaluate(
         "() => document.getElementById('manual-modal').open") is True)

@@ -187,18 +187,62 @@ CREATE TABLE IF NOT EXISTS cart_items (
 
 # Productos manuales (paso 7): el precio vive en las tablas del nucleo; esta
 # tabla dice QUIEN lo cargo y le avisa a load.py que no lo borre.
+#
+# `producto_ean` (paso 8): si el precio es de un producto del CATALOGO (lo
+# eligio del buscador) ahi va el EAN de ese producto, y `ean` pasa a ser la
+# clave con la que se guarda en store_prices. Si es NULL, es un producto
+# inventado y `ean` es su codigo propio.
 MANUALES = """
 CREATE TABLE IF NOT EXISTS manual_products (
-    ean        TEXT NOT NULL,
-    store_id   TEXT NOT NULL,
-    owner_id   INTEGER NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
+    ean          TEXT NOT NULL,
+    store_id     TEXT NOT NULL,
+    owner_id     INTEGER NOT NULL,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,
+    producto_ean TEXT,
     PRIMARY KEY (ean, store_id, owner_id)
 );
 CREATE INDEX IF NOT EXISTS idx_manual_ean   ON manual_products(ean);
 CREATE INDEX IF NOT EXISTS idx_manual_owner ON manual_products(owner_id);
+
+-- LOCALES PROPIOS (paso 8). Un local que cargo el usuario y que NO es uno de
+-- los 5 supermercados: una dietetica, la feria, un chino.
+--
+-- GUARDADO EN DOS TABLAS, a proposito:
+--   * `locations` dice que existe, de quien es, su color y si se ve en las
+--     comparaciones (es por usuario: cada uno ve el suyo).
+--   * `stores` es la lista GLOBAL de supermercados, la que usa el listado y la
+--     comparacion para armar las columnas. El local se registra ahi con un id
+--     propio ya prefijado para que aparezca como una columna mas, sin tocar el
+--     codigo que ya recorre `stores`.
+-- La fila de `stores` NO se borra al borrar el local: `locations` manda.
+CREATE TABLE IF NOT EXISTS locations (
+    id         TEXT PRIMARY KEY,
+    owner_id   INTEGER NOT NULL,
+    nombre     TEXT NOT NULL,
+    color      TEXT,
+    en_compra  INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_locations_owner ON locations(owner_id);
+
+-- Los 3 switches de "Gestionar > Configurar". Por usuario: cada uno decide
+-- que ve. Ocultar NO borra nada, solo esconde.
+CREATE TABLE IF NOT EXISTS manual_config (
+    owner_id        INTEGER PRIMARY KEY,
+    en_rankings     INTEGER NOT NULL DEFAULT 1,
+    en_comparaciones INTEGER NOT NULL DEFAULT 1,
+    ocultos         INTEGER NOT NULL DEFAULT 0,
+    updated_at      TEXT NOT NULL
+);
 """
+
+# Columnas que se agregaron despues de que la tabla ya existia en la PC.
+# `CREATE TABLE IF NOT EXISTS` NO las agrega: hay que hacerlo a mano.
+# (tabla, columna, definicion)
+COLUMNAS_NUEVAS = [
+    ("manual_products", "producto_ean", "TEXT"),
+]
 
 TODO = NUCLEO + USUARIOS + MANUALES
 
@@ -206,4 +250,14 @@ TODO = NUCLEO + USUARIOS + MANUALES
 def crear(con):
     """Crea todas las tablas que falten. No toca las que ya existen."""
     con.executescript(TODO)
+    # Las columnas nuevas se agregan aparte: en una base que ya existe,
+    # CREATE TABLE IF NOT EXISTS no toca la tabla y la columna no apareceria.
+    for tabla, columna, definicion in COLUMNAS_NUEVAS:
+        try:
+            actuales = {d[1] for d in con.execute(f"PRAGMA table_info({tabla})")}
+        except Exception:  # noqa: BLE001
+            continue
+        if actuales and columna not in actuales:
+            con.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}")
+    con.commit()
     return con
