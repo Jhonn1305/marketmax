@@ -1,0 +1,88 @@
+{
+ "fecha": "2026-12-12T04:29:09",
+ "duracion_s": 956.8,
+ "todo_ok": false,
+ "etapas": [
+  {
+   "nombre": "vea_catalogo",
+   "archivo": "VEA/VEA.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 77.9,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "vea_promos",
+   "archivo": "VEA/VEA_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 12.8,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "coto",
+   "archivo": "COTO/COTO.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 107.1,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_catalogo",
+   "archivo": "JUMBO/Jumbo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 52.5,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_promos",
+   "archivo": "JUMBO/Jumbo_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 4.7,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carrefour",
+   "archivo": "CARREFOUR/Carrefour.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 327.3,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "atomo",
+   "archivo": "ATOMO/Atomo.py",
+   "ok": false,
+   "codigo": 2,
+   "intentos": 2,
+   "duracion_s": 360.2,
+   "ultimo_error": "[*] 13 categorias a recorrer, 2 hilos\n    [tunel] usando el proxy de casa para Átomo\n    [ 1/13] almacen                    +   0 nuevos\n    [ 2/13] ofertas                    +   0 nuevos\n[ABORTO] 3 fallos seguidos: el sitio nos corto la IP.\n    [ 3/13] lacteos-fiambres           +   0 nuevos\n    [ 4/13] bebidas                    +   0 nuevos\n[*] barrido en 180.1s\n[*] productos: 0 (con stock 0, con precio 0)\n[*] errores HTTP: 4\n[!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.\n[!] Esperar ~20 min y correr:  Atomo.py --continuar"
+  },
+  {
+   "nombre": "carga",
+   "archivo": "db/load.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 4.1,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "informe",
+   "archivo": "utils/informe.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 0.3,
+   "ultimo_error": ""
+  }
+ ]
+}

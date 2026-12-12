@@ -1,0 +1,113 @@
+======================================================================
+CADENA 2026-12-12 04:13:12 | 9 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+
+
+[1/9] VEA_CATALOGO  (VEA/VEA.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 77.9s
+
+[2/9] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 12.8s
+
+[3/9] COTO  (COTO/COTO.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 107.1s
+
+[4/9] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 52.5s
+
+[5/9] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 4.7s
+
+[6/9] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 327.3s
+
+[7/9] ATOMO  (ATOMO/Atomo.py)
+        ~4 min restantes despues de esta etapa
+    ==> FALLO (codigo 2) en 180.1s
+    [*] 13 categorias a recorrer, 2 hilos
+        [tunel] usando el proxy de casa para Átomo
+        [ 1/13] almacen                    +   0 nuevos
+        [ 2/13] ofertas                    +   0 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 3/13] bebidas                    +   0 nuevos
+        [ 4/13] lacteos-fiambres           +   0 nuevos
+    [*] barrido en 180.1s
+    [*] productos: 0 (con stock 0, con precio 0)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+[8/9] CARGA  (db/load.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 4.1s
+
+[9/9] INFORME  (utils/informe.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.3s
+
+--- REINTENTO 1: atomo ---
+[>] atomo: intento 2/2
+    esperando 10s antes de reintentar...
+    ==> FALLO en 360.2s
+    [*] 13 categorias a recorrer, 2 hilos
+        [tunel] usando el proxy de casa para Átomo
+        [ 1/13] almacen                    +   0 nuevos
+        [ 2/13] ofertas                    +   0 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 3/13] lacteos-fiambres           +   0 nuevos
+        [ 4/13] bebidas                    +   0 nuevos
+    [*] barrido en 180.1s
+    [*] productos: 0 (con stock 0, con precio 0)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+--- REINTENTO 2: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+--- REINTENTO 3: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          77.9s  (1 intento/s)
+  vea_promos         OK          12.8s  (1 intento/s)
+  coto               OK         107.1s  (1 intento/s)
+  jumbo_catalogo     OK          52.5s  (1 intento/s)
+  jumbo_promos       OK           4.7s  (1 intento/s)
+  carrefour          OK         327.3s  (1 intento/s)
+  atomo              FALLO     codigo=2  (2 intento/s)
+  carga              OK           4.1s  (1 intento/s)
+  informe            OK           0.3s  (1 intento/s)
+
+TOTAL 956.8s (15.9 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-12
+    datos actuales: 3422 productos, fecha 2026-12-11
+    frescos: NO
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+  [!] Atomo fallo en esta corrida: la cola horaria lo reintenta.
+      A mano:  python utils\cola_atomo.py --correr-ahora
+Diagnostico: cadena_20261212_041312.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.
