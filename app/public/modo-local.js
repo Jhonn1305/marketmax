@@ -222,8 +222,17 @@
     }
 
     if (cat) {
-      var c = sinTildes(cat);
-      lista = lista.filter(function (p) { return sinTildes(p.cats).indexOf(c) !== -1; });
+      // Filtro por la categoria RAIZ, con la misma regla que /api/categories:
+      // se parsea el JSON de `p.cats`, se toma la ultima y se le sacan las
+      // barras. Antes se hacia `sinTildes(p.cats).indexOf(cat)` sobre el texto
+      // JSON entero: buscar "Almacén" encontraba el producto por casualidad
+      // (la palabra esta adentro del string), pero cualquier categoria cuyas
+      // barras o coma no coincidieran no filtraba nada. Ademas la comparacion
+      // era por SUBCADENA, asi que "Vinos" traia tambien "Vinagres".
+      var c = sinTildes(cat).toLowerCase();
+      lista = lista.filter(function (p) {
+        return sinTildes(raizDeCats(p.cats)).toLowerCase() === c;
+      });
     }
 
     // La vista se aplica SOLO si no hay ni busqueda ni eans fijados. Si no,
@@ -335,6 +344,50 @@
       n_supers: conStock.length,
       difference: conStock.length > 1 && max > 0 ? (max - mejor.price) / max : 0,
     };
+  }
+
+  // Categoria RAIZ de un producto.
+  //
+  // `cats` NO tiene una sola forma en la base. Medido sobre 50.323 productos:
+  //   35.689  ANIDADA  '[["/Almacén/Desayuno/Mermeladas/", "/Almacén/Desayuno/", "/Almacén/"]]'
+  //   11.479  PLANA    '["/Perfumería/Cuidado Capilar/Shampoo/", ..., "/Perfumería/"]'
+  //    2.039  PLANA con 2 o 1 elemento
+  //    1.116  vacío    '[]'
+  // Y hay casos revueltos (uno trae "/Hogar y textil/Baño/Accesorios de Baño/"
+  // DESPUES de "/Hogar y textil/"), asi que la POSICION no sirve.
+  //
+  // REGLA: la categoría raíz es el PRIMER segmento de la ruta mas larga. No hace
+  // falta acertar cuantas jerarquias trae cada uno: la hoja siempre empieza por
+  // la raíz ("/Almacén/Desayuno/Mermeladas/" -> "Almacén").
+  //
+  // Se probaron dos reglas antes y las dos dieron mal:
+  //   - `arr[arr.length-1]` (lo que hace el servidor): en la forma ANIDADA eso
+  //     es una LISTA, no un string -> 6.018 opciones con el texto pegado.
+  //     (En la base, el servidor solo tiene la forma plana y por eso alla anda.)
+  //   - "el string mas corto": con "/Hogar y textil/Baño/Accesorios de Baño/"
+  //     elegia "Accesorios de Baño" como si fuera raíz.
+  function raizDeCats(cats) {
+    if (!cats || cats === '[]') return '';
+    var arr;
+    try {
+      arr = typeof cats === 'string' ? JSON.parse(cats) : cats;
+    } catch (e) {
+      return '';
+    }
+    if (!arr || !arr.length) return '';
+    var larga = '';
+    (function recorrer(x) {
+      if (!x) return;
+      if (typeof x === 'string') {
+        if (x.length > larga.length) larga = x;
+        return;
+      }
+      if (Object.prototype.toString.call(x) === '[object Array]') {
+        for (var i = 0; i < x.length; i++) recorrer(x[i]);
+      }
+    })(arr);
+    // '/Almacén/Desayuno/Mermeladas/' -> 'Almacén'
+    return larga.replace(/^\/+/, '').split('/')[0] || '';
   }
 
   // Fecha que se muestra arriba como "Actualizado: ...".
@@ -485,17 +538,24 @@
     if (ruta.indexOf('/api/sepa/') === 0) return json({});
 
     if (ruta === '/api/categories') {
+      // Misma regla que el servidor (app/server.js, /api/categories): de cada
+      // producto se toma su categoria RAIZ y se cuenta cuantos productos tiene.
+      //
+      // ANTES aca se hacia `String(p.cats).split(/[,;]/)`, o sea que se partia
+      // el texto JSON de `cats` por comas y quedaban pedazos como
+      // `"/Aire Libre y Ocio/"]]` (con comillas y corchetes) como si fueran
+      // categorias. Resultado: 3.937 opciones en el desplegable en vez de 22,
+      // los nombres rotos, y el filtro sin poder encontrar nada porque el value
+      // de cada opcion no coincidia con ninguna categoria real.
       var cats = {};
       DATOS.productos.forEach(function (p) {
-        String(p.cats || '').split(/[,;]/).forEach(function (c) {
-          c = c.trim();
-          if (c) cats[c] = (cats[c] || 0) + 1;
-        });
+        var raiz = raizDeCats(p.cats);
+        if (raiz) cats[raiz] = (cats[raiz] || 0) + 1;
       });
-      // Mismo formato que el servidor: [[nombre, cantidad], ...]
-      return json(Object.keys(cats).sort().map(function (c) {
-        return [c, cats[c]];
-      }));
+      // Mismo formato y ORDEN que el servidor: cantidades de mayor a menor.
+      return json(Object.keys(cats)
+        .map(function (c) { return [c, cats[c]]; })
+        .sort(function (a, b) { return b[1] - a[1]; }));
     }
 
     if (ruta === '/api/health') {
