@@ -58,7 +58,20 @@ def conectar():
 def armar_datos(con):
     con.row_factory = sqlite3.Row
 
-    fecha = con.execute("SELECT MAX(date) d FROM price_history").fetchone()["d"]
+    # La fecha de los datos es la del SUPER mas reciente, no la de cualquier
+    # fila de `price_history` (seccion 54).
+    #
+    # POR QUE: `MAX(date)` sin filtro toma la fila mas nueva que haya, aunque sea
+    # de UN solo producto. Medido el 13/12: la unica fila del 11 era un precio
+    # centinela de VEA (999999) y el resto de los supers era del 10; el paquete
+    # salia con `fecha_datos: 2026-12-13` y la pagina mostraba "Actualizado:
+    # 2026-12-13" mientras cada chip decia "3 d". Dos fechas en la misma
+    # pantalla. Un local propio de prueba con un precio cargado hoy tenia el
+    # mismo efecto.
+    fecha = con.execute("""
+        SELECT MAX(date) d FROM price_history
+        WHERE available = 1 AND price > 0 AND store_id IN (%s)
+    """ % ",".join(f"'{d}'" for d in DOCS)).fetchone()["d"]
     print(f"fecha de los datos: {fecha}")
 
     # --- productos con su mejor precio, igual que la vista principal ---
@@ -127,6 +140,14 @@ def armar_datos(con):
     #
     # Si un super no trajo nada hoy, su ultima fecha queda atras y la pagina
     # puede decir "datos de ayer" en vez de mostrarlo como fresco.
+    #
+    # SOLO LOS 5 SUPERMERCADOS (seccion 54): los locales propios de los usuarios
+    # viven en `price_history` con id `loc_...`. Como el paquete NO los lleva
+    # (se sacan de `supers`), pero `actualizacion` los traia igual, un local de
+    # prueba con un precio cargado HOY ponia la fecha mas nueva y el encabezado
+    # decia "Actualizado: 2026-12-13" mientras todos los chips decian "3 d".
+    # Se filtra por los documentos, no por `supers`, para que un local real
+    # tampoco corra la fecha del paquete.
     actualizacion = {}
     for r in con.execute("""
         SELECT store_id, MAX(date) AS ultima, COUNT(*) AS puntos
@@ -134,6 +155,8 @@ def armar_datos(con):
         WHERE available = 1 AND price > 0
         GROUP BY store_id
     """):
+        if r["store_id"] not in DOCS:
+            continue
         actualizacion[r["store_id"]] = {
             "fecha": r["ultima"],
             "puntos": r["puntos"],

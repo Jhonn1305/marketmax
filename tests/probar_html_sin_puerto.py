@@ -90,8 +90,20 @@ def probar(nav, nombre):
         if ean:
             hist = pg.evaluate("""async (e) =>
                 (await fetch('/api/history/' + e)).json()""", ean)
+            # La forma tiene que ser la del servidor: una LISTA de
+            # {date, prices:{super:{price,available}}}. La pagina hace
+            # `[...currentHistoryData]`; con un objeto tira
+            # "currentHistoryData is not iterable" y el grafico queda en blanco
+            # aunque la ruta conteste 200 (seccion 54).
+            check("el historial es una lista (como el servidor)",
+                  isinstance(hist, list), str(type(hist)))
             check("el historial tiene datos (gráfico)",
-                  isinstance(hist, dict) and len(hist) > 0, str(hist)[:80])
+                  isinstance(hist, list) and len(hist) > 0,
+                  str(hist)[:80])
+            if isinstance(hist, list) and hist:
+                check("cada fila trae date + prices",
+                      all(isinstance(f, dict) and "date" in f and "prices" in f
+                          for f in hist[:3]), str(hist[:1])[:120])
             links = pg.evaluate("""async (e) =>
                 (await fetch('/api/product_links/' + e)).json()""", ean)
             check("los links por súper tienen datos",
