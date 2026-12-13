@@ -79,7 +79,6 @@
 {"id": "c94fe966-cb11-4987-a22e-860b11ad219b", "name": "APP CUPÓN Jamon cocido feteado y Queso Tybo feteado Bulnez 2ndo al 80%", "tipo": "otra"}
 {"id": "bcf0ffa2-9fa7-4064-8fea-9c1540a9d719", "name": "APP CUPÓN Yogurisimo Potes 35%", "tipo": "otra"}
 {"id": "82c19d36-4bbf-4a81-85c3-5fd6470b8322", "name": "APP CUPÓN Jabon Ala 35%", "tipo": "otra"}
-{"id": "6dde5792-187f-41fa-a8a7-34b9113416da", "name": "APP CUPÓN Garbanzos en lata 40%", "tipo": "otra"}
 {"id": "b5dbe500-3035-4154-8d69-4e7cccfb5c4b", "name": "APP CUPÓN Fideos Don Vicente 40%", "tipo": "otra"}
 {"id": "fc83c5aa-4c1a-422b-9ab3-79ae497c6f83", "name": "APP CUPÓN Don Satur 30%", "tipo": "otra"}
 {"id": "06c9f8ca-e841-4dfc-ac80-478ad10f5715", "name": "APP CUPÓN Sernova y Carpano 40%", "tipo": "otra"}
@@ -105,7 +104,6 @@
 {"id": "58a1dc71-be57-4da0-8fd2-9b6e981b31c2", "name": "APP CUPÓN Limpiadores para piso Ayudin 35%", "tipo": "otra"}
 {"id": "8c32be0c-e14b-4825-ad2f-663b79490378", "name": "APP CUPÓN SEG Don Satur 35%", "tipo": "otra"}
 {"id": "aed25f0d-c33e-497c-b2b7-1b123cbebdfb", "name": "APP CUPÓN SEG Red Bull 35%", "tipo": "otra"}
-{"id": "f202990a-9a68-4728-8259-4d00d853651c", "name": "APP CUPÓN SEG Vainillas Carrefour 35%", "tipo": "otra"}
 {"id": "50cfabfb-6f23-4c29-a513-9b9cdc2a1437", "name": "Exclusivo online Gratis Bolsa Carrefour", "tipo": "online"}
 {"id": "84611254-6177-4add-8aa9-d651e7f2e904", "name": "Tarjeta Carrefour 15%", "tipo": "medio_pago"}
 {"id": "626c12f2-c46a-41d8-af05-c43d4cd169d1", "name": "Tarjeta Carrefour Mastercard 20% Jueves", "tipo": "medio_pago"}
@@ -165,7 +163,6 @@
 {"id": "73dbd444-1187-4fd6-93f2-20e2c3c7afa3", "name": "APP CUPÓN SEG Aceites en aerosol 35%", "tipo": "otra"}
 {"id": "7b950d59-6d09-4de5-bf41-dadeba56494a", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "d07965d1-5496-4aea-a72b-acf14aa8d0ca", "name": "APP CUPÓN Pampa, Rabieta, Guiness 2x1", "tipo": "2x1"}
-{"id": "6f919be1-da40-49dc-a851-ee5bf1270151", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "dd357a44-0ac1-4264-a04b-3f125560f702", "name": "APP CUPÓN Cervezas sin alcohol 2x1", "tipo": "2x1"}
 {"id": "a52c4cbb-f77c-4c0f-96c6-d2ab36d417c3", "name": "APP CUPÓN Solares Nivea 2x1", "tipo": "2x1"}
 {"id": "cf57fca6-dbc2-41e2-9859-7b70da0bf97d", "name": "APP CUPÓN Pan dulce Bagley 2x1", "tipo": "2x1"}
@@ -184,6 +181,7 @@
 {"id": "40387a60-2e27-4807-9448-a7d9812d2165", "name": "PROMO-Mi CRF -mfl-1-17-Dto de 17% Doble Precio", "tipo": "otra"}
 {"id": "e4120553-8a67-423a-b646-84202602e753", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-2511 al 31/12", "tipo": "online"}
 {"id": "91e0c893-cb2e-4858-a68e-027e51075410", "name": "PROMO-2do al 50% Max 8 unidades Combinable CACHAMATE-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
+{"id": "f202990a-9a68-4728-8259-4d00d853651c", "name": "APP CUPÓN SEG Vainillas Carrefour 35%", "tipo": "otra"}
 {"id": "1c13b9bf-c169-4f8c-ab6e-7a0228c12026", "name": "APP CUPÓN SEG Yerba Amanda 40%", "tipo": "otra"}
 {"id": "a498d6a5-9f6a-40e7-be2e-283486875195", "name": "Promo 10% Off en 1 pago.", "tipo": "otra"}
 {"id": "49d04eac-b771-413c-b382-d04477fe28e7", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-UnileverRexonaPack", "tipo": "online"}
@@ -514,6 +512,7 @@
 {"id": "d7ff7505-1bf3-43d4-b366-bb7948b81a1d", "name": "RR GD CUPON 15%", "tipo": "otra"}
 {"id": "4089fcc2-0174-4804-a020-e750c95b3ffc", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
 {"id": "4be5a7ff-47cd-499d-bac4-e96d0c003cea", "name": "APP CUPÓN PRUEBA Queso La paulina", "tipo": "otra"}
+{"id": "6dde5792-187f-41fa-a8a7-34b9113416da", "name": "APP CUPÓN Garbanzos en lata 40%", "tipo": "otra"}
 {"id": "81fa253f-6081-49b4-a009-8245a777784b", "name": "CUPON 25% ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "3bcbba35-4890-41cc-8196-750f5826706e", "name": "PROMO-30% Off -Reg-1-30-automotor", "tipo": "otra"}
 {"id": "87d8e3ee-cc47-4395-b633-727a6ac9de54", "name": "PROMO-35% Off Max 12 unidades -Reg-1-35-Mascotas", "tipo": "otra"}
@@ -932,6 +931,7 @@
 {"id": "e31e504d-7343-4764-b47d-93553838ca28", "name": "PROMO-2do al 50% Max 12 unidades Combinable 9 DE ORO-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "b0440275-dbe6-4213-afc4-f6163b7ae4e1", "name": "PROMO-2do al 50% Max 12 unidades Combinable D.R.F.-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "f4009aee-4873-4b39-937c-a4a2678fc7ac", "name": "PROMO-2do al 50% Max 12 unidades Combinable RHODESIA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
+{"id": "6f919be1-da40-49dc-a851-ee5bf1270151", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "ca4e6201-7182-4fa7-8fa5-f63d9c5c7842", "name": "PROMO-30% Off -Reg-1-30-Ahorro18 al 24/11", "tipo": "otra"}
 {"id": "95e9af64-e2f2-45e5-81c4-6addc86e797f", "name": "PROMO-2do al 80% Max 48 unidades Combinable QUILMES-Reg-2-80-As12 al 17.11", "tipo": "2do"}
 {"id": "0999a9f8-cdd5-423a-b531-50c77fe8e933", "name": "PROMO-2do al 80% Combinable Crf Essential-Reg-2-80-As12 al 17.11", "tipo": "2do"}
