@@ -40,7 +40,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import time
@@ -60,7 +59,16 @@ ZIP = DIST / "marketmax-paquete.zip"
 EXE = DIST / "MarketMax.exe"
 HTML = DIST / "MarketMax.html"
 PY = sys.executable
+# Ya NO se usa: verificar() abre el MarketMax.html, que no tiene servidor. Se
+# deja solo como dato histórico de lo que era con el .exe.
 PUERTO = 3000
+# El ZIP va con fecha adentro (sección 53). Windows no deja GUARDAR un zip
+# dentro de una carpeta donde ese zip está ABIERTO, y el Explorador lo deja
+# abierto mientras mostrás su contenido (el error dice "acceso denegado", para
+# nada "está abierto"). Con el nombre cambiando por día, guardar el de hoy no
+# choca con el de ayer: uno nuevo nunca pisa un archivo abierto.
+FECHA_ZIP = datetime.now().strftime("%Y-%m-%d")
+ZIP_FINAL = DIST / f"Carpeta-MarketMax-{FECHA_ZIP}.zip"
 
 
 def paso(msg):
@@ -171,14 +179,12 @@ LEEME = """MARKETMAX — CÓMO USARLO
 PARA MAMÁ
 ---------
 
-  1. Copiar esta carpeta a la PC (por ejemplo al Escritorio).
-  2. Doble clic en "MarketMax.html".
-  3. Listo: se abre la página sola.
+  1. Descomprimir esta carpeta en el Escritorio.
+  2. Doble clic en "MarketMax.html". Listo.
 
-No hay que escribir usuario ni clave, ni instalar nada.
-
-    Usá SIEMPRE "MarketMax.html". Es el más simple: no necesita
-    ningún otro programa abierto.
+También sirve "MarketMax.exe": abre el mismo archivo.
+Cualquiera de los dos abre la página: no hay que escribir usuario
+ni clave, ni instalar nada.
 
 
 QUÉ ES
@@ -193,11 +199,12 @@ supermercados de Mendoza:
 LOS PRECIOS SON DEL DÍA
 -----------------------
 
-Cada vez que abrís el archivo, los precios son los últimos que
-se bajaron (todos los días alrededor de las 8 de la mañana).
+El archivo trae los precios del día en que se armó (todos los
+días alrededor de las 8 de la mañana).
 
 Si querés los de hoy, pedile a Juan que te mande el archivo
-nuevo. Abrirlo de nuevo no cambia nada.
+nuevo: guardalo en la MISMA carpeta, reemplazando el anterior.
+Abrirlo de nuevo no cambia nada.
 
 
 FAVORITOS, LISTAS Y "GESTIONAR"
@@ -224,23 +231,25 @@ SI ALGO FALLA
 -------------
 
   - No abre / se queda en blanco -> probá con otro navegador
-    (Chrome, Edge o Firefox), o usá "MarketMax.exe".
-  - "MarketMax ya estaba abierto" (sólo con el .exe) -> usá
-    "MarketMax.html", que no tiene ese problema.
+    (Chrome, Edge o Firefox).
+  - "El archivo está en uso" al querer descomprimir la carpeta
+    nueva -> hay algo abierto dentro de la carpeta vieja.
+    Cerrá el Explorador y los navegadores, y probá de nuevo.
+    Si sigue: reiniciá la PC y descomprimí antes de abrir nada.
   - Cualquier otra cosa -> sacale una foto a la pantalla y
     mandásela a Juan.
 
 
-SI HACE FALTA EL .EXE
----------------------
+EL ARCHIVO ZIP
+--------------
 
-"MarketMax.exe" es la versión vieja. Hace lo mismo, pero ocupa
-un "puerto" de la PC y puede chocar con otro programa. Sólo
-usalo si el .html no abre.
+"Carpeta-MarketMax-<fecha>.zip" es para tener la página a mano.
+Se descomprime en el Escritorio y se usa la carpeta que queda
+adentro.
 
-La ventana negra que aparece con el .exe es normal: es el
-programa funcionando. NO la cierres mientras estés usándolo.
-Para cerrarlo: cerrá esa ventana.
+Para guardar el zip de hoy dentro de una carpeta que ya tiene
+otro zip, cerrá el Explorador antes: Windows no deja escribir
+dentro de una carpeta donde hay un zip abierto.
 
 
 ------------------------------------------------------------
@@ -316,10 +325,14 @@ def armar_html():
     html = (pagina[:corte] + "\n" + bloque_datos + bloque_adaptador
             + pagina[corte:])
 
-    # El <script src="modo-local.js"> del .exe ya no hace falta: está embebido.
-    # Si se deja, en file:// intenta cargar un archivo que no existe.
-    html = re.sub(r'<script[^>]+src=["\']/?modo-local\.js["\'][^>]*>\s*</script>\s*',
-                  "", html, flags=re.I)
+    # El `<script src="modo-local.js">` va DENTRO de un document.write, con las
+    # comillas simples al revés: `document.write('<script src="modo-local.js"></script>')`.
+    # Por eso el primer re.sub (que solo buscaba la etiqueta real) nunca lo
+    # sacaba. En file:// eso pide un archivo que puede no estar al lado; si
+    # carga, es el adaptador SIN datos. Se reescribe al nombre del bloque
+    # embebido, que es un bloque ya ejecutado y no hace nada.
+    html = re.sub(r'<script([^>]*)\bsrc=["\']/?modo-local\.js["\']',
+                  r'<script\1data-src="mm-embebido"', html, flags=re.I)
 
     salida = DIST / "MarketMax.html"
     salida.write_text(html, encoding="utf-8")
@@ -341,7 +354,8 @@ def armar_carpeta(version):
     if EXE.exists():
         shutil.copy2(EXE, PAQUETE / "MarketMax.exe")
     if ZIP.exists():
-        shutil.copy2(ZIP, PAQUETE / "marketmax-paquete.zip")
+        # ZIP_FINAL lleva la fecha adentro: ver FECHA_ZIP arriba.
+        shutil.copy2(ZIP, PAQUETE / ZIP_FINAL.name)
 
     # El LEEME va en UTF-8 con BOM y saltos CRLF: sin BOM, el Bloc de notas
     # viejo mostraba "MARKETMAX â€” CÃ“MO USARLO" en vez de los acentos.
@@ -358,8 +372,13 @@ def armar_carpeta(version):
 
 
 def armar_zip_final():
-    """Un solo .zip con todo, que es lo más fácil de mandar."""
-    destino = DIST / "MarketMax-para-mama.zip"
+    """Un solo .zip con todo, que es lo más fácil de mandar.
+
+    El nombre lleva la fecha (sección 53): así guardar el de hoy dentro de una
+    carpeta que tiene el de ayer no pisa un archivo que el Explorador tiene
+    abierto. Pisa el de la MISMA fecha, que es lo que se quiere al re-armar.
+    """
+    destino = ZIP_FINAL
     if destino.exists():
         destino.unlink()
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -371,28 +390,8 @@ def armar_zip_final():
 
 
 # --------------------------------------------------------------- verificar
-def puerto_libre():
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(1)
-        return s.connect_ex(("127.0.0.1", PUERTO)) != 0
-
-
-def _get(ruta, timeout=8):
-    """GET al .exe. Devuelve (status, cuerpo) y no explota con 404."""
-    import urllib.error
-    import urllib.request
-    try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{PUERTO}{ruta}",
-                                    timeout=timeout) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read() or b""
-    except Exception:  # noqa: BLE001
-        return 0, b""
-
-
-def _probar_gestionar_en_navegador():
-    """Abre la página servida por el .exe y usa Gestionar de verdad.
+def _probar_gestionar_en_navegador(url):
+    """Abre la página y usa Gestionar de verdad.
 
     Devuelve una lista de (nombre, ok, detalle). Si Playwright no está
     instalado, devuelve un solo aviso en vez de romper.
@@ -409,11 +408,16 @@ def _probar_gestionar_en_navegador():
             pg = br.new_page()
             errores = []
             pg.on("pageerror", lambda e: errores.append(str(e)))
-            pg.goto(f"http://127.0.0.1:{PUERTO}", wait_until="networkidle")
+            # La localidad se guarda ANTES de la primera carga: el modal de
+            # bienvenida se abre en DOMContentLoaded, así que si se escribe
+            # después, la página ya abrió el <dialog> y tapa el botón Gestionar
+            # (el click espera 30 s y tira TimeoutError).
+            pg.add_init_script(
+                "try{localStorage.setItem('marketmax_localidad','Mendoza Capital')}catch(e){}")
+            pg.goto(url, wait_until="networkidle")
+            # Y por si quedó otro modal abierto, se cierran todos los <dialog>.
             pg.evaluate("""() => {
-                localStorage.setItem('marketmax_localidad', 'Mendoza Capital');
-                for (const id of ['localidad-modal', 'auth-modal']) {
-                  const d = document.getElementById(id); if (d && d.open) d.close(); }
+                for (const d of document.querySelectorAll('dialog[open]')) d.close();
             }""")
             pg.wait_for_timeout(800)
 
@@ -450,11 +454,8 @@ def _probar_gestionar_en_navegador():
 def matar_marketmax():
     """Cierra cualquier MarketMax.exe que haya quedado abierto.
 
-    POR QUÉ: si queda uno vivo (de una prueba anterior, o porque la
-    verificación anterior se cortó por una excepción), el nuevo no arranca:
-    dice "MarketMax ya estaba abierto", no baja el paquete, y el mini-servidor
-    contesta /api/stats con total=0. Se ve como "el paquete salió vacío" y en
-    realidad es un proceso viejo ocupando el puerto.
+    Ya no hay puerto que pelear (el .exe abre el .html y muere solo), pero un
+    MarketMax.exe vivo de una prueba anterior no tiene que viajar al paquete.
     """
     try:
         r = subprocess.run(["taskkill", "/F", "/IM", "MarketMax.exe"],
@@ -467,8 +468,9 @@ def matar_marketmax():
 def _comparar_con_release():
     """¿El paquete publicado en GitHub es el que acabo de armar?
 
-    El .exe baja de ahí, no del disco. Si el Release quedó viejo, la
-    verificación probaría el paquete anterior. Devuelve un aviso o None.
+    Ya solo importa para un caso: la carpeta llega SIN MarketMax.html y el
+    .exe lo tiene que bajar de ahí. Con el .html presente (lo normal) el .exe
+    no baja nada. Devuelve un aviso o None.
     """
     import urllib.request
     try:
@@ -488,163 +490,121 @@ def _comparar_con_release():
                         aviso(f"el Release es el del día ({rel['tag_name']}), "
                               f"{a['size'] / 1024 / 1024:.1f} MB")
                         return None
-                    return (f"el Release {rel.get('tag_name')} es de "
-                            f"{a['size'] / 1024 / 1024:.1f} MB y no coincide con el "
+                    return (f"el Release {rel.get('tag_name')} NO coincide con el "
                             f"paquete armado (datos-{fecha}).\n"
-                            "        El .exe baja el paquete de GitHub, así que la "
-                            "verificación probaría el viejo.\n"
+                            "        Da igual para el .html, pero si alguien abre la "
+                            "carpeta sin el .html, el .exe bajaría los datos viejos.\n"
                             "        Para publicar el nuevo:  armar_paquete.py --publicar")
         return "no hay ningún Release publicado todavía"
     except Exception as e:  # noqa: BLE001
         return f"no pude consultar GitHub ({type(e).__name__})"
 
 
+def _probar_exe_abre():
+    """El .exe tiene que abrir el .html y NO abrir ningún puerto (sección 53).
+
+    Se le pasa --no-abrir así no abre dos ventanas del navegador mientras corre
+    la verificación. Comprueba que encuentre el .html que está al lado suyo y
+    que no baje ni abra nada.
+    """
+    exe = PAQUETE / "MarketMax.exe"
+    try:
+        r = subprocess.run([str(exe), "--no-abrir"], cwd=str(PAQUETE),
+                           capture_output=True, text=True, timeout=120,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        salida = ((r.stdout or "") + (r.stderr or "")).strip()
+    except (OSError, subprocess.SubprocessError) as e:
+        return [(".exe abre el .html", False, f"{type(e).__name__}: {e}")]
+    return [
+        (".exe encontró el MarketMax.html de al lado",
+         "Encontrado:" in salida and "MarketMax.html" in salida, salida[-250:]),
+        (".exe no bajó nada", "bajando" not in salida, salida[-250:]),
+        (".exe terminó solo (no quedó un servidor vivo)",
+         r.returncode == 0, f"código {r.returncode}"),
+        ("el .exe no menciona ningún puerto",
+         "127.0.0.1" not in salida and "puerto" not in salida.lower(), salida[-250:]),
+    ]
+
+
 def verificar():
-    """Abre el .exe armado y comprueba que la página funcione de verdad.
+    """Comprueba el paquete armado: los datos, el adaptador y abrir la página.
 
     No alcanza con que compile: el paquete puede abrir en blanco si el
     adaptador no conoce una ruta. Así se detecta antes de mandarlo.
+
+    DESDE LA SECCIÓN 53 SE MIRA EL .html, NO EL .exe. El `.exe` ya no tiene
+    servidor: levantarlo y pedirle /api/* probaría una versión que no es la que
+    se manda. Lo que se verifica es el archivo que ella abre con doble clic.
     """
     paso("4. Verificación (abrir como lo haría ella)")
-    exe = PAQUETE / "MarketMax.exe"
-    if not exe.exists():
-        fallo(f"no existe {exe}")
+    html_paquete = PAQUETE / "MarketMax.html"
+    if not html_paquete.exists():
+        fallo(f"no existe {html_paquete}")
         return False
 
-    # Un MarketMax viejo abierto hace fallar todo lo que sigue.
     if matar_marketmax():
         print("  (cerré un MarketMax que había quedado abierto)", flush=True)
-        time.sleep(3)
-    if not puerto_libre():
-        fallo(f"el puerto {PUERTO} está ocupado por otro programa "
-              "(¿está abierto server.js?). Cerrálo y volvé a verificar.")
-        return False
+        time.sleep(2)
 
-    # OJO: el .exe baja el paquete del último Release de GitHub, NO del zip que
-    # está al lado. Si el Release quedó viejo, la verificación probaría el
-    # paquete anterior y diría "paquete viejo" aunque el armado esté bien.
-    #
-    # Para probar DE VERDAD este paquete, se descomprime el zip recién armado
-    # en la caché (%LOCALAPPDATA%\MarketMax), que es donde el .exe busca los
-    # datos. Si ya están, no baja nada y abre con los del zip.
     aviso_rel = _comparar_con_release()
     if aviso_rel:
         aviso(aviso_rel)
-        print("  -> igual se verifica el paquete RECIÉN ARMADO (se descomprime "
-              "en la caché)", flush=True)
 
-    cache = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MarketMax"
-    if cache.exists():
-        shutil.rmtree(cache, ignore_errors=True)
-    cache.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(ZIP) as z:
-        z.extractall(cache)
-    # OJO: el .exe, si le falta el paquete (o si el Release es más nuevo),
-    # lo BAJA de GitHub y pisa lo que haya. Para verificar ESTE paquete se
-    # abre con `--offline`, así usa exactamente lo que se descomprimió acá.
-    print(f"  paquete recién armado descomprimido en {cache} (se abre --offline)",
-          flush=True)
-
-    proc = subprocess.Popen([str(exe), "--offline"], cwd=str(PAQUETE),
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     fallas = 0
+
+    def check(nombre, cond, detalle=""):
+        nonlocal fallas
+        if cond:
+            ok(nombre)
+        else:
+            fallas += 1
+            fallo(f"{nombre}   {detalle}")
+
+    # ---- 1. Lo que está ADENTRO del .html -------------------------------
+    # Se lee el bloque de datos embebido, sin abrir navegador: es rápido y
+    # detecta el error de la sección 52 (paquete sin supers) antes de probar.
+    texto = html_paquete.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r'<script type="application/json" id="mm-datos">(.*?)</script>',
+                  texto, re.S)
+    if not m:
+        fallo("el MarketMax.html no tiene los datos embebidos (mm-datos)")
+        return False
     try:
-        listo = False
-        for _ in range(60):
-            time.sleep(2)
-            try:
-                st, _ = _get("/api/stats", timeout=4)
-                if st == 200:
-                    listo = True
-                    break
-            except Exception:
-                pass
-        if not listo:
-            fallo("el .exe no respondió en 120 s")
-            return False
+        datos = json.loads(m.group(1))
+    except ValueError as e:
+        fallo(f"los datos embebidos del .html están rotos: {e}")
+        return False
 
-        def check(nombre, cond, detalle=""):
-            nonlocal fallas
-            if cond:
-                ok(nombre)
-            else:
-                fallas += 1
-                fallo(f"{nombre}   {detalle}")
+    check("trae productos", len(datos.get("productos") or []) > 1000,
+          str(len(datos.get("productos") or [])))
+    check("trae los 5 supers",
+          len([x for x in (datos.get("supers") or [])
+               if not str(x.get("id", "")).startswith("loc_")]) == 5,
+          str([x.get("id") for x in (datos.get("supers") or [])])
+          + "  <- SIN SUPERES la página abre sin comparaciones ni gráficos")
+    check("sin locales de prueba",
+          not any(str(x.get("id", "")).startswith("loc_")
+                  for x in (datos.get("supers") or [])),
+          "hay locales que no deberían viajar")
+    check("el adaptador está embebido", "modo-local.js embebido" in texto)
+    # OJO: la palabra `src="modo-local.js"` aparece en un `document.write` de
+    # index.html que solo corre en 127.0.0.1/localhost, y la palabra sola
+    # aparece en comentarios. Lo que importa es que no quede un <script src>
+    # REAL: en file:// pediría un archivo que puede no estar al lado.
+    check("no quedó un <script src=modo-local.js>",
+          not re.search(r'<script[^>]+src=["\'][^"\']*modo-local\.js', texto),
+          "en file:// pediría un archivo que puede no estar")
+    for ruta in ("/api/history/", "/api/product_links/", "/api/manual_config"):
+        check(f"el adaptador maneja {ruta}", ruta in texto,
+              "la página abriría con productos pero sin gráficos")
 
-        st, cuerpo = _get("/api/stats")
-        d = json.loads(cuerpo)
-        check("responde /api/stats", st == 200)
-        check("modo local", d.get("modo") == "local", str(d.get("modo")))
-        check("hay productos", d.get("total", 0) > 1000, str(d.get("total")))
-        # OJO: /api/stats del .exe es el mini-servidor de Python, que contesta
-        # `stores: []` a propósito. Las columnas de la página las arma
-        # modo-local.js desde datos.json.supers (que se comprueba más abajo).
+    # ---- 2. El .exe abre ese .html y no usa puerto ----------------------
+    for nombre, bien, detalle in _probar_exe_abre():
+        check(nombre, bien, detalle)
 
-        st, cuerpo = _get("/")
-        check("sirve la página", st == 200 and len(cuerpo) > 100_000,
-              f"{st}, {len(cuerpo)} bytes")
-
-        # OJO: el .exe NO sirve /api/*. Solo entrega estos 4 archivos, y las
-        # rutas de la API las contesta `modo-local.js` DENTRO del navegador
-        # (interceptando fetch). Por eso se comprueba el adapter, no el HTTP:
-        # pedir /api/location por HTTP da 404 aunque la página ande perfecto.
-        # El .exe entrega los 4 archivos del paquete. OJO: NO entrega
-        # version.json (el mini-servidor solo sirve /, /index.html, /datos.json
-        # y /modo-local.js), pero igual está en disco y la página lo lee por
-        # /api/version, que contesta el propio .exe.
-        for nombre, minimo in (("datos.json", 100_000), ("modo-local.js", 20_000),
-                               ("index.html", 100_000)):
-            st, cuerpo = _get("/" + nombre)
-            check(f"entrega {nombre}", st == 200 and len(cuerpo) >= minimo,
-                  f"{st}, {len(cuerpo)} bytes")
-        check("version.json está en la caché", (cache / "version.json").exists())
-
-        st, cuerpo = _get("/modo-local.js")
-        adaptador = cuerpo.decode("utf-8", "replace")
-        check("el adaptador conoce Gestionar",
-              "/api/manual_config" in adaptador and "/api/location" in adaptador,
-              "paquete viejo: la página nueva con un adaptador que no sabe de Gestionar")
-
-        # Las rutas de los gráficos y del botón "Ver súper" (sección 52).
-        # Sin ellas la página abre con productos pero SIN gráficos, que es lo
-        # que veía mamá y parecía "la base rota".
-        for ruta in ("/api/history/", "/api/product_links/"):
-            check(f"el adaptador maneja {ruta}<ean>", ruta in adaptador,
-                  "los gráficos saldrían vacíos en la PC de mamá")
-
-        # Y los datos del paquete tienen que traer lo que la página espera.
-        st, cuerpo = _get("/datos.json")
-        datos = json.loads(cuerpo)
-        check("datos.json trae los 5 supers",
-              len([x for x in (datos.get("supers") or [])
-                   if not str(x.get("id", "")).startswith("loc_")]) == 5,
-              str([x.get("id") for x in (datos.get("supers") or [])])
-              + "  <- SIN SUPERES la página abre sin comparaciones ni gráficos")
-        check("sin locales de prueba en el paquete",
-              not any(str(x.get("id", "")).startswith("loc_")
-                      for x in (datos.get("supers") or [])),
-              "hay locales que no deberían viajar")
-        check("datos.json trae productos", len(datos.get("productos") or []) > 1000,
-              str(len(datos.get("productos") or [])))
-
-        # Prueba de verdad: abrir la página y usar Gestionar, como lo haría ella.
-        # Las rutas de Gestionar las contesta el adaptador DENTRO del navegador,
-        # así que por HTTP no se pueden probar.
-        for nombre, bien, detalle in _probar_gestionar_en_navegador():
-            check(nombre, bien, detalle)
-    finally:
-        # SIEMPRE cerrar: si queda abierto, la próxima verificación ve
-        # "MarketMax ya estaba abierto" y todo lo que sigue miente.
-        try:
-            proc.terminate()
-            proc.wait(timeout=10)
-        except Exception:
-            pass
-        matar_marketmax()
-        time.sleep(2)
-        if cache.exists():
-            shutil.rmtree(cache, ignore_errors=True)
+    # ---- 3. Abrirla DE VERDAD y usarla, como lo haría ella -------------
+    for nombre, bien, detalle in _probar_gestionar_en_navegador(html_paquete.as_uri()):
+        check(nombre, bien, detalle)
 
     return fallas == 0
 
@@ -710,6 +670,7 @@ def main():
     print(f"  Para pasarle a mamá:  {destino}")
     print(f"  O la carpeta:         {PAQUETE}")
     print(f"  El archivo que abre:  {PAQUETE / 'MarketMax.html'}  (sin puerto)")
+    print(f"  También lo abre:      {PAQUETE / 'MarketMax.exe'}")
     return 0
 
 
