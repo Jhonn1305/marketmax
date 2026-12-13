@@ -1549,6 +1549,17 @@ async function submitAuth(mode) {
     });
     const data = await res.json();
     if (!res.ok) { out.textContent = data.error || 'Error'; return; }
+    // OJO (seccion 56): un 200 NO garantiza que venga la sesion. El adaptador
+    // del paquete contestaba `{error, local}` con status 200, y esta linea
+    // guardaba `data.username` === undefined -> localStorage 'marketmax_user'
+    // quedaba en el STRING "undefined" (que es truthy) y el boton mostraba
+    // "undefined · Salir". Si falta el token o el nombre, es un error aunque
+    // el status diga 200.
+    if (!data.token || !data.username) {
+      out.textContent = data.error || data.mensaje ||
+        'No se pudo iniciar sesión: la respuesta no trajo el usuario.';
+      return;
+    }
 
     guardarSesion(TOKEN_KEY, data.token, recordar);
     guardarSesion(USER_KEY, data.username, recordar);
@@ -1577,6 +1588,17 @@ function renderAuth() {
   const btn = document.getElementById('auth-btn');
   const bar = document.getElementById('guest-bar');
   if (!btn) return;
+
+  // RED DE SEGURIDAD (seccion 56): si en la sesion quedo guardado el TEXTO
+  // "undefined" (lo que pasaba con el login del paquete), el boton mostraba
+  // "undefined · Salir". Se limpia al leerlo, para que quien ya lo tenga
+  // guardado no vea el boton raro hasta que reinicie el navegador.
+  for (const k of [TOKEN_KEY, USER_KEY]) {
+    for (const store of [localStorage, sessionStorage]) {
+      const v = store.getItem(k);
+      if (v === 'undefined' || v === 'null') store.removeItem(k);
+    }
+  }
 
   if (currentUser()) {
     btn.textContent = '👤 ' + currentUser() + ' · Salir';
