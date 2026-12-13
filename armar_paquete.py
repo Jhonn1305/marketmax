@@ -453,9 +453,13 @@ def verificar():
     cache.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(ZIP) as z:
         z.extractall(cache)
-    print(f"  paquete recién armado descomprimido en {cache}", flush=True)
+    # OJO: el .exe, si le falta el paquete (o si el Release es más nuevo),
+    # lo BAJA de GitHub y pisa lo que haya. Para verificar ESTE paquete se
+    # abre con `--offline`, así usa exactamente lo que se descomprimió acá.
+    print(f"  paquete recién armado descomprimido en {cache} (se abre --offline)",
+          flush=True)
 
-    proc = subprocess.Popen([str(exe)], cwd=str(PAQUETE),
+    proc = subprocess.Popen([str(exe), "--offline"], cwd=str(PAQUETE),
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     fallas = 0
@@ -516,13 +520,21 @@ def verificar():
               "/api/manual_config" in adaptador and "/api/location" in adaptador,
               "paquete viejo: la página nueva con un adaptador que no sabe de Gestionar")
 
+        # Las rutas de los gráficos y del botón "Ver súper" (sección 52).
+        # Sin ellas la página abre con productos pero SIN gráficos, que es lo
+        # que veía mamá y parecía "la base rota".
+        for ruta in ("/api/history/", "/api/product_links/"):
+            check(f"el adaptador maneja {ruta}<ean>", ruta in adaptador,
+                  "los gráficos saldrían vacíos en la PC de mamá")
+
         # Y los datos del paquete tienen que traer lo que la página espera.
         st, cuerpo = _get("/datos.json")
         datos = json.loads(cuerpo)
         check("datos.json trae los 5 supers",
               len([x for x in (datos.get("supers") or [])
                    if not str(x.get("id", "")).startswith("loc_")]) == 5,
-              str([x.get("id") for x in (datos.get("supers") or [])]))
+              str([x.get("id") for x in (datos.get("supers") or [])])
+              + "  <- SIN SUPERES la página abre sin comparaciones ni gráficos")
         check("sin locales de prueba en el paquete",
               not any(str(x.get("id", "")).startswith("loc_")
                       for x in (datos.get("supers") or [])),

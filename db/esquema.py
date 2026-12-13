@@ -39,6 +39,26 @@ CREATE TABLE IF NOT EXISTS stores (
     activo    INTEGER NOT NULL DEFAULT 1
 );
 
+-- LOS 5 SUPERMERCADOS, SEMBRADOS ACA A PROPOSITO.
+--
+-- POR QUE: `stores` es la lista que arma las columnas de la comparacion, el
+-- semaforo y los graficos. En la PC tenia los 5 porque se cargaron a mano; en
+-- un runner de GitHub Actions la base se crea de cero en cada corrida, la
+-- tabla quedaba VACIA, y el paquete salia con `supers: []`. En la PC de mama
+-- eso se veia como "la pagina abre pero no hay comparaciones ni graficos".
+--
+-- `SUPERS_ACTIVOS` en `db/load.py` estaba definido y no se usaba en ningun
+-- lado: esta es la unica parte que sabia de los 5 supers y no se ejecutaba.
+--
+-- `INSERT OR IGNORE`: si la fila ya existe (la PC) no la toca, asi que no pisa
+-- los colores ni el orden que haya cargados.
+INSERT OR IGNORE INTO stores (id, nombre, color, orden, activo) VALUES
+    ('vea',       'VEA',       '#6fbf73', 10, 1),
+    ('coto',      'COTO',      '#d95d52', 20, 1),
+    ('jumbo',     'Jumbo',     '#0d5c2b', 30, 1),
+    ('carrefour', 'Carrefour', '#0057a0', 40, 1),
+    ('atomo',     'Átomo',     '#f5a000', 50, 1);
+
 CREATE TABLE IF NOT EXISTS store_prices (
     ean            TEXT NOT NULL,
     store_id       TEXT NOT NULL,
