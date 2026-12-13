@@ -60,9 +60,14 @@ _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from esquema import crear as _crear_esquema  # noqa: E402
 
 
-# Los supers que hoy tienen scraper. Para sumar uno nuevo: agregarlo aca y a
-# `stores` (que ya trae los 5 preparados).
-SUPERS_ACTIVOS = ("vea", "coto")
+# Los supers que hoy tienen scraper.
+#
+# OJO: esta constante NO es lo que activa los supers. Se probo el 13/12: estaba
+# definida y no se usaba en ningun lado, asi que la tabla `stores` del runner
+# quedaba vacia y el paquete salia con `supers: []`. Los 5 se siembran en
+# `db/esquema.py` (INSERT OR IGNORE), que es lo que corre en cada arranque.
+# Se deja aca solo como referencia de lo que se scrapea.
+SUPERS_ACTIVOS = ("vea", "coto", "jumbo", "carrefour", "atomo")
 
 # La verduleria y los productos a granel de VEA no tienen un EAN de fabricante:
 # llevan un numero de la banda 200-299 que GS1 reserva para uso interno del

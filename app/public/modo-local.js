@@ -517,9 +517,36 @@
     }
 
     // --- historial para el grafico "Ver mas" ---
+    // OJO CON LA BARRA: la pagina pide `/api/history/<ean>` (ver
+    // `fetch(`/api/history/${ean}`)` en index.html). Esta rama manejaba solo
+    // `/api/history?ean=...`, asi que en la PC de mama los graficos salian
+    // SIEMPRE vacios: la ruta no matcheaba y el .exe contestaba 404.
+    // Se aceptan las dos formas.
     if (ruta === '/api/history') {
       var e3 = params.get('ean');
       return json(DATOS.historial[e3] || {});
+    }
+    if (ruta.indexOf('/api/history/') === 0) {
+      var e4 = decodeURIComponent(ruta.slice('/api/history/'.length));
+      return json(DATOS.historial[e4] || {});
+    }
+
+    // --- links a la ficha de cada super (boton "Ver mas") ---
+    // Tambien faltaba: la pagina pide `/api/product_links/<ean>` para el boton
+    // que abre el producto en el super. El paquete YA trae el link de cada
+    // precio, asi que se arma desde ahi.
+    if (ruta.indexOf('/api/product_links/') === 0) {
+      var e5 = decodeURIComponent(ruta.slice('/api/product_links/'.length));
+      var pp = DATOS.precios[e5] || {};
+      var salidaLinks = {};
+      for (var sid5 in pp) {
+        salidaLinks[sid5] = {
+          link: pp[sid5].link || null,
+          price: pp[sid5].price == null ? null : pp[sid5].price,
+          available: pp[sid5].available,
+        };
+      }
+      return json(salidaLinks);
     }
 
     // --- sin servidor no hay carrito real ni escrituras ---
@@ -546,6 +573,23 @@
       if (!eanRuta && metodo === 'DELETE') return borrarTodosManuales();
       if (eanRuta && metodo === 'PUT') return editarManual(eanRuta, cuerpo);
       if (eanRuta && metodo === 'DELETE') return borrarManual(eanRuta);
+    }
+
+    // Precios que el catalogo ya trae para un producto (para el selector
+    // "usá un precio que ya trae el catálogo" de la pestaña Agregar).
+    if (ruta.indexOf('/api/manual_product/precios/') === 0) {
+      var ep = decodeURIComponent(ruta.slice('/api/manual_product/precios/'.length));
+      var pr = DATOS.precios[ep] || {};
+      var listaPrecios = [];
+      for (var sid6 in pr) {
+        // Los locales propios no vienen en el paquete: no hace falta filtrarlos.
+        if (pr[sid6].available === 1 && pr[sid6].price > 0) {
+          listaPrecios.push({ supermarket: sid6, nombre: nombreDe(sid6),
+                              price: pr[sid6].price });
+        }
+      }
+      listaPrecios.sort(function (a, b) { return a.price - b.price; });
+      return json({ precios: listaPrecios });
     }
 
     if (ruta === '/api/location' && metodo === 'GET') return json({ locales: locales() });
