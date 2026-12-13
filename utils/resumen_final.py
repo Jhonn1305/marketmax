@@ -32,6 +32,10 @@ LOGS = BASE / "logs"
 HISTORY = BASE / "db" / "history" / "price_history.jsonl.gz"
 PAQUETE = BASE / "dist" / "marketmax-paquete.zip"
 
+# Los 5 supermercados del documento. Si el paquete sale sin alguno, la página
+# abre con productos pero sin semáforo ni comparaciones (sección 52).
+SUPERS = ("vea", "coto", "jumbo", "carrefour", "atomo")
+
 # Estos fallos están previstos desde Actions y no rompen nada.
 ESPERADOS = {
     "atomo": "bloqueo de IP desde Actions (la cola horaria lo cubre)",
@@ -96,6 +100,43 @@ def main():
             # solo_scraping; el workflow ya no llama a este script en ese caso.
             print(f"  FALTA {f.relative_to(BASE)}")
             problemas.append(f"falta {nombre}")
+
+    # 4. El paquete QUE SE PUBLICÓ, leído del zip y no del log (sección 53).
+    #
+    # El 12 y el 13/12 el paso "4. Paquete de datos" salió en VERDE las dos
+    # veces publicando un `datos.json` con `supers: []`, así que la PC de mamá
+    # abría sin semáforo, sin comparaciones y sin gráficos. Es el "OK con 0
+    # filas" de nuevo: el script terminó bien y el paquete estaba vacío.
+    if PAQUETE.exists():
+        import zipfile
+        try:
+            with zipfile.ZipFile(PAQUETE) as z:
+                datos = json.loads(z.read("datos.json"))
+        except (zipfile.BadZipFile, KeyError, ValueError) as e:
+            print(f"  FALLO el paquete no se puede abrir: {e}")
+            problemas.append("paquete ilegible")
+        else:
+            ids = [s.get("id") for s in (datos.get("supers") or [])]
+            print(f"  paquete: supers={ids} productos={len(datos.get('productos') or []):,}")
+            for doc in SUPERS:
+                if doc not in ids:
+                    print(f"  FALLO el paquete no trae '{doc}' en supers")
+                    problemas.append(f"paquete sin {doc}")
+                    break
+            if len(datos.get("productos") or []) < 1000:
+                problemas.append("paquete sin productos")
+            # Que además se HAYA publicado: el paso de Actions puede armar el
+            # zip y no subirlo, y el log igual queda en verde.
+            marca = LOGS / "paquete_publicado.json"
+            if not marca.exists():
+                print("  FALLO el paquete no se publicó (no hay logs/paquete_publicado.json)")
+                problemas.append("paquete sin publicar")
+            else:
+                m = json.loads(marca.read_text(encoding="utf-8"))
+                faltan = [d for d in SUPERS if d not in (m.get("supers") or [])]
+                if faltan:
+                    print(f"  FALLO se publicó sin estos supers: {faltan}")
+                    problemas.append(f"publicado sin {faltan[0]}")
 
     print()
     if problemas:

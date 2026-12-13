@@ -42,6 +42,11 @@ REPO = "Jhonn1305/marketmax"
 # el paquete liviano. Si se sube, el zip crece proporcional.
 DIAS_HISTORIAL = 120
 
+# Los ids de los 5 supermercados, como los usa la pagina y app/server.js.
+# Si la tabla `stores` no los tiene con EXACTAMENTE estos ids, el paquete sale
+# sin comparaciones y no se nota hasta que la pagina abre vacia (seccion 52).
+DOCS = ("vea", "coto", "jumbo", "carrefour", "atomo")
+
 
 def conectar():
     if not DB.exists():
@@ -96,8 +101,23 @@ def armar_datos(con):
     print(f"  historial: {len(historial):,} productos desde {desde}")
 
     # --- supers ---
+    # El paquete NO puede salir sin esto: sin superse la página abre con
+    # productos pero sin semáforo, sin comparaciones y sin gráficos, que es el
+    # "parece que la base se rompió" de la PC de mamá (sección 52).
+    #
+    # OJO CON EL FILTRO: `WHERE activo = 1` está bien SOLO si los ids son los
+    # del documento. Si el seed guardó 'Átomo' o 'Jumbo' con mayúscula, este
+    # query devuelve [] y el paquete sale mudo sin que falle nada. Por eso se
+    # filtra por los documentos acá y se avisa si falta alguno (sección 53).
     supers = [dict(r) for r in con.execute(
         "SELECT id, nombre, color, orden FROM stores WHERE activo = 1 ORDER BY orden")]
+    supers = [s for s in supers if s["id"] in DOCS]
+    faltan = [d for d in DOCS if d not in [s["id"] for s in supers]]
+    if faltan:
+        print(f"  [ERROR] falta el super {', '.join(faltan)} en la tabla stores")
+        print("          el paquete saldría SIN comparaciones ni gráficos")
+        sys.exit(1)
+    print(f"  supers: {', '.join(s['id'] for s in supers)}")
 
     # --- cuando se actualizo CADA super ---
     # `store_prices.updated_at` no sirve: load.py lo pisa con la hora de la
@@ -358,6 +378,20 @@ def main():
         # False vale 0): la falla se reportaba como exito. Se usa 1 explicito.
         if not publicar(version):
             return 1
+        # Qué versión quedó publicada, escrito A MANO (no con print): el paso
+        # "4. Paquete de datos" de Actions quedó en verde dos veces publicando
+        # un paquete con `supers: []` (sección 53), y el log del job solo se ve
+        # entrando a la web. Con esto, `utils/resumen_final.py` lo lee y la
+        # corrida falla si un paquete salió sin supermercados.
+        marca = Path("logs") / "paquete_publicado.json"
+        marca.parent.mkdir(exist_ok=True)
+        marca.write_text(json.dumps({
+            "publicado": True,
+            "fecha_datos": datos["fecha_datos"],
+            "productos": len(datos.get("productos") or []),
+            "supers": [s["id"] for s in datos.get("supers") or []],
+            "bytes": ZIP.stat().st_size,
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

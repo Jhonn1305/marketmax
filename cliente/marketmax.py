@@ -1,69 +1,82 @@
-r"""MarketMax en la PC de mama: baja el paquete y abre la pagina.
+r"""MarketMax en la PC de mama: abre la pagina (el .html) y nada mas.
 
-Hace todo solo, sin que ella toque nada:
+DESDE LA SECCION 53 ESTE PROGRAMA SOLO ABRE EL MarketMax.html.
+  Antes levantaba un servidor en el puerto 3000 para que la pagina pudiera leer
+  `datos.json` por fetch. Eso traia tres problemas que se veian seguido:
+    - dos MarketMax abiertos peleaban el puerto y uno servia datos del otro;
+    - `localStorage` (los favoritos) queda atado al puerto: si el 3000 lo
+      ocupaba otro programa, parecian perdidos;
+    - y en la PC de mama el `.exe` que contestaba podia ser uno viejo que
+      tiraba datos vacios, y la pagina abria SIN comparaciones ni graficos.
 
-  1. Mira en GitHub cual es el ultimo release de datos.
-  2. Si ya tiene esos datos, no baja nada y abre la pagina al instante.
-  3. Si hay datos nuevos, baja el zip, lo descomprime y abre la pagina.
-  4. Abre el navegador en http://127.0.0.1:3000 con lo que haya.
+  Con los datos EMBEBIDOS en el MarketMax.html no hace falta servidor. Este
+  `.exe` existe solo para que ella tenga un icono para hacer doble clic.
+
+  RARA VEZ BAJA ALGO. El .html es una foto: trae los precios del dia que se
+  armo. La unica vez que este programa baja algo es cuando en la carpeta NO hay
+  ningun MarketMax.html (primera vez, o se borro). En ese caso baja el paquete
+  publicado en GitHub y arma el .html con ESOS datos, igual que lo hace
+  `armar_paquete.py`. Si ya hay un .html, se abre ese y no se toca nada.
+
+  OJO CON LOS DATOS EN UN <script>: si el JSON trae `</script>` en algun nombre
+  de producto cortaria el script antes de tiempo. Se escapa `<` como
+  `\\u003c`, que es JSON valido y no cambia el significado. Lo mismo con
+  U+2028 y U+2029, que en JavaScript son fin de linea. (Es la misma regla que
+  aplica `armar_paquete.py`; si una cambia, la otra tambien.)
 
 DONDE SE GUARDA LO QUE LA PERSONA CAMBIA:
-en el `localStorage` del navegador, NO en esta carpeta. Eso quiere decir que
-los favoritos que agregue sobreviven a cerrar y volver a abrir (probado),
-pero viven atados al navegador y al puerto: siempre el mismo 127.0.0.1:3000.
-Si un dia cambia el puerto o abre la direccion con otro nombre, el navegador
-lo trata como otro sitio y parecen perdidos.
-
-OJO: esta carpeta NO se borra en cada apertura. Un `.exe` envolvente que se
-extraiga a una carpeta temporal borraria el historial acumulado cada vez; por
-eso se guarda en %LOCALAPPDATA%\MarketMax.
-
-Guarda el historial de precios de las versiones anteriores: el paquete nuevo
-trae los ultimos DIAS_HISTORIAL dias, y lo que ya tenia de antes se fusiona
-para que el grafico "Ver mas" no pierda el pasado.
-
-POR QUE HAY UN SERVIDOR LOCAL:
-un HTML abierto como archivo (file://) NO puede leer un JSON por fetch: el
-navegador lo bloquea por seguridad. Con un mini-servidor en 127.0.0.1 si puede.
-Son dos rutas, no hace falta nada mas.
+  en el `localStorage` del navegador, para el archivo `file://`. Sigue atado al
+  navegador y al LUGAR del archivo: si lo mueve de carpeta, el navegador lo
+  trata como otro sitio y parece que los favoritos se perdieron. Por eso el
+  `.exe` lo busca al lado suyo primero y NO en una carpeta temporal (que se
+  borra en cada arranque).
 
 Uso:
-  python cliente\\marketmax.py            (uso normal)
-  python cliente\\marketmax.py --offline  (no busca datos nuevos)
+  MarketMax.exe             (lo normal: doble clic)
+  MarketMax.exe --arpdf RUTA (lo usa Windows cuando el .exe es el programa
+                              predeterminado para abrir los .html)
+  MarketMax.exe --no-abrir  (solo verificar que encuentre el .html)
 """
 import argparse
 import io
 import json
 import os
+import re
 import sys
-import threading
-import time
 import urllib.error
 import urllib.request
 import webbrowser
 import zipfile
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 # ------------------------------------------------------------------ config
 REPO = "Jhonn1305/marketmax"
-PUERTO = 3000
-# Donde se guardan los datos en la PC de mama. Si un dia se quiere borrar todo,
-# se borra esta carpeta y listo.
-DATOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MarketMax"
-VERSION_F = DATOS / "version.json"
-DATOS_F = DATOS / "datos.json"
-HISTORIAL_F = DATOS / "historial-viejo.json"
-INDICE_F = DATOS / "index.html"
+# El .exe armado por PyInstaller vive en %TEMP%\_MEIxxxx y esa carpeta se borra
+# al salir: los datos NO pueden quedar ahi.
+FROZEN = getattr(sys, "frozen", False)
+AQUI = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
+# Donde se busca el .html, en orden. 'datos' es la cache del .exe viejo (por si
+# ella ya tenía sus favoritos ahí y no queremos mudarle el sitio).
+CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MarketMax"
+BUSQUEDA = [AQUI, AQUI / "paquete", CACHE]
 
 
 def log(msg=""):
     print(msg, flush=True)
 
 
+def html_actual():
+    """El MarketMax.html que hay que abrir, o None."""
+    for carpeta in BUSQUEDA:
+        f = carpeta / "MarketMax.html"
+        if f.exists():
+            return f
+    return None
+
+
 # ------------------------------------------------------------------ descarga
 def ultimo_release():
-    """Devuelve (tag, url_del_zip) del ultimo release de datos, o (None, None).
+    """(tag, url_del_zip) del ultimo release de datos, o (None, None).
 
     Marca `sin_permiso` en el llamador cuando GitHub responde 404: en un repo
     publico 404 significa "no hay releases todavia"; en uno privado significa
@@ -104,249 +117,137 @@ def ultimo_release():
     return None, None
 
 
-def version_local():
-    if not VERSION_F.exists():
-        return None
-    try:
-        return json.loads(VERSION_F.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+def armar_html(datos_bruto, pagina, adaptador):
+    """El mismo procedimiento que `armar_paquete.armar_html()`, con texto.
+
+    Se duplica a proposito: `armar_paquete.py` NO viaja en el paquete (usa la
+    base y git), asi que el .exe no puede importarlo ni tiene que poder.
+    """
+    datos_txt = (datos_bruto.decode("utf-8")
+                 .replace("<", "\\u003c")
+                 .replace("\u2028", "\\u2028")
+                 .replace("\u2029", "\\u2029"))
+    bloque_datos = ('<script type="application/json" id="mm-datos">'
+                    + datos_txt + "</script>\n")
+    bloque_adaptador = ("<script>\n/* modo-local.js embebido */\n"
+                        + adaptador.replace("</script", "<\\/script")
+                        + "\n</script>\n")
+    marca = re.search(r"<body[^>]*>", pagina, re.I)
+    if not marca:
+        raise ValueError("la pagina no tiene <body>")
+    corte = marca.end()
+    html = (pagina[:corte] + "\n" + bloque_datos + bloque_adaptador
+            + pagina[corte:])
+    return re.sub(r'<script[^>]+src=["\']/?modo-local\.js["\'][^>]*>\s*</script>\s*',
+                  "", html, flags=re.I)
 
 
-def bajar(tag, url):
-    """Baja el zip a memoria y lo descomprime. Fusiona el historial viejo."""
+def bajar_y_armar():
+    """No hay ningun .html: baja el paquete publicado y lo arma. Path o None."""
+    tag, url = ultimo_release()
+    if not url:
+        return None
     log(f"  bajando {tag} ...")
     req = urllib.request.Request(url, headers={"User-Agent": "MarketMax"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = r.read()
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
+        log(f"  no pude bajar los datos: {e}")
+        return None
     log(f"  {len(data) / 1024 / 1024:.1f} MB recibidos")
 
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        nombres = z.namelist()
-        if "datos.json" not in nombres:
-            raise ValueError("el paquete no tiene datos.json")
+        datos = z.read("datos.json")
+        pagina = z.read("index.html").decode("utf-8")
+        adaptador = z.read("modo-local.js").decode("utf-8")
+        version = z.read("version.json")
+    json.loads(datos)          # si viene roto, el .html abriria en blanco
 
-        # El historial viejo se guarda ANTES de pisar datos.json: el paquete
-        # nuevo solo trae los ultimos dias y el grafico perderia el pasado.
-        if DATOS_F.exists():
-            try:
-                viejo = json.loads(DATOS_F.read_text(encoding="utf-8"))
-                hist = viejo.get("historial") or {}
-                if hist:
-                    HISTORIAL_F.write_text(json.dumps(hist, separators=(",", ":")),
-                                           encoding="utf-8")
-                    log(f"  historial previo guardado ({len(hist):,} productos)")
-            except (OSError, ValueError):
-                pass
-
-        for n in nombres:
-            destino = DATOS / n
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_bytes(z.read(n))
+    destino = AQUI / "MarketMax.html"
+    destino.write_text(armar_html(datos, pagina, adaptador), encoding="utf-8")
+    (AQUI / "version.json").write_bytes(version)
+    log(f"  armado {destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
+    return destino
 
 
-def fusionar_historial():
-    """Suma al historial nuevo los dias que ya tenia de antes. Sin perder nada."""
-    if not (HISTORIAL_F.exists() and DATOS_F.exists()):
-        return
-    try:
-        nuevo = json.loads(DATOS_F.read_text(encoding="utf-8"))
-        viejo = json.loads(HISTORIAL_F.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return
-
-    hist = nuevo.setdefault("historial", {})
-    agregados = 0
-    for ean, fechas in viejo.items():
-        destino = hist.setdefault(ean, {})
-        for fecha, precios in fechas.items():
-            if fecha not in destino:          # el dato nuevo manda
-                destino[fecha] = precios
-                agregados += 1
-    if agregados:
-        DATOS_F.write_text(json.dumps(nuevo, ensure_ascii=False, separators=(",", ":")),
-                           encoding="utf-8")
-        log(f"  historial fusionado: +{agregados:,} dias de versiones anteriores")
-    # Ya esta adentro: el archivo viejo no hace falta mas.
-    HISTORIAL_F.unlink(missing_ok=True)
-
-
-def actualizar():
-    """Deja los datos en DATOS. Devuelve 'actualizado' o 'al_dia'."""
-    DATOS.mkdir(parents=True, exist_ok=True)
-    tag_remoto, url = ultimo_release()
-    if not tag_remoto:
-        # Si ya hay datos en esta PC, se abre igual con esos: nunca se deja a la
-        # persona sin poder ver nada por un problema de red.
-        log("  No hay datos nuevos para bajar.")
-        return "al_dia" if DATOS_F.exists() else "sin_datos"
-
-    local = version_local()
-    if local and tag_remoto == f"datos-{local.get('fecha_datos')}":
-        log(f"  ya tenes los datos del {local.get('fecha_datos')}")
-        return "al_dia"
-
-    try:
-        bajar(tag_remoto, url)
-    except (urllib.error.URLError, urllib.error.HTTPError, ValueError,
-            zipfile.BadZipFile, TimeoutError) as e:
-        log(f"  no pude bajar los datos nuevos: {e}")
-        return "al_dia" if DATOS_F.exists() else "sin_datos"
-
-    fusionar_historial()
-    return "actualizado"
-
-
-# ------------------------------------------------------------------ servidor
-class Manejador(BaseHTTPRequestHandler):
-    """Sirve index.html y datos.json. Nada mas: no hay API, no hay base."""
-
-    def do_GET(self):
-        ruta = self.path.split("?")[0]
-        # /api/stats es lo PRIMERO que pide la pagina. Tiene que contestar antes
-        # de que se cargue modo-local.js (es lo que distingue "servidor de
-        # verdad" de "paquete local"). Por eso el mini-servidor lo responde.
-        if ruta == "/api/stats":
-            v = version_local() or {}
-            corpo = json.dumps({
-                "total": v.get("productos", 0), "comparables": 0,
-                "updated_at": v.get("fecha_datos"), "stores": [], "modo": "local",
-            }).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(corpo)))
-            self.end_headers()
-            self.wfile.write(corpo)
-            return
-        if ruta in ("/", "/index.html"):
-            archivo, tipo = INDICE_F, "text/html; charset=utf-8"
-        elif ruta == "/datos.json":
-            archivo, tipo = DATOS_F, "application/json; charset=utf-8"
-        elif ruta == "/modo-local.js":
-            archivo, tipo = DATOS / "modo-local.js", "application/javascript; charset=utf-8"
-        elif ruta == "/api/version":
-            corpo = json.dumps(version_local() or {}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(corpo)))
-            self.end_headers()
-            self.wfile.write(corpo)
-            return
-        else:
-            self.send_error(404)
-            return
-
-        if not archivo.exists():
-            self.send_error(404)
-            return
-        corpo = archivo.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", tipo)
-        self.send_header("Content-Length", str(len(corpo)))
-        self.send_header("Cache-Control", "no-store")   # siempre el dato nuevo
-        self.end_headers()
-        self.wfile.write(corpo)
-
-    def log_message(self, *_):
-        pass   # sin ruido en la consola de mama
-
-
-class Servidor(ThreadingHTTPServer):
-    # En Windows, SO_REUSEADDR permite que DOS procesos escuchen el MISMO
-    # puerto. Con eso, si mama hace doble clic dos veces, los dos servidores
-    # arrancan y las peticiones van a cualquiera: una instancia puede servir
-    # una pagina que apunta a los datos de la otra. Poniendolo en False, la
-    # segunda vez falla con "puerto en uso" y se puede detectar.
-    allow_reuse_address = False
-
-
-def puerto_ocupado():
-    """True si ya hay algo escuchando en PUERTO (una instancia previa)."""
-    import socket
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(1)
-        return s.connect_ex(("127.0.0.1", PUERTO)) == 0
-
-
-def arrancar_servidor():
-    srv = Servidor(("127.0.0.1", PUERTO), Manejador)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv
+# ------------------------------------------------------------------ navegador
+def abrir_en_el_navegador(archivo):
+    """Abre el .html. En Windows, por el shell, para que use su navegador."""
+    if os.name == "nt":
+        os.startfile(str(archivo))       # usa el programa predeterminado de .html
+    else:
+        webbrowser.open(archivo.as_uri())
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--offline", action="store_true", help="no busca datos nuevos")
-    ap.add_argument("--no-abrir", action="store_true", help="no abre el navegador")
+    ap.add_argument("--arpdf", metavar="RUTA",
+                    help="abrir este .html (lo pasa Windows)")
+    ap.add_argument("--no-abrir", action="store_true",
+                    help="no abrir el navegador, solo verificar")
     a = ap.parse_args()
 
     log("=" * 52)
     log("  MarketMax")
     log("=" * 52)
 
-    # Si ya hay una instancia abierta, no se levanta otra: se reusa. Si no,
-    # mama termina con dos ventanas y dos servidores peleando el puerto.
-    if puerto_ocupado():
-        url = f"http://127.0.0.1:{PUERTO}/"
-        log()
-        log("  MarketMax ya estaba abierto.")
-        log(f"  Abriendo de nuevo: {url}")
-        if not a.no_abrir:
-            webbrowser.open(url)
-        tiempo = 8
-        log(f"  Esta ventana se cierra sola en {tiempo} segundos.")
-        time.sleep(tiempo)
-        return 0
+    # Windows pasa un ARGUMENTO con la ruta cuando el .exe es el programa
+    # predeterminado de los .html. Si la ruta parece un .html, ese manda.
+    archivo = None
+    if a.arpdf:
+        cand = Path(a.arpdf)
+        if cand.suffix.lower() in (".html", ".htm") and cand.exists():
+            archivo = cand
+        else:
+            log(f"  (no hay ningún .html en {a.arpdf})")
+    archivo = archivo or html_actual()
 
-    if not a.offline:
-        log("[1/2] Buscando datos nuevos...")
-        estado = actualizar()
-    else:
-        estado = "al_dia" if DATOS_F.exists() else "sin_datos"
-
-    if estado == "sin_datos":
+    if archivo is None:
         log()
-        log("  No hay datos en esta PC y no se pudo bajar el paquete.")
+        log("  No hay ningún MarketMax.html en la carpeta.")
+        log("  Lo bajo del paquete del día y lo armo (una sola vez)...")
+        archivo = bajar_y_armar()
+
+    if archivo is None:
+        log()
+        log("  No pude conseguir la página.")
         log()
         log("  Si el mensaje de arriba dijo 404 o 'sin permiso':")
         log(f"    el repositorio {REPO} tiene que ser PUBLICO,")
-        log("    o pedile a quien lo mantiene un paquete para copiar a mano.")
+        log("    o pedile a quien lo mantiene la carpeta MarketMax-para-mama.")
         log()
         input("  Enter para cerrar...")
         return 1
 
-    if estado == "actualizado":
-        v = version_local() or {}
-        log(f"[2/2] Datos del {v.get('fecha_datos', '?')} "
-            f"({v.get('productos', 0):,} productos). Abriendo...")
-    else:
-        log("[2/2] Abriendo con los datos que ya tenías...")
+    if a.no_abrir:
+        log(f"  Encontrado: {archivo}")
+        return 0
 
+    log(f"  Abriendo: {archivo.name}")
+    # NO se relanza el navegador acá: si el .html ya viene abierto, abrirlo de
+    # nuevo mete una segunda ventana (lo vio la verificación: "Abierto 2 veces").
+    # Se abre esa misma dirección y el navegador reusa la ventana.
+    #
+    # OJO CON EL CWD: si este .exe quedó como programa predeterminado de los
+    # .html, Windows arranca el navegador (y a los hijos que heredan carpeta de
+    # trabajo) con la carpeta de ESTE programa. Abrir una consola con Python
+    # ahí haría que el arranque del día falle al borrar/mover esta carpeta.
+    # Se intenta soltar la referencia antes de salir; igual es cortés sacar al
+    # .exe de esa asociación (el LEEME lo explica).
     try:
-        srv = arrancar_servidor()
-    except OSError as e:
-        # El puerto estaba ocupado pero la consulta previa dijo que no: es una
-        # carrera entre dos doble clics. Se avisa sin traceback crudo.
-        log()
-        log(f"  No pude abrir el puerto {PUERTO}: {e}")
-        log("  Probablemente ya hay otra ventana de MarketMax abierta.")
-        input("  Enter para cerrar...")
-        return 1
-
-    url = f"http://127.0.0.1:{PUERTO}/"
-    if not a.no_abrir:
-        webbrowser.open(url)
-    log()
-    log(f"  Abierto en {url}")
-    log("  Para cerrar: cerrá esta ventana.")
-    log()
-    try:
-        srv.serve_forever  # mantiene vivo el proceso
-        threading.Event().wait()
-    except KeyboardInterrupt:
+        os.chdir(CACHE if CACHE.exists() else Path.home())
+    except OSError:
         pass
+    try:
+        abrir_en_el_navegador(archivo)
+    except OSError as e:
+        log(f"  No pude abrir el navegador: {e}")
+        log(f"  Abrí el archivo a mano: {archivo}")
+        return 1
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
