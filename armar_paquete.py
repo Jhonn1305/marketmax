@@ -38,6 +38,7 @@ SALE CON CÓDIGO 1 si algo falla: sirve para llamarlo desde un .bat o Actions.
 import argparse
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -57,6 +58,7 @@ DIST = BASE / "dist"
 PAQUETE = DIST / "paquete"
 ZIP = DIST / "marketmax-paquete.zip"
 EXE = DIST / "MarketMax.exe"
+HTML = DIST / "MarketMax.html"
 PY = sys.executable
 PUERTO = 3000
 
@@ -170,11 +172,13 @@ PARA MAMÁ
 ---------
 
   1. Copiar esta carpeta a la PC (por ejemplo al Escritorio).
-  2. Doble clic en "MarketMax.exe".
-  3. Esperar unos segundos: se abre sola la página.
+  2. Doble clic en "MarketMax.html".
+  3. Listo: se abre la página sola.
 
-No hay que escribir usuario ni clave. La página reconoce
-sola quién sos.
+No hay que escribir usuario ni clave, ni instalar nada.
+
+    Usá SIEMPRE "MarketMax.html". Es el más simple: no necesita
+    ningún otro programa abierto.
 
 
 QUÉ ES
@@ -189,14 +193,11 @@ supermercados de Mendoza:
 LOS PRECIOS SON DEL DÍA
 -----------------------
 
-Cada vez que se abre, MarketMax busca los datos del último
-cierre (todos los días alrededor de las 8 de la mañana) y los
-baja solo.
+Cada vez que abrís el archivo, los precios son los últimos que
+se bajaron (todos los días alrededor de las 8 de la mañana).
 
-No hace falta hacer nada: si hay datos nuevos, los usa.
-
-La primera vez tarda un poco más porque baja todo. Después
-abre casi al instante.
+Si querés los de hoy, pedile a Juan que te mande el archivo
+nuevo. Abrirlo de nuevo no cambia nada.
 
 
 FAVORITOS, LISTAS Y "GESTIONAR"
@@ -211,8 +212,9 @@ En "⚙️ Gestionar" podés:
   - elegir si esos precios se ven en los rankings, en las
     comparaciones, o esconderlos.
 
-    OJO: si se borra la carpeta
-    %LOCALAPPDATA%\\MarketMax, esos datos se pierden.
+    OJO: si movés el archivo a OTRA carpeta, el navegador lo
+    trata como otro sitio y parece que los favoritos se
+    perdieron. Dejalo siempre en el mismo lugar.
 
 Para no perderlos hay un botón "💾 Respaldo" en la página:
 guarda un archivo, y con "📥 Restaurar" se vuelve a cargar.
@@ -221,29 +223,111 @@ guarda un archivo, y con "📥 Restaurar" se vuelve a cargar.
 SI ALGO FALLA
 -------------
 
-La ventana negra que aparece es normal: es el programa
-funcionando. NO la cierres mientras estés usándolo.
-
-  - "No pude llegar a GitHub"  -> revisá la conexión a internet.
-  - "Puerto en uso"            -> ya hay otra ventana de
-                                  MarketMax abierta. Usá esa.
-  - Cualquier otra cosa        -> sacale una foto a la pantalla
-                                  y mandásela a Juan.
+  - No abre / se queda en blanco -> probá con otro navegador
+    (Chrome, Edge o Firefox), o usá "MarketMax.exe".
+  - "MarketMax ya estaba abierto" (sólo con el .exe) -> usá
+    "MarketMax.html", que no tiene ese problema.
+  - Cualquier otra cosa -> sacale una foto a la pantalla y
+    mandásela a Juan.
 
 
-CERRAR
-------
+SI HACE FALTA EL .EXE
+---------------------
 
-Simplemente cerrá la ventana negra. La página también se
-puede cerrar antes, no pasa nada.
+"MarketMax.exe" es la versión vieja. Hace lo mismo, pero ocupa
+un "puerto" de la PC y puede chocar con otro programa. Sólo
+usalo si el .html no abre.
 
-Para volver a abrirlo: doble clic en "MarketMax.exe" otra vez.
+La ventana negra que aparece con el .exe es normal: es el
+programa funcionando. NO la cierres mientras estés usándolo.
+Para cerrarlo: cerrá esa ventana.
 
 
 ------------------------------------------------------------
-No hace falta instalar nada. No pide permisos de
-administrador. No manda datos personales a ningún lado.
+No pide permisos de administrador.
+No manda datos personales a ningún lado.
 """
+
+
+def armar_html():
+    """Arma un MarketMax.html con TODO adentro: datos, página y adaptador.
+
+    POR QUÉ EXISTE (sección 52)
+      El `.exe` tiene que levantar un servidor para que la página pueda leer
+      `datos.json` y el adaptador por `fetch`. En un HTML abierto como archivo
+      (`file://`) el navegador lo bloquea, y `localStorage` también está atado
+      al puerto: si el 3000 está ocupado por otro programa, la página sirve
+      datos ajenos y parece que "no funcionan las comparaciones".
+
+      Con los datos EMBEBIDOS en el propio HTML no hace falta servidor: doble
+      clic y abre. Sin puerto, sin instalar nada, funciona en cualquier PC.
+
+    OJO CON LOS DATOS EN UN <script>: si el JSON trae `</script>` en algún
+    nombre de producto cortaría el script antes de tiempo. Se escapa `<` como
+    `\\u003c`, que es JSON válido y no cambia el significado. Lo mismo con
+    U+2028 y U+2029, que en JavaScript son fin de línea.
+
+    Devuelve el path o None si falló.
+    """
+    paso("5. MarketMax.html (sin puerto)")
+    if not ZIP.exists():
+        fallo(f"falta {ZIP}: armá primero el paquete")
+        return None
+
+    with zipfile.ZipFile(ZIP) as z:
+        datos_bruto = z.read("datos.json")
+        pagina = z.read("index.html").decode("utf-8")
+        adaptador = z.read("modo-local.js").decode("utf-8")
+
+    # El JSON se valida antes de meterlo: si viene roto, el HTML abriría en
+    # blanco sin decir por qué.
+    try:
+        json.loads(datos_bruto)
+    except ValueError as e:
+        fallo(f"datos.json inválido: {e}")
+        return None
+
+    datos_txt = datos_bruto.decode("utf-8")
+    datos_txt = (datos_txt.replace("<", "\\u003c")
+                 .replace("\u2028", "\\u2028")
+                 .replace("\u2029", "\\u2029"))
+
+    # Los datos van ANTES de todo: modo-local.js los lee al cargarse.
+    bloque_datos = (
+        '<script type="application/json" id="mm-datos">'
+        + datos_txt + "</script>\n"
+    )
+
+    # El adaptador tiene que ir ANTES del script de la página, que es quien
+    # llama a fetch. En el .exe va como <script src>, acá va embebido.
+    bloque_adaptador = (
+        "<script>\n/* modo-local.js embebido */\n"
+        + adaptador.replace("</script", "<\\/script")
+        + "\n</script>\n"
+    )
+
+    # Se insertan justo después de <body ...> para que el DOM ya tenga el
+    # contenedor de datos, y antes que cualquier script de la página.
+    marca = re.search(r"<body[^>]*>", pagina, re.I)
+    if not marca:
+        fallo("index.html no tiene <body>: no sé dónde inyectar los datos")
+        return None
+    corte = marca.end()
+    html = (pagina[:corte] + "\n" + bloque_datos + bloque_adaptador
+            + pagina[corte:])
+
+    # El <script src="modo-local.js"> del .exe ya no hace falta: está embebido.
+    # Si se deja, en file:// intenta cargar un archivo que no existe.
+    html = re.sub(r'<script[^>]+src=["\']/?modo-local\.js["\'][^>]*>\s*</script>\s*',
+                  "", html, flags=re.I)
+
+    salida = DIST / "MarketMax.html"
+    salida.write_text(html, encoding="utf-8")
+
+    mb = salida.stat().st_size / 1024 / 1024
+    print(f"  {salida.name}: {mb:.1f} MB (datos + página + adaptador)")
+    print(f"  se abre con doble clic: no usa puerto ni servidor")
+    return salida
 
 
 def armar_carpeta(version):
@@ -252,6 +336,8 @@ def armar_carpeta(version):
         shutil.rmtree(PAQUETE, ignore_errors=True)
     PAQUETE.mkdir(parents=True, exist_ok=True)
 
+    if HTML.exists():
+        shutil.copy2(HTML, PAQUETE / "MarketMax.html")
     if EXE.exists():
         shutil.copy2(EXE, PAQUETE / "MarketMax.exe")
     if ZIP.exists():
@@ -575,6 +661,8 @@ def main():
                     help="solo verifica lo ya armado")
     ap.add_argument("--sin-verificar", action="store_true",
                     help="no abre el .exe al final")
+    ap.add_argument("--sin-html", action="store_true",
+                    help="no arma el MarketMax.html (la versión sin puerto)")
     a = ap.parse_args()
 
     version = version_del_proyecto()
@@ -603,6 +691,12 @@ def main():
         fallo("--sin-exe y no hay dist\\MarketMax.exe")
         return 1
 
+    # El .html es la forma recomendada para mamá: sin puerto. Si falla, se
+    # sigue igual con el .exe (que ya está probado), pero se avisa fuerte.
+    if not a.sin_html:
+        if armar_html() is None:
+            fallo("no se pudo armar el .html; queda solo el .exe")
+
     if not armar_carpeta(version):
         return 1
     destino = armar_zip_final()
@@ -615,6 +709,7 @@ def main():
     paso("LISTO")
     print(f"  Para pasarle a mamá:  {destino}")
     print(f"  O la carpeta:         {PAQUETE}")
+    print(f"  El archivo que abre:  {PAQUETE / 'MarketMax.html'}  (sin puerto)")
     return 0
 
 

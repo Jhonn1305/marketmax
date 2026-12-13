@@ -32,28 +32,44 @@
   var K_CONFIG = 'mm_local_config';      // {en_rankings, en_comparaciones, ocultos}
 
   function cargar() {
+    // DATOS EMBEBIDOS (version sin puerto, seccion 52).
+    // `armar_paquete.py --html` deja los datos dentro de un <script> con
+    // id="mm-datos". Un HTML abierto como archivo (file://) NO puede leer un
+    // JSON con fetch: el navegador lo bloquea por seguridad. Pero un <script>
+    // embebido si se ejecuta. Asi el archivo abre solo, sin servidor y sin
+    // puerto, que es lo que se queria para la PC de mama.
+    var embebido = document.getElementById('mm-datos');
+    if (embebido) {
+      try {
+        return Promise.resolve(usarDatos(JSON.parse(embebido.textContent)));
+      } catch (e) {
+        return Promise.reject(new Error('datos embebidos ilegibles: ' + e.message));
+      }
+    }
     return fetch('/datos.json', { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('datos.json no encontrado');
         return r.json();
       })
-      .then(function (d) {
-        DATOS = d;
-        // Quien arma el paquete puede fijar el perfil con `perfil_preferido`
-        // (build_paquete.py lo escribe). Si no, se elige el perfil con MAS
-        // datos: abrir con el usuario vacio mostraba el inventario en blanco.
-        var preferido = d.perfil_preferido;
-        var guardado = localStorage.getItem(K_PERFIL);
-        PERFIL = guardado && d.perfiles[guardado]
-          ? guardado
-          : (preferido && d.perfiles[preferido] ? preferido : null) ||
-            Object.keys(d.perfiles).sort(function (a, b) {
-              return (d.perfiles[b].listas || []).length -
-                     (d.perfiles[a].listas || []).length;
-            })[0] || null;
-        sembrarDesdePaquete();
-        return d;
-      });
+      .then(usarDatos);
+  }
+
+  function usarDatos(d) {
+    DATOS = d;
+    // Quien arma el paquete puede fijar el perfil con `perfil_preferido`
+    // (build_paquete.py lo escribe). Si no, se elige el perfil con MAS
+    // datos: abrir con el usuario vacio mostraba el inventario en blanco.
+    var preferido = d.perfil_preferido;
+    var guardado = localStorage.getItem(K_PERFIL);
+    PERFIL = guardado && d.perfiles[guardado]
+      ? guardado
+      : (preferido && d.perfiles[preferido] ? preferido : null) ||
+        Object.keys(d.perfiles).sort(function (a, b) {
+          return (d.perfiles[b].listas || []).length -
+                 (d.perfiles[a].listas || []).length;
+        })[0] || null;
+    sembrarDesdePaquete();
+    return d;
   }
 
   // La primera vez que se abre, el perfil del paquete pasa a localStorage.
@@ -340,7 +356,15 @@
 
   // -------------------------------------------------------------- router
   function responder(url, metodo, cuerpo) {
-    var u = new URL(url, location.origin);
+    // OJO CON `location.origin` EN file://
+    // En un HTML abierto como archivo, `location.origin` es la CADENA "null"
+    // (no un objeto URL válido). `new URL('/api/x', 'null')` explota con
+    // "URL constructor: null is not a valid URL". Chrome lo perdona y
+    // Firefox NO: el MarketMax.html abría en blanco en Firefox.
+    // Se usa una base fija: lo único que se lee es el path y el query.
+    var base = (/^https?:$/.test(location.protocol)) ? location.origin
+                                                     : 'http://localhost';
+    var u = new URL(url, base);
     var ruta = u.pathname;
     var params = u.searchParams;
 
