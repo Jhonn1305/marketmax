@@ -41,33 +41,44 @@ print(f"a borrar ({len(objetivo)}):")
 for i, u in objetivo:
     print(f"   {i:4d}  {u}")
 
+# OJO: no se corta si no hay usuarios de prueba. Los locales huérfanos en
+# `stores` (id `loc_...` que ya no está en `locations`) existen aparte: quedan
+# de una prueba que borró el local sin borrar la tienda. Ese caso NO es raro —
+# pasó el 13/12 y el paquete los arrastraba— y antes este script decía "nada
+# que borrar" y salía sin tocarlos. Se sigue: los locales se limpian igual.
 if not objetivo:
-    print("nada que borrar")
-    sys.exit(0)
-
-if not hacer:
-    print("\n(dry-run: pasá --si para borrar de verdad)")
-    sys.exit(0)
-
-ids = [i for i, _ in objetivo]
-marcas = ",".join("?" * len(ids))
-con.execute(f"DELETE FROM manual_products WHERE owner_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM locations WHERE owner_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM manual_config WHERE owner_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM watchlist WHERE user_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM notificaciones WHERE user_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM alertas_pendientes WHERE user_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM alertas_enviadas WHERE user_id IN ({marcas})", ids)
-# cart_items cuelga de cart_purchases (purchase_id), no del usuario.
-compras = [r[0] for r in con.execute(
-    f"SELECT id FROM cart_purchases WHERE user_id IN ({marcas})", ids)]
-for cid in compras:
-    con.execute("DELETE FROM cart_items WHERE purchase_id = ?", (cid,))
-con.execute(f"DELETE FROM cart_purchases WHERE user_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM sessions WHERE user_id IN ({marcas})", ids)
-con.execute(f"DELETE FROM users WHERE id IN ({marcas})", ids)
+    print("ningún usuario de prueba")
+    if not hacer:
+        print("(dry-run: pasá --si para borrar de verdad)")
+        sys.exit(0)
+else:
+    if not hacer:
+        print("\n(dry-run: pasá --si para borrar de verdad)")
+        sys.exit(0)
+    ids = [i for i, _ in objetivo]
+    marcas = ",".join("?" * len(ids))
+    con.execute(f"DELETE FROM manual_products WHERE owner_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM locations WHERE owner_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM manual_config WHERE owner_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM watchlist WHERE user_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM notificaciones WHERE user_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM alertas_pendientes WHERE user_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM alertas_enviadas WHERE user_id IN ({marcas})", ids)
+    # cart_items cuelga de cart_purchases (purchase_id), no del usuario.
+    compras = [r[0] for r in con.execute(
+        f"SELECT id FROM cart_purchases WHERE user_id IN ({marcas})", ids)]
+    for cid in compras:
+        con.execute("DELETE FROM cart_items WHERE purchase_id = ?", (cid,))
+    con.execute(f"DELETE FROM cart_purchases WHERE user_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM sessions WHERE user_id IN ({marcas})", ids)
+    con.execute(f"DELETE FROM users WHERE id IN ({marcas})", ids)
 
 # Las tiendas de locales que ya no existen y sus precios.
+#
+# Se cuentan ANTES de borrar: si no hay usuarios de prueba, `ids` esta vacio y
+# el resumen de abajo reventaria con UnboundLocalError (lo vio la prueba del
+# 13/12 cuando paso a seguir sin usuarios).
+n_usuarios = len(objetivo) if objetivo else 0
 huerfanas = [r[0] for r in con.execute(
     "SELECT id FROM stores WHERE id LIKE 'loc\\_%' ESCAPE '\\'")]
 matadas = 0
@@ -92,7 +103,7 @@ for (ean,) in sueltos:
 
 con.commit()
 
-print(f"\nborrados {len(ids)} usuarios, {matadas} locales huérfanos, "
+print(f"\nborrados {n_usuarios} usuarios, {matadas} locales huérfanos, "
       f"{len(sueltos)} productos sueltos")
 print("quedan:")
 for r in con.execute("SELECT id, username FROM users ORDER BY id"):

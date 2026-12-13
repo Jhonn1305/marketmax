@@ -229,13 +229,21 @@
     // La vista se aplica SOLO si no hay ni busqueda ni eans fijados. Si no,
     // escribir "leche" devolveria los 9.489 comparables de siempre y no lo que
     // la persona busco.
+    //
+    // OJO CON EL ORDEN: el servidor ordena por DIFERENCIA DESCENDENTE (la
+    // diferencia mas grande arriba, en server.js: `orden = difExpr DESC`). Aca
+    // estaba ASCENDENTE, asi que la lista arrancaba con los 572 productos donde
+    // los supers tienen EXACTAMENTE el mismo precio: diferencia 0, ningun super
+    // mas barato, ninguna columna pintada de verde. Se veia como "no hay
+    // diferencias" aunque hubiera 9.903 con precio distinto. Mismo criterio que
+    // el servidor o el modo local miente.
     if (!q && !eans) {
       if (vista === 'diff') {
         lista = lista.filter(function (p) {
-          return p.n_supers >= 2 && p.mayor > 0 &&
+          return p.n_supers >= 2 && p.mayor > 0 && p.mayor > p.menor &&
             (1 - p.menor / p.mayor) * 100 >= mindif;
         });
-        lista.sort(function (a, b) { return (1 - a.menor / a.mayor) - (1 - b.menor / b.mayor); });
+        lista.sort(function (a, b) { return difDe(b) - difDe(a); });
       } else if (vista === 'tie') {
         lista = lista.filter(function (p) { return p.n_supers >= 2 && p.menor === p.mayor; });
       } else if (vista === 'excl') {
@@ -287,6 +295,10 @@
       return {
         ean: p.ean, name: p.name, brand: p.brand, cats: p.cats,
         price: p.menor, prices: precios, winner: win,
+        // `dif` es el campo que el servidor devuelve y el que la tabla usa
+        // para la columna DIFERENCIA. Faltaba: la tabla no tenia de donde
+        // sacarla y la columna quedaba vacia en todas las filas.
+        dif: difDe(p),
         n_supers: p.n_supers, quarantine: p.quarantine,
         quarantine_reason: p.quarantine_reason,
       };
@@ -323,6 +335,66 @@
       n_supers: conStock.length,
       difference: conStock.length > 1 && max > 0 ? (max - mejor.price) / max : 0,
     };
+  }
+
+  // Fecha que se muestra arriba como "Actualizado: ...".
+  //
+  // OJO: `DATOS.fecha_datos` sale de `MAX(date) FROM price_history`, y Bm, una
+  // sola fila con fecha de hoy lo corre un dia. Medido el 13/12: la unica fila
+  // del 11 era un precio centinela (999999) de VEA; el resto de los supers era
+  // del 10. El encabezado decia "Actualizado: 2026-12-13" mientras cada chip
+  // decia "3 d": dos fechas distintas en la misma pantalla.
+  //
+  // Se usa la foto REAL: la fecha en la que CADA super tiene sus precios. La
+  // del encabezado es la mas reciente de las cinco, y los supers que quedaron
+  // atras ya los marca su chip (`al_dia` es false). Sin `actualizacion` (un
+  // paquete viejo) se cae a `fecha_datos`, que es lo unico que hay.
+  function fechaDeDatos() {
+    var a = DATOS.actualizacion;
+    if (!a) return DATOS.fecha_datos || null;
+    var mejor = null;
+    for (var sid in a) {
+      var f = a[sid] && a[sid].fecha;
+      if (f && (!mejor || f > mejor)) mejor = f;
+    }
+    return mejor || DATOS.fecha_datos || null;
+  }
+
+  // Historial de un producto con la MISMA forma que el servidor:
+  // `[{date, prices: {super: {price, available}}}]` ordenado por fecha.
+  //
+  // `datos.json` lo guarda al reves (fecha -> super -> precio) porque asi pesa
+  // menos: esa conversion se hace aca, una vez por pedido (la pagina pide uno
+  // solo al abrir el grafico).
+  function historialDe(ean) {
+    var h = DATOS.historial && DATOS.historial[ean];
+    if (!h) return [];
+    var fechas = Object.keys(h).sort();
+    var salida = [];
+    for (var i = 0; i < fechas.length; i++) {
+      var precios = {};
+      var delDia = h[fechas[i]] || {};
+      for (var sid in delDia) {
+        var v = delDia[sid];
+        // En el paquete el precio viene pelado; se acepta tambien el formato
+        // completo por si algun dia cambia.
+        if (v && typeof v === 'object') {
+          precios[sid] = { price: v.price, available: v.available == null ? 1 : v.available };
+        } else if (v != null) {
+          precios[sid] = { price: v, available: 1 };
+        }
+      }
+      salida.push({ date: fechas[i], prices: precios });
+    }
+    return salida;
+  }
+
+  // Diferencia del producto, en fraccion (0.25 = 25% mas caro en el peor super).
+  // Es exactamente lo que calcula el servidor: `1 - (menor / mayor)`, y 0
+  // cuando no hay nada que comparar.
+  function difDe(p) {
+    if (!p || !(p.mayor > 0) || !(p.mayor > p.menor)) return 0;
+    return 1 - p.menor / p.mayor;
   }
 
   function caidaDe(ean) {
@@ -375,7 +447,7 @@
       var comparables = DATOS.productos.filter(function (p) { return p.n_supers >= 2; }).length;
       return json({
         total: conPrecio, comparables: comparables,
-        updated_at: DATOS.fecha_datos,
+        updated_at: fechaDeDatos(),
         stores: listaSupers(),
         modo: 'local',
       });
@@ -546,13 +618,18 @@
     // `/api/history?ean=...`, asi que en la PC de mama los graficos salian
     // SIEMPRE vacios: la ruta no matcheaba y el .exe contestaba 404.
     // Se aceptan las dos formas.
-    if (ruta === '/api/history') {
-      var e3 = params.get('ean');
-      return json(DATOS.historial[e3] || {});
-    }
-    if (ruta.indexOf('/api/history/') === 0) {
-      var e4 = decodeURIComponent(ruta.slice('/api/history/'.length));
-      return json(DATOS.historial[e4] || {});
+    //
+    // OJO CON LA FORMA: el servidor devuelve un ARRAY de
+    // `{date, prices: {super: {price, available}}}`, ordenado por fecha. Aca se
+    // devolvia el objeto `{fecha: {super: precio}}` tal cual viene en
+    // `datos.json`, y la pagina hace `[...currentHistoryData]`: con un objeto
+    // tira "currentHistoryData is not iterable" y el grafico queda en blanco
+    // aunque la ruta conteste 200. La forma tiene que ser la del servidor.
+    if (ruta === '/api/history' || ruta.indexOf('/api/history/') === 0) {
+      var e3 = ruta === '/api/history'
+        ? params.get('ean')
+        : decodeURIComponent(ruta.slice('/api/history/'.length));
+      return json(historialDe(e3));
     }
 
     // --- links a la ficha de cada super (boton "Ver mas") ---
