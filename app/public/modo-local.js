@@ -716,10 +716,53 @@
                            'En esta PC los precios son los del último paquete.',
                    local: true, sin_datos: true, detalle: [], total: 0 }, 503);
     }
-    if (ruta === '/api/login' || ruta === '/api/register' || ruta === '/api/acceso' ||
-        ruta === '/api/logout') {
-      return json({ error: 'En esta PC no hace falta ingresar: tu perfil ya está cargado.',
-                    local: true }, 200);
+    // --- sesión: en modo local NO se inicia sesión contra nadie ---
+    //
+    // OJO CON EL 200 (sección 56): antes esto contestaba
+    //   {error: '...', local: true} con status 200
+    // La página (submitAuth) mira `res.ok` y, si es true, sigue como si hubiera
+    // entrado bien:
+    //   guardarSesion(TOKEN_KEY, data.token)      // undefined
+    //   guardarSesion(USER_KEY,  data.username)   // undefined
+    // localStorage guarda el STRING "undefined", que es truthy, así que
+    // currentUser() devolvía "undefined" y el botón quedaba en
+    // "👤 undefined · Salir". Medido: await fetch(...).json() -> sin token ni
+    // username, y localStorage.marketmax_user === 'undefined'.
+    //
+    // Ahora se contesta 200 SOLO si de verdad hay un usuario con el que entrar,
+    // y si no hay (modo local): 409, que la página trata como error y muestra
+    // el mensaje. Un "no hace falta entrar" NO es un login exitoso.
+    if (ruta === '/api/login' || ruta === '/api/acceso') {
+      if (typeof PERFIL === 'string' && PERFIL) {
+        return json({
+          token: 'local',
+          username: PERFIL,
+          recordar: true,
+          local: true,
+          mensaje: 'En esta PC no hace falta ingresar: se usa el perfil ' +
+                   PERFIL + ', que ya viene en el paquete.',
+        });
+      }
+      return json({
+        error: 'En esta PC no hace falta ingresar, pero el paquete no trae ' +
+               'ningún perfil para usar. Pedile un paquete nuevo a quien te ' +
+               'lo mandó.',
+        local: true,
+      }, 409);
+    }
+    if (ruta === '/api/logout') {
+      // Sin servidor no hay sesión que cerrar, pero la página tiene que poder
+      // salir sin romperse.
+      return json({ ok: true, local: true });
+    }
+    if (ruta === '/api/register') {
+      // Crear una cuenta necesita un servidor donde guardarla. Antes se
+      // contestaba 200 y la página guardaba "undefined" como usuario.
+      return json({
+        error: 'En esta PC no se pueden crear cuentas: el paquete abre con el ' +
+               'perfil que ya trae adentro.',
+        local: true,
+      }, 409);
     }
 
     // ---------------- GESTIONAR en modo local (seccion 49) ----------------
