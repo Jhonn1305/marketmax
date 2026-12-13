@@ -387,6 +387,26 @@
   /* Controles del gráfico */
   .chart-controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
   .chart-controls select, .chart-controls input { padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+
+  /* Selector de categoría de la barra de búsqueda.
+     SIN ESTO el <select> tomaba el ancho de su opción mas larga: cuando las
+     categorías venian rotas (nombres de 100+ caracteres) medía 1.133 px y se
+     comía la barra entera. Es el "botón agrandado" del 13/12.
+     `width` fijo + `text-overflow` para que un nombre largo se corte con "…"
+     en vez de estirar el control. La altura la iguala al buscador de al lado. */
+  #cat {
+    width: 260px;
+    min-width: 160px;
+    max-width: 40vw;
+    height: 41px;
+    padding: 0 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #fff;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+  }
   
   /* Tabla de métricas del Historial */
   .metrics-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: center; background: #f9f9f9; }
@@ -3263,9 +3283,28 @@ async function loadProducts(reiniciar) {
     // que mostrar "no se encontraron productos" y que parezca un error.
     const activos = (data.supers || []).length;
     const necesitaDos = (vistaActual === 'diff' || vistaActual === 'tie');
-    const msg = (necesitaDos && activos < 2)
-      ? `Para comparar hacen falta al menos <b>dos supermercados</b>. Tildá otro en "Supermercados a tener en cuenta".`
-      : 'No se encontraron productos.';
+    // CASO CATEGORÍA VACÍA (seccion 55): con una categoría elegida, "Diferencias"
+    // puede quedar en 0 aunque la categoría tenga miles de productos, porque
+    // esos productos estan en UN solo super y la vista pide 2+. Medido:
+    // "Indumentaria Niños" tiene 2.126 productos y da 0 en Diferencias, pero
+    // 2.126 en Exclusivos. Decir solo "no se encontraron productos" parece que
+    // el filtro esta roto, que es justo lo que se reporto.
+    const catElegida = (document.getElementById('cat') || {}).value || '';
+    // OJO CON EL ORDEN: `data.supers` viene vacio en el modo local (el paquete
+    // sin servidor), asi que el chequeo de "menos de dos supers" daba positivo
+    // SIEMPRE y tapaba el caso de la categoria. Primero la categoria, que es lo
+    // que la persona acaba de elegir; despues el aviso de los supers.
+    let msg;
+    if (catElegida && necesitaDos) {
+      msg = `No hay productos de <b>${esc(catElegida)}</b> que estén en dos o más supermercados.
+             Probá la vista <b>Exclusivos</b>, que muestra los que están en uno solo.`;
+    } else if (necesitaDos && activos < 2) {
+      msg = `Para comparar hacen falta al menos <b>dos supermercados</b>. Tildá otro en "Supermercados a tener en cuenta".`;
+    } else if (catElegida) {
+      msg = `No hay productos en la categoría <b>${esc(catElegida)}</b>.`;
+    } else {
+      msg = 'No se encontraron productos.';
+    }
     tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:#888">${msg}</td></tr>`;
     document.getElementById('paginador').innerHTML = '';
     return;
