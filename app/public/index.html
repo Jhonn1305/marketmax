@@ -4594,25 +4594,23 @@ function panelMejorSuper(s) {
 //
 // OJO: los umbrales NO salen del catálogo ni de la API (se probó: VTEX devuelve
 // `shippingData: null` hasta que hay dirección y sucursal elegidas, y COTO no
-// los expone). Son de los términos y condiciones de cada sitio, al 14/12/2026:
+// los expone). Los cargó Juan a mano (14/12/2026):
 //
-//   VEA        mínimo $3.500 a domicilio (terminos-y-condiciones)
-//   COTO       mínimo $10.000 a domicilio (ayuda); otra página dice $30.000
-//   Jumbo      envío gratis con Jumbo Prime y compras >$60.000
-//   Átomo      mínimo $500 a domicilio (terminos-y-condiciones)
-//   Carrefour  no se encontró umbral publicado
+//   Átomo      envío GRATIS desde $79.000
+//   Jumbo      retiro en tienda $10.000 · a domicilio $20.000
+//   VEA        igual que Jumbo (retiro $10.000 · domicilio $20.000)
+//   COTO       $30.000
+//   Carrefour  $20.000
 //
-// Son números que cambian y que pueden ser de otra provincia. Se muestran con
-// la salvedad y se pueden corregir en localStorage (`mm_envio`), así que si el
-// sitio los cambia, se arregla sin tocar el código. `minimo` = monto mínimo
-// para poder pedir a domicilio; `gratis` = cuánto hay que gastar para que no se
-// cobre el envío (null si no está publicado o depende de una membresía).
+// "Igual que Jumbo" viene del mismo lugar; si VEA cambia, se corrige acá.
+// Son montos que cambian: se pueden corregir en localStorage (`mm_envio`) sin
+// tocar el código, y se muestran con la fecha de la fuente al lado.
 const ENVIO_DEFECTO = {
-  vea:       { minimo: 3500,  gratis: null, fuente: 'términos y condiciones' },
-  coto:      { minimo: 10000, gratis: null, fuente: 'ayuda' },
-  jumbo:     { minimo: null,  gratis: 60000, fuente: 'con Jumbo Prime' },
-  atomo:     { minimo: 500,   gratis: null, fuente: 'términos y condiciones' },
-  carrefour: { minimo: null,  gratis: null, fuente: 'sin dato publicado' },
+  vea:       { domicilio: 20000, retiro: 10000, gratis: null, fuente: '14/12/2026' },
+  coto:      { domicilio: 30000, retiro: null,  gratis: null, fuente: '14/12/2026' },
+  jumbo:     { domicilio: 20000, retiro: 10000, gratis: null, fuente: '14/12/2026' },
+  atomo:     { domicilio: null,  retiro: null,  gratis: 79000, fuente: '14/12/2026' },
+  carrefour: { domicilio: 20000, retiro: null,  gratis: null, fuente: '14/12/2026' },
 };
 function envioDe(sid) {
   let propio = {};
@@ -4622,16 +4620,25 @@ function envioDe(sid) {
 function panelEnvio(s, rep) {
   // Se muestra debajo del reparto: es la misma cuenta que "¿dónde compro?",
   // pero con el costo de envío, que puede dar vuelta la decisión.
+  //
+  // `domicilio` y `retiro` son el COSTO del envío (no un mínimo de compra):
+  // VEA/Jumbo cobran $20.000 a domicilio y $10.000 si lo retirás. Átomo no
+  // cobra si pasás de $79.000. COTO cobra $30.000, Carrefour $20.000.
   const filas = (rep.supers || []).map(r => {
     const e = envioDe(r.sid);
-    let aviso = '<span style="color:#0a6630">ok</span>';
-    if (e.minimo && r.total < e.minimo) {
-      aviso = `<span style="color:#a00">falta ${fmt(e.minimo - r.total)}</span>`;
-    } else if (e.gratis) {
+    let aviso;
+    if (e.gratis) {
       aviso = r.total >= e.gratis
-        ? '<span style="color:#0a6630">envío gratis</span>'
-        : `<span style="color:#8a6d00">envío gratis desde ${fmt(e.gratis)}</span>`;
-    } else if (!e.minimo && !e.gratis) {
+        ? '<span style="color:#0a6630;font-weight:bold">envío gratis</span>'
+        : `<span style="color:#8a6d00">gratis desde ${fmt(e.gratis)}</span>`;
+    } else if (e.domicilio) {
+      const totalConEnvio = r.total + e.domicilio;
+      aviso = `<span style="color:#333">+${fmt(e.domicilio)}</span>`;
+      if (e.retiro) {
+        aviso += `<div style="color:#666;font-size:10px">retirando: +${fmt(e.retiro)}</div>`;
+      }
+      aviso += `<div style="color:#555;font-size:10px">total: ${fmt(totalConEnvio)}</div>`;
+    } else {
       aviso = '<span style="color:#888">sin dato</span>';
     }
     return `<tr><td style="padding:2px 0">${esc(nombreSuper(r.sid))}</td>
@@ -4641,14 +4648,14 @@ function panelEnvio(s, rep) {
   if (!filas) return '';
   return `
     <div style="margin-top:8px;font-size:11px;color:#333;font-weight:bold;
-                letter-spacing:.5px">ENVÍO A DOMICILIO</div>
+                letter-spacing:.5px">ENVÍO</div>
     <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
-      <colgroup><col style="width:auto"><col style="width:90px"><col style="width:150px"></colgroup>
+      <colgroup><col style="width:auto"><col style="width:90px"><col style="width:170px"></colgroup>
       <tbody>${filas}</tbody>
     </table>
     <div style="font-size:10px;color:#999;margin-top:2px">
-      Según los términos de cada súper al 14/12/2026; pueden variar por
-      localidad. El envío se cobra aparte del total.</div>`;
+      Costo de envío a domicilio cargado el 14/12/2026. Puede variar por
+      localidad.</div>`;
 }
 
 async function calcularAhorro() {
