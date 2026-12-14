@@ -856,8 +856,15 @@
     if (ruta.indexOf('/api/watchlist/') === 0 && metodo === 'DELETE') {
       var ean = decodeURIComponent(ruta.split('/').pop());
       var g = favs();
-      delete g[ean];
-      guardarFavs(g);
+      // Si viene `list_name` en la query, se borra SOLO si el producto esta
+      // en esa lista (mismo criterio que el servidor). Antes se borraba
+      // siempre: mover un producto a otra lista con POST + DELETE lo
+      // terminaba BORRANDO de todo (la seccion 65 lo movio y desaparecio).
+      var listaPedida = params.get('list_name');
+      if (!listaPedida || (g[ean] || 'Favoritos') === listaPedida) {
+        delete g[ean];
+        guardarFavs(g);
+      }
       return json({ success: true, local: true });
     }
 
