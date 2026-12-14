@@ -330,6 +330,18 @@ def main():
 
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+    # Veredictos de la persona sobre EAN dudosos (sección 60): {ean: veredicto}.
+    # Se lee una vez por carga; si la tabla no existe (base vieja) queda vacío.
+    try:
+        EAN_REVISADOS = dict(con.execute(
+            "SELECT ean, veredicto FROM ean_revisados"))
+    except sqlite3.Error:
+        EAN_REVISADOS = {}
+    if EAN_REVISADOS:
+        print(f"EAN revisados a mano: {len(EAN_REVISADOS)} "
+              f"({sum(1 for v in EAN_REVISADOS.values() if v == 'igual')} iguales, "
+              f"{sum(1 for v in EAN_REVISADOS.values() if v == 'distinto')} distintos)")
+
     # Los motivos de cuarentena se escribieron para dos supers. Los que ya no
     # corresponden al texto se normalizan una vez, para que la pagina no muestre
     # dos versiones del mismo motivo.
@@ -553,8 +565,19 @@ def main():
             coinciden = len(letras) >= 2 or (len(letras) == 1 and misma_medida)
 
             if words_vea and words_coto and not coinciden:
-                quarantine = 1
-                quarantine_reason = "Sin confirmar (nombres distintos entre supers)"
+                # ¿La persona ya revisó este EAN? (sección 60)
+                # 'igual'     -> es el mismo producto, no se marca más
+                # 'distinto'  -> es otro producto: es un EAN cruzado CONFIRMADO
+                # Cualquier otro valor (o nada) -> se marca como duda, como antes.
+                revisado = EAN_REVISADOS.get(ean)
+                if revisado == "igual":
+                    pass
+                elif revisado == "distinto":
+                    quarantine = 1
+                    quarantine_reason = "EAN cruzado (confirmado a mano)"
+                else:
+                    quarantine = 1
+                    quarantine_reason = "Sin confirmar (nombres distintos entre supers)"
                 
         rows_to_upsert.append((
             ean, name, brand, cats_json,

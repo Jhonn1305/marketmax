@@ -4526,7 +4526,7 @@ function quitar(i) {
   refrescarBotonDe(ean);   // solo esa fila, no la tabla entera
 }
 
-// Panel "¿En qué súper compro esta lista?" (sección 59).
+  // Panel "¿En qué súper compro esta lista?" (sección 59).
 //
 // El servidor (y el adaptador del paquete) devuelven, por cada súper, cuántos
 // productos de la lista tiene y cuánto costaría comprarlos TODOS ahí. Dos
@@ -4586,7 +4586,69 @@ function panelMejorSuper(s) {
       </div>
       ${paradas}
       ${ahorro}
+      ${panelEnvio(s, rep)}
     </div>`;
+}
+
+// Envío gratis por súper (sección 61).
+//
+// OJO: los umbrales NO salen del catálogo ni de la API (se probó: VTEX devuelve
+// `shippingData: null` hasta que hay dirección y sucursal elegidas, y COTO no
+// los expone). Son de los términos y condiciones de cada sitio, al 14/12/2026:
+//
+//   VEA        mínimo $3.500 a domicilio (terminos-y-condiciones)
+//   COTO       mínimo $10.000 a domicilio (ayuda); otra página dice $30.000
+//   Jumbo      envío gratis con Jumbo Prime y compras >$60.000
+//   Átomo      mínimo $500 a domicilio (terminos-y-condiciones)
+//   Carrefour  no se encontró umbral publicado
+//
+// Son números que cambian y que pueden ser de otra provincia. Se muestran con
+// la salvedad y se pueden corregir en localStorage (`mm_envio`), así que si el
+// sitio los cambia, se arregla sin tocar el código. `minimo` = monto mínimo
+// para poder pedir a domicilio; `gratis` = cuánto hay que gastar para que no se
+// cobre el envío (null si no está publicado o depende de una membresía).
+const ENVIO_DEFECTO = {
+  vea:       { minimo: 3500,  gratis: null, fuente: 'términos y condiciones' },
+  coto:      { minimo: 10000, gratis: null, fuente: 'ayuda' },
+  jumbo:     { minimo: null,  gratis: 60000, fuente: 'con Jumbo Prime' },
+  atomo:     { minimo: 500,   gratis: null, fuente: 'términos y condiciones' },
+  carrefour: { minimo: null,  gratis: null, fuente: 'sin dato publicado' },
+};
+function envioDe(sid) {
+  let propio = {};
+  try { propio = JSON.parse(localStorage.getItem('mm_envio') || '{}'); } catch (e) {}
+  return Object.assign({}, ENVIO_DEFECTO[sid] || {}, propio[sid] || {});
+}
+function panelEnvio(s, rep) {
+  // Se muestra debajo del reparto: es la misma cuenta que "¿dónde compro?",
+  // pero con el costo de envío, que puede dar vuelta la decisión.
+  const filas = (rep.supers || []).map(r => {
+    const e = envioDe(r.sid);
+    let aviso = '<span style="color:#0a6630">ok</span>';
+    if (e.minimo && r.total < e.minimo) {
+      aviso = `<span style="color:#a00">falta ${fmt(e.minimo - r.total)}</span>`;
+    } else if (e.gratis) {
+      aviso = r.total >= e.gratis
+        ? '<span style="color:#0a6630">envío gratis</span>'
+        : `<span style="color:#8a6d00">envío gratis desde ${fmt(e.gratis)}</span>`;
+    } else if (!e.minimo && !e.gratis) {
+      aviso = '<span style="color:#888">sin dato</span>';
+    }
+    return `<tr><td style="padding:2px 0">${esc(nombreSuper(r.sid))}</td>
+      <td style="text-align:right">${fmt(r.total)}</td>
+      <td style="text-align:right;font-size:10px">${aviso}</td></tr>`;
+  }).join('');
+  if (!filas) return '';
+  return `
+    <div style="margin-top:8px;font-size:11px;color:#333;font-weight:bold;
+                letter-spacing:.5px">ENVÍO A DOMICILIO</div>
+    <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
+      <colgroup><col style="width:auto"><col style="width:90px"><col style="width:150px"></colgroup>
+      <tbody>${filas}</tbody>
+    </table>
+    <div style="font-size:10px;color:#999;margin-top:2px">
+      Según los términos de cada súper al 14/12/2026; pueden variar por
+      localidad. El envío se cobra aparte del total.</div>`;
 }
 
 async function calcularAhorro() {

@@ -41,6 +41,26 @@ with sync_playwright() as pw:
     check("el grupo de nombres (EAN cruzados) existe",
           any(g["g"] == "nombres" for g in grupos), str([g["g"] for g in grupos]))
 
+    # El botón "Es el mismo" tiene que estar SOLO en el grupo de nombres.
+    botones = pg.evaluate("""() => ({
+        en_nombres: document.querySelectorAll(
+            '[data-grupo="nombres"] button.mismo').length,
+        en_total: document.querySelectorAll('button.mismo').length,
+    })""")
+    print("botones 'Es el mismo':", botones)
+    check("hay botón 'Es el mismo' en el grupo de nombres",
+          botones["en_nombres"] > 0, str(botones))
+    check("y sólo en ese grupo",
+          botones["en_nombres"] == botones["en_total"], str(botones))
+
+    if botones["en_nombres"]:
+        btn = pg.locator('[data-grupo="nombres"] button.mismo').first
+        btn.click()
+        pg.wait_for_timeout(300)
+        g = pg.evaluate("() => localStorage.getItem('mm_invalidos')")
+        print("tras 'Es el mismo':", g)
+        check("'Es el mismo' guarda veredicto", g and "mismo" in g, str(g))
+
     # Marcar uno y ver que queda guardado
     pg.locator(".prod").first.locator("button.mal").click()
     pg.wait_for_timeout(300)
