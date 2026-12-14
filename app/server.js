@@ -3173,5 +3173,33 @@ app.delete('/api/cart/:id', requireUser, (req, res) => {
   res.json({ success: true });
 });
 
+// ---------------- PRUEBA DE TELEGRAM (seccion 68) ----------------
+// Boton "Probar Telegram" en Configuracion de Gestionar: manda "pong 🏓" al
+// chat con el token del entorno y contesta si llego. Es para CORROBORAR que
+// los avisos llegan; no tiene nada que ver con las alertas.
+// CORS abierto: el paquete (file://) la llama por el tunel publico.
+app.get('/api/telegram/ping', async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  const token = process.env.TELEGRAM_TOKEN || '';
+  const chat = process.env.TELEGRAM_CHAT_ID || '';
+  if (!token || !chat) {
+    return res.status(503).json({ ok: false,
+      error: 'Faltan TELEGRAM_TOKEN o TELEGRAM_CHAT_ID en el entorno del servidor.' });
+  }
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: 'pong 🏓 (MarketMax)' }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d.ok) return res.json({ ok: true, pong: true });
+    return res.status(502).json({ ok: false,
+      error: d.description || 'Telegram no acepto el mensaje' });
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: e.message });
+  }
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`\n🚀 MarketMax corriendo en http://localhost:${port}\n`));
