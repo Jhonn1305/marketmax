@@ -262,8 +262,31 @@
 
   /* Inventario: los items se pintan con la PALETA del super marcado (la misma
      clase .fila-<sid> de la tabla de Comparador, generalizada a divs). */
-  .inv-item-super { background: var(--fila-bg, #fff); color: var(--fila-texto, #222);
-    border-left: 4px solid var(--fila-barra, #ddd); }
+  .inv-item-super { background: var(--fila-bg, #fff); color: var(--fila-texto, #222); }
+  /* La "cinta vertical" del costado se convirtio en un DRAG HANDLE ⠿ del
+     color del super (seccion 68). */
+  .drag-handle { display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 26px; cursor: grab; font-size: 16px; font-weight: 700;
+    color: var(--fila-barra, #999); user-select: none; flex: 0 0 auto;
+    text-shadow: 0 0 1px rgba(0,0,0,.15); }
+  .drag-handle:active { cursor: grabbing; }
+  /* Hover sobre un item con color fuerte: ANTES .inv-item:hover lo ponia
+     #fafcff (blanco) y las letras blancas de Carrefour/Atomo/COTO/Jumbo
+     desaparecian. Ahora se ATENUA solo un poco (no se blanquea) y las letras
+     conservan su color/delineado. */
+  .inv-item:hover { background: #fafcff; }
+  .inv-item.inv-item-super:hover { background: color-mix(in srgb, var(--fila-bg, #fff) 82%, #9aa0a6); }
+  /* Selector de super dentro del item: que el texto se lea sobre el fondo. */
+  .inv-item-super .super-item { font-size: 11px; padding: 2px 4px; max-width: 150px;
+    border-radius: 4px; border: 1px solid var(--fila-barra, #ccc);
+    background: #fff; color: #222; }
+  /* "+$X" cuando el super elegido es mas caro que el mejor. Lleva el color
+     del super (borde y letra) sobre fondo blanco: contrasta con cualquier
+     combinacion (Atomo amarillo con letras blancas NO se leeria). */
+  .extra-caro { font-size: 11px; font-weight: 800; margin-left: 4px;
+    padding: 0 5px; border-radius: 8px; white-space: nowrap;
+    background: #fff; color: var(--fila-barra, #333);
+    border: 1.5px solid var(--fila-barra, #999); }
   .inv-item-super .nom { color: var(--fila-nombre, #222); font-weight: 600; }
   .inv-item-super .precio { color: var(--fila-nombre, #222); }
   .inv-item-super.fila-coto .nom, .inv-item-super.fila-coto .precio,
@@ -1495,6 +1518,19 @@
         Si no tenés ninguno cargado, no hace falta escribir nada.
       </small>
     </div>
+
+    <!-- Prueba de Telegram (seccion 68): manda "pong" y avisa si llego. -->
+    <div class="manual-nota" style="margin-top:18px">
+      <b>Probar Telegram</b>
+      <div style="font-size:12px;color:#666;margin:4px 0 8px">
+        Manda un "pong 🏓" al chat de Telegram. Si el mensaje aparece en el
+        chat, los avisos de precios van a llegar.
+      </div>
+      <button type="button" class="watchlist-btn" id="tg-ping-btn"
+              style="font-size:12px;padding:4px 10px" onclick="probarTelegram()">
+        📨 Probar Telegram</button>
+      <div id="tg-ping-resultado" style="font-size:12px;margin-top:6px;color:#555"></div>
+    </div>
   </div>
 </dialog>
 
@@ -2245,12 +2281,9 @@ async function dibujarInventario() {
   const esBandeja = listaActual === '__bandeja__';
   pintarBotonesListas(esBandeja);
   if (esBandeja) {
-    // Se ocultan las herramientas de lista (añadir/copiar/respaldo/masiva):
-    // la bandeja tiene su propia forma (súper + lista por producto).
-    ['inv-fila-masiva'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
+    // La bandeja es una lista MAS (seccion 68): tiene las mismas herramientas
+    // (seleccion, mover/clonar, campana, quitar). Las funciones masivas saben
+    // que si `listaActual === '__bandeja__'` trabajan sobre la bandeja.
     renderBandeja();
     return;
   }
@@ -2296,12 +2329,18 @@ async function dibujarInventario() {
       ? elegido : (mejor ? mejor.super : '');
     const precio = (elegido && r.prices && r.prices[elegido])
       ? fmt(r.prices[elegido].price) : mejorHtmlDe(mejor);
+    const planos = preciosPlanos(r.prices);
+    const precioElegido = planos[sidSuper];
+    const mejorP = mejor ? mejor.precio : null;
+    const extra = (precioElegido != null && mejorP != null && precioElegido > mejorP)
+      ? `<span class="extra-caro" title="Más caro que el mejor super">+${fmt(precioElegido - mejorP)}</span>` : '';
     const opciones = Object.entries(r.prices || {})
       .filter(([, v]) => v && v.available === 1 && v.price > 0)
-      .map(([sid, v]) => `<option value="${esc(sid)}"${sid === sidSuper ? ' selected' : ''}>${esc(nombreSuper(sid))} ${fmt(v.price)}</option>`)
+      .map(([sid, v]) => `<option value="${esc(sid)}"${sid === sidSuper ? ' selected' : ''}>${esc(nombreSuper(sid))} ${fmt(v.price)}${(mejorP != null && v.price > mejorP) ? ' (+' + fmt(v.price - mejorP) + ')' : ''}</option>`)
       .join('');
     return `<div class="inv-item inv-item-super fila-${esc(sidSuper || 'empate')}" data-ean="${esc(r.ean)}"
                  draggable="true" ondragstart="dragInicioLista(event, '${esc(r.ean)}')">
+      <span class="drag-handle" title="Arrastrar">⠿</span>
       <input type="checkbox" ${seleccion.has(r.ean) ? 'checked' : ''}
              onchange="marcar(${JSON.stringify(r.ean)}, this.checked)">
       <span class="star-item ${esFav ? 'active' : ''}" title="Favorito"
@@ -2315,7 +2354,7 @@ async function dibujarInventario() {
               onchange="cambiarSuperInventario('${esc(r.ean)}', this.value)">
         ${opciones || '<option value="">—</option>'}
       </select>
-      <span class="precio">${precio}</span>
+      <span class="precio">${precio}${extra}</span>
       <span class="quitar" title="Sacar de la lista"
             onclick="sacarDeLista('${esc(r.ean)}')">✕</span>
     </div>`;
@@ -2366,8 +2405,10 @@ function marcar(ean, on) {
 }
 
 function marcarTodos(on) {
-  const items = listaContenido.filter(r => (r.list_name || NOMBRE_FAVORITOS) === listaActual);
-  seleccion = on ? new Set(items.map(r => r.ean)) : new Set();
+  const items = listaActual === '__bandeja__'
+    ? bandeja
+    : listaContenido.filter(r => (r.list_name || NOMBRE_FAVORITOS) === listaActual);
+  seleccion = on ? new Set(items.map(r => String(r.ean))) : new Set();
   dibujarInventario();
 }
 
@@ -2461,6 +2502,15 @@ async function sacarDeLista(ean) {
 async function quitarDeLista() {
   if (!seleccion.size) { alert('Elegí al menos un producto.'); return; }
   const eans = [...seleccion];
+  // En la BANDEJA: se quita de la bandeja, no del servidor.
+  if (listaActual === '__bandeja__') {
+    bandeja = bandeja.filter(b => !seleccion.has(String(b.ean)));
+    guardarBandeja();
+    seleccion = new Set();
+    renderBandeja();
+    actualizarCuentaSeleccion();
+    return;
+  }
   for (const ean of eans) {
     try {
       await fetch('/api/watchlist/' + encodeURIComponent(ean)
@@ -2495,13 +2545,25 @@ async function campanaDeSeleccion(on) {
 // Arrastrar un item (o la selección) a otra lista la mueve; con Ctrl apretado
 // la CLONA (deja copia en la original). También hay botones "Mover a…" y
 // "Clonar a…" en la barra de selección para no depender del arrastre.
-let dragLista = null;   // { eans: [...], desde: listaActual }
+let dragLista = null;   // { eans: [...], desde: listaActual o '__bandeja__' }
+let dragBandeja = null; // { indices: [...] } cuando se arrastra desde la bandeja
 
 function dragInicioLista(ev, ean) {
   const eans = (seleccion.has(ean) && seleccion.size) ? [...seleccion] : [ean];
   dragLista = { eans, desde: listaActual };
+  dragBandeja = null;
   try {
     ev.dataTransfer.setData('text/plain', ean);
+    ev.dataTransfer.effectAllowed = 'copyMove';
+  } catch (e) {}
+  const it = ev.target && ev.target.closest ? ev.target.closest('.inv-item') : null;
+  if (it) it.classList.add('arrastrando');
+}
+function dragInicioBandeja(ev, i) {
+  dragBandeja = { indices: [i] };
+  dragLista = null;
+  try {
+    ev.dataTransfer.setData('text/plain', String(i));
     ev.dataTransfer.effectAllowed = 'copyMove';
   } catch (e) {}
   const it = ev.target && ev.target.closest ? ev.target.closest('.inv-item') : null;
@@ -2517,15 +2579,69 @@ function listaFuera(ev) {
 function listaSoltar(ev, destino) {
   ev.preventDefault();
   if (ev.currentTarget) ev.currentTarget.classList.remove('lista-destino');
+  // --- Arrastre desde la BANDEJA hacia una lista normal: se mueve a la lista.
+  if (dragBandeja) {
+    if (destino === '__bandeja__') { dragBandeja = null; return; }
+    const bs = dragBandeja.indices.map(i => bandeja[i]).filter(Boolean);
+    moverDeBandejaALista(bs, destino);
+    dragBandeja = null;
+    return;
+  }
   if (!dragLista || dragLista.desde === destino) return;
+  // Arrastre de una lista normal hacia la BANDEJA: se pasa a la bandeja.
   if (destino === '__bandeja__') {
-    alert('La Bandeja no es una lista de productos: usá "Transferir" en el carrito.');
-    dragLista = null;
+    const eans = dragLista.eans;
+    const items = eans.map(ean => {
+      const sid = leerSuperInventario(ean);
+      const r = listaContenido.find(x => x.ean === ean);
+      return {
+        ean, nombre: (r && r.name) || ean, cantidad: 1,
+        precio: (r && r.prices && sid && r.prices[sid] &&
+                 r.prices[sid].price > 0) ? r.prices[sid].price : null,
+        super: sid || null,
+        precios: r ? preciosPlanos(r.prices) : null,
+      };
+    });
+    enviarABandeja(items).then(() => {
+      // Se sacan de la lista actual (mover, no copiar).
+      return quitarEANsDeLista(eans);
+    }).then(() => {
+      dragLista = null;
+      dibujarInventario();
+    });
     return;
   }
   // Ctrl = clonar; sin Ctrl = mover.
   moverEANsALista(dragLista.eans, destino, !ev.ctrlKey);
   dragLista = null;
+}
+
+// Pasa items de la bandeja a la lista destino (y los saca de la bandeja).
+async function moverDeBandejaALista(items, destino) {
+  if (!items || !items.length) return;
+  for (const it of items) {
+    try {
+      await fetch('/api/watchlist', {
+        method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ ean: String(it.ean), list_name: destino }),
+      });
+    } catch (e) { /* sigue */ }
+    bandeja = bandeja.filter(b => String(b.ean) !== String(it.ean));
+  }
+  guardarBandeja();
+  await refreshWatchlist();
+  await dibujarInventario();
+}
+
+async function quitarEANsDeLista(eans) {
+  for (const ean of eans) {
+    try {
+      await fetch('/api/watchlist/' + encodeURIComponent(ean)
+                  + '?list_name=' + encodeURIComponent(listaActual),
+                  { method: 'DELETE', headers: authHeaders() });
+    } catch (e) { /* sigue */ }
+  }
+  await refreshWatchlist();
 }
 
 async function moverEANsALista(eans, destino, mover) {
@@ -2560,6 +2676,12 @@ function pedirListaDestino(queHacer) {
   if (!elegida) return;
   const real = nombres.find(n => n.toLowerCase() === elegida.toLowerCase());
   if (!real) { alert('No reconozco esa lista.'); return; }
+  if (listaActual === '__bandeja__') {
+    const items = bandeja.filter(b => seleccion.has(String(b.ean)));
+    moverDeBandejaALista(items, real);
+    seleccion = new Set();
+    return;
+  }
   moverEANsALista([...seleccion], real, queHacer === 'Mover');
 }
 
@@ -3256,6 +3378,30 @@ async function cargarCuentaManuales() {
     document.getElementById('manual-error-config').textContent = '';
   } catch (e) { /* no bloquea */ }
   await cargarConfigManual();
+}
+
+// Boton "Probar Telegram" (seccion 68): pide un "pong" y muestra el resultado.
+async function probarTelegram() {
+  const out = document.getElementById('tg-ping-resultado');
+  const btn = document.getElementById('tg-ping-btn');
+  if (out) out.textContent = 'Probando…';
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/telegram/ping', { headers: authHeaders() });
+    const d = await res.json().catch(() => ({}));
+    if (d.ok && d.pong) {
+      if (out) out.innerHTML = '<span style="color:#0a6630;font-weight:600">' +
+        '✔ Llegó: mirá tu chat de Telegram (pong 🏓).</span>';
+    } else {
+      if (out) out.innerHTML = '<span style="color:#c00">' +
+        '✘ ' + esc(d.error || 'No llegó.') + '</span>';
+    }
+  } catch (e) {
+    if (out) out.innerHTML = '<span style="color:#c00">✘ No se pudo probar: ' +
+      esc(e.message || e) + '</span>';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function borrarTodosManual() {
@@ -5434,6 +5580,9 @@ async function guardarCompra() {
   const itemsBandeja = carrito.map(c => ({
     ean: c.ean, nombre: c.nombre, cantidad: c.cantidad, precio: c.precio,
     super: bolsaDe(c) || null, compra: compraId,
+    // Precios por super (para poder cambiar de super en la bandeja y ver
+    // "+$X" con el estilo del super elegido).
+    precios: c.precios || null,
   }));
   await enviarABandeja(itemsBandeja);
 
@@ -5474,6 +5623,7 @@ async function enviarABandeja(items) {
     else bandeja.unshift({ ean: String(it.ean), nombre: it.nombre || '',
       cantidad: it.cantidad || 1, precio: it.precio == null ? null : it.precio,
       super: it.super || null, compra: it.compra || null,
+      precios: it.precios || null,
       agregado: new Date().toISOString() });
   }
   guardarBandeja();
@@ -5481,9 +5631,42 @@ async function enviarABandeja(items) {
 
 // Bandeja: es UNA LISTA MAS del inventario (clave especial __bandeja__).
 // Se pinta en el contenido del inventario cuando `listaActual` es __bandeja__.
+// Mapa normalizado {sid: precio} desde las dos formas que hay:
+//   lista de inventario: r.prices = {sid: {price, available}}
+//   bandeja:             b.precios = {sid: numero} (o null en bandejas viejas)
+function preciosPlanos(p) {
+  const out = {};
+  for (const [sid, v] of Object.entries(p || {})) {
+    if (v == null) continue;
+    if (typeof v === 'number') out[sid] = v;
+    else if (v.available === 1 && v.price > 0) out[sid] = v.price;
+  }
+  return out;
+}
+
+// Selector de super para un item (inventario o bandeja): muestra cada super
+// con su precio y, si es MAS CARO que el elegido, "+$X". El estilo de la
+// opción elegida usa la paleta del super (contraste de las letras).
+function opcionesSuperItem(precios, sidActual, precioActual) {
+  const planos = preciosPlanos(precios);
+  const sids = Object.keys(planos).sort((a, b) => planos[a] - planos[b]);
+  if (!sids.length) return '<option value="">—</option>';
+  return sids.map(sid => {
+    const p = planos[sid];
+    const extra = (precioActual != null && p > precioActual)
+      ? ` (+${fmt(p - precioActual)})` : '';
+    return `<option value="${esc(sid)}"${sid === sidActual ? ' selected' : ''}>` +
+      `${esc(nombreSuper(sid))} ${fmt(p)}${extra}</option>`;
+  }).join('');
+}
+
 function renderBandeja() {
   const cont = document.getElementById('inv-items');
   cargarBandeja();
+  // Se limpia la selección que ya no está en la bandeja.
+  const eansAqui = new Set(bandeja.map(b => String(b.ean)));
+  seleccion = new Set([...seleccion].filter(e => eansAqui.has(e)));
+  actualizarCuentaSeleccion();
   document.getElementById('inv-titulo-lista').textContent = '📥 Bandeja';
   document.getElementById('inv-cuenta').textContent =
     bandeja.length ? `${bandeja.length} producto(s)` : '';
@@ -5498,13 +5681,29 @@ function renderBandeja() {
   cont.innerHTML = bandeja.map((b, i) => {
     const s = b.super || '';
     const esFav = watchlistCache.includes(b.ean);
+    const esAvisada = alertasCache.includes(b.ean);
+    // "+$X" si el super de la bandeja es mas caro que el mejor precio.
+    const planos = preciosPlanos(b.precios);
+    const valores = Object.values(planos);
+    const mejorB = valores.length ? Math.min(...valores) : null;
+    const extraB = (b.precio != null && mejorB != null && b.precio > mejorB)
+      ? `<span class="extra-caro" title="Más caro que el mejor super">+${fmt(b.precio - mejorB)}</span>` : '';
     return `
-    <div class="inv-item inv-item-super fila-${esc(s || 'empate')}" style="flex-wrap:wrap;gap:6px">
-      <span class="nom" style="flex:1 1 100%">${esc(b.nombre || b.ean)}</span>
-      <span class="bolsa-chip">${esc(s ? nombreSuper(s) : 'sin súper')}</span>
-      <span class="precio">${b.cantidad} u. · ${b.precio ? fmt(b.precio) : '-'}</span>
+    <div class="inv-item inv-item-super fila-${esc(s || 'empate')}" data-ean="${esc(b.ean)}"
+         draggable="true" ondragstart="dragInicioBandeja(event, ${i})">
+      <span class="drag-handle" title="Arrastrar">⠿</span>
+      <input type="checkbox" ${seleccion.has(b.ean) ? 'checked' : ''}
+             onchange="marcar(${JSON.stringify(b.ean)}, this.checked)">
       <span class="star-item ${esFav ? 'active' : ''}" title="Favorito"
             onclick="toggleWatchlist('${esc(b.ean)}');renderBandeja()">${esFav ? '⭐' : '☆'}</span>
+      <span class="campana-item ${esAvisada ? 'on' : ''}" title="${esAvisada ? 'Avisando ofertas' : 'Avisar ofertas'}"
+            onclick="toggleCampana('${esc(b.ean)}');renderBandeja()">${esAvisada ? '🔔' : '🔕'}</span>
+      <span class="nom" title="${esc(b.nombre || b.ean)}">${esc(b.nombre || b.ean)}</span>
+      <select class="super-item" title="Cambiar de super"
+              onchange="bandejaSetSuper(${i}, this.value)">
+        ${opcionesSuperItem(b.precios, s, b.precio)}
+      </select>
+      <span class="precio">${b.cantidad || 1} u. · ${b.precio ? fmt(b.precio) : '-'}${extraB}</span>
       <span class="quitar" title="Quitar de la bandeja"
             onclick="bandejaQuitar(${i})">✕</span>
     </div>`;
@@ -5513,7 +5712,11 @@ function renderBandeja() {
 function bandejaSetSuper(i, sid) {
   if (!bandeja[i]) return;
   bandeja[i].super = sid || null;
+  // Si hay precio de ese super, el precio del item pasa a ser el de ese super.
+  const p = preciosPlanos(bandeja[i].precios)[sid];
+  if (p != null) bandeja[i].precio = p;
   guardarBandeja();
+  renderBandeja();
 }
 function bandejaSetLista(i, nombre) {
   if (!bandeja[i]) return;

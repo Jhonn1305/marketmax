@@ -190,6 +190,18 @@ def armar_datos(con):
         }
     print(f"  perfiles: {', '.join(perfiles)}")
 
+    # URL publica del tunel al servidor de Juan (logs/url_publica.txt, la deja
+    # arrancar.bat). El boton "Probar Telegram" del paquete la usa para pedir
+    # el pong. Si el archivo no esta, el boton avisa que no hay a quien pedir.
+    telegram_ping_url = None
+    try:
+        u = (BASE / "logs" / "url_publica.txt").read_text(encoding="utf-8").strip()
+        if u.startswith("http"):
+            telegram_ping_url = u.rstrip("/") + "/api/telegram/ping"
+    except Exception:
+        pass
+    print(f"  telegram ping: {telegram_ping_url or '(sin URL publica)'}")
+
     return {
         "version": 1,
         "generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -201,6 +213,7 @@ def armar_datos(con):
         "precios": precios,
         "historial": historial,
         "perfiles": perfiles,
+        "telegram_ping_url": telegram_ping_url,
     }
 
 

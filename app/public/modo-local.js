@@ -1206,6 +1206,35 @@
       return noDisponible('Guardar en la base');
     }
 
+    // --- Prueba de Telegram (seccion 68) ---
+    // En el paquete no hay token de Telegram. Se pide el pong al servidor de
+    // Juan por la URL publica del tunel (viene en datos.json como
+    // `telegram_ping_url`). Si no hay URL, se dice.
+    if (ruta === '/api/telegram/ping') {
+      var pingUrl = DATOS && DATOS.telegram_ping_url;
+      if (!pingUrl) {
+        return json({ ok: false,
+          error: 'Este paquete no trae la URL del servidor para probar Telegram.' }, 503);
+      }
+      // OJO: hay que usar fetchOriginal. `fetch` aca es window.fetch, que este
+      // mismo archivo reemplazo: la URL del tunel tambien tiene `/api/` y
+      // volveria a entrar a responder() -> recursivo y se cuelga.
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = null;
+      if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 6000);
+      return fetchOriginal(pingUrl, { method: 'GET', mode: 'cors',
+                                      signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (timer) clearTimeout(timer); return r.json(); })
+        .then(function (d) {
+          return json({ ok: !!(d && d.ok), pong: !!(d && d.pong),
+                        error: (d && d.error) || null });
+        })
+        .catch(function (e) {
+          if (timer) clearTimeout(timer);
+          return json({ ok: false, error: 'No se pudo llegar al servidor: ' + e.message }, 502);
+        });
+    }
+
     return null;   // no la manejamos nosotros: se deja pasar
   }
 
