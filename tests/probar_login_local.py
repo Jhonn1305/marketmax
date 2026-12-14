@@ -22,6 +22,9 @@ with sync_playwright() as pw:
     pg = ctx.new_page()
     err = []
     pg.on("pageerror", lambda e: err.append(str(e)))
+    # El paquete arranca CON sesion sembrada (seccion 63: siembra en file://).
+    # Este test trata de la PANTALLA DE INGRESO, asi que se arranca sin sesion
+    # (como hizo un navegador con la version anterior, o tras "Salir").
     pg.add_init_script("try{localStorage.setItem('marketmax_localidad','Mendoza Capital')}catch(e){}")
     pg.goto(H.as_uri(), wait_until="networkidle")
     pg.wait_for_timeout(2500)
@@ -30,6 +33,13 @@ with sync_playwright() as pw:
 
     antes = pg.evaluate("() => document.getElementById('auth-btn').textContent.trim()")
     print("botón antes:", repr(antes))
+    # El paquete arranca con sesion sembrada (seccion 63: login automatico):
+    # para probar la PANTALLA DE INGRESO se sale primero, como lo haria ella.
+    if "Salir" in antes:
+        pg.evaluate("() => logout()")
+        pg.wait_for_timeout(700)
+        antes = pg.evaluate("() => document.getElementById('auth-btn').textContent.trim()")
+        print("botón tras salir:", repr(antes))
 
     # Abrir el modal de ingreso como lo hace ella
     pg.click("#auth-btn")

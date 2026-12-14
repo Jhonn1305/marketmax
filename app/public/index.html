@@ -860,8 +860,18 @@
   #cart-panel.abierto { transform: translateX(0); }
   .cart-head { padding: 14px 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
   .cart-head h2 { margin: 0; font-size: 18px; flex: 1; }
+  /* Pestañas del panel: Carrito / Bandeja / Historial. */
+  .cart-tabs { display: flex; border-bottom: 1px solid #eee; }
+  .cart-tab { flex: 1; padding: 10px 6px; border: none; background: #fafafa; color: #666;
+    font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+  .cart-tab.active { background: #fff; color: #06c; border-bottom-color: #06c; }
+  .cart-tab:hover { background: #f0f4fa; }
+  .cart-tab span { font-weight: 400; color: #888; font-size: 11px; }
   .cart-body { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 16px; }
   .cart-foot { border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; }
+  .cart-pliegue { margin-bottom: 8px; }
+  .cart-pliegue > summary { cursor: pointer; font-size: 13px; font-weight: 600;
+    padding: 6px 2px; color: #333; user-select: none; }
 
   .cart-item { display: flex; gap: 10px; align-items: flex-start;
     padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #ddd; }
@@ -1082,11 +1092,24 @@
   🛒 Mi carrito <span class="cart-count" id="cart-count">0</span>
 </button>
 
-<!-- Panel del carrito -->
+<!-- Panel del carrito.
+     Tiene 3 pestañas para que no quede todo amontonado (seccion: "recuadro
+     de carrito sobrepoblado"):
+        Carrito  -> los productos a punto de comprar
+        Bandeja  -> productos ya comprados esperando clasificación (super/lista)
+        Historial-> compras guardadas, editables -->
 <aside id="cart-panel">
   <div class="cart-head">
     <h2>🛒 Mi carrito</h2>
     <button class="close-btn" onclick="cerrarCarrito()">Cerrar</button>
+  </div>
+  <div class="cart-tabs" role="tablist">
+    <button type="button" class="cart-tab active" data-cart-tab="carrito"
+            onclick="setCartTab('carrito')">Carrito <span id="cart-tab-n">0</span></button>
+    <button type="button" class="cart-tab" data-cart-tab="bandeja"
+            onclick="setCartTab('bandeja')">📥 Bandeja <span id="bandeja-n"></span></button>
+    <button type="button" class="cart-tab" data-cart-tab="historial"
+            onclick="setCartTab('historial')">🧾 Historial</button>
   </div>
   <div class="cart-body" id="cart-body"></div>
   <div class="cart-foot" id="cart-foot"></div>
@@ -1140,6 +1163,12 @@
       <input type="date" id="date-from"> hasta <input type="date" id="date-to">
       <button onclick="updateChartPeriod()">Aplicar</button>
     </div>
+    <!-- Historial de precios manuales: on/off. Los productos manuales no tienen
+         historial diario; se conectan desde su ultimo precio si se prende. -->
+    <label id="switch-historico-manual" style="display:none;align-items:center;gap:6px;font-size:12px;color:#555;margin-left:10px">
+      <input type="checkbox" id="chk-historico-manual" onchange="renderChart()">
+      Precio manual en el gráfico
+    </label>
   </div>
 
   <div style="height: 250px; width: 100%;">
@@ -1195,7 +1224,7 @@
 <dialog id="manual-modal">
   <div class="modal-header">
     <h2>Gestionar</h2>
-    <button class="close-btn" onclick="document.getElementById('manual-modal').close()">Cerrar</button>
+    <button class="close-btn" onclick="cerrarModalManual()">Cerrar</button>
   </div>
 
   <div class="tabs-principales" role="tablist" style="margin-top:0">
@@ -1269,6 +1298,10 @@
         <label>Precio ($):</label>
         <input type="text" id="manual-price" inputmode="decimal" autocomplete="off"
                placeholder="Ej: 1500.50">
+        <label style="display:block;margin-top:6px;font-size:12px;color:#666">
+          Fecha del precio (opcional):
+          <input type="date" id="manual-fecha" style="width:100%;margin-top:3px">
+        </label>
         <div id="manual-precios-catalogo" class="manual-precios-catalogo" hidden>
           <div style="font-size:12px; color:#666; margin-bottom:4px">
             …o usá un precio que ya trae el catálogo:
@@ -1445,14 +1478,28 @@
      El mini-servidor de cliente/marketmax.py sirve modo-local.js y datos.json. -->
 <script>
 (function () {
-  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
-  try {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', '/api/stats', false);      // sincronico a proposito
-    xhr.send(null);
-    var d = xhr.status === 200 ? JSON.parse(xhr.responseText) : null;
-    if (d && d.modo !== 'local') return;        // servidor real: no tocar nada
-  } catch (e) { /* sin stats: se prueba igual, si hay datos.json anda */ }
+  // ¿Hay que cargar modo-local.js?
+  //   file://  -> SIEMPRE. Es el paquete (MarketMax.html) abierto como archivo:
+  //              no hay servidor y el adaptador va embebido.
+  //   http(s)  -> solo si /api/stats contesta modo:"local" (mini-servidor
+  //              cliente/marketmax.py). Con el Node real no se toca nada.
+  //
+  // OJO: ANTES empezaba con
+  //   if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  // y en file:// el hostname es "" -> el script salía sin hacer NADA: no
+  // sembraba la sesión y no cargaba el adaptador. La página quedaba pidiendo
+  // /api/* a la nada y el inventario, Gestionar y el carrito no tenían datos.
+  var esArchivo = location.protocol === 'file:';
+  if (!esArchivo) {
+    if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/api/stats', false);      // sincronico a proposito
+      xhr.send(null);
+      var d = xhr.status === 200 ? JSON.parse(xhr.responseText) : null;
+      if (d && d.modo !== 'local') return;        // servidor real: no tocar nada
+    } catch (e) { /* sin stats: se prueba igual, si hay datos.json anda */ }
+  }
   // La sesion se siembra ANTES del script principal, que decide en su primera
   // linea si muestra la pantalla de ingreso. Sin backend, el perfil ya viene
   // dentro del paquete y no hay a quien autenticarse.
@@ -1467,6 +1514,8 @@
 const isQuarantine = new URLSearchParams(window.location.search).get('quarantine') === '1';
 let currentChart = null;
 let currentHistoryData = null;
+let currentDetailsEan = null;      // EAN abierto en "Ver más"
+let manualesDelEan = [];           // precios manuales del EAN abierto (para el gráfico)
 let showWatchlistOnly = false;
 
 const fmt = n => n == null ? '-' : '$' + n.toLocaleString('es-AR', { maximumFractionDigits: 0 });
@@ -1528,6 +1577,47 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentUser()) localStorage.setItem(GUEST_KEY, '1');
     renderAuth();
   });
+});
+
+// ---- "¿Tenés cambios sin guardar?" (seccion: agregar en serie) ----
+// Dos lugares:
+//   1. Cerrar el modal de Gestionar con un producto A MEDIO CARGAR en el
+//      formulario de Agregar -> se pregunta antes de cerrar.
+//   2. Recargar/cerrar la pestaña con cosas en el carrito -> beforeunload.
+// OJO: listas y favoritos guardan solos (cada acción va al server/local), asi
+// que el unico estado realmente "sin guardar" es el carrito y el formulario.
+function hayFormularioManualSucio() {
+  const modal = document.getElementById('manual-modal');
+  if (!modal || !modal.open) return false;
+  if (document.getElementById('manual-panel-agregar').hidden) return false;
+  const val = id => (document.getElementById(id) || {}).value;
+  const eanCat = val('manual-producto-ean');
+  const nombre = (val('manual-name') || '').trim();
+  const marca = (val('manual-brand') || '').trim();
+  const precio = (val('manual-price') || '').trim();
+  const superSel = val('manual-super');
+  return !!(eanCat || nombre || marca || precio || (superSel && superSel !== (supersCargados[0] || {}).id));
+}
+function cerrarModalManual() {
+  if (hayFormularioManualSucio() &&
+      !confirm('Tenés cambios sin guardar, ¿cerrar?')) return;
+  document.getElementById('manual-modal').close();
+}
+// El boton "Cerrar" del modal usa esta funcion (se cambio el onclick), y la
+// tecla Esc / clic afuera pasan por `cancel` del <dialog>.
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('manual-modal');
+  if (!modal) return;
+  modal.addEventListener('cancel', (ev) => {
+    if (hayFormularioManualSucio() &&
+        !confirm('Tenés cambios sin guardar, ¿cerrar?')) ev.preventDefault();
+  });
+});
+window.addEventListener('beforeunload', (ev) => {
+  if (carrito && carrito.length) {
+    ev.preventDefault();
+    ev.returnValue = '';
+  }
 });
 
 async function submitAuth(mode) {
@@ -1957,6 +2047,13 @@ function setPestana(cual) {
   if (cual === 'inventario') dibujarInventario();
 }
 
+// Serializa un valor para meterlo en un atributo onclick que ya va entre
+// comillas dobles: las comillas dobles del JSON se pasan a &quot; para que el
+// navegador las decodifique al ejecutar el handler y no corten el atributo.
+function attrJSON(v) {
+  return JSON.stringify(v).replace(/"/g, '&quot;');
+}
+
 let listaContenido = [];
 // Listas creadas que todavia no tienen productos. La watchlist es por PRODUCTO,
 // asi que una lista vacia no existe en la base: vive aca y en localStorage.
@@ -2003,9 +2100,16 @@ async function dibujarInventario() {
   // Si la lista elegida ya no existe, se vuelve a Favoritos.
   if (!listasPorUsuario.some(l => l.list_name === listaActual)) listaActual = NOMBRE_FAVORITOS;
 
+  // OJO CON LAS COMILLAS: el onclick va entre comillas DOBLES y antes se ponía
+  // `elegirLista(${JSON.stringify(nombre)})` -> `elegirLista("Mi lista")`,
+  // o sea comillas dobles ADENTRO de un atributo con comillas dobles. El
+  // navegador cortaba el atributo en la primera comilla y el corchete/paréntesis
+  // quedaban como atributos basura; el botón quedaba sin onclick y NO HACÍA
+  // NADA al hacer click (el bug "no puedo abrir una lista del inventario").
+  // Se pasa por una función que devuelve el nombre escapado para un atributo.
   document.getElementById('inv-listas-botones').innerHTML = listasPorUsuario.map(l => `
     <button class="inv-lista-btn ${l.list_name === listaActual ? 'active' : ''}"
-            onclick="elegirLista(${JSON.stringify(l.list_name)})">
+            onclick="elegirLista(${attrJSON(l.list_name)})">
       <span>${l.list_name === NOMBRE_FAVORITOS ? '⭐' : '📋'} ${esc(l.list_name)}</span>
       <span class="cuenta">${l.total}</span>
     </button>`).join('');
@@ -2454,6 +2558,7 @@ async function openDetails(ean, name) {
   document.getElementById('details-modal').showModal();
   document.getElementById('chart-period').value = "30";
   document.getElementById('custom-date-inputs').style.display = 'none';
+  currentDetailsEan = ean;
 
   // El historial NO guarda los links (solo precios), asi que se piden aparte.
   // Antes se leian de ahi, quedaban vacios y el clic recargaba MarketMax.
@@ -2462,6 +2567,19 @@ async function openDetails(ean, name) {
     fetch(`/api/product_links/${encodeURIComponent(ean)}`).then(r => r.json()).catch(() => ({})),
   ]);
   currentHistoryData = historial;
+
+  // Precios manuales de este producto (para el switch "Precio manual en el
+  // gráfico"). Si no hay, el switch no se muestra.
+  manualesDelEan = [];
+  try {
+    const rm = await fetch('/api/manual_product', { headers: authHeaders() });
+    if (rm.ok) {
+      const lm = (await rm.json()).productos || [];
+      manualesDelEan = lm.filter(p => String(p.ean) === String(ean));
+    }
+  } catch (e) { /* sin manuales */ }
+  const sw = document.getElementById('switch-historico-manual');
+  if (sw) sw.style.display = manualesDelEan.length ? 'inline-flex' : 'none';
 
   // Tabla de metricas: una columna por super ACTIVO (siempre los mismos 4).
   // Antes se armaba solo con los supers que tenian link o precio, asi que la
@@ -2662,6 +2780,32 @@ function renderChart() {
     backgroundColor: COLORES[sid] || `hsl(${(i * 67) % 360}, 55%, 45%)`,
     tension: 0.2,
   }));
+
+  // Precio manual en el gráfico (switch on/off en "Ver más").
+  // Un producto manual no tiene historial diario: se conecta su precio desde
+  // la última fecha del gráfico (o la fecha que se indicó al cargarlo) como
+  // un punto al final. Se dibuja punteado para que no se confunda con una serie
+  // medida todos los días.
+  const chkManual = document.getElementById('chk-historico-manual');
+  if (chkManual && chkManual.checked && manualesDelEan.length) {
+    const manual = manualesDelEan[0];
+    const fechaMan = String(manual.fecha || manual.created_at || '').slice(0, 10)
+      || (filteredData.length ? filteredData[filteredData.length - 1].date : '');
+    if (fechaMan) {
+      const datosManual = filteredData.map(h => h.date >= fechaMan ? (manual.price == null ? null : manual.price) : null);
+      const tiene = datosManual.some(v => v != null);
+      if (tiene) {
+        datasets.push({
+          label: (manual.supermarket_nombre || nombreSuper(manual.supermarket) || 'Manual') + ' (manual)',
+          data: datosManual,
+          borderColor: '#7a4fd0',
+          backgroundColor: '#7a4fd0',
+          borderDash: [5, 4],
+          tension: 0.1,
+        });
+      }
+    }
+  }
 
   // Las metricas se calculan para TODOS los supers que tenga el producto.
   // Antes estaba escrito a mano para VEA y COTO: si un producto no tenia uno
@@ -3010,6 +3154,11 @@ async function crearLocalDesdeForm() {
     if (!res.ok) { err.textContent = d.error || 'No se pudo crear el local.'; return; }
     SUPERS_CACHE = null;                       // que se recarguen con el nuevo
     await cargarSelectSupers('manual-super', d.id);
+    // El local nuevo tiene que entrar YA en la lista que usa la página para
+    // ponerle nombre a los supers (supersCargados). Si no, la fila y el
+    // gráfico mostraban el id crudo 'loc_m5abc...' en vez de "Oscar David"
+    // hasta recargar la página.
+    await refrescarSupersCargados();
     cerrarFormLocal();
   } catch (e) { err.textContent = 'Error de conexión.'; }
 }
@@ -3135,6 +3284,7 @@ document.getElementById('manual-form').addEventListener('submit', async function
     ean: document.getElementById('manual-ean').value,
     supermarket: document.getElementById('manual-super').value,
     price: document.getElementById('manual-price').value,
+    fecha: (document.getElementById('manual-fecha') || {}).value || '',
   };
   // Si matcheó un producto del catálogo no hace falta el nombre; si no, sí.
   if (!productoEan && !String(body.name).trim()) {
@@ -4313,9 +4463,27 @@ function actualizarBotonCarrito() {
   fab.classList.toggle('on', carrito.length > 0);
 }
 
+// Pestaña abierta del panel del carrito: 'carrito' | 'bandeja' | 'historial'.
+let cartTab = 'carrito';
+function setCartTab(cual) {
+  cartTab = cual;
+  document.querySelectorAll('.cart-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.cartTab === cual);
+  });
+  renderCarrito();
+}
+
+function actualizarCuentasCarrito() {
+  const n = document.getElementById('cart-tab-n');
+  if (n) n.textContent = carrito.length ? '(' + carrito.length + ')' : '';
+  const bn = document.getElementById('bandeja-n');
+  if (bn) bn.textContent = bandeja.length ? '(' + bandeja.length + ')' : '';
+}
+
 function abrirCarrito() {
   document.getElementById('cart-panel').classList.add('abierto');
   renderCarrito();
+  cargarBandejaYHistorial();
 }
 function cerrarCarrito() {
   document.getElementById('cart-panel').classList.remove('abierto');
@@ -4402,6 +4570,14 @@ function cambiarCantidad(i, delta) {
 }
 
 function renderCarrito() {
+  actualizarCuentasCarrito();
+  // Cada pestaña del panel tiene su propio dibujo.
+  if (cartTab === 'bandeja') return renderBandeja();
+  if (cartTab === 'historial') return renderHistorial();
+  return renderCarritoCompra();
+}
+
+function renderCarritoCompra() {
   const body = document.getElementById('cart-body');
   const foot = document.getElementById('cart-foot');
 
@@ -4470,31 +4646,38 @@ function renderCarrito() {
     conPromos += sub * (1 - evaluarPromo(c.promo, cant, c.precio || 0).descuento);
   }
   const ahorroPromos = bruto - conPromos;
+  // El pie se ordena con pliegues para que el recuadro no quede sobrepoblado:
+  // arriba lo que se usa SIEMPRE (total + boton); adentro de un <details>, lo
+  // de consultar de vez en cuando (ahorro, variaciones, comparacion por super).
   foot.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <span>Subtotal</span>
-      <span>${fmt(bruto)}</span>
-    </div>
-    ${ahorroPromos > 0 ? `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#0a7d32;font-weight:600">
-      <span>Descuentos por promoción</span>
-      <span>−${fmt(ahorroPromos)}</span>
-    </div>` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
                 border-top:1px solid #ddd;padding-top:8px">
       <span style="font-weight:bold">Total del carrito</span>
       <span style="font-size:19px;font-weight:bold">${fmt(conPromos)}</span>
     </div>
-    <label class="cart-opcion">
-      <input type="checkbox" id="incluir-var" ${incluirVariaciones ? 'checked' : ''}
-             onchange="setIncluirVariaciones(this.checked)">
-      Incluir variaciones de precio en el cálculo
-    </label>
     <div id="cart-ahorro" style="margin-bottom:10px;font-size:14px;color:#666">Calculando cuánto ahorraste...</div>
     <button class="btn-submit" onclick="guardarCompra()">Guardar compra</button>
     <div style="font-size:11px;color:#888;margin-top:6px;text-align:center">
-      Se guarda la compra y los productos marcados como incorrectos.
-    </div>`;
+      Los productos pasan a la <b>Bandeja</b> para clasificarlos (pués o acá).
+    </div>
+    <details class="cart-pliegue" style="margin-top:10px">
+      <summary>Detalle del cálculo</summary>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0">
+        <span>Subtotal</span>
+        <span>${fmt(bruto)}</span>
+      </div>
+      ${ahorroPromos > 0 ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#0a7d32;font-weight:600">
+        <span>Descuentos por promoción</span>
+        <span>−${fmt(ahorroPromos)}</span>
+      </div>` : ''}
+      <label class="cart-opcion">
+        <input type="checkbox" id="incluir-var" ${incluirVariaciones ? 'checked' : ''}
+               onchange="setIncluirVariaciones(this.checked)">
+        Incluir variaciones de precio en el cálculo
+      </label>
+    </details>
+    <div id="cart-mejor-super"></div>`;
   calcularAhorro();
 }
 
@@ -4741,7 +4924,13 @@ async function calcularAhorro() {
     // "¿En qué súper compro esta lista?" (sección 59).
     // Se dibuja abajo del ahorro porque es la misma pregunta desde el otro
     // lado: el ahorro dice "contra el más caro", esto dice "dónde ir".
-    const listado = panelMejorSuper(d.super_de_la_lista);
+    // Va dentro de un pliegue: con el resto, el panel quedaba sobrepoblado.
+    const listado = panelMejorSuper(d.super_de_la_lista)
+      ? `<details class="cart-pliegue" style="margin-top:8px">
+           <summary>¿En qué súper me conviene comprar?</summary>
+           ${panelMejorSuper(d.super_de_la_lista)}
+         </details>`
+      : '';
 
     if (!tieneAhorro) {
       el.innerHTML = `<div style="color:#666;font-size:14px">
@@ -4778,19 +4967,12 @@ async function calcularAhorro() {
   }
 }
 
+// "Guardar compra": YA NO pregunta el súper con un prompt (sección: bandeja).
+// Los productos pasan a la BANDEJA (esperando clasificación: ahí se les asigna
+// súper y lista) y la compra queda en el HISTORIAL. El carrito se vacía.
+// El súper se puede dejar vacío: se completa despues en la bandeja.
 async function guardarCompra() {
-  if (!authToken()) {
-    alert('Para guardar la compra necesitás iniciar sesión. Igual podés seguir usando el carrito.');
-    openAuth('Ingresá para guardar tu compra');
-    return;
-  }
-  const super_elegido = prompt(
-    '¿En qué supermercado compraste?\n\n' + supersCargados.map(s => s.nombre).join(', '),
-    supersCargados.length ? supersCargados[0].nombre : '');
-  if (!super_elegido) return;
-  const store = supersCargados.find(s => s.nombre.toLowerCase() === super_elegido.trim().toLowerCase());
-  if (!store) { alert('No reconozco ese supermercado.'); return; }
-
+  if (!carrito.length) return;
   const items = carrito.map(c => ({
     ean: c.ean,
     nombre: c.nombre,
@@ -4800,24 +4982,175 @@ async function guardarCompra() {
     motivo: [c.motivo, c.motivoExtra].filter(Boolean).join(': ') || null,
   }));
 
+  // 1. Historial de compras. En el servidor es /api/cart; en modo local lo
+  //    contesta modo-local.js desde localStorage (antes no existia y daba
+  //    "Failed to fetch").
+  let compraId = null;
   try {
     const res = await fetch('/api/cart', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ store_id: store.id, items }),
-      credentials: 'same-origin',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ items }),
     });
-    const d = await res.json();
+    const d = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      alert('Para guardar la compra necesitás iniciar sesión.');
+      openAuth('Ingresá para guardar tu compra');
+      return;
+    }
     if (!res.ok) throw new Error(d.error || 'No se pudo guardar');
-    alert(`Compra guardada.\n\nAhorraste ${fmt(d.ahorro)}.`);
-    carrito = [];
-    guardarCarrito();
-    actualizarBotonCarrito();
-    renderCarrito();
-    loadProducts();
+    compraId = d.id || null;
+    if (d.ahorro > 0) console.log('[guardarCompra] ahorro:', d.ahorro);
   } catch (e) {
     alert('No se pudo guardar la compra: ' + e.message);
+    return;
   }
+
+  // 2. A la bandeja (clasificación).
+  const itemsBandeja = items.map(it => ({
+    ean: it.ean, nombre: it.nombre, cantidad: it.cantidad, precio: it.precio,
+    super: null, lista: null, compra: compraId,
+  }));
+  await enviarABandeja(itemsBandeja);
+
+  // 3. El carrito queda vacío.
+  carrito = [];
+  guardarCarrito();
+  actualizarBotonCarrito();
+  setCartTab('bandeja');
+  renderCarrito();
+  cargarBandejaYHistorial();
+  loadProducts();
+}
+
+// ---------------- BANDEJA (productos comprados sin clasificar) ----------------
+// Vive en localStorage, en los dos modos: es de esta PC, no del servidor.
+// El formato es una lista de {ean, nombre, cantidad, precio, super, lista,
+// compra}. 'super' y 'lista' son null hasta que la persona los asigna.
+const K_BANDEJA = 'mm_bandeja';
+let bandeja = [];
+function cargarBandeja() {
+  try {
+    const raw = localStorage.getItem(K_BANDEJA);
+    bandeja = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(bandeja)) bandeja = [];
+  } catch (e) { bandeja = []; }
+}
+function guardarBandeja() {
+  try { localStorage.setItem(K_BANDEJA, JSON.stringify(bandeja)); } catch (e) {}
+}
+async function enviarABandeja(items) {
+  const bus = items.filter(x => x && x.ean);
+  if (!bus.length) return;
+  for (const it of bus) {
+    const ya = bandeja.find(b => String(b.ean) === String(it.ean));
+    if (ya) Object.assign(ya, it, { cantidad: (ya.cantidad||0) + (it.cantidad||1) });
+    else bandeja.unshift({ ean: String(it.ean), nombre: it.nombre || '',
+      cantidad: it.cantidad || 1, precio: it.precio == null ? null : it.precio,
+      super: null, lista: null, compra: it.compra || null,
+      agregado: new Date().toISOString() });
+  }
+  guardarBandeja();
+}
+
+function renderBandeja() {
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  foot.innerHTML = '';
+  cargarBandeja();
+  if (!bandeja.length) {
+    body.innerHTML = '<div class="cart-vacio">La bandeja está vacía.<br><br>' +
+      'Tocá <b>Guardar compra</b> en el carrito y los productos aparecen acá ' +
+      'para clasificarlos.</div>';
+    return;
+  }
+  const supers = supersCargados.map(s => `<option value="${esc(s.id)}">${esc(s.nombre)}</option>`).join('');
+  const palaBandeja = (b) => supersCargados.map(s =>
+    `<option value="${esc(s.id)}"${s.id === b.super ? ' selected' : ''}>${esc(s.nombre)}</option>`).join('');
+  body.innerHTML = bandeja.map((b, i) => `
+    <div class="cart-item sin-verificar">
+      <div class="info">
+        <div class="nombre">${esc(b.nombre || b.ean)}</div>
+        <div class="sub">${b.cantidad} u. · ${b.precio ? fmt(b.precio) : '-'}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <select onchange="bandejaSetSuper(${i}, this.value)"
+                  style="font-size:12px;padding:3px;flex:1;min-width:110px">
+            <option value="">¿En qué súper lo compraste?</option>
+            ${palaBandeja(b)}
+          </select>
+          <input placeholder="Lista (opcional)" value="${esc(b.lista || '')}"
+                 onchange="bandejaSetLista(${i}, this.value)"
+                 style="font-size:12px;padding:3px;width:110px">
+        </div>
+      </div>
+      <button class="btn-report" title="Quitar de la bandeja"
+              onclick="bandejaQuitar(${i})">🗑</button>
+    </div>`).join('');
+}
+function bandejaSetSuper(i, sid) {
+  if (!bandeja[i]) return;
+  bandeja[i].super = sid || null;
+  guardarBandeja();
+}
+function bandejaSetLista(i, nombre) {
+  if (!bandeja[i]) return;
+  bandeja[i].lista = (nombre || '').trim() || null;
+  guardarBandeja();
+}
+function bandejaQuitar(i) {
+  bandeja.splice(i, 1);
+  guardarBandeja();
+  renderBandeja();
+  actualizarCuentasCarrito();
+}
+
+// ---------------- HISTORIAL DE COMPRAS (editable) ----------------
+let historialCompras = null;
+async function cargarBandejaYHistorial() {
+  cargarBandeja();
+  actualizarCuentasCarrito();
+  renderBandeja();
+}
+async function cargarHistorialCompras() {
+  try {
+    const res = await fetch('/api/cart', { headers: authHeaders() });
+    historialCompras = res.ok ? await res.json() : [];
+  } catch (e) { historialCompras = []; }
+  return historialCompras || [];
+}
+function renderHistorial() {
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  foot.innerHTML = '';
+  body.innerHTML = '<div class="cart-vacio">Cargando historial…</div>';
+  cargarHistorialCompras().then(lista => {
+    if (!lista.length) {
+      body.innerHTML = '<div class="cart-vacio">Todavía no guardaste compras.</div>';
+      return;
+    }
+    body.innerHTML = lista.map((c, i) => `
+      <div style="border:1px solid #eee;border-radius:6px;padding:8px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <b>${esc((c.fecha || '').slice(0, 10))}</b>
+          <span>${c.total ? fmt(c.total) : ''} ${c.store_id ? '· ' + esc(nombreSuper(c.store_id)) : ''}</span>
+        </div>
+        <div style="font-size:12px;color:#666;margin-top:4px">
+          ${(c.items || []).map(it => esc(it.nombre || it.ean) + ' ×' + (it.cantidad || 1)).join('<br>')}
+        </div>
+        <button class="watchlist-btn" style="font-size:11px;padding:2px 6px;margin-top:6px;color:#c00"
+                onclick="borrarCompraHistorial(${i})">Borrar esta compra</button>
+      </div>`).join('');
+  });
+}
+async function borrarCompraHistorial(i) {
+  const c = (historialCompras || [])[i];
+  if (!c || !confirm('¿Borrar esta compra del historial?')) return;
+  try {
+    await fetch('/api/cart/' + encodeURIComponent(c.id), {
+      method: 'DELETE', headers: authHeaders(),
+    });
+    renderHistorial();
+  } catch (e) { alert('No se pudo borrar.'); }
 }
 
 // Pinta el switch de promos con el valor guardado.
@@ -4837,6 +5170,24 @@ cargarVariaciones();
 // aplicar la vista: DOS consultas completas (353 + 558 ms medidos) y dos
 // `/api/sepa/checks`, para mostrar la misma tabla.
 let primeraCargaHecha = false;
+
+// Vuelve a pedir la lista de supers y locales y actualiza `supersCargados`.
+// Lo usa "crear local" en Gestionar para que el local nuevo aparezca con su
+// NOMBRE en la tabla y en los gráficos al instante, sin recargar la página.
+async function refrescarSupersCargados() {
+  try {
+    const r = await fetch('/api/stores', { headers: authHeaders() });
+    const lista = r.ok ? await r.json() : [];
+    if (Array.isArray(lista) && lista.length) {
+      supersCargados = lista;
+      for (const s of lista) {
+        document.documentElement.style.setProperty(`--c-${s.id}`, s.color || '#888');
+      }
+      renderLeyenda();
+    }
+  } catch (e) { /* se queda la lista vieja */ }
+}
+
 // La fecha por super se pide junto con la lista: la leyenda la muestra en cada
 // chip. Se esperan las dos antes de dibujar para que la fecha no aparezca
 // un parpadeo despues.
@@ -4864,7 +5215,9 @@ checkHealth();
 loadStats(); 
 loadCategories(); 
 cargarCarrito();
+cargarBandeja();
 actualizarBotonCarrito();
+actualizarCuentasCarrito();
 
 // Localidad: se restaura la guardada; si es la primera vez se pregunta.
 // Se hace DESPUES de los demas arranques para no demorar la tabla.
