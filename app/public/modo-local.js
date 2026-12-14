@@ -865,7 +865,45 @@
     // y si no hay (modo local): 409, que la página trata como error y muestra
     // el mensaje. Un "no hace falta entrar" NO es un login exitoso.
     if (ruta === '/api/login' || ruta === '/api/acceso') {
+      // El usuario que se ESCRIBIÓ manda (sección 62).
+      //
+      // ANTES se devolvía siempre `PERFIL`, que se elige por "el perfil con más
+      // listas": raderlycampos tiene 13 y juanserra 0, así que entrar como
+      // juanserra mostraba "raderlycampos · Salir". El login del paquete ignora
+      // la clave (no hay a quién pedírsela) pero el NOMBRE sí hay que respetarlo.
+      //
+      // Si el usuario escrito no está en los perfiles del paquete, se contesta
+      // 409 con lo que sí hay, en vez de entrar como otro sin avisar.
+      var pedido = String((cuerpo && cuerpo.username) || '').trim().toLowerCase();
+      var perfiles = (DATOS && DATOS.perfiles) || {};
+      var elegido = null;
+      if (pedido) {
+        for (var nombre in perfiles) {
+          if (String(nombre).toLowerCase() === pedido) { elegido = nombre; break; }
+        }
+      }
+      if (elegido) {
+        PERFIL = elegido;
+        try { localStorage.setItem(K_PERFIL, elegido); } catch (e) {}
+        return json({
+          token: 'local',
+          username: elegido,
+          recordar: true,
+          local: true,
+          mensaje: 'Entraste como ' + elegido + ' (datos del paquete).',
+        });
+      }
       if (typeof PERFIL === 'string' && PERFIL) {
+        // Escribió un usuario que NO está en el paquete: no se lo mete como
+        // si nada (antes quedaba entrando como raderlycampos sin decir nada).
+        if (pedido) {
+          var hay = Object.keys(perfiles).join(', ') || '(ninguno)';
+          return json({
+            error: 'El usuario "' + pedido + '" no viene en este paquete. ' +
+                   'Los que están: ' + hay + '.',
+            local: true,
+          }, 409);
+        }
         return json({
           token: 'local',
           username: PERFIL,
