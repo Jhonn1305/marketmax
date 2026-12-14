@@ -198,11 +198,14 @@ def load_jsonl(filepath, source_name, min_lines):
     data = {}
     line_count = 0
     granel = 0
+    con_fecha = 0
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             line_count += 1
             try: p = json.loads(line)
             except: continue
+            if p.get("scraped_at"):
+                con_fecha += 1
             # VEA trae granel: su clave sale del RefId, no del EAN.
             if source_name == "VEA":
                 clave = clave_vea(p)
@@ -217,6 +220,46 @@ def load_jsonl(filepath, source_name, min_lines):
     if granel:
         print(f"[{source_name}] {granel} productos a granel identificados por RefId")
     return data
+
+
+# --------------------------------------------------------------- fechas reales
+#
+# PROBLEMA (seccion 58): este script sellaba TODO el historial con la fecha de
+# hoy. Cuando un scraper falla, sus precios viejos quedan igual en la base pero
+# quedan FECHADOS COMO DE HOY. Medido con la corrida #15: atomo fallo, sus
+# precios eran identicos a los del 11/12, y el paquete decia
+# "atomo fecha=2026-12-13 al_dia=True". El chip de la pagina le mentia a mama.
+#
+# DE DONDE SALE LA FECHA REAL:
+#   1. `scraped_at` de los productos, si el scraper lo escribe (hoy solo Atomo).
+#   2. La fecha del ARCHIVO (mtime). Funciona para los cinco porque todos los
+#      scrapers escriben a un temporal y solo lo consolidan si terminaron bien:
+#        - si el scraper anduvo, el archivo se acaba de escribir -> hoy
+#        - si fallo, el archivo viejo NO se toco -> la fecha del archivo
+#   3. Si nada de eso sirve, la fecha de hoy (con aviso).
+#
+# OJO CON LA ZONA HORARIA: la base guarda fechas en UTC (`date('now')`). El mtime
+# tambien se toma en UTC, para que no se corra un dia segun la hora del runner.
+def fecha_del_catalogo(filepath, data):
+    """'YYYY-MM-DD' del dato mas nuevo de esta fuente, o None si no se sabe."""
+    if not data:
+        return None
+    # 1. scraped_at: es el mas preciso (lo pone el scraper al escribir).
+    fechas = set()
+    for p in data.values():
+        s = p.get("scraped_at") if isinstance(p, dict) else None
+        if s:
+            fechas.add(str(s)[:10])
+    if fechas:
+        return max(fechas)
+    # 2. mtime del archivo: la red de seguridad para quien no escribe scraped_at.
+    try:
+        mtime = datetime.fromtimestamp(Path(filepath).stat().st_mtime, timezone.utc)
+        return mtime.strftime("%Y-%m-%d")
+    except OSError:
+        return None
+
+
 
 def main():
     con = sqlite3.connect(DB_FILE)
@@ -244,6 +287,18 @@ def main():
     carrefour_data = load_jsonl(CARREFOUR_FILE, "CARREFOUR", MIN_LINES_CARREFOUR)
     atomo_data = load_jsonl(ATOMO_FILE, "ATOMO", MIN_LINES_ATOMO)
 
+    # La fecha REAL de los datos de cada super (seccion 58). Sin esto el
+    # historial se sellaba entero con la fecha de hoy y un super caido quedaba
+    # marcado como "al dia" con precios de dias atras.
+    FECHAS = {}
+    for sid, ruta, datos in (("vea", VEA_FILE, vea_data),
+                             ("coto", COTO_FILE, coto_data),
+                             ("jumbo", JUMBO_FILE, jumbo_data),
+                             ("carrefour", CARREFOUR_FILE, carrefour_data),
+                             ("atomo", ATOMO_FILE, atomo_data)):
+        FECHAS[sid] = fecha_del_catalogo(ruta, datos)
+    hoy_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
     # Si una fuente fallo (JSONL corto por sitio caido), su dict viene vacio.
     # ANTES eso se escribia como "sin precio y sin stock" en TODOS los
     # productos: COTO devolvio 86 en vez de 38k el 23/11 y la base quedo con
@@ -264,7 +319,15 @@ def main():
         print("[AVISO] CARREFOUR no trajo datos: se conservan los valores anteriores.")
     if not atomo_ok:
         print("[AVISO] ATOMO no trajo datos: se conservan los valores anteriores.")
-    
+
+    print("fecha real de los datos por super:")
+    for sid in ("vea", "coto", "jumbo", "carrefour", "atomo"):
+        f = FECHAS[sid] or "desconocida"
+        marca = "" if FECHAS[sid] == hoy_utc else "  <- atrasado"
+        estado = "" if ({"vea": vea_ok, "coto": coto_ok, "jumbo": jumbo_ok,
+                         "carrefour": carrefour_ok, "atomo": atomo_ok}[sid]) else "  (sin datos)"
+        print(f"   {sid:10s} {f}{marca}{estado}")
+
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     # Los motivos de cuarentena se escribieron para dos supers. Los que ya no
@@ -729,12 +792,16 @@ def main():
             )
             fantasma += 1
 
-    # 📈 GUARDAR HISTORIAL (una fila por ean+super del dia)
+    # 📈 GUARDAR HISTORIAL (una fila por ean+super, CON LA FECHA REAL del dato)
     # Con una fuente caida, el punto de hoy quedaria con ese super en NULL y el
     # grafico "Ver mas" mostraria una caida que nunca existio.
+    #
+    # CAMBIO DE LA SECCION 58: antes todo se sellaba con `hoy`. En la corrida #15
+    # atomo fallo y sus precios viejos (del 11) quedaron fechados como del 13,
+    # asi que el paquete decia "atomo al dia" con datos de hace tres dias.
+    # Ahora cada super sella con SU fecha (FECHAS), y se limpia solo la fecha de
+    # cada super que si trajo datos, no un `date = hoy` global.
     if vea_ok and coto_ok:
-        con.execute("DELETE FROM price_history WHERE date = date('now')")
-        hoy = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         historial_rows = []
         for fila in filas_precio:
             # Los primeros 8 campos son ean, store, price, unit, link, avail,
@@ -742,8 +809,19 @@ def main():
             # Se toma por POSICION y no con `*` para que agregar un campo mas
             # adelante no rompa este desempaquetado.
             ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila[:8]
-            if avail == 1:
-                historial_rows.append((ean, hoy, store_id, price, unit_price, avail))
+            if avail != 1:
+                continue
+            fecha_super = FECHAS.get(store_id) or hoy_utc
+            historial_rows.append((ean, fecha_super, store_id, price,
+                                   unit_price, avail))
+
+        # Se borra SOLO la fecha que se va a volver a escribir, por super.
+        # Antes era `DELETE ... WHERE date = date('now')`: si un super sellaba
+        # con su fecha real, ese dia no se pisaba y quedaban filas duplicadas.
+        por_fecha_super = sorted({(r[1], r[2]) for r in historial_rows})
+        for fecha, sid in por_fecha_super:
+            con.execute("DELETE FROM price_history WHERE date = ? AND store_id = ?",
+                        (fecha, sid))
 
         con.executemany("""
             INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
@@ -752,6 +830,12 @@ def main():
                 price=excluded.price, unit_price=excluded.unit_price,
                 available=excluded.available
         """, historial_rows)
+
+        selladas = {}
+        for r in historial_rows:
+            selladas[r[1]] = selladas.get(r[1], 0) + 1
+        for f, n in sorted(selladas.items()):
+            print(f"   historial sellado {f}: {n:,} filas")
 
     con.commit()
 

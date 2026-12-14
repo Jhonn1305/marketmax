@@ -204,6 +204,9 @@ class Barrido:
         self.errores = 0
         self.cortes = 0            # fallos de conexion seguidos
         self.abortado = False
+        # Progreso por categoría, para retomar en la página exacta (sección 58).
+        self.progreso = {}         # slug -> {"ultima": n, "total": m}
+        self.terminadas = []       # slugs que llegaron a la última página
 
     def sesion(self):
         cabeceras = {
@@ -255,22 +258,66 @@ class Barrido:
         return None
 
     def leer_categoria(self, ses, cid, slug):
-        """Devuelve la lista de articulos de una categoria, todas sus paginas."""
+        """Devuelve la lista de articulos de una categoria, todas sus paginas.
+
+        Si se está retomando y esta categoría quedó a medias, arranca en la
+        página siguiente a la última que se bajó: esas páginas ya están en el
+        parcial y volver a pedirlas sólo gasta pedidos (y acerca el bloqueo).
+        """
+        desde = (getattr(self, "desde_pagina", None) or {}).get(slug, 0)
+
         primera = self.pedir(ses, f"{BASE}/{cid}-{slug}")
         if primera is None:
             return []
         arts = articles_de(primera)
         n_pag = paginas_de(primera)
+        self.anotar_paginas(slug, 1, n_pag)
 
         for p in range(2, n_pag + 1):
             if self.abortado:
                 break
+            if p <= desde:
+                continue          # ya la tenemos del intento anterior
             time.sleep(self.pausa)
             html = self.pedir(ses, f"{BASE}/{cid}-{slug}?page={p}")
             if html is None:
                 continue
             arts += articles_de(html)
+            self.anotar_paginas(slug, p, n_pag)
+            self.guardar_progreso_incremental()
         return arts
+
+    def anotar_paginas(self, slug, pagina, total):
+        """Deja anotado hasta qué PÁGINA llegó en esta categoría.
+
+        POR QUÉ ADEMÁS DE "CATEGORÍA HECHA" (sección 58)
+          `guardar_parcial` sólo marca la categoría cuando la terminó ENTERA.
+          Si el corte llega a mitad de una categoría grande (almacén tiene
+          ~120 páginas), al retomar se vuelve a empezar esa categoría desde la
+          página 1: se repiten hasta 120 pedidos que ya estaban hechos.
+          Con esto, `--continuar` arranca esa categoría en la página siguiente.
+        """
+        with self.lock:
+            self.progreso[slug] = {"ultima": pagina, "total": total}
+            if pagina >= total:
+                self.terminadas.append(slug)
+
+    def guardar_progreso_incremental(self):
+        """Escribe el avance a disco CADA PÁGINA, no sólo al final.
+
+        Es un archivo chico y se reescribe en cada página. Cuesta ~1 ms y evita
+        perder hasta 120 pedidos si el proceso muere de golpe (OOM, corte de luz,
+        el runner que se queda sin tiempo).
+        """
+        try:
+            ESTADO.write_text(json.dumps({
+                "terminadas": sorted(set(self.terminadas)),
+                "progreso": self.progreso,
+                "productos": len(self.productos),
+                "actualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            }, ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError:
+            pass
 
     def correr(self):
         t0 = time.time()
@@ -280,10 +327,17 @@ class Barrido:
 
         # --continuar: retomar las categorias que la corrida anterior no termino.
         hechas = set()
+        desde_pagina = {}
+        parcial_ok = False
         if "--continuar" in sys.argv and ESTADO.exists():
             try:
                 est = json.loads(ESTADO.read_text(encoding="utf-8"))
-                hechas = set(est.get("hechas", []))
+                # Se aceptan las dos formas: `hechas` (estado viejo, por
+                # categoría) y `terminadas` + `progreso` (nuevo, por página).
+                hechas = set(est.get("hechas", [])) | set(est.get("terminadas", []))
+                for slug, pr in (est.get("progreso") or {}).items():
+                    if slug not in hechas and pr.get("ultima"):
+                        desde_pagina[slug] = pr["ultima"]
                 if PARCIAL.exists():
                     with open(PARCIAL, "r", encoding="utf-8") as f:
                         for ln in f:
@@ -293,13 +347,28 @@ class Barrido:
                                 continue
                             if d.get("ean"):
                                 self.productos[d["ean"]] = d
+                    parcial_ok = True
                     self._avisar(f"[*] retomando: {len(hechas)} categorias hechas, "
-                                 f"{len(self.productos)} productos del parcial")
+                                 f"{len(self.productos)} productos del parcial, "
+                                 f"{len(desde_pagina)} a medio recorrer")
             except (ValueError, OSError):
                 self._avisar("[*] estado ilegible, se arranca de cero")
 
+        # OJO: si se retoma leyendo el parcial, NO se puede arrancar una
+        # categoría a medias: las páginas que se saltean no vuelven a aportar
+        # sus productos a `arts`, y esa categoría se juzgaría "vacía" y no se
+        # tacharía nunca. Se recorre completa: los EAN ya están en
+        # `self.productos` y salen deduplicados igual.
+        if desde_pagina and not parcial_ok:
+            self._avisar("[!] hay progreso por pagina pero no hay parcial: "
+                         "se recorren las categorias completas")
+            desde_pagina = {}
+
         cats = [(c, s) for c, s in cats if s not in hechas]
         self._avisar(f"[*] {len(cats)} categorias a recorrer, {self.hilos} hilos")
+        for slug, desde in desde_pagina.items():
+            self._avisar(f"    {slug}: se retoma desde la pagina {desde + 1}")
+        self.desde_pagina = desde_pagina
 
         # 2) Repartir las categorias entre los hilos.
         i = [0]
@@ -357,8 +426,13 @@ class Barrido:
             with open(PARCIAL, "w", encoding="utf-8", newline="\n") as f:
                 for p in self.productos.values():
                     f.write(json.dumps(p, ensure_ascii=False) + "\n")
+            # Se escriben las DOS formas para que un `--continuar` de una
+            # version anterior (que sólo lee `hechas`) siga funcionando.
             ESTADO.write_text(json.dumps(
-                {"hechas": sorted(hechas), "productos": len(self.productos),
+                {"hechas": sorted(hechas),
+                 "terminadas": sorted(set(self.terminadas)),
+                 "progreso": self.progreso,
+                 "productos": len(self.productos),
                  "actualizado": datetime.now(timezone.utc).isoformat(timespec="seconds")},
                 ensure_ascii=False, indent=1), encoding="utf-8")
         except OSError:

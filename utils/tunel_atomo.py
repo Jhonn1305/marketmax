@@ -27,6 +27,7 @@ falla, el script lo dice y NO rompe nada: el workflow sigue con Átomo directo.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -66,6 +67,55 @@ def metricas(ruta="/quicktunnel", host=METRICAS):
         return None
 
 
+def url_viva():
+    """La URL que cloudflared está sirviendo AHORA, o None.
+
+    POR QUÉ NO SE USA /quicktunnel
+      `/quicktunnel` devuelve un JSON con la clave `hostname`, pero según la
+      versión de cloudflared puede venir vacío o no existir. La fuente que
+      SIEMPRE está es `/metrics`, en el texto de prometheus:
+
+          cloudflared_tunnel_user_hostnames_counts{userHostname="https://x.trycloudflare.com"} 1
+
+      Se leen las dos y se devuelve la primera que aparezca. Es la diferencia
+      entre "el túnel está arriba" y "el túnel está arriba pero el archivo de la
+      URL quedó viejo porque lo levantaste a mano" (sección 58): Actions tenía
+      un secreto apuntando a una URL muerta y Átomo fallaba con
+      `gaierror getaddrinfo failed`, que parece un bloqueo del sitio y no lo es.
+    """
+    d = metricas()
+    if isinstance(d, dict):
+        h = d.get("hostname") or d.get("userHostname")
+        if h:
+            return h if str(h).startswith("http") else f"https://{h}"
+    # /metrics: se saca con una expresión regular del texto de prometheus.
+    try:
+        with urllib.request.urlopen(f"http://{METRICAS}/metrics", timeout=8) as r:
+            txt = r.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return None
+    m = re.search(r'userHostname="(https?://[^"]+)"', txt)
+    return m.group(1) if m else None
+
+
+def sincronizar_url():
+    """Deja `logs/tunel_atomo_url.txt` igual a la URL que está sirviendo.
+
+    Devuelve (url, cambio). Se llama aunque el túnel lo haya levantado otra
+    persona a mano: el archivo es lo que leen los scripts y lo que se sube al
+    secreto, así que tiene que decir la verdad.
+    """
+    u = url_viva()
+    if not u:
+        return None, False
+    vieja = leer_url()
+    if vieja == u:
+        return u, False
+    LOGS.mkdir(exist_ok=True)
+    URL_FILE.write_text(u, encoding="utf-8")
+    return u, True
+
+
 def cloudflared_vivo():
     r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq cloudflared.exe", "/NH"],
                        capture_output=True, text=True, timeout=30)
@@ -103,14 +153,21 @@ def levantar_proxy():
 
 
 def levantar_tunel():
-    """Levanta cloudflared y espera la URL. Devuelve la URL o None."""
+    """Devuelve la URL del túnel, levantándolo sólo si hace falta.
+
+    OJO: si el proceso YA está arriba, no se toca. Antes esta función buscaba
+    `d.get("hostname")` en `/quicktunnel`, que casi nunca viene; al no
+    encontrarlo concluía "proceso viejo y sordo", mataba cloudflared y pedía
+    una URL NUEVA. O sea: cada vez que alguien corría esto se cambiaba la URL
+    y el secreto de GitHub quedaba apuntando a la anterior.
+    """
     if cloudflared_vivo():
-        d = metricas()
-        if d and d.get("hostname"):
-            u = f"https://{d['hostname']}"
+        u = url_viva()
+        if u:
             print(f"  túnel: ya estaba arriba ({u})")
             return u
-        # Proceso viejo y sordo: hay que matarlo.
+        # Proceso vivo pero sin URL publicada: sí hay que reiniciarlo.
+        print("  túnel: cloudflared está abierto pero no publica URL, se reinicia")
         subprocess.run(["taskkill", "/F", "/IM", "cloudflared.exe"],
                        capture_output=True, timeout=30)
         time.sleep(2)
@@ -126,11 +183,10 @@ def levantar_tunel():
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
 
     t0 = time.time()
-    ultimo = None
     while time.time() - t0 < 90:
-        d = metricas()
-        if d and d.get("hostname"):
-            return f"https://{d['hostname']}"
+        u = url_viva()
+        if u:
+            return u
         time.sleep(2)
         # Leer el motivo del error para no esperar 90 s en vano.
         try:
@@ -193,6 +249,8 @@ def main():
     ap.add_argument("--estado", action="store_true")
     ap.add_argument("--solo-local", action="store_true")
     ap.add_argument("--bajar", action="store_true")
+    ap.add_argument("--sincronizar", action="store_true",
+                    help="sólo pone al día la URL y el secreto, sin levantar nada")
     a = ap.parse_args()
 
     if a.bajar:
@@ -203,14 +261,30 @@ def main():
 
     if a.estado:
         u = leer_url()
+        viva = url_viva()
         print(f"proxy   : {'escuchando' if proxy_vivo() else 'APAGADO'}"
               f" (puerto {PROXY_PUERTO})")
         print(f"cloudflar: {'corriendo' if cloudflared_vivo() else 'apagado'}")
         print(f"URL     : {u or '(ninguna)'}")
-        d = metricas()
-        if d and d.get("hostname"):
-            print(f"viva    : https://{d['hostname']}")
+        print(f"viva    : {viva or '(ninguna)'}")
+        if viva and u != viva:
+            print("  [OJO] el archivo NO coincide con el túnel. Corré")
+            print("        python utils\\tunel_atomo.py --sincronizar")
         return 0
+
+    # --sincronizar: el túnel ya está arriba (lo haya levantado quien sea) y
+    # sólo hay que dejar el archivo y el secreto apuntando a la URL viva.
+    # Es lo que faltaba cuando el cloudflared se levantó a mano: el archivo
+    # quedó con la URL de las 9:05 y el túnel era de las 18:32.
+    if a.sincronizar:
+        u, cambio = sincronizar_url()
+        if not u:
+            print("  [ERROR] no hay túnel arriba: no hay URL que sincronizar")
+            return 1
+        print(f"  URL viva: {u}" + ("  (actualizada)" if cambio else "  (ya estaba)"))
+        if a.solo_local:
+            return 0
+        return subir_a_github(u)
 
     print("levantando el túnel de Átomo...")
     if not levantar_proxy():
@@ -227,6 +301,11 @@ def main():
         print("  (--solo-local: no se toco GitHub)")
         return 0
 
+    return subir_a_github(url)
+
+
+def subir_a_github(url):
+    """Deja el secreto ATOMO_PROXY_URL (y el token) apuntando a `url`."""
     tok = token()
     if not tok:
         print("  [AVISO] sin credencial de git: la URL quedo solo local")
@@ -240,6 +319,7 @@ def main():
             print("  [OK] secreto ATOMO_PROXY_TOKEN actualizado en GitHub")
     except Exception as e:  # noqa: BLE001
         print(f"  [AVISO] no se pudieron subir los secretos: {e}")
+        return 1
     return 0
 
 

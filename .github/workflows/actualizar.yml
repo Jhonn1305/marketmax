@@ -129,6 +129,21 @@ jobs:
         continue-on-error: true
         run: python -u db/sepa.py --verificar
 
+      # ---------------------------------------------------------------- 2.5
+      - name: 2.5. Importar el historial que viaja en el repo
+        # POR QUE (seccion 58): en un runner la base se crea de cero. Sin esto,
+        # `load.py` inserta SOLO los precios de hoy y el archivo del historial
+        # queda con UNA fecha; los graficos "Ver mas" de mama salen vacios.
+        # Se ve en git: todo commit de corrida desde el 10/12 dejo el
+        # price_history.jsonl.gz con 1 fecha, mientras el 5bd2074 (de la PC)
+        # tenia 19.
+        #
+        # Va ANTES de la carga: carga los dias anteriores y despues `load.py`
+        # agrega el de hoy encima.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        continue-on-error: true
+        run: python -u utils/importar_historial.py
+
       # ---------------------------------------------------------------- 3
       - name: 3. Historial de graficos
         if: ${{ !inputs.solo_scraping && !cancelled() }}
