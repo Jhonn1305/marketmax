@@ -65,6 +65,14 @@ GRUPOS = [
 
 def juntar(con):
     """{grupo: [(ean, nombre, motivo, precio_menor), ...]}"""
+    # Productos escondidos que ya se revisaron con este MISMO precio: no se
+    # vuelven a mostrar (sección 60). Si el precio cambió, sí: algo pasó con
+    # ese producto y hay que mirarlo de nuevo.
+    try:
+        ya = {r[0]: r[1] for r in con.execute(
+            "SELECT ean, precio FROM revisado_precio")}
+    except sqlite3.Error:
+        ya = {}
     filas = con.execute("""
         SELECT p.ean, p.name, p.quarantine_reason,
                (SELECT MIN(sp.price) FROM store_prices sp
@@ -75,7 +83,11 @@ def juntar(con):
     """).fetchall()
     salida = {g[0]: [] for g in GRUPOS}
     otros = []
+    repetidos = 0
     for ean, nombre, motivo, precio in filas:
+        if ean in ya and ya[ean] == precio:
+            repetidos += 1
+            continue
         motivo = (motivo or "").strip()
         for gid, _t, _d, test in GRUPOS:
             if test(motivo):
@@ -83,7 +95,8 @@ def juntar(con):
                 break
         else:
             otros.append((ean, nombre or "(sin nombre)", motivo, precio))
-    return salida, otros, len(filas)
+    print(f"  (se saltearon {repetidos} ya revisados con el mismo precio)")
+    return salida, otros, len(filas) - repetidos
 
 
 def bloque(gid, titulo, ayuda, items, color):
@@ -97,18 +110,26 @@ def bloque(gid, titulo, ayuda, items, color):
                f'\u2713</button>'
                f'<button class="mal" data-m="mal" onclick="marcar(this,{q}mal{q})">'
                f'\u2717</button></span>')
-    lis = "".join(
-        f'<li class="prod" data-ean="{html.escape(str(ean))}">'
-        f'<span class="nom">{html.escape(nombre)}</span>'
-        f'<span class="det">{html.escape(motivo)}'
-        + (f' \u00b7 ${precio:,.0f}' if precio else '') +
-        f'</span>{botones}</li>'
-        for ean, nombre, motivo, precio in items)
+    lis = []
+    for ean, nombre, motivo, precio in items:
+        # En el grupo de nombres el botón dice si es el MISMO producto: es la
+        # pregunta que de verdad hay que responder (sección 60). Se guarda en
+        # `ean_revisados` para que load.py no lo vuelva a marcar.
+        extra = (f'<button class="mismo" data-m="mismo" '
+                 f'onclick="marcar(this,{q}mismo{q})">Es el mismo</button>'
+                 if gid == "nombres" else '')
+        lis.append(
+            f'<li class="prod" data-ean="{html.escape(str(ean))}"'
+            f' data-precio="{precio if precio else chr(0)}">'
+            f'<span class="nom">{html.escape(nombre)}</span>'
+            f'<span class="det">{html.escape(motivo)}'
+            + (f' \u00b7 ${precio:,.0f}' if precio else '') +
+            f'</span>{extra}{botones}</li>')
     return (f'<div class="panel" data-grupo="{gid}">'
             f'<h3 style="border-left:5px solid {color};padding-left:10px">'
             f'{html.escape(titulo)} '
             f'<span class="por">{len(items)} en total</span></h3>'
-            f'<p>{html.escape(ayuda)}</p><ul>{lis}</ul></div>')
+            f'<p>{html.escape(ayuda)}</p><ul>{"".join(lis)}</ul></div>')
 
 
 def generar(salida=SALIDA):
@@ -150,6 +171,9 @@ def generar(salida=SALIDA):
  .maras button:hover{{background:#f0f0f0}}
  .ok.sel{{background:#eaf7ee;border-color:#6bc48b;color:#0a6630;font-weight:bold}}
  .mal.sel{{background:#fdecec;border-color:#e08b8b;color:#a02020;font-weight:bold}}
+ .mismo{{border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer;
+   font-size:11px;padding:2px 8px;margin-left:6px}}
+ .mismo.sel{{background:#e8f0fe;border-color:#6a9fd8;color:#0b3d91;font-weight:bold}}
  #barra{{position:sticky;top:0;background:#f4f5f7;padding:8px 0 12px;z-index:5}}
  #barra button{{background:#0057a0;color:#fff;border:0;border-radius:5px;
    padding:8px 14px;cursor:pointer;font-size:13px}}
@@ -170,27 +194,35 @@ const marcas = JSON.parse(localStorage.getItem('mm_invalidos') || '{{}}');
 function pinta(){{
   document.querySelectorAll('.prod').forEach(li=>{{
     const m = marcas[li.dataset.ean];
-    li.querySelectorAll('.marcas button').forEach(b=>b.classList.remove('sel'));
-    if(m) li.querySelector('[onclick*="'+m+'"]').classList.add('sel');
+    li.querySelectorAll('.marcas button, .mismo').forEach(b=>b.classList.remove('sel'));
+    if(m) li.querySelector('[data-m="'+m+'"]')?.classList.add('sel');
   }});
   const t = Object.keys(marcas).length;
   document.getElementById('cuenta').textContent = t ? t + ' marcado(s)' : '';
 }}
 function marcar(btn, m){{
   const li = btn.closest('.prod'), ean = li.dataset.ean;
-  const nombre = li.querySelector('.nom').textContent;
   if(marcas[ean] === m) delete marcas[ean]; else marcas[ean] = m;
   localStorage.setItem('mm_invalidos', JSON.stringify(marcas));
-  marcas[ean] && (marcas[ean]._n = nombre);
   pinta();
 }}
+// Exporta los veredictos que load.py puede aplicar (sección 60).
+//   mismo  -> ean_revisados.veredicto = 'igual'    (no se vuelve a marcar)
+//   mal    -> ean_revisados.veredicto = 'distinto' (EAN cruzado confirmado)
+//   ok     -> no toca la base: es "está bien escondido", se queda en el navegador
 function reporte(){{
-  const filas = Object.entries(marcas).map(([ean, m]) =>
-    ean + ',' + (typeof m === 'string' ? m : (m.veredicto || '')));
-  const txt = 'ean,veredicto\\n' + filas.join('\\n');
+  const filas = Object.entries(marcas)
+    .filter(([ean, m]) => m === 'mismo' || m === 'mal')
+    .map(([ean, m]) => {{
+      const li = document.querySelector('.prod[data-ean="' + ean + '"]');
+      const pr = li ? li.dataset.precio : '';
+      return ean + ',' + (m === 'mismo' ? 'igual' : 'distinto') + ',' +
+             (pr && pr !== '\\0' ? pr : '');
+    }});
+  const txt = 'ean,veredicto,precio\\n' + filas.join('\\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([txt], {{type:'text/csv'}}));
-  a.download = 'invalidos-revisados.csv';
+  a.download = 'ean-revisados.csv';
   a.click();
 }}
 pinta();

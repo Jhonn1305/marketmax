@@ -2,14 +2,21 @@
 setlocal
 title MarketMax - Ventana de Atomo
 
-:: ABRE LA VENTANA DE ATOMO Y LA CIERRA CUANDO TODO TERMINO.
+:: ============================================================================
+:: OBSOLETO (sección 61). NO CORRER.
 ::
-:: Que hace, en orden:
-::   1. Despierta/utiliza la PC (la tarea que llama a este .bat tiene WakeToRun).
-::   2. Abre la ventana: la PC NO se suspende mientras dure.
-::   3. Levanta el proxy y el tunel, y publica la URL nueva en GitHub.
-::   4. Consulta GitHub hasta ver la corrida del dia TERMINADA.
-::   5. Recien ahi libera la PC para que se pueda suspender.
+:: Ya no hace falta: Átomo baja desde GitHub Actions por el túnel en 2 minutos
+:: (medido), así que la PC no tiene que quedarse despierta esperando la corrida.
+:: La tarea programada "MarketMax - Ventana Atomo" quedó DESHABILITADA.
+::
+:: Se deja el archivo sólo como referencia. Si alguien lo corre, no hace nada.
+:: ============================================================================
+echo Este script quedo OBSOLETO: Atomo ya se actualiza desde GitHub Actions.
+echo La tarea programada esta deshabilitada. No hace falta correrlo.
+pause
+exit /b 0
+
+:: ---- de aca para abajo, lo viejo (nunca se ejecuta) ----
 ::
 :: POR QUE ASI Y NO CON UN HORARIO FIJO
 :: Si se suspendiera por reloj, se puede suspender EN MEDIO de la corrida (una

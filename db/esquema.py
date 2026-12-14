@@ -187,6 +187,42 @@ CREATE TABLE IF NOT EXISTS sepa_checks (
     PRIMARY KEY (ean, store_id, date)
 );
 
+-- EAN ya revisado a mano (sección 60).
+--
+-- POR QUÉ: load.py marca "Sin confirmar (nombres distintos entre supers)"
+-- cuando dos cadenas nombran distinto el mismo código y no comparten 2 palabras
+-- o una palabra + medida. Eso puede ser un EAN cruzado de verdad (dos productos
+-- distintos con el mismo código) o simplemente que cada súper lo nombra a su
+-- manera. El validador semanal resuelve algunos con SEPA, pero los que quedan
+-- se vuelven a marcar TODOS los días: se revisan una y otra vez.
+--
+-- Acá queda el veredicto de la persona: `veredicto='igual'` -> es el mismo
+-- producto (NO se marca), `'distinto'` -> es otro producto (SE MARCA como
+-- "EAN cruzado confirmado", no como duda). load.py lo consulta y no vuelve a
+-- preguntar. Si un día se equivocó, se borra la fila y se re-evalúa.
+CREATE TABLE IF NOT EXISTS ean_revisados (
+    ean        TEXT NOT NULL,
+    veredicto  TEXT NOT NULL,           -- 'igual' | 'distinto'
+    nota       TEXT,
+    revisado   TEXT NOT NULL,
+    PRIMARY KEY (ean)
+);
+
+-- Último precio con el que se REVISÓ un producto escondido (sección 60).
+--
+-- Si un producto está en cuarentena y ya lo miraste (✓ o ✗), no tiene sentido
+-- volver a mostrarlo todos los días: es la misma decisión. Se guarda el precio
+-- de ese día y se vuelve a mostrar SOLO si cambió.
+--
+-- `precio` es el más barato con stock que tenía cuando se revisó. Si hay ese
+-- mismo precio, no se muestra; si cambió, sí (algo pasó con ese producto).
+CREATE TABLE IF NOT EXISTS revisado_precio (
+    ean      TEXT NOT NULL,
+    precio   REAL,                      -- NULL = sin precio cuando se revisó
+    revisado TEXT NOT NULL,
+    PRIMARY KEY (ean)
+);
+
 CREATE TABLE IF NOT EXISTS cart_purchases (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    INTEGER NOT NULL,
