@@ -515,12 +515,20 @@
       var cant = Math.max(1, parseInt(it.cantidad, 10) || 1);
       var precios = DATOS.precios[ean] || {};
       var opciones = [];
+      var todas = [];       // sin filtrar por supers tildados (para la bolsa)
       for (var sid in precios) {
         var v = precios[sid];
         if (!v || v.available !== 1 || !(v.price > 0)) continue;
+        var op = { sid: sid, precio: v.price, lista: v.unit_price,
+                   texto_dto: v.discount || null };
+        todas.push(op);
         if (pedidos.length && pedidos.indexOf(sid) === -1) continue;
-        opciones.push({ sid: sid, precio: v.price, lista: v.unit_price,
-                        texto_dto: v.discount || null });
+        opciones.push(op);
+      }
+      if (!opciones.length && todas.length && it.super) {
+        // La bolsa puede ser de un super que no esta tildado en la pagina.
+        var soloBolsa = todas.filter(function (o) { return o.sid === it.super; });
+        if (soloBolsa.length) opciones = soloBolsa.slice();
       }
       if (!opciones.length) {
         detalle.push({ ean: ean, cantidad: cant, sin_datos: true, opciones: [],
@@ -528,13 +536,20 @@
         continue;
       }
       opciones.sort(function (a, b) { return a.precio - b.precio; });
-      var compra = opciones[0];
-      var caro = opciones.length > 1 ? opciones[opciones.length - 1] : null;
+      // Con bolsa: se compra en el super de la bolsa (si lo tiene).
+      var enBolsa = it.super
+        ? todas.find(function (o) { return o.sid === it.super; }) : null;
+      var compra = enBolsa || opciones[0];
+      // "Mas caro" es el super mas caro que NO sea donde se compra (mismo
+      // criterio que detalleProducto en server.js). Si se compra en la bolsa
+      // mas cara, no tiene sentido compararse con si mismo.
+      var otros = opciones.filter(function (o) { return o.sid !== compra.sid; });
+      var caro = otros.length ? otros[otros.length - 1] : null;
       var ahorroUnit = caro ? Math.max(0, caro.precio - compra.precio) : 0;
       detalle.push({
         ean: ean, cantidad: cant, sin_datos: false,
         unidad_compra: compra.sid, precio_compra: compra.precio,
-        unidad_barata: compra.sid, precio_barato: compra.precio,
+        unidad_barata: opciones[0].sid, precio_barato: opciones[0].precio,
         unidad_cara: caro ? caro.sid : null,
         precio_caro: caro ? caro.precio : null,
         ahorro: Math.round(ahorroUnit * cant * 100) / 100,

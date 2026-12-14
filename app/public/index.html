@@ -854,24 +854,38 @@
   .btn-add:hover { background: #06c; color: #fff; }
   .btn-add.en-carrito { background: #0a6630; border-color: #0a6630; color: #fff; }
 
-  #cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(480px, 96vw);
+  #cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(600px, 98vw);
     background: #fff; box-shadow: -4px 0 24px rgba(0,0,0,0.2); z-index: 70;
     transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; }
   #cart-panel.abierto { transform: translateX(0); }
   .cart-head { padding: 14px 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
   .cart-head h2 { margin: 0; font-size: 18px; flex: 1; }
-  /* Pestañas del panel: Carrito / Bandeja / Historial. */
-  .cart-tabs { display: flex; border-bottom: 1px solid #eee; }
-  .cart-tab { flex: 1; padding: 10px 6px; border: none; background: #fafafa; color: #666;
-    font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
-  .cart-tab.active { background: #fff; color: #06c; border-bottom-color: #06c; }
+  /* Pestañas VERTICALES: una debajo de la otra, a la IZQUIERDA del cuerpo. */
+  .cart-main { flex: 1; min-height: 0; display: flex; }
+  .cart-tabs { display: flex; flex-direction: column; flex: 0 0 66px; border-right: 1px solid #eee;
+    background: #fafafa; }
+  .cart-tab { width: 100%; padding: 12px 4px; border: none; background: transparent; color: #666;
+    font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+    border-left: 3px solid transparent; border-bottom: 1px solid #eee; }
+  .cart-tab.active { background: #fff; color: #06c; border-left-color: #06c; }
   .cart-tab:hover { background: #f0f4fa; }
-  .cart-tab span { font-weight: 400; color: #888; font-size: 11px; }
+  .cart-tab span { font-weight: 400; color: #888; font-size: 11px; display: block; }
+  .cart-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .cart-body { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 16px; }
-  .cart-foot { border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; }
+  .cart-foot { border-top: 1px solid #eee; padding: 12px 16px; background: #fafafa; max-height: 55%;
+    overflow-y: auto; }
   .cart-pliegue { margin-bottom: 8px; }
   .cart-pliegue > summary { cursor: pointer; font-size: 13px; font-weight: 600;
     padding: 6px 2px; color: #333; user-select: none; }
+  /* BOLSAS (un grupo por super, con el color del super). */
+  .cart-bolsa { border: 1px solid #e2e2e2; border-radius: 8px; margin-bottom: 10px;
+    padding: 6px; background: #fcfcfc; }
+  .cart-bolsa.arrastrando-sobre { outline: 2px dashed #06c; background: #eef5ff; }
+  .cart-bolsa-cab { display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 6px; }
+  .cart-bolsa-n { font-size: 11px; opacity: .8; }
+  .cart-transferir { margin-top: 6px; }
+  .cart-transferir select { font-size: 11px; padding: 2px 4px; max-width: 160px; }
 
   .cart-item { display: flex; gap: 10px; align-items: flex-start;
     padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #ddd; }
@@ -932,6 +946,8 @@
   <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Favoritos</button>
   <button id="alertas-btn" class="watchlist-btn" onclick="abrirAlertas()"
           title="Productos que te avisan cuando hay oferta o baja de precio">🔔 Alertas</button>
+  <button id="historial-btn" class="watchlist-btn" onclick="abrirHistorialCompras()"
+          title="Compras guardadas">🧾 Historial</button>
   <button class="watchlist-btn" style="background:#06c;color:white;border-color:#06c;" onclick="openManualModal()">⚙️ Gestionar</button>
   <button id="auth-btn" class="watchlist-btn" onclick="openAuth('')">👤 Ingresar</button>
 </div>
@@ -950,7 +966,7 @@
      La de inventario oculta la tabla; no borra sus datos, solo la tapa. -->
 <div class="tabs-principales" role="tablist">
   <button type="button" class="tab-principal active" data-pestana="comparar"
-          onclick="setPestana('comparar')">🛒 Comparar</button>
+          onclick="setPestana('comparar')">🛒 Comparador</button>
   <button type="button" class="tab-principal" data-pestana="inventario"
           onclick="setPestana('inventario')">📋 Inventario</button>
 </div>
@@ -970,6 +986,13 @@
         <button class="watchlist-btn" style="margin-left:auto;font-size:11px;padding:3px 8px"
                 onclick="crearLista()" title="Crear una lista nueva">+ Nueva</button>
       </div>
+      <!-- Bandeja y Historial: la bandeja es la lista de productos comprados
+           sin clasificar; el historial es una ventana con las compras. -->
+      <button class="inv-lista-btn" id="inv-btn-bandeja" onclick="elegirLista('__bandeja__')">
+        📥 Bandeja <span class="cuenta" id="inv-bandeja-n"></span>
+      </button>
+      <button class="inv-lista-btn" onclick="abrirHistorialCompras()"
+              title="Compras guardadas">🧾 Historial</button>
       <div id="inv-listas-botones"></div>
     </aside>
 
@@ -1103,16 +1126,19 @@
     <h2>🛒 Mi carrito</h2>
     <button class="close-btn" onclick="cerrarCarrito()">Cerrar</button>
   </div>
-  <div class="cart-tabs" role="tablist">
-    <button type="button" class="cart-tab active" data-cart-tab="carrito"
-            onclick="setCartTab('carrito')">Carrito <span id="cart-tab-n">0</span></button>
-    <button type="button" class="cart-tab" data-cart-tab="bandeja"
-            onclick="setCartTab('bandeja')">📥 Bandeja <span id="bandeja-n"></span></button>
-    <button type="button" class="cart-tab" data-cart-tab="historial"
-            onclick="setCartTab('historial')">🧾 Historial</button>
+  <div class="cart-main">
+    <!-- Pestañas VERTICALES (una debajo de la otra) a la izquierda del cuerpo -->
+    <div class="cart-tabs" role="tablist">
+      <button type="button" class="cart-tab active" data-cart-tab="carrito"
+              onclick="setCartTab('carrito')">Carrito <span id="cart-tab-n">0</span></button>
+      <button type="button" class="cart-tab" data-cart-tab="detalle"
+              onclick="setCartTab('detalle')">Detalle</button>
+    </div>
+    <div class="cart-content">
+      <div class="cart-body" id="cart-body"></div>
+      <div class="cart-foot" id="cart-foot"></div>
+    </div>
   </div>
-  <div class="cart-body" id="cart-body"></div>
-  <div class="cart-foot" id="cart-foot"></div>
 </aside>
 
 <!-- ================= ALERTAS (campanita) =================
@@ -1129,6 +1155,17 @@
     <div style="font-size:12px;color:#666;margin-bottom:10px">
       Te aviso cuando un producto de esta lista baje de precio o tenga una
       oferta. Además de la fecha de compra no llevo ningún registro.
+    </div>
+    <!-- En el paquete, las alertas quedan en ESTA PC: para que Telegram las
+         avise, hay que exportarlas y pasárselas a quien actualiza los datos. -->
+    <div id="alertas-exportar" style="display:none;margin-bottom:12px;padding:10px;
+         background:#fff8e1;border:1px solid #f0d58c;border-radius:6px;font-size:12px;color:#7a5a00">
+      <div style="margin-bottom:6px">
+        En esta PC las alertas se guardan <b>acá</b>. Para que Telegram te avise,
+        exportalas y mandale el archivo a quien te pasa el paquete actualizado.
+      </div>
+      <button class="watchlist-btn" onclick="exportarAlertasTelegram()">
+        📤 Exportar alertas para Telegram</button>
     </div>
 
     <!-- Lo que avisaría HOY. No se manda nada: se mira acá. -->
@@ -1182,6 +1219,16 @@
     <thead id="metrics-head"></thead>
     <tbody id="metrics-body"></tbody>
   </table>
+</dialog>
+
+<!-- Ventana de Historial de compras (accesible desde el inventario y desde
+     la barra del Comparador). -->
+<dialog id="historial-modal">
+  <div class="modal-header">
+    <h2>🧾 Historial de compras</h2>
+    <button class="close-btn" onclick="document.getElementById('historial-modal').close()">Cerrar</button>
+  </div>
+  <div id="historial-compra-lista" style="max-height:60vh;overflow-y:auto;padding:0 16px 16px"></div>
 </dialog>
 
 <!-- Modal de Reporte -->
@@ -1905,12 +1952,43 @@ function pintarCampana(ean, activa) {
 
 async function abrirAlertas() {
   if (!authToken()) { openAuth('Ingresá para usar las alertas'); return; }
+  const ex = document.getElementById('alertas-exportar');
+  if (ex) ex.style.display = esModoLocal() ? 'block' : 'none';
   document.getElementById('alertas-modal').showModal();
   await dibujarAlertas();
 }
 
 function cerrarAlertas() {
   document.getElementById('alertas-modal').close();
+}
+
+// Exporta las alertas de la campanita como archivo JSON, para que Telegram
+// (en la corrida diaria de GitHub Actions) las avise. En el paquete las
+// alertas viven SOLO en localStorage: sin exportar no llegan a ningún lado.
+function exportarAlertasTelegram() {
+  const datos = {
+    formato: 'marketmax-alertas',
+    version: 1,
+    generado: new Date().toISOString(),
+    usuario: (typeof currentUser === 'function' && currentUser()) || null,
+    perfil: (function () { try { return localStorage.getItem('mm_local_perfil'); } catch (e) { return null; } })(),
+    alertas: (alertasCache || []).map(ean => ({ ean: String(ean) })),
+  };
+  const texto = JSON.stringify(datos, null, 1);
+  const hoy = new Date().toISOString().slice(0, 10);
+  const nombre = `marketmax-alertas-${hoy}.json`;
+  const blob = new Blob([texto], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  alert(`Alertas exportadas: ${datos.alertas.length} producto(s).\n\n` +
+        `Archivo: ${nombre}\n\nMandáselo a quien actualiza MarketMax para que ` +
+        `Telegram las empiece a avisar.`);
 }
 
 async function dibujarAlertas() {
@@ -2097,6 +2175,23 @@ async function dibujarInventario() {
     return;
   }
   await Promise.all([cargarListas(), refreshAlertas()]);
+  // La BANDEJA es una lista mas (clave especial). Se pinta aparte y no
+  // depende de la watchlist del servidor.
+  const esBandeja = listaActual === '__bandeja__';
+  const btnBandeja = document.getElementById('inv-btn-bandeja');
+  if (btnBandeja) btnBandeja.classList.toggle('active', esBandeja);
+  if (esBandeja) {
+    // Se ocultan las herramientas de lista (añadir/copiar/respaldo/masiva):
+    // la bandeja tiene su propia forma (súper + lista por producto).
+    ['inv-fila-masiva'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    renderBandeja();
+    return;
+  }
+  const masiva = document.getElementById('inv-fila-masiva');
+  if (masiva) masiva.style.display = '';
   // Si la lista elegida ya no existe, se vuelve a Favoritos.
   if (!listasPorUsuario.some(l => l.list_name === listaActual)) listaActual = NOMBRE_FAVORITOS;
 
@@ -3592,12 +3687,19 @@ async function loadProducts(reiniciar) {
     const links = esc(JSON.stringify(Object.fromEntries(
       Object.entries(precios).map(([k, v]) => [k, v.link || ''])
     )));
+    // Precios por super para las BOLSAS: al mover el producto a la bolsa de
+    // otro super, el precio pasa a ser el de ese super (si lo tiene).
+    const preciosBolsa = esc(JSON.stringify(Object.fromEntries(
+      Object.entries(precios).filter(([, v]) => v && v.available && v.price != null)
+        .map(([k, v]) => [k, v.price])
+    )));
+    const superGanador = (win && win.store_id) || '';
 
     const enCarrito = carrito.some(c => c.ean === r.ean);
     const isFav = watchlistCache.includes(r.ean);
     const btnCarrito = isQuarantine ? '-' : `<button class="btn-add ${enCarrito ? 'en-carrito' : ''}"
         data-ean="${esc(r.ean)}"
-        onclick="agregarAlCarrito('${esc(r.ean)}', '${safeName}', ${menorPrecio || 'null'}, '${links}')"
+        onclick="agregarAlCarrito('${esc(r.ean)}', '${safeName}', ${menorPrecio || 'null'}, '${links}', '${preciosBolsa}', '${superGanador}')"
         title="${enCarrito ? 'Ya esta en el carrito' : 'Agregar al carrito'}">
         ${enCarrito ? '✓' : '+ 🛒'}</button>`;
 
@@ -4421,15 +4523,20 @@ function cargarCarrito() {
   } catch (e) { carrito = []; }
 }
 
-function agregarAlCarrito(ean, nombre, precio, linksJson) {
+function agregarAlCarrito(ean, nombre, precio, linksJson, preciosJson, superGanador) {
   const ya = carrito.find(c => c.ean === ean);
   if (ya) {
     carrito = carrito.filter(c => c.ean !== ean);
   } else {
     let links = {};
     try { links = JSON.parse(linksJson || '{}'); } catch (e) {}
+    let precios = {};
+    try { precios = JSON.parse(preciosJson || '{}'); } catch (e) {}
+    // La BOLSA inicial es la del super que gana (el precio mas bajo).
+    const bolsa = superGanador || Object.keys(precios)[0] || '';
     carrito.push({
-      ean, nombre, precio, links,
+      ean, nombre, precio, links, precios,
+      super: bolsa,          // bolsa: id del super donde compras el producto
       cantidad: 1,
       promo: promoDe(ean),  // texto de la oferta condicional del super que gana
       verificado: null,     // null | 'correcto' | 'incorrecto'
@@ -4443,6 +4550,7 @@ function agregarAlCarrito(ean, nombre, precio, linksJson) {
   // filas en el DOM de cero, lo que era el retraso al tocar + 🛒.
   // Solo hay que repintar el boton de esa fila.
   refrescarBotonDe(ean);
+  if (document.getElementById('cart-panel').classList.contains('abierto')) renderCarrito();
 }
 
 // Pinta el boton "+ 🛒" de un producto puntual segun este en el carrito o no.
@@ -4463,9 +4571,10 @@ function actualizarBotonCarrito() {
   fab.classList.toggle('on', carrito.length > 0);
 }
 
-// Pestaña abierta del panel del carrito: 'carrito' | 'bandeja' | 'historial'.
+// Pestaña abierta del panel del carrito: 'carrito' | 'detalle' (verticales).
 let cartTab = 'carrito';
 function setCartTab(cual) {
+  if (cual !== 'carrito' && cual !== 'detalle') cual = 'carrito';
   cartTab = cual;
   document.querySelectorAll('.cart-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.cartTab === cual);
@@ -4481,6 +4590,10 @@ function actualizarCuentasCarrito() {
 }
 
 function abrirCarrito() {
+  // OJO (bug reportado): al ABRIR el panel siempre se muestra la pestaña
+  // Carrito. Antes `cartTab` quedaba en 'bandeja' tras "Guardar compra" y el
+  // boton decia Carrito pero el cuerpo mostraba la bandeja.
+  setCartTab('carrito');
   document.getElementById('cart-panel').classList.add('abierto');
   renderCarrito();
   cargarBandejaYHistorial();
@@ -4571,10 +4684,28 @@ function cambiarCantidad(i, delta) {
 
 function renderCarrito() {
   actualizarCuentasCarrito();
-  // Cada pestaña del panel tiene su propio dibujo.
-  if (cartTab === 'bandeja') return renderBandeja();
-  if (cartTab === 'historial') return renderHistorial();
+  // Cada pestaña vertical del panel tiene su propio dibujo.
+  if (cartTab === 'detalle') return renderDetalleCarrito();
   return renderCarritoCompra();
+}
+
+// Color de bolsa de un super (fondo/letra), para las bolsas del carrito.
+function colorBolsa(sid) {
+  const f = COLORES_FILA[sid];
+  return f || { fondo: '#f0f0f0', nombre: '#333', realce: '#ddd' };
+}
+
+// La bolsa de un item: `c.super`; si no tiene (carrito viejo), el super mas
+// barato de sus precios.
+function bolsaDe(c) {
+  if (c.super) return c.super;
+  const ps = c.precios || {};
+  let mejor = null;
+  for (const [sid, precio] of Object.entries(ps)) {
+    if (precio == null) continue;
+    if (!mejor || precio < mejor.precio) mejor = { sid, precio };
+  }
+  return mejor ? mejor.sid : '';
 }
 
 function renderCarritoCompra() {
@@ -4587,52 +4718,98 @@ function renderCarritoCompra() {
     return;
   }
 
-  body.innerHTML = carrito.map((c, i) => {
-    const clase = c.verificado === 'correcto' ? 'verificado-ok'
-                : c.verificado === 'incorrecto' ? 'verificado-mal'
-                : 'sin-verificar';
-    const motivos = c.verificado === 'incorrecto' ? `
-      <div class="motivos">
-        ${MOTIVOS.map(m => `<span class="motivo ${c.motivo === m ? 'sel' : ''}"
-            onclick="setMotivo(${i}, '${m.replace(/'/g, "\\'")}')">${m}</span>`).join('')}
-        <input class="motivo-libre" placeholder="Contanos por qué (opcional)"
-               value="${c.motivoExtra || ''}"
-               oninput="setMotivoExtra(${i}, this.value)">
-      </div>` : '';
+  // BOLSAS: un grupo por super, con su color. Los productos de cada bolsa se
+  // compran en ESE super (precio de la bolsa). Se arma el orden: primero los
+  // supers que tienen algo, en el orden de `supersCargados`.
+  const ordenSupers = supersCargados.map(s => s.id);
+  const grupos = new Map();
+  carrito.forEach((c, i) => {
+    const sid = bolsaDe(c) || '__sin__';
+    if (!grupos.has(sid)) grupos.set(sid, []);
+    grupos.get(sid).push(i);
+  });
+  const sids = [...grupos.keys()].sort((a, b) => {
+    const ia = ordenSupers.indexOf(a), ib = ordenSupers.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
 
-    // Descuento condicional segun la cantidad elegida en esta misma fila.
-    const promo = evaluarPromo(c.promo, c.cantidad || 1, c.precio || 0);
-    const pctPromo = Math.round(promo.descuento * 1000) / 10;
-    const lineaPromo = promo.tipo
-      ? `<div class="promo ${pctPromo > 0 ? 'activa' : ''}">
-           <span class="promo-etq">${esc(promo.etiqueta)}</span>
-           ${pctPromo > 0
-             ? `<b>-${pctPromo}%</b> con ${c.cantidad} ${c.cantidad === 1 ? 'unidad' : 'unidades'}`
-             : `<span class="promo-falta">llevá más para que aplique</span>`}
-         </div>`
-      : '';
+  // Opciones para transferir un item a otra bolsa: solo supers que tengan
+  // precio para ese producto.
+  const opcionesBolsa = (c, actual) => Object.keys(c.precios || {})
+    .map(sid => `<option value="${esc(sid)}"${sid === actual ? ' selected' : ''}>${esc(nombreSuper(sid))}</option>`)
+    .join('');
 
+  body.innerHTML = sids.map(sid => {
+    const col = sid === '__sin__' ? colorBolsa('empate') : colorBolsa(sid);
+    const nombre = sid === '__sin__' ? 'Sin super' : nombreSuper(sid);
+    const indices = grupos.get(sid);
+    const items = indices.map(i => {
+      const c = carrito[i];
+      const clase = c.verificado === 'correcto' ? 'verificado-ok'
+                  : c.verificado === 'incorrecto' ? 'verificado-mal'
+                  : 'sin-verificar';
+      const motivos = c.verificado === 'incorrecto' ? `
+        <div class="motivos">
+          ${MOTIVOS.map(m => `<span class="motivo ${c.motivo === m ? 'sel' : ''}"
+              onclick="setMotivo(${i}, '${m.replace(/'/g, "\\'")}')">${m}</span>`).join('')}
+          <input class="motivo-libre" placeholder="Contanos por qué (opcional)"
+                 value="${c.motivoExtra || ''}"
+                 oninput="setMotivoExtra(${i}, this.value)">
+        </div>` : '';
+      const promo = evaluarPromo(c.promo, c.cantidad || 1, c.precio || 0);
+      const pctPromo = Math.round(promo.descuento * 1000) / 10;
+      const lineaPromo = promo.tipo
+        ? `<div class="promo ${pctPromo > 0 ? 'activa' : ''}">
+             <span class="promo-etq">${esc(promo.etiqueta)}</span>
+             ${pctPromo > 0
+               ? `<b>-${pctPromo}%</b> con ${c.cantidad} ${c.cantidad === 1 ? 'unidad' : 'unidades'}`
+               : `<span class="promo-falta">llevá más para que aplique</span>`}
+           </div>`
+        : '';
+      // Boton "Transferir": elige a que bolsa va el producto.
+      const supOpc = opcionesBolsa(c, sid);
+      const tieneOtras = Object.keys(c.precios || {}).length > 1;
+      const transferir = tieneOtras ? `
+        <div class="cart-transferir">
+          <select onchange="moverABolsa(${i}, this.value)" title="Pasar a otra bolsa">
+            <option value="">Transferir a…</option>
+            ${supOpc}
+          </select>
+        </div>` : '';
+      return `
+        <div class="cart-item ${clase}" draggable="true" data-ci="${i}"
+             ondragstart="dragInicio(event, ${i})">
+          <div class="info">
+            <div class="nombre">${c.nombre}</div>
+            <div class="sub">${c.precio ? fmt(c.precio) + ' c/u' : '-'}</div>
+            ${lineaPromo}
+            ${motivos}
+            ${transferir}
+          </div>
+          <div class="cantidad">
+            <button class="btn-cant" onclick="cambiarCantidad(${i}, -1)" title="Quitar uno">−</button>
+            <input class="input-cant" type="number" min="1" max="999" value="${c.cantidad || 1}"
+                   onchange="cambiarCantidad(${i}, (parseInt(this.value, 10) || 1) - ${c.cantidad || 1})">
+            <button class="btn-cant" onclick="cambiarCantidad(${i}, 1)" title="Agregar uno">+</button>
+          </div>
+          <div class="cart-checks">
+            <div class="chk ok ${c.verificado === 'correcto' ? 'activo' : ''}"
+                 title="Está correcto" onclick="marcar(${i}, 'correcto')">✓</div>
+            <div class="chk mal ${c.verificado === 'incorrecto' ? 'activo' : ''}"
+                 title="Está incorrecto" onclick="marcar(${i}, 'incorrecto')">✕</div>
+          </div>
+          <button class="btn-report" title="Quitar" onclick="quitar(${i})">🗑</button>
+        </div>`;
+    }).join('');
     return `
-      <div class="cart-item ${clase}">
-        <div class="info">
-          <div class="nombre">${c.nombre}</div>
-          <div class="sub">${c.precio ? fmt(c.precio) + ' c/u' : '-'}</div>
-          ${lineaPromo}
-          ${motivos}
+      <div class="cart-bolsa" data-super="${esc(sid)}"
+           ondragover="dragSobre(event)" ondragleave="dragFuera(event)"
+           ondrop="dragSoltar(event, '${esc(sid)}')">
+        <div class="cart-bolsa-cab" style="background:${col.fondo};color:${col.nombre}">
+          <b>${esc(nombre)}</b>
+          <span class="cart-bolsa-n">${indices.length}</span>
         </div>
-        <div class="cantidad">
-          <button class="btn-cant" onclick="cambiarCantidad(${i}, -1)" title="Quitar uno">−</button>
-          <input class="input-cant" type="number" min="1" max="999" value="${c.cantidad || 1}"
-                 onchange="cambiarCantidad(${i}, (parseInt(this.value, 10) || 1) - ${c.cantidad || 1})">
-          <button class="btn-cant" onclick="cambiarCantidad(${i}, 1)" title="Agregar uno">+</button>
-        </div>
-        <div class="cart-checks">
-          <div class="chk ok ${c.verificado === 'correcto' ? 'activo' : ''}"
-               title="Está correcto" onclick="marcar(${i}, 'correcto')">✓</div>
-          <div class="chk mal ${c.verificado === 'incorrecto' ? 'activo' : ''}"
-               title="Está incorrecto" onclick="marcar(${i}, 'incorrecto')">✕</div>
-        </div>
-        <button class="btn-report" title="Quitar" onclick="quitar(${i})">🗑</button>
+        ${items}
       </div>`;
   }).join('');
 
@@ -4646,9 +4823,8 @@ function renderCarritoCompra() {
     conPromos += sub * (1 - evaluarPromo(c.promo, cant, c.precio || 0).descuento);
   }
   const ahorroPromos = bruto - conPromos;
-  // El pie se ordena con pliegues para que el recuadro no quede sobrepoblado:
-  // arriba lo que se usa SIEMPRE (total + boton); adentro de un <details>, lo
-  // de consultar de vez en cuando (ahorro, variaciones, comparacion por super).
+  // Pestaña Carrito: lo esencial (total, ahorro y guardar). Todo el desglose
+  // (tabla por producto, mejor súper, envío) está en la pestaña Detalle.
   foot.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
                 border-top:1px solid #ddd;padding-top:8px">
@@ -4658,26 +4834,8 @@ function renderCarritoCompra() {
     <div id="cart-ahorro" style="margin-bottom:10px;font-size:14px;color:#666">Calculando cuánto ahorraste...</div>
     <button class="btn-submit" onclick="guardarCompra()">Guardar compra</button>
     <div style="font-size:11px;color:#888;margin-top:6px;text-align:center">
-      Los productos pasan a la <b>Bandeja</b> para clasificarlos (pués o acá).
-    </div>
-    <details class="cart-pliegue" style="margin-top:10px">
-      <summary>Detalle del cálculo</summary>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0">
-        <span>Subtotal</span>
-        <span>${fmt(bruto)}</span>
-      </div>
-      ${ahorroPromos > 0 ? `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#0a7d32;font-weight:600">
-        <span>Descuentos por promoción</span>
-        <span>−${fmt(ahorroPromos)}</span>
-      </div>` : ''}
-      <label class="cart-opcion">
-        <input type="checkbox" id="incluir-var" ${incluirVariaciones ? 'checked' : ''}
-               onchange="setIncluirVariaciones(this.checked)">
-        Incluir variaciones de precio en el cálculo
-      </label>
-    </details>
-    <div id="cart-mejor-super"></div>`;
+      Los productos pasan a la <b>Bandeja</b> del inventario.
+    </div>`;
   calcularAhorro();
 }
 
@@ -4709,6 +4867,47 @@ function quitar(i) {
   refrescarBotonDe(ean);   // solo esa fila, no la tabla entera
 }
 
+// ---------------- BOLSAS del carrito ----------------
+// Mover un producto a la bolsa de otro super: el precio pasa a ser el de ese
+// super (c.precios[sid]). Si la bolsa de ese super no existia, se crea sola
+// (las bolsas son los grupos de productos por super).
+function moverABolsa(i, sid) {
+  const c = carrito[i];
+  if (!c || !sid) return;
+  if (c.precios && c.precios[sid] != null) {
+    c.super = sid;
+    c.precio = c.precios[sid];
+  } else {
+    // El super no tiene precio para este producto: no se mueve y se avisa.
+    alert('En ' + nombreSuper(sid) + ' no tenemos precio de este producto.');
+    renderCarrito();
+    return;
+  }
+  guardarCarrito();
+  renderCarrito();
+}
+
+// Arrastrar un producto de una bolsa a otra.
+let arrastrando = null;
+function dragInicio(ev, i) {
+  arrastrando = i;
+  try { ev.dataTransfer.setData('text/plain', String(i)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {}
+}
+function dragSobre(ev) {
+  ev.preventDefault();
+  if (ev.currentTarget) ev.currentTarget.classList.add('arrastrando-sobre');
+}
+function dragFuera(ev) {
+  if (ev.currentTarget) ev.currentTarget.classList.remove('arrastrando-sobre');
+}
+function dragSoltar(ev, sid) {
+  ev.preventDefault();
+  if (ev.currentTarget) ev.currentTarget.classList.remove('arrastrando-sobre');
+  if (sid === '__sin__') return;
+  moverABolsa(arrastrando, sid);
+  arrastrando = null;
+}
+
   // Panel "¿En qué súper compro esta lista?" (sección 59).
 //
 // El servidor (y el adaptador del paquete) devuelven, por cada súper, cuántos
@@ -4720,17 +4919,25 @@ function quitar(i) {
 // y no se inventa un número).
 function panelMejorSuper(s) {
   if (!s || !s.por_super || !s.por_super.length) return '';
+  const rep = s.reparto || { supers: [], total: 0, paradas: 0 };
+  const enReparto = new Set((rep.supers || []).map(r => r.sid));
+  // Solo los supers donde CONVIENE comprar algo: los del reparto y el que
+  // cubre toda la lista. Antes salían TODOS los que tienen el producto, y una
+  // fila "COTO 1/1 $40.368" aparecía al lado de "Átomo 1/1 $9.844" aunque
+  // COTO sea simplemente el mismo producto más caro (Juan lo señaló).
   const total = s.productos || 0;
-  const filas = s.por_super.map(x => {
-    const completo = x.n === total;
-    const falta = x.faltan > 0
-      ? `<span style="color:#a00;font-size:10px"> faltan ${x.faltan}</span>` : '';
-    return `<tr${completo ? ' style="background:#eaf7ee"' : ''}>
-      <td style="padding:3px 0">${esc(nombreSuper(x.sid))}${falta}</td>
-      <td style="padding:3px 0;text-align:right;color:#666">${x.n}/${total}</td>
-      <td style="padding:3px 0;text-align:right;font-weight:${completo ? 'bold' : 'normal'}">
-        ${fmt(x.total)}</td></tr>`;
-  }).join('');
+  const filas = s.por_super
+    .filter(x => enReparto.has(x.sid) || x.sid === s.todo_en_uno)
+    .map(x => {
+      const completo = x.n === total;
+      const falta = x.faltan > 0
+        ? `<span style="color:#a00;font-size:10px"> faltan ${x.faltan}</span>` : '';
+      return `<tr${completo ? ' style="background:#eaf7ee"' : ''}>
+        <td style="padding:3px 0">${esc(nombreSuper(x.sid))}${falta}</td>
+        <td style="padding:3px 0;text-align:right;color:#666">${x.n}/${total}</td>
+        <td style="padding:3px 0;text-align:right;font-weight:${completo ? 'bold' : 'normal'}">
+          ${fmt(x.total)}</td></tr>`;
+    }).join('');
 
   const unico = s.todo_en_uno
     ? `<div style="margin-top:4px;font-size:12px;color:#0a6630">
@@ -4739,7 +4946,6 @@ function panelMejorSuper(s) {
     : `<div style="margin-top:4px;font-size:12px;color:#8a6d00">
          Ningún súper tiene la lista completa: hay que repartirla.</div>`;
 
-  const rep = s.reparto || { supers: [], total: 0, paradas: 0 };
   const paradas = rep.supers.map(r =>
     `<div style="font-size:11px;color:#555;padding-left:8px">
        · ${esc(nombreSuper(r.sid))}: ${r.n} producto${r.n === 1 ? '' : 's'}</div>`).join('');
@@ -4749,28 +4955,23 @@ function panelMejorSuper(s) {
     : '';
 
   return `
-    <div style="margin-top:12px;border-top:1px solid #ddd;padding-top:10px">
-      <div style="font-size:11px;color:#333;font-weight:bold;letter-spacing:.5px;
-                  margin-bottom:4px">¿DÓNDE COMPRAR ESTA LISTA?</div>
-      <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
-        <colgroup><col style="width:auto"><col style="width:60px"><col style="width:110px"></colgroup>
-        <thead><tr style="color:#666;font-size:10px">
-          <th style="text-align:left;font-weight:600">SÚPER</th>
-          <th style="text-align:right;font-weight:600">TIENE</th>
-          <th style="text-align:right;font-weight:600">TE SALDRÍA</th>
-        </tr></thead>
-        <tbody>${filas}</tbody>
-      </table>
-      ${unico}
-      <div style="margin-top:8px;font-size:11px;color:#333;font-weight:bold;
-                  letter-spacing:.5px">SI REPARTÍS LA COMPRA</div>
-      <div style="margin-top:2px;font-size:12px">
-        ${fmt(rep.total)} en ${rep.paradas} parada${rep.paradas === 1 ? '' : 's'}
-      </div>
-      ${paradas}
-      ${ahorro}
-      ${panelEnvio(s, rep)}
-    </div>`;
+    <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
+      <colgroup><col style="width:auto"><col style="width:60px"><col style="width:110px"></colgroup>
+      <thead><tr style="color:#666;font-size:10px">
+        <th style="text-align:left;font-weight:600">SÚPER</th>
+        <th style="text-align:right;font-weight:600">TIENE</th>
+        <th style="text-align:right;font-weight:600">TE SALDRÍA</th>
+      </tr></thead>
+      <tbody>${filas}</tbody>
+    </table>
+    ${unico}
+    <div style="margin-top:8px;font-size:11px;color:#333;font-weight:bold;
+                letter-spacing:.5px">SI REPARTÍS LA COMPRA</div>
+    <div style="margin-top:2px;font-size:12px">
+      ${fmt(rep.total)} en ${rep.paradas} parada${rep.paradas === 1 ? '' : 's'}
+    </div>
+    ${paradas}
+    ${ahorro}`;
 }
 
 // Envío gratis por súper (sección 61).
@@ -4800,171 +5001,219 @@ function envioDe(sid) {
   try { propio = JSON.parse(localStorage.getItem('mm_envio') || '{}'); } catch (e) {}
   return Object.assign({}, ENVIO_DEFECTO[sid] || {}, propio[sid] || {});
 }
-function panelEnvio(s, rep) {
+// Barra de progreso para llenar un umbral (envío gratis / retiro).
+// `pct` de 0 a 100; `texto` a la derecha; `hecho` en verde si ya se llegó.
+function barraUmbral(total, umbral) {
+  const pct = umbral > 0 ? Math.max(0, Math.min(100, Math.round((total / umbral) * 100))) : 100;
+  const hecho = total >= umbral;
+  const falta = Math.max(0, umbral - total);
+  return `
+    <div style="margin-top:4px">
+      <div style="height:8px;background:#eee;border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${hecho ? '#1e9e4a' : '#c98a00'};
+                    border-radius:4px;transition:width .3s"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:${hecho ? '#0a6630' : '#8a6d00'};margin-top:2px">
+        <span>${hecho ? '¡Listo!' : 'Te faltan ' + fmt(falta)}</span>
+        <span>${pct}%</span>
+      </div>
+    </div>`;
+}
+
+function panelEnvio(s) {
   // Se muestra debajo del reparto: es la misma cuenta que "¿dónde compro?",
   // pero con el costo de envío, que puede dar vuelta la decisión.
   //
   // `domicilio` y `retiro` son el COSTO del envío (no un mínimo de compra):
   // VEA/Jumbo cobran $20.000 a domicilio y $10.000 si lo retirás. Átomo no
-  // cobra si pasás de $79.000. COTO cobra $30.000, Carrefour $20.000.
+  // cobra si pasás de $79.000 ("gratis" es un UMBRAL de compra). COTO cobra
+  // $30.000, Carrefour $20.000.
+  const rep = s.reparto || { supers: [] };
   const filas = (rep.supers || []).map(r => {
     const e = envioDe(r.sid);
     let aviso;
     if (e.gratis) {
-      aviso = r.total >= e.gratis
-        ? '<span style="color:#0a6630;font-weight:bold">envío gratis</span>'
-        : `<span style="color:#8a6d00">gratis desde ${fmt(e.gratis)}</span>`;
+      // Envío gratis desde un monto: barra de progreso hasta el umbral.
+      const listo = r.total >= e.gratis;
+      aviso = `<span style="color:${listo ? '#0a6630' : '#8a6d00'};font-weight:${listo ? 'bold' : 'normal'}">
+                 ${listo ? 'envío gratis' : 'gratis desde ' + fmt(e.gratis)}</span>`
+        + barraUmbral(r.total, e.gratis);
     } else if (e.domicilio) {
       const totalConEnvio = r.total + e.domicilio;
-      aviso = `<span style="color:#333">+${fmt(e.domicilio)}</span>`;
+      aviso = `<span style="color:#333">+${fmt(e.domicilio)}</span>`
+        + `<div style="color:#555;font-size:10px">total: ${fmt(totalConEnvio)}</div>`;
       if (e.retiro) {
-        aviso += `<div style="color:#666;font-size:10px">retirando: +${fmt(e.retiro)}</div>`;
+        // Retiro en local: es un costo fijo, no un umbral. Se muestra como dato.
+        aviso += `<div style="color:#666;font-size:10px;margin-top:2px">
+                    retiro en local: +${fmt(e.retiro)}</div>`;
       }
-      aviso += `<div style="color:#555;font-size:10px">total: ${fmt(totalConEnvio)}</div>`;
     } else {
       aviso = '<span style="color:#888">sin dato</span>';
     }
-    return `<tr><td style="padding:2px 0">${esc(nombreSuper(r.sid))}</td>
-      <td style="text-align:right">${fmt(r.total)}</td>
-      <td style="text-align:right;font-size:10px">${aviso}</td></tr>`;
+    return `<tr><td style="padding:3px 0;vertical-align:top">${esc(nombreSuper(r.sid))}</td>
+      <td style="text-align:right;vertical-align:top">${fmt(r.total)}</td>
+      <td style="text-align:right;font-size:10px;vertical-align:top">${aviso}</td></tr>`;
   }).join('');
   if (!filas) return '';
   return `
-    <div style="margin-top:8px;font-size:11px;color:#333;font-weight:bold;
-                letter-spacing:.5px">ENVÍO</div>
-    <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
-      <colgroup><col style="width:auto"><col style="width:90px"><col style="width:170px"></colgroup>
-      <tbody>${filas}</tbody>
-    </table>
-    <div style="font-size:10px;color:#999;margin-top:2px">
-      Costo de envío a domicilio cargado el 14/12/2026. Puede variar por
-      localidad.</div>`;
+    <div style="margin-top:12px;border-top:1px solid #ddd;padding-top:10px">
+      <div style="font-size:11px;color:#333;font-weight:bold;letter-spacing:.5px">ENVÍO</div>
+      <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse">
+        <colgroup><col style="width:auto"><col style="width:90px"><col style="width:170px"></colgroup>
+        <tbody>${filas}</tbody>
+      </table>
+      <div style="font-size:10px;color:#999;margin-top:2px">
+        Costo de envío a domicilio cargado el 14/12/2026. Puede variar por
+        localidad.</div>
+    </div>`;
 }
 
+// Última respuesta de /api/cart/calcular (para no pedirla dos veces al pintar
+// la pestaña Detalle).
+let ultimoCalculo = null;
+
 async function calcularAhorro() {
-  const el = document.getElementById('cart-ahorro');
-  if (!el || !carrito.length) return;
+  const resumen = document.getElementById('cart-ahorro');
+  const detalle = document.getElementById('detalle-ahorro');
+  if ((!resumen && !detalle) || !carrito.length) return;
   try {
     const res = await fetch('/api/cart/calcular', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: carrito.map(c => ({ ean: c.ean, cantidad: c.cantidad })),
+        items: carrito.map(c => ({ ean: c.ean, cantidad: c.cantidad, super: bolsaDe(c) })),
         incluir_variaciones: incluirVariaciones,
         supers: supersActivos.length ? supersActivos : undefined,
         dias: 30,
       }),
     });
     const d = await res.json();
+    ultimoCalculo = d;
     const varAhorro = incluirVariaciones ? (d.ahorro_variaciones || 0) : 0;
     const detalleVar = varAhorro > 0
       ? `<div style="font-size:12px;color:#0a6630;margin-top:4px">
            Incluye ${fmt(varAhorro)} por productos que bajaron de precio</div>`
       : '';
 
-    // Desglose POR PRODUCTO: lo que se pidio y antes no existia.
-    // Cada fila dice en que super conviene, cuanto sale ahi, cual es el mas
-    // caro que lo tiene y cuanto se ahorra contra ESE.
-    const filas = (d.detalle || []).map(it => {
-      const c = carrito.find(x => x.ean === it.ean);
-      const nombre = c ? String(c.nombre).slice(0, 40) : it.ean;
-      if (it.sin_datos) {
-        return `<tr><td style="padding:2px 0">${esc(nombre)}</td>
-          <td colspan="3" style="color:#a00;font-style:italic;padding:2px 0">
-            sin precio con stock</td></tr>`;
+    // ---- RESUMEN (pestaña Carrito): solo AHORRÁS y EQUIVALE A ----
+    // El resto del desglose vive en la pestaña vertical Detalle.
+    if (resumen) {
+      if (d.ahorro > 0) {
+        resumen.innerHTML = `
+          <div style="display:flex;gap:14px;align-items:stretch;margin-top:4px">
+            <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">AHORRÁS</div>
+              <div style="font-size:22px;font-weight:bold;color:#0a6630">${fmt(d.ahorro)}</div>
+            </div>
+            <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">EQUIVALE A</div>
+              <div style="font-size:22px;font-weight:bold;color:#0a6630">${d.ahorro_pct}%</div>
+            </div>
+          </div>`;
+      } else {
+        resumen.innerHTML = '<div style="color:#666;font-size:13px">No hay otro ' +
+          'supermercado con estos productos para comparar: no se puede medir un ahorro.</div>';
       }
-      const dto = it.dto_pct > 0
-        ? ` <span style="background:#eaf7ee;color:#0a6630;border-radius:3px;
-             padding:0 3px;font-weight:bold;font-size:10px">${esc(it.dto_texto)}</span>`
-        : '';
-      const caro = it.precio_caro != null
-        ? `<div style="color:#333">${fmt(it.precio_caro)}</div>
-           <div style="color:#888;font-size:10px">${esc(nombreSuper(it.unidad_cara))}</div>`
-        : '<span style="color:#888">único</span>';
-      return `<tr>
-        <td style="padding:3px 0;overflow:hidden;text-overflow:ellipsis;
-                   white-space:nowrap;max-width:0;width:100%" title="${esc(nombre)}">${esc(nombre)}</td>
-        <td style="padding:3px 0;white-space:nowrap">
-          ${fmt(it.precio_compra)} <b>${esc(nombreSuper(it.unidad_compra))}</b>${dto}</td>
-        <td style="padding:3px 0;text-align:right;white-space:nowrap">${caro}</td>
-        <td style="padding:3px 0;text-align:right;color:#0a6630;font-weight:bold;
-                   white-space:nowrap">${it.ahorro > 0 ? '+' + fmt(it.ahorro) : '—'}</td>
-      </tr>`;
-    }).join('');
-
-    // table-layout:fixed + anchos en % para que la columna del nombre sea la
-    // unica elastica. Con auto, el nombre largo empujaba el precio y el
-    // "+$30.524" se salia del panel (se cortaba a la derecha).
-    const tabla = filas ? `
-      <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse;margin-top:8px">
-        <colgroup>
-          <col style="width:auto">
-          <col style="width:104px">
-          <col style="width:74px">
-          <col style="width:74px">
-        </colgroup>
-        <thead><tr style="color:#666;font-size:10px">
-          <th style="text-align:left;font-weight:600;padding-bottom:3px">PRODUCTO</th>
-          <th style="text-align:left;font-weight:600">LO PAGÁS</th>
-          <th style="text-align:right;font-weight:600">MÁS CARO</th>
-          <th style="text-align:right;font-weight:600">AHORRO</th>
-        </tr></thead>
-        <tbody>${filas}</tbody>
-      </table>` : '';
-
-    // El ahorro es contra el precio mas caro DISPONIBLE de cada producto.
-    // Si no hay con que comparar, se dice tal cual, sin inventar un 0.
-    const tieneAhorro = d.ahorro > 0;
-    const potencial = d.ahorro_potencial > 0
-      ? `<div style="font-size:12px;color:#8a6d00;margin-top:6px">
-           Comprando cada cosa en su super más barato gastarías
-           ${fmt(d.ahorro_potencial)} menos.</div>`
-      : '';
-
-    // "¿En qué súper compro esta lista?" (sección 59).
-    // Se dibuja abajo del ahorro porque es la misma pregunta desde el otro
-    // lado: el ahorro dice "contra el más caro", esto dice "dónde ir".
-    // Va dentro de un pliegue: con el resto, el panel quedaba sobrepoblado.
-    const listado = panelMejorSuper(d.super_de_la_lista)
-      ? `<details class="cart-pliegue" style="margin-top:8px">
-           <summary>¿En qué súper me conviene comprar?</summary>
-           ${panelMejorSuper(d.super_de_la_lista)}
-         </details>`
-      : '';
-
-    if (!tieneAhorro) {
-      el.innerHTML = `<div style="color:#666;font-size:14px">
-        No hay otro supermercado con estos productos para comparar: no se
-        puede medir un ahorro.</div>${tabla}${listado}`;
-      return;
     }
 
-    el.innerHTML = `
-      <div style="display:flex;gap:14px;align-items:stretch;margin-top:4px">
-        <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
-          <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">AHORRÁS</div>
-          <div style="font-size:22px;font-weight:bold;color:#0a6630">${fmt(d.ahorro)}</div>
-        </div>
-        <div style="flex:1;background:#eaf7ee;border:1px solid #bfe4cb;border-radius:8px;padding:10px;text-align:center">
-          <div style="font-size:11px;color:#0a6630;font-weight:bold;letter-spacing:.5px">EQUIVALE A</div>
-          <div style="font-size:22px;font-weight:bold;color:#0a6630">${d.ahorro_pct}%</div>
-        </div>
-      </div>
-      ${tabla}
-      <div style="font-size:12px;color:#777;margin-top:6px">
-        Comparado con ${fmt(d.referencia)}, que es la suma de lo que cuesta cada
-        producto en el súper más caro que lo tenga.
-        ${d.ahorro_dto > 0 ? `Incluye ${fmt(d.ahorro_dto)} de descuentos.` : ''}
-        ${varAhorro > 0 ? `Y ${fmt(varAhorro)} por bajas de precio.` : ''}
-      </div>
-      ${potencial}
-      ${listado}`;
+    // ---- DETALLE (pestaña vertical Detalle) ----
+    if (detalle) detalle.innerHTML = pintarDetalle(d, varAhorro);
   } catch (e) {
     // Se muestra el error de verdad: "No pude calcular" a secas escondia
     // tanto una red caida como un bug de formato.
-    el.textContent = 'No pude calcular el ahorro: ' + (e && e.message ? e.message : e);
+    const el = resumen || detalle;
+    if (el) el.textContent = 'No pude calcular el ahorro: ' + (e && e.message ? e.message : e);
     console.error('[calcularAhorro]', e);
   }
+}
+
+// HTML de la pestaña Detalle: tabla por producto (LO PAGÁS / MÁS CARO /
+// AHORRO), "¿En qué súper me conviene comprar?" y las barras de envío.
+function pintarDetalle(d, varAhorro) {
+  varAhorro = varAhorro || 0;
+  const filas = (d.detalle || []).map(it => {
+    const c = carrito.find(x => x.ean === it.ean);
+    const nombre = c ? String(c.nombre) : it.ean;
+    if (it.sin_datos) {
+      return `<tr><td style="padding:2px 0">${esc(nombre)}</td>
+        <td colspan="3" style="color:#a00;font-style:italic;padding:2px 0">
+          sin precio con stock</td></tr>`;
+    }
+    const dto = it.dto_pct > 0
+      ? ` <span style="background:#eaf7ee;color:#0a6630;border-radius:3px;
+           padding:0 3px;font-weight:bold;font-size:10px">${esc(it.dto_texto)}</span>`
+      : '';
+    const caro = it.precio_caro != null
+      ? `<div style="color:#333">${fmt(it.precio_caro)}</div>
+         <div style="color:#888;font-size:10px">${esc(nombreSuper(it.unidad_cara))}</div>`
+      : '<span style="color:#888">único</span>';
+    // Si la bolsa donde esta el producto NO es la mas barata, se avisa aca:
+    // "mejor en X: $Y". Asi queda claro que se puede conseguir mas barato en
+    // otro lado aunque la bolsa marque donde se compra.
+    const mejorOtro = (it.unidad_barata && it.unidad_barata !== it.unidad_compra &&
+                       it.precio_barato != null && it.precio_barato < it.precio_compra)
+      ? `<div style="font-size:10px;color:#0a6630">mejor en ${esc(nombreSuper(it.unidad_barata))}: ${fmt(it.precio_barato)}</div>`
+      : '';
+    return `<tr>
+      <td style="padding:3px 0;overflow:hidden;text-overflow:ellipsis;
+                 white-space:nowrap;max-width:0;width:100%" title="${esc(nombre)}">${esc(nombre)}</td>
+      <td style="padding:3px 0;white-space:nowrap">
+        ${fmt(it.precio_compra)} <b>${esc(nombreSuper(it.unidad_compra))}</b>${dto}${mejorOtro}</td>
+      <td style="padding:3px 0;text-align:right;white-space:nowrap">${caro}</td>
+      <td style="padding:3px 0;text-align:right;color:#0a6630;font-weight:bold;
+                 white-space:nowrap">${it.ahorro > 0 ? '+' + fmt(it.ahorro) : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  const tabla = filas ? `
+    <table style="width:100%;table-layout:fixed;font-size:11px;border-collapse:collapse;margin-top:8px">
+      <colgroup>
+        <col style="width:auto">
+        <col style="width:104px">
+        <col style="width:74px">
+        <col style="width:74px">
+      </colgroup>
+      <thead><tr style="color:#666;font-size:10px">
+        <th style="text-align:left;font-weight:600;padding-bottom:3px">PRODUCTO</th>
+        <th style="text-align:left;font-weight:600">LO PAGÁS</th>
+        <th style="text-align:right;font-weight:600">MÁS CARO</th>
+        <th style="text-align:right;font-weight:600">AHORRO</th>
+      </tr></thead>
+      <tbody>${filas}</tbody>
+    </table>` : '';
+
+  // "¿En qué súper me conviene comprar?" — ahora SIEMPRE abierto (no pliegue)
+  // y SIN las filas que no convienen: antes salía, por ejemplo,
+  // "COTO 1/1 $40.368 (No te conviene)" al lado de "Átomo 1/1 $9.844".
+  // Se muestran solo los supers que aparecen en el reparto (donde de verdad
+  // conviene comprar algo) o el que cubre toda la lista.
+  const mejor = panelMejorSuper(d.super_de_la_lista);
+  const listado = mejor ? `
+    <div style="margin-top:12px;border-top:1px solid #ddd;padding-top:10px">
+      <div style="font-size:11px;color:#333;font-weight:bold;letter-spacing:.5px;
+                  margin-bottom:4px">¿EN QUÉ SÚPER ME CONVIENE COMPRAR?</div>
+      ${mejor}
+    </div>` : '';
+
+  return `
+    ${tabla}
+    ${listado}
+    ${d.super_de_la_lista ? panelEnvio(d.super_de_la_lista) : ''}
+  `;
+}
+
+// Pestaña vertical "Detalle" del panel del carrito.
+function renderDetalleCarrito() {
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  if (!carrito.length) {
+    body.innerHTML = '<div class="cart-vacio">El carrito está vacío. Agregá productos para ver el detalle.</div>';
+    foot.innerHTML = '';
+    return;
+  }
+  body.innerHTML = '<div id="detalle-ahorro" style="font-size:14px;color:#666">Calculando el detalle…</div>';
+  foot.innerHTML = '';
+  calcularAhorro();
 }
 
 // "Guardar compra": YA NO pregunta el súper con un prompt (sección: bandeja).
@@ -5014,10 +5263,12 @@ async function guardarCompra() {
   await enviarABandeja(itemsBandeja);
 
   // 3. El carrito queda vacío.
+  //    Al guardar se vuelve a la pestaña Carrito (vacio): la bandeja ahora es
+  //    una lista del INVENTARIO, y el historial una ventana desde ahi.
   carrito = [];
   guardarCarrito();
   actualizarBotonCarrito();
-  setCartTab('bandeja');
+  setCartTab('carrito');
   renderCarrito();
   cargarBandejaYHistorial();
   loadProducts();
@@ -5053,38 +5304,38 @@ async function enviarABandeja(items) {
   guardarBandeja();
 }
 
+// Bandeja: es UNA LISTA MAS del inventario (clave especial __bandeja__).
+// Se pinta en el contenido del inventario cuando `listaActual` es __bandeja__.
 function renderBandeja() {
-  const body = document.getElementById('cart-body');
-  const foot = document.getElementById('cart-foot');
-  foot.innerHTML = '';
+  const cont = document.getElementById('inv-items');
   cargarBandeja();
+  document.getElementById('inv-titulo-lista').textContent = '📥 Bandeja';
+  document.getElementById('inv-cuenta').textContent =
+    bandeja.length ? `${bandeja.length} producto(s)` : '';
+  const bn = document.getElementById('inv-bandeja-n');
+  if (bn) bn.textContent = bandeja.length ? '(' + bandeja.length + ')' : '';
   if (!bandeja.length) {
-    body.innerHTML = '<div class="cart-vacio">La bandeja está vacía.<br><br>' +
+    cont.innerHTML = '<div class="inv-vacio">La bandeja está vacía.<br><br>' +
       'Tocá <b>Guardar compra</b> en el carrito y los productos aparecen acá ' +
       'para clasificarlos.</div>';
     return;
   }
-  const supers = supersCargados.map(s => `<option value="${esc(s.id)}">${esc(s.nombre)}</option>`).join('');
-  const palaBandeja = (b) => supersCargados.map(s =>
+  const opciones = (b) => supersCargados.map(s =>
     `<option value="${esc(s.id)}"${s.id === b.super ? ' selected' : ''}>${esc(s.nombre)}</option>`).join('');
-  body.innerHTML = bandeja.map((b, i) => `
-    <div class="cart-item sin-verificar">
-      <div class="info">
-        <div class="nombre">${esc(b.nombre || b.ean)}</div>
-        <div class="sub">${b.cantidad} u. · ${b.precio ? fmt(b.precio) : '-'}</div>
-        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-          <select onchange="bandejaSetSuper(${i}, this.value)"
-                  style="font-size:12px;padding:3px;flex:1;min-width:110px">
-            <option value="">¿En qué súper lo compraste?</option>
-            ${palaBandeja(b)}
-          </select>
-          <input placeholder="Lista (opcional)" value="${esc(b.lista || '')}"
-                 onchange="bandejaSetLista(${i}, this.value)"
-                 style="font-size:12px;padding:3px;width:110px">
-        </div>
-      </div>
-      <button class="btn-report" title="Quitar de la bandeja"
-              onclick="bandejaQuitar(${i})">🗑</button>
+  cont.innerHTML = bandeja.map((b, i) => `
+    <div class="inv-item" style="flex-wrap:wrap;gap:6px">
+      <span class="nom" style="flex:1 1 100%">${esc(b.nombre || b.ean)}</span>
+      <span class="precio">${b.cantidad} u. · ${b.precio ? fmt(b.precio) : '-'}</span>
+      <select onchange="bandejaSetSuper(${i}, this.value)"
+              style="font-size:12px;padding:3px;flex:1;min-width:110px">
+        <option value="">¿En qué súper lo compraste?</option>
+        ${opciones(b)}
+      </select>
+      <input placeholder="Lista (opcional)" value="${esc(b.lista || '')}"
+             onchange="bandejaSetLista(${i}, this.value)"
+             style="font-size:12px;padding:3px;width:110px">
+      <span class="quitar" title="Quitar de la bandeja"
+            onclick="bandejaQuitar(${i})">✕</span>
     </div>`).join('');
 }
 function bandejaSetSuper(i, sid) {
@@ -5104,12 +5355,12 @@ function bandejaQuitar(i) {
   actualizarCuentasCarrito();
 }
 
-// ---------------- HISTORIAL DE COMPRAS (editable) ----------------
+// ---------------- HISTORIAL DE COMPRAS (ventana) ----------------
 let historialCompras = null;
 async function cargarBandejaYHistorial() {
   cargarBandeja();
   actualizarCuentasCarrito();
-  renderBandeja();
+  if (typeof listaActual !== 'undefined' && listaActual === '__bandeja__') renderBandeja();
 }
 async function cargarHistorialCompras() {
   try {
@@ -5118,10 +5369,12 @@ async function cargarHistorialCompras() {
   } catch (e) { historialCompras = []; }
   return historialCompras || [];
 }
+function abrirHistorialCompras() {
+  document.getElementById('historial-modal').showModal();
+  renderHistorial();
+}
 function renderHistorial() {
-  const body = document.getElementById('cart-body');
-  const foot = document.getElementById('cart-foot');
-  foot.innerHTML = '';
+  const body = document.getElementById('historial-compra-lista');
   body.innerHTML = '<div class="cart-vacio">Cargando historial…</div>';
   cargarHistorialCompras().then(lista => {
     if (!lista.length) {
