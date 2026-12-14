@@ -1012,6 +1012,7 @@
         ? decodeURIComponent(ruta.slice('/api/cart/'.length)) : null;
       if (!idCart && metodo === 'GET') return json(comprasGuardadas());
       if (!idCart && metodo === 'POST') return guardarCompraLocal(cuerpo);
+      if (idCart && metodo === 'PUT') return editarCompraLocal(idCart, cuerpo);
       if (idCart && metodo === 'DELETE') return borrarCompraLocal(idCart);
     }
     // Bandeja: productos que salieron del carrito y esperan clasificacion.
@@ -1264,6 +1265,32 @@
       ahorro_pct: calc.ahorro_pct || 0, total: compra.total,
       totals: calc.totals || {}, local: true,
     });
+  }
+
+  function editarCompraLocal(id, cuerpo) {
+    // Editar una compra del historial (seccion 66): fecha, super e items.
+    var lista = comprasGuardadas();
+    var i = lista.findIndex(function (c) { return String(c.id) === String(id); });
+    if (i < 0) return json({ error: 'Compra no encontrada' }, 404);
+    var c = lista[i];
+    if (cuerpo && cuerpo.fecha) c.fecha = String(cuerpo.fecha).slice(0, 10);
+    if (cuerpo && cuerpo.store_id !== undefined) c.store_id = cuerpo.store_id || null;
+    if (cuerpo && Array.isArray(cuerpo.items)) {
+      var total = 0;
+      c.items = cuerpo.items.map(function (it) {
+        total += (Number(it.precio) || 0) * (Number(it.cantidad) || 1);
+        return {
+          ean: String(it.ean), nombre: it.nombre || null,
+          cantidad: Number(it.cantidad) || 1,
+          precio: it.precio == null ? null : Number(it.precio),
+          precio_alterno: it.precio_alterno == null ? null : it.precio_alterno,
+          verificado: it.verificado || null, motivo: it.motivo || null,
+        };
+      });
+      c.total = Math.round(total * 100) / 100;
+    }
+    guardarCompras(lista);
+    return json({ success: true, local: true });
   }
 
   function borrarCompraLocal(id) {
