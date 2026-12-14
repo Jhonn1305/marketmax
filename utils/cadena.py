@@ -158,9 +158,60 @@ class Etapa:
         return self.ok
 
 
+def ultimo_diagnostico():
+    """El informe de la corrida anterior, o None.
+
+    `logs/cadena_*.json` se escribe SIEMPRE al final de cada corrida (aunque
+    falle) con el estado de cada etapa. Es lo que permite retomar sabiendo qué
+    salió bien y qué no, sin volver a hacer todo.
+    """
+    archivos = sorted(LOG_DIR.glob("cadena_*.json"), key=lambda p: p.stat().st_mtime)
+    if not archivos:
+        return None
+    try:
+        d = json.loads(archivos[-1].read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    d["_archivo"] = archivos[-1].name
+    return d
+
+
+def plan_de_retomada(plan, informe):
+    """Qué etapas correr para completar la corrida anterior, y qué se saltea.
+
+    REGLA (lo que pidió Juan, sección 58):
+      - Las etapas que salieron OK en la corrida anterior NO se repiten: sus
+        catálogos ya están consolidados en disco.
+      - Se corren las que fallaron, más `carga` e `informe`, que dependen de lo
+        nuevo y tienen que volver a correr para que la base y el paquete tomen
+        los datos recién traídos.
+      - Si NO hay informe (primera corrida del día), se corre todo.
+
+    Devuelve (a_correr, salteadas, motivo).
+    """
+    if not informe:
+        return plan, [], "sin diagnóstico previo: se corre todo"
+    hechas = {e["nombre"] for e in informe.get("etapas", [])
+              if e.get("ok") is True}
+    # `carga` e `informe` SIEMPRE se repiten: son las que leen los catálogos.
+    obligatorias = {"carga", "informe"}
+    a_correr, salteadas = [], []
+    for et in plan:
+        if et.nombre in hechas and et.nombre not in obligatorias:
+            salteadas.append(et)
+        else:
+            a_correr.append(et)
+    motivo = (f"retomando {informe.get('_archivo', '?')}: "
+              f"{len(salteadas)} etapas ya estaban OK")
+    return a_correr, salteadas, motivo
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--solo", help="correr solo esta etapa")
+    ap.add_argument("--retomar", action="store_true",
+                    help="correr sólo lo que la corrida anterior no pudo, "
+                         "salteando las etapas que ya salieron bien")
     args = ap.parse_args()
 
     LOG_DIR.mkdir(exist_ok=True)
@@ -178,6 +229,14 @@ def main():
     plan = [Etapa(*e) for e in ETAPAS]
     if args.solo:
         plan = [e for e in plan if e.nombre == args.solo]
+
+    salteadas_por_retomar = []
+    if args.retomar and not args.solo:
+        plan, salteadas_por_retomar, motivo = plan_de_retomada(
+            plan, ultimo_diagnostico())
+        log(f"[RETOMAR] {motivo}")
+        for et in salteadas_por_retomar:
+            log(f"           {et.nombre}: ya estaba OK, no se repite")
 
     log("=" * 70)
     log(f"CADENA {datetime.now():%Y-%m-%d %H:%M:%S} | {len(plan)} etapas")
