@@ -20,9 +20,15 @@
 
   var DATOS = null;
   var PERFIL = null;          // nombre del perfil que se está usando
-  var cargado = cargar();
 
   // Claves de localStorage donde vive lo que la persona edita.
+  //
+  // OJO CON EL ORDEN: tienen que estar declaradas ANTES de `var cargado =
+  // cargar()`. Con `var` la declaración se hoistea pero la ASIGNACIÓN no:
+  // `cargar()` (con los datos embebidos) llama a `usarDatos` SINCRÓNICAMENTE,
+  // y allí `sembrarDesdePaquete()` usaba K_FAV/K_ALERTAS, que todavía valían
+  // `undefined` -> se guardaba `localStorage["undefined"]` y los favoritos del
+  // perfil no se sembraban nunca (medido: favs=0, setItem(undefined, ...)).
   var K_FAV = 'mm_local_favoritos';      // {ean: list_name}
   var K_ALERTAS = 'mm_local_alertas';    // [ean]
   var K_PERFIL = 'mm_local_perfil';      // nombre de perfil elegido
@@ -30,6 +36,10 @@
   var K_MANUALES = 'mm_local_manuales';  // [ {ean, store_id, producto_ean, price, nombre, marca, creado} ]
   var K_LOCALES = 'mm_local_locales';    // [ {id, nombre, color, en_compra} ]
   var K_CONFIG = 'mm_local_config';      // {en_rankings, en_comparaciones, ocultos}
+  var K_COMPRAS = 'mm_local_compras';    // historial de compras (lista)
+  var K_BANDEJA = 'mm_local_bandeja';    // productos comprados sin clasificar
+
+  var cargado = cargar();
 
   function cargar() {
     // DATOS EMBEBIDOS (version sin puerto, seccion 52).
@@ -195,6 +205,53 @@
     return out;
   }
 
+  // Un producto manual inventado (no del catalogo) con la misma forma que un
+  // producto de DATOS.productos, para que el resto del codigo no distinga.
+  function manualComoProducto(m) {
+    return {
+      ean: m.ean,
+      name: m.nombre || 'Producto manual',
+      brand: m.marca || '',
+      cats: '[]',
+      menor: m.price, mayor: m.price, n_supers: 1,
+      quarantine: 0, quarantine_reason: null,
+      manual_inventado: true,
+    };
+  }
+
+  // Busca los manuales inventados con las mismas reglas que buscar().
+  // Solo nombre/marca/EAN: no tienen categoria.
+  function buscarManuales(q) {
+    var limpia = sinTildes(q).trim();
+    if (!limpia) return [];
+    var partes = limpia.split(/[^a-z0-9]+/).filter(Boolean);
+    if (!partes.length) return [];
+    var frase = limpia.replace(/[^a-z0-9]+/g, ' ').trim();
+    var out = [];
+    manualesLista().forEach(function (m) {
+      if (m.producto_ean) return;               // los del catalogo ya estan
+      var nombre = sinTildes(m.nombre || '');
+      var marca = sinTildes(m.marca || '');
+      if (partes.length === 1 && partes[0] === String(m.ean)) {
+        out.push(manualComoProducto(m));
+        return;
+      }
+      var ok = true, puntos = 1000;
+      for (var j = 0; j < partes.length; j++) {
+        var t = partes[j];
+        if (nombre.indexOf(t) === -1 && marca.indexOf(t) === -1) { ok = false; break; }
+      }
+      if (!ok) return;
+      if (nombre === frase) puntos += 1000;
+      else if (nombre.indexOf(frase) === 0) puntos += 500;
+      else if (nombre.indexOf(frase) !== -1) puntos += 250;
+      if (nombre.indexOf(partes[0]) === 0) puntos += 60;
+      puntos -= Math.min(nombre.length, 200) / 10;
+      out.push(manualComoProducto(m));
+    });
+    return out;
+  }
+
   // ------------------------------------------------------- /api/products
   // El servidor aplica los filtros de vista SOLO cuando no hay busqueda: al
   // buscar, la persona quiere ver el producto, no que el filtro lo esconda.
@@ -214,11 +271,34 @@
       var partesEan = eans.split(',');
       for (var i = 0; i < partesEan.length; i++) set[partesEan[i]] = 1;
       lista = DATOS.productos.filter(function (p) { return set[p.ean]; });
+      // Los manuales inventados NO vienen en DATOS.productos: se agregan
+      // aparte para que una lista del inventario o el carrito los encuentre.
+      var manualesEans = manualesLista();
+      for (var ie = 0; ie < manualesEans.length; ie++) {
+        var me = manualesEans[ie];
+        if (!me.producto_ean && set[me.ean] &&
+            !lista.some(function (y) { return y.ean === me.ean; })) {
+          lista.push(manualComoProducto(me));
+        }
+      }
     } else if (q) {
       var res = buscar(q);
       lista = res ? res.map(function (x) { return x.p; }) : [];
+      // La busqueda del catalogo no ve los productos inventados: se buscan
+      // aca con las mismas reglas y se suman al final de los resultados.
+      lista = lista.concat(buscarManuales(q));
     } else {
       lista = DATOS.productos.slice();
+      // En la vista general tambien van los manuales inventados (los precios
+      // manuales se pegan en `rows` mas abajo; esto es por si es un producto
+      // que NO esta en el catalogo y no tiene ningun precio de los supers).
+      var inventados = manualesLista();
+      for (var iv = 0; iv < inventados.length; iv++) {
+        var mi = inventados[iv];
+        if (!mi.producto_ean && !lista.some(function (y) { return y.ean === mi.ean; })) {
+          lista.push(manualComoProducto(mi));
+        }
+      }
     }
 
     if (cat) {
@@ -284,16 +364,32 @@
     }
 
     var rows = pagina.map(function (p) {
+      // OJO CON EL SWITCH "Mostrar en comparaciones" (seccion 49).
+      //
+      // ANTES estana asi: `precios` (lo que va a la pagina) recibia SIEMPRE el
+      // precio manual y `paraComparar` (lo que decide el ganador) recibia el
+      // manual solo si el switch estaba prendido. Pero la tabla arma el color
+      // de fila, el semaforo y la columna Diferencia con `precios`, NO con el
+      // ganador: con el switch APAGADO el producto seguia saliendo con el
+      // precio de COTO, pintado de COTO y con "Diferencia" (el sintoma que
+      // reportó Juan; el servidor lo hace bien: excluye el manual de la CTE de
+      // precios via `sinManualCte`).
+      //
+      // Ahora, con `en_comparaciones` apagado, el precio manual NO se mete en
+      // `precios`. El producto en si sigue estando (si es del catalogo, con el
+      // precio del super que ya trae; si es inventado, con su unico precio
+      // manual y un `winner` que no compara contra nada: difference 0, color
+      // neutro y Diferencia "-").
       var precios = Object.assign({}, DATOS.precios[p.ean] || {});
       var paraComparar = Object.assign({}, precios);
       var mios = porEan[p.ean] || [];
       for (var k2 = 0; k2 < mios.length; k2++) {
         var m2 = mios[k2];
-        precios[m2.store_id] = {
-          price: m2.price, unit_price: m2.price, link: null,
-          available: 1, discount: null, manual: true,
-        };
         if (cfg.en_comparaciones) {
+          precios[m2.store_id] = {
+            price: m2.price, unit_price: m2.price, link: null,
+            available: 1, discount: null, manual: true,
+          };
           paraComparar[m2.store_id] = { price: m2.price, available: 1 };
         }
       }
@@ -301,6 +397,18 @@
       // columna MENOR PRECIO sale en "-" aunque el precio exista (fue el bug
       // de la primera version del modo local).
       var win = ganador(paraComparar);
+      // Si los manuales estan fuera de las comparaciones y el producto NO
+      // tiene ningun precio de los supers (es inventado), `win` queda null y
+      // la fila mostraria "-" en Menor Precio aunque el producto ESTA en la
+      // lista. Se usa su propio precio, pero SIN comparar (n_supers 1 -> la
+      // tabla no pinta color de super ni Diferencia).
+      if (!win) {
+        for (var k3 = 0; k3 < mios.length; k3++) {
+          win = { store_id: null, price: mios[k3].price, discount: null,
+                  n_supers: 1, difference: 0, manual_no_comparado: true };
+          break;
+        }
+      }
       return {
         ean: p.ean, name: p.name, brand: p.brand, cats: p.cats,
         price: p.menor, prices: precios, winner: win,
@@ -848,6 +956,91 @@
     if (ruta === '/api/cart/calcular') {
       return json(calcularCarrito(cuerpo));
     }
+
+    // --- CARRITO GUARDADO: historial de compras y bandeja (en esta PC) ---
+    // Antes estas rutas no existian: el interceptor las dejaba pasar a la red
+    // y en file:// fetch tiraba "Failed to fetch" (el error que reporto Juan
+    // al tocar "Guardar compra"). Aca se responden desde localStorage.
+    //
+    // Hay DOS cosas distintas, como pidio Juan:
+    //   historial: compras ya confirmadas (las del viejo /api/cart), editables
+    //   bandeja:   la "entrada" de productos comprados que todavia hay que
+    //              clasificar (asignarle super / lista). Sale de vaciar el
+    //              carrito o de agregar a mano.
+    if (ruta === '/api/cart/summary') {
+      var compras = comprasGuardadas();
+      var desde = (params.get('desde') || '1970-01-01').slice(0, 10);
+      var hasta = (params.get('hasta') || '9999-12-31').slice(0, 10);
+      var porDia = {};
+      compras.forEach(function (c) {
+        if (c.fecha < desde || c.fecha > hasta) return;
+        var d = porDia[c.fecha] = porDia[c.fecha] || { fecha: c.fecha, ahorro: 0, total: 0, compras: 0 };
+        d.ahorro += c.ahorro || 0;
+        d.total += c.total || 0;
+        d.compras += 1;
+      });
+      var serie = Object.keys(porDia).sort().map(function (k) { return porDia[k]; });
+      return json({
+        serie: serie,
+        ahorro_total: Math.round(serie.reduce(function (a, f) { return a + (f.ahorro || 0); }, 0) * 100) / 100,
+      });
+    }
+    if (ruta === '/api/cart' || ruta.indexOf('/api/cart/') === 0) {
+      var idCart = ruta.indexOf('/api/cart/') === 0
+        ? decodeURIComponent(ruta.slice('/api/cart/'.length)) : null;
+      if (!idCart && metodo === 'GET') return json(comprasGuardadas());
+      if (!idCart && metodo === 'POST') return guardarCompraLocal(cuerpo);
+      if (idCart && metodo === 'DELETE') return borrarCompraLocal(idCart);
+    }
+    // Bandeja: productos que salieron del carrito y esperan clasificacion.
+    if (ruta === '/api/bandeja' && metodo === 'GET') return json(bandeja());
+    if (ruta === '/api/bandeja' && metodo === 'POST') {
+      var b = bandeja();
+      var items = (cuerpo && cuerpo.items) || [];
+      for (var ib = 0; ib < items.length; ib++) {
+        var itb = items[ib];
+        if (!itb || !itb.ean) continue;
+        var ya = b.find(function (x) { return x.ean === String(itb.ean); });
+        var fila = {
+          ean: String(itb.ean), nombre: itb.nombre || (ya && ya.nombre) || '',
+          cantidad: itb.cantidad || (ya && ya.cantidad) || 1,
+          precio: itb.precio != null ? itb.precio : (ya && ya.precio),
+          super: itb.super !== undefined ? itb.super : (ya && ya.super) || null,
+          lista: itb.lista !== undefined ? itb.lista : (ya && ya.lista) || null,
+          compra: itb.compra || (ya && ya.compra) || null,
+          fecha: itb.fecha || (ya && ya.fecha) || null,
+        };
+        if (ya) { Object.assign(ya, fila); }
+        else b.unshift(fila);
+      }
+      guardarBandeja(b);
+      return json({ success: true, bandeja: b, local: true });
+    }
+    if (ruta === '/api/bandeja' && metodo === 'PUT') {
+      // Editar una fila: asignarle super/lista o cambiarlo.
+      var b2 = bandeja();
+      var cambio = (cuerpo && cuerpo.items) || [];
+      cambio.forEach(function (c) {
+        var x = b2.find(function (y) { return y.ean === String(c.ean); });
+        if (!x) return;
+        if (c.super !== undefined) x.super = c.super;
+        if (c.lista !== undefined) x.lista = c.lista;
+        if (c.cantidad !== undefined) x.cantidad = c.cantidad;
+        if (c.nombre !== undefined) x.nombre = c.nombre;
+      });
+      guardarBandeja(b2);
+      return json({ success: true, bandeja: b2, local: true });
+    }
+    if (ruta === '/api/bandeja' && metodo === 'DELETE') {
+      var b3 = bandeja();
+      if (cuerpo && cuerpo.ean) {
+        b3 = b3.filter(function (x) { return String(x.ean) !== String(cuerpo.ean); });
+      } else if (cuerpo && cuerpo.vaciar) {
+        b3 = [];
+      }
+      guardarBandeja(b3);
+      return json({ success: true, bandeja: b3, local: true });
+    }
     // --- sesión: en modo local NO se inicia sesión contra nadie ---
     //
     // OJO CON EL 200 (sección 56): antes esto contestaba
@@ -1004,6 +1197,61 @@
   function guardarManuales(a) { localStorage.setItem(K_MANUALES, JSON.stringify(a)); }
   function locales() { return leer(K_LOCALES, []); }
   function guardarLocales(a) { localStorage.setItem(K_LOCALES, JSON.stringify(a)); }
+
+  // ---------------------------------------- CARRITO GUARDADO (local)
+  // Historial de compras confirmadas. Misma forma que devuelve el servidor en
+  // GET /api/cart: una lista de compras, cada una con sus `items`.
+  function comprasGuardadas() { return leer(K_COMPRAS, []); }
+  function guardarCompras(a) { localStorage.setItem(K_COMPRAS, JSON.stringify(a)); }
+
+  function guardarCompraLocal(cuerpo) {
+    var items = (cuerpo && cuerpo.items) || [];
+    if (!items.length) return json({ error: 'El carrito esta vacio' }, 400);
+    var storeId = String((cuerpo && cuerpo.store_id) || '');
+    var existe = storeId && (esLocal(storeId) || (DATOS.supers || []).some(function (s) { return s.id === storeId; }));
+    // El super es OPCIONAL: en la bandeja se puede asignar despues. Antes
+    // `guardarCompra` preguntaba con un prompt; ahora puede venir vacio.
+    if (storeId && !existe) return json({ error: 'Supermercado desconocido' }, 400);
+    var dia = String((cuerpo && cuerpo.fecha) || new Date().toISOString()).slice(0, 10);
+    var calc = calcularCarrito({ items: items, supers: cuerpo && cuerpo.supers });
+    var total = 0;
+    items.forEach(function (it) {
+      total += (Number(it.precio) || 0) * (Number(it.cantidad) || 1);
+    });
+    var compra = {
+      id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      store_id: storeId || null,
+      fecha: dia,
+      total: Math.round(total * 100) / 100,
+      ahorro: calc.ahorro || 0,
+      creado_en: new Date().toISOString(),
+      items: items.map(function (it) {
+        return {
+          ean: String(it.ean), nombre: it.nombre || null,
+          cantidad: Number(it.cantidad) || 1, precio: it.precio == null ? null : it.precio,
+          precio_alterno: it.precio_alterno == null ? null : it.precio_alterno,
+          verificado: it.verificado || null, motivo: it.motivo || null,
+        };
+      }),
+    };
+    var lista = comprasGuardadas();
+    lista.unshift(compra);
+    guardarCompras(lista);
+    return json({
+      success: true, id: compra.id, ahorro: compra.ahorro,
+      ahorro_pct: calc.ahorro_pct || 0, total: compra.total,
+      totals: calc.totals || {}, local: true,
+    });
+  }
+
+  function borrarCompraLocal(id) {
+    var queda = comprasGuardadas().filter(function (c) { return String(c.id) !== String(id); });
+    guardarCompras(queda);
+    return json({ success: true, local: true });
+  }
+
+  function bandeja() { return leer(K_BANDEJA, []); }
+  function guardarBandeja(a) { localStorage.setItem(K_BANDEJA, JSON.stringify(a)); }
   function config() {
     return leer(K_CONFIG, { en_rankings: true, en_comparaciones: true, ocultos: false });
   }
@@ -1052,6 +1300,7 @@
         available: true,
         created_at: x.creado || null,
         updated_at: x.creado || null,
+        fecha: x.fecha || null,
         ean_propio: !String(x.ean).startsWith('manual_'),
       };
     });
@@ -1093,6 +1342,8 @@
       ean: ean, store_id: destino, producto_ean: prodcat, price: precio,
       nombre: String(cuerpo.name || '').trim(),
       marca: String(cuerpo.brand || '').trim(),
+      // Fecha del precio (opcional). Es la que usa el gráfico "Ver más".
+      fecha: String(cuerpo.fecha || '').slice(0, 10) || null,
       creado: new Date().toISOString(),
     });
     guardarManuales(lista);

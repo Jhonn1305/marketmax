@@ -3073,7 +3073,12 @@ app.post('/api/cart', requireUser, (req, res) => {
   if (!Array.isArray(items) || !items.length) {
     return res.status(400).json({ error: 'El carrito esta vacio' });
   }
-  const store = db.prepare('SELECT id FROM stores WHERE id = ?').get(String(store_id || ''));
+  // El super es OPCIONAL (seccion 63, bandeja): al guardar la compra los
+  // productos pasan a la bandeja y el super se asigna despues. Si viene, tiene
+  // que existir; si no, la compra queda con store_id '' ("sin asignar").
+  const store = store_id
+    ? db.prepare('SELECT id FROM stores WHERE id = ?').get(String(store_id))
+    : { id: '' };
   if (!store) return res.status(400).json({ error: 'Supermercado desconocido' });
 
   try {
@@ -3109,7 +3114,7 @@ app.post('/api/cart', requireUser, (req, res) => {
         `Marcado al verificar una compra en ${store.id}`, now(), req.user.id, req.user.username);
     }
 
-    res.json({ success: true, ahorro, ahorro_pct: calc.ahorro_pct, total, totals: calc.totals });
+    res.json({ success: true, id: info.lastInsertRowid, ahorro, ahorro_pct: calc.ahorro_pct, total, totals: calc.totals });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

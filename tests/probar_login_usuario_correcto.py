@@ -30,6 +30,11 @@ with sync_playwright() as pw:
 
     print("botón inicial:", repr(pg.evaluate(
         "() => document.getElementById('auth-btn').textContent.trim()")))
+    # El paquete arranca con sesion sembrada (seccion 63: login automatico).
+    # Para probar la PANTALLA DE INGRESO se sale primero.
+    if "Salir" in pg.evaluate("() => document.getElementById('auth-btn').textContent"):
+        pg.evaluate("() => logout()")
+        pg.wait_for_timeout(700)
 
     # 1. Entrar como juanserra
     pg.click("#auth-btn")
