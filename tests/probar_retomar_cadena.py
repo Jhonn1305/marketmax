@@ -66,7 +66,10 @@ for e in diag3["etapas"]:
     e["ok"] = True
 a3, s3, _ = cadena.plan_de_retomada(plan, diag3)
 print("  a correr:", [e.nombre for e in a3])
-check("sólo carga e informe", sorted(e.nombre for e in a3) == ["carga", "informe"],
+# `visor` también se repite siempre: regenera el HTML con la base del día, así
+# que saltearlo dejaría el visor con los datos de ayer.
+check("sólo las derivadas de la carga",
+      sorted(e.nombre for e in a3) == ["carga", "informe", "visor"],
       str([e.nombre for e in a3]))
 
 print(f"\nRESULTADO: {'TODO BIEN' if not fallas else str(fallas) + ' FALLAS'}")
