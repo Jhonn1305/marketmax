@@ -114,7 +114,10 @@ with sync_playwright() as pw:
     check("el carrito queda vacio", pg.evaluate("() => carrito.length") == 0)
     band = pg.evaluate("() => JSON.parse(localStorage.getItem('mm_bandeja')||'[]')")
     check("el producto pasa a la bandeja", len(band) > 0, band)
-    check("la pestaña cambió a bandeja", pg.evaluate("() => cartTab") == "bandeja")
+    check("la pestaña queda en Carrito (vacio)", pg.evaluate("() => cartTab") == "carrito")
+    # La bandeja es una lista del inventario
+    check("la bandeja es lista del inventario",
+          pg.evaluate("() => !!document.getElementById('inv-btn-bandeja')"))
 
     # 5. El gráfico: switch de precio manual aparece si el producto tiene manual.
     ean = r["mp"].get("ean")

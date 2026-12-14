@@ -2809,7 +2809,7 @@ function precioEnSuper(ean, sid) {
 // cadena (Maquina Venus solo en Atomo/COTO, Limpiador Multimax solo en VEA/COTO,
 // y en este caso COTO estaba carisimo), no habia DOS supers completos, asi que
 // la diferencia daba 0 y el carrito decia "cuesta lo mismo en todos".
-function detalleProducto(ean, cantidad, supersDeCompra) {
+function detalleProducto(ean, cantidad, supersDeCompra, superElegido) {
   const cant = Math.max(1, parseInt(cantidad) || 1);
   const ids = SUPERS().map(s => s.id);
 
@@ -2828,11 +2828,17 @@ function detalleProducto(ean, cantidad, supersDeCompra) {
   // Donde COMPRAR: el super mas barato que este entre los tildados en la
   // pagina. Si ninguno tildado lo tiene, se usa el mas barato de todos para
   // poder mostrar algo, pero se avisa con `fuera_de_seleccion`.
+  //
+  // Si el producto viene en una BOLSA (superElegido: el super donde la
+  // persona lo puso en el carrito), se compra EN ESE super aunque no sea el
+  // mas barato. Se avisa igual cual era el mas barato (`unidad_barata`).
   const deCompra = supersDeCompra && supersDeCompra.length
     ? opciones.filter(o => supersDeCompra.includes(o.sid))
     : opciones.slice();
   const bolsa = deCompra.length ? deCompra : opciones;
-  const compra = bolsa.reduce((a, b) => (b.precio < a.precio ? b : a));
+  const enBolsa = superElegido
+    ? opciones.find(o => o.sid === superElegido) : null;
+  const compra = enBolsa || bolsa.reduce((a, b) => (b.precio < a.precio ? b : a));
 
   // El MAS CARO disponible: contra esto se mide el ahorro. Se excluye el super
   // donde compramos (no puede ser mas caro que si mismo).
@@ -2954,7 +2960,7 @@ function calcularAhorro(items, supersDeCompra) {
   let totalOptimo = 0;
 
   for (const it of items) {
-    const d = detalleProducto(String(it.ean), it.cantidad, supersDeCompra);
+    const d = detalleProducto(String(it.ean), it.cantidad, supersDeCompra, it.super);
     detalle.push(d);
     if (d.sin_datos) continue;    total += d.precio_compra * d.cantidad;
     ahorro += d.ahorro;
