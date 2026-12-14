@@ -2864,6 +2864,73 @@ function detalleProducto(ean, cantidad, supersDeCompra) {
     opciones: opciones.slice().sort((a, b) => a.precio - b.precio)
       .map(o => ({ sid: o.sid, precio: o.precio, lista: o.lista,
                    dto: o.dto, texto_dto: o.texto_dto })),
+    _cant: cant,   // lo usa porSuper; se borra antes de responder
+  };
+}
+
+// "¿En qué súper me conviene comprar esta lista?" (sección 59).
+//
+// Cada producto cuenta en el súper donde está y lo tiene más barato. El total
+// de un súper es lo que pagarías si compraras ahí TODO lo que ese súper tiene
+// de la lista. Pero un súper con 3 de 8 productos NO es comparable con uno con
+// 6: sus totales no cubren lo mismo. Por eso cada uno va con `n` y `faltan`, y
+// la comparación honesta es la de `reparto`, que sí cubre toda la lista.
+//
+// OJO CON EL ERROR QUE YA SE COMETIÓ ACÁ: la primera versión ordenaba por `n` y
+// comparaba `totales[0].total` (el súper que más cubre, 6 productos) contra el
+// reparto más barato (8 productos): daba que hacer paradas SALÍA MÁS CARO.
+// Comparar listas distintas no mide nada.
+function porSuper(detalle) {
+  const conDatos = detalle.filter(d => !d.sin_datos);
+  const acum = {};
+  let totalLista = 0;
+  for (const d of conDatos) {
+    totalLista += d.precio_compra * d._cant;
+    for (const o of d.opciones || []) {
+      const a = acum[o.sid] = acum[o.sid] || { sid: o.sid, total: 0, n: 0 };
+      a.total += o.precio * d._cant;
+      a.n += 1;
+    }
+  }
+  const totales = Object.values(acum)
+    .map(a => ({ ...a, total: Math.round(a.total * 100) / 100,
+                 cubre: conDatos.length ? a.n / conDatos.length : 0,
+                 faltan: conDatos.length - a.n }))
+    .sort((a, b) => b.n - a.n || a.total - b.total);
+
+  // Reparto: cada producto al súper más barato donde ESTÁ. Cubre toda la lista
+  // por construcción, así que es comparable contra cualquier súper que también
+  // la cubra entera (o contra "comprar en el que más cubre", con la aclaración
+  // de que a ese le faltarían productos).
+  const reparto = {};
+  for (const d of conDatos) {
+    const mejor = (d.opciones || [])[0];      // ya vienen ordenadas por precio
+    if (!mejor) continue;
+    const r = reparto[mejor.sid] = reparto[mejor.sid]
+      || { sid: mejor.sid, total: 0, n: 0, eans: [] };
+    r.total += mejor.precio * d._cant;
+    r.n += 1;
+    r.eans.push(d.ean);
+  }
+  const mezcla = Object.values(reparto)
+    .map(r => ({ ...r, total: Math.round(r.total * 100) / 100 }))
+    .sort((a, b) => b.total - a.total);
+  const totalMezcla = Math.round(
+    mezcla.reduce((s, r) => s + r.total, 0) * 100) / 100;
+
+  // El que cubre más cubre TODA la lista -> comparación directa y válida.
+  const completo = totales.find(t => t.n === conDatos.length) || null;
+  return {
+    productos: conDatos.length,
+    total_lista: Math.round(totalLista * 100) / 100,
+    por_super: totales,
+    // El súper donde entra todo (si existe). Es a quien hay que ir sin dudar.
+    todo_en_uno: completo ? completo.sid : null,
+    reparto: { paradas: mezcla.length, total: totalMezcla, supers: mezcla },
+    // Sólo tiene sentido si un súper cubre la lista ENTERA; si no, es null y la
+    // página no muestra el número (compararlo con uno incompleto es mentir).
+    ahorro_reparto: completo
+      ? Math.round((completo.total - totalMezcla) * 100) / 100 : null,
   };
 }
 
@@ -2889,8 +2956,7 @@ function calcularAhorro(items, supersDeCompra) {
   for (const it of items) {
     const d = detalleProducto(String(it.ean), it.cantidad, supersDeCompra);
     detalle.push(d);
-    if (d.sin_datos) continue;
-    total += d.precio_compra * d.cantidad;
+    if (d.sin_datos) continue;    total += d.precio_compra * d.cantidad;
     ahorro += d.ahorro;
     ahorroDto += d.ahorro_dto;
     totalOptimo += d.precio_barato * d.cantidad;
@@ -2970,7 +3036,10 @@ app.post('/api/cart/calcular', (req, res) => {
 
   res.json({
     ...r,
+    // `_cant` es sólo para porSuper: no tiene que viajar al navegador.
+    detalle: r.detalle.map(({ _cant, ...d }) => d),
     prices: conPrecios,
+    super_de_la_lista: porSuper(r.detalle),
     ahorro_variaciones: Math.round(ahorroVar * 100) / 100,
     variaciones,
   });

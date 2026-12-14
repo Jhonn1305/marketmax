@@ -390,6 +390,136 @@
     return larga.replace(/^\/+/, '').split('/')[0] || '';
   }
 
+  // ---- carrito y "mejor súper para esta lista" (sección 59) ----
+  //
+  // Espejo de `calcularAhorro` + `detalleProducto` + `porSuper` de
+  // app/server.js. Se mantiene la MISMA forma de respuesta para que la página
+  // no tenga dos códigos: si cambia uno, cambia el otro.
+  function calcularCarrito(cuerpo) {
+    var items = (cuerpo && cuerpo.items) || [];
+    var pedidos = (cuerpo && cuerpo.supers) || [];
+    var detalle = [];
+    var total = 0, ahorro = 0, ahorroDto = 0, referencia = 0, totalOptimo = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var ean = String(it.ean);
+      var cant = Math.max(1, parseInt(it.cantidad, 10) || 1);
+      var precios = DATOS.precios[ean] || {};
+      var opciones = [];
+      for (var sid in precios) {
+        var v = precios[sid];
+        if (!v || v.available !== 1 || !(v.price > 0)) continue;
+        if (pedidos.length && pedidos.indexOf(sid) === -1) continue;
+        opciones.push({ sid: sid, precio: v.price, lista: v.unit_price,
+                        texto_dto: v.discount || null });
+      }
+      if (!opciones.length) {
+        detalle.push({ ean: ean, cantidad: cant, sin_datos: true, opciones: [],
+                       ahorro: 0, ahorro_dto: 0, _cant: cant });
+        continue;
+      }
+      opciones.sort(function (a, b) { return a.precio - b.precio; });
+      var compra = opciones[0];
+      var caro = opciones.length > 1 ? opciones[opciones.length - 1] : null;
+      var ahorroUnit = caro ? Math.max(0, caro.precio - compra.precio) : 0;
+      detalle.push({
+        ean: ean, cantidad: cant, sin_datos: false,
+        unidad_compra: compra.sid, precio_compra: compra.precio,
+        unidad_barata: compra.sid, precio_barato: compra.precio,
+        unidad_cara: caro ? caro.sid : null,
+        precio_caro: caro ? caro.precio : null,
+        ahorro: Math.round(ahorroUnit * cant * 100) / 100,
+        ahorro_dto: 0,
+        dto_texto: compra.texto_dto, dto_pct: 0,
+        opciones: opciones,
+        _cant: cant,
+      });
+      total += compra.precio * cant;
+      ahorro += ahorroUnit * cant;
+      totalOptimo += compra.precio * cant;
+      referencia += (caro ? caro.precio : compra.precio) * cant;
+    }
+
+    var pct = referencia > 0 ? (ahorro / referencia) * 100 : 0;
+    var salida = {
+      detalle: detalle,
+      subtotal: Math.round(total * 100) / 100,
+      total: Math.round(total * 100) / 100,
+      total_optimo: Math.round(totalOptimo * 100) / 100,
+      ahorro_potencial: 0,
+      ahorro: Math.round(ahorro * 100) / 100,
+      ahorro_dto: Math.round(ahorroDto * 100) / 100,
+      ahorro_pct: Math.round(pct * 10) / 10,
+      referencia: Math.round(referencia * 100) / 100,
+      sin_datos: detalle.filter(function (d) { return d.sin_datos; }).length,
+    };
+    salida.super_de_la_lista = porSuperLocal(detalle);
+    // `_cant` es sólo para el cálculo: no viaja a la página.
+    salida.detalle = detalle.map(function (d) {
+      var c = {}; for (var k in d) if (k !== '_cant') c[k] = d[k]; return c;
+    });
+    return salida;
+  }
+
+  // "¿En qué súper me conviene comprar esta lista?" — misma regla y mismo orden
+  // que `porSuper` en app/server.js (leer el comentario de allá: comparar
+  // totales de listas que no cubren lo mismo da resultados falsos).
+  function porSuperLocal(detalle) {
+    var acum = {}, totalLista = 0, conDatos = 0;
+    for (var i = 0; i < detalle.length; i++) {
+      var d = detalle[i];
+      if (d.sin_datos) continue;
+      conDatos++;
+      totalLista += d.precio_compra * d._cant;
+      for (var j = 0; j < (d.opciones || []).length; j++) {
+        var o = d.opciones[j];
+        var a = acum[o.sid] = acum[o.sid] || { sid: o.sid, total: 0, n: 0 };
+        a.total += o.precio * d._cant;
+        a.n += 1;
+      }
+    }
+    var totales = Object.keys(acum).map(function (k) {
+      return { sid: acum[k].sid, n: acum[k].n,
+               total: Math.round(acum[k].total * 100) / 100,
+               cubre: conDatos ? acum[k].n / conDatos : 0,
+               faltan: conDatos - acum[k].n };
+    }).sort(function (a, b) { return b.n - a.n || a.total - b.total; });
+
+    var reparto = {};
+    for (var m = 0; m < detalle.length; m++) {
+      var dm = detalle[m];
+      if (dm.sin_datos || !dm.opciones.length) continue;
+      var mejor = dm.opciones[0];
+      var r = reparto[mejor.sid] = reparto[mejor.sid]
+        || { sid: mejor.sid, total: 0, n: 0, eans: [] };
+      r.total += mejor.precio * dm._cant;
+      r.n++;
+      r.eans.push(dm.ean);
+    }
+    var mezcla = Object.keys(reparto).map(function (k) {
+      return { sid: k, n: reparto[k].n, eans: reparto[k].eans,
+               total: Math.round(reparto[k].total * 100) / 100 };
+    }).sort(function (a, b) { return b.total - a.total; });
+    var totalMezcla = 0;
+    for (var z = 0; z < mezcla.length; z++) totalMezcla += mezcla[z].total;
+    totalMezcla = Math.round(totalMezcla * 100) / 100;
+
+    var completo = null;
+    for (var q = 0; q < totales.length; q++) {
+      if (totales[q].n === conDatos) { completo = totales[q]; break; }
+    }
+    return {
+      productos: conDatos,
+      total_lista: Math.round(totalLista * 100) / 100,
+      por_super: totales,
+      todo_en_uno: completo ? completo.sid : null,
+      reparto: { paradas: mezcla.length, total: totalMezcla, supers: mezcla },
+      ahorro_reparto: completo
+        ? Math.round((completo.total - totalMezcla) * 100) / 100 : null,
+    };
+  }
+
   // Fecha que se muestra arriba como "Actualizado: ...".
   //
   // OJO: `DATOS.fecha_datos` sale de `MAX(date) FROM price_history`, y Bm, una
@@ -710,11 +840,13 @@
       return json(salidaLinks);
     }
 
-    // --- sin servidor no hay carrito real ni escrituras ---
+    // --- carrito: calcular en la propia página (sección 59) ---
+    //
+    // ANTES esto contestaba 503 "necesita el servidor", así que en la PC de mamá
+    // el carrito y el "mejor súper para la lista" no existían. Los precios del
+    // paquete alcanzan para calcularlo igual: es el mismo dato que usa la tabla.
     if (ruta === '/api/cart/calcular') {
-      return json({ error: 'El cálculo del carrito necesita el servidor. ' +
-                           'En esta PC los precios son los del último paquete.',
-                   local: true, sin_datos: true, detalle: [], total: 0 }, 503);
+      return json(calcularCarrito(cuerpo));
     }
     // --- sesión: en modo local NO se inicia sesión contra nadie ---
     //

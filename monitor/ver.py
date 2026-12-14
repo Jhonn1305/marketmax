@@ -293,6 +293,74 @@ def excel(cam):
     print(f"\n[OK] {destino}  ({len(cam)} cambios)")
 
 
+def sospechosos(umbral=3.0, tope=400):
+    """Productos con precios demasiado distintos entre supers (sección 59).
+
+    Un mismo EAN puede estar en dos súpers con precios muy diferentes por dos
+    motivos: error de EAN cruzado (dos productos distintos con el mismo código)
+    o error de unidad (uno lo vende por kg y el otro por unidad). En los dos
+    casos la comparación es falsa y ensucia la página.
+
+    Se ordena por cuánto difiere. `umbral` es el factor entre el más caro y el
+    más barato (3 = el caro vale el triple).
+    """
+    if not DB.exists():
+        return []
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    filas = con.execute("""
+        SELECT p.ean, p.name,
+               MIN(sp.price) AS menor, MAX(sp.price) AS mayor,
+               COUNT(DISTINCT sp.store_id) AS n
+        FROM products p JOIN store_prices sp ON sp.ean = p.ean
+        WHERE sp.available = 1 AND sp.price > 0 AND p.quarantine = 0
+        GROUP BY p.ean
+        HAVING n >= 2 AND menor > 0 AND mayor >= menor * ?
+        ORDER BY (mayor * 1.0 / menor) DESC
+        LIMIT ?
+    """, (umbral, tope)).fetchall()
+    salida = []
+    for ean, nombre, menor, mayor, n in filas:
+        precios = con.execute("""
+            SELECT store_id, price FROM store_prices
+            WHERE ean = ? AND available = 1 AND price > 0
+            ORDER BY price ASC
+        """, (ean,)).fetchall()
+        salida.append({
+            "ean": ean, "nombre": nombre or "(sin nombre)",
+            "factor": round(mayor / menor, 1),
+            "precios": [{"sid": s, "precio": pr} for s, pr in precios],
+        })
+    con.close()
+    return salida
+
+
+def html_sospechosos(items):
+    """El panel, con la misma marca ✓/✗ que el visor de inválidos."""
+    if not items:
+        return "<h2>Posibles EAN cruzados</h2><p class='v'>ninguno</p>"
+    filas = []
+    for it in items:
+        precios = " · ".join(
+            f"<b>{NOMBRE.get(x['sid'], x['sid'])}</b> ${x['precio']:,.0f}"
+            for x in it["precios"])
+        filas.append(
+            f"<tr data-ean='{it['ean']}'><td class='prod'>{it['nombre']}</td>"
+            f"<td>{precios}</td>"
+            f"<td class='n'><b>{it['factor']}x</b></td>"
+            f"<td class='n'>"
+            f"<button class='mk ok' onclick='marcarCruz(this,\"ok\")'>✓</button>"
+            f"<button class='mk mal' onclick='marcarCruz(this,\"mal\")'>✗</button>"
+            f"</td></tr>")
+    return (f"<h2>Posibles EAN cruzados <small>{len(items)} productos</small></h2>"
+            f"<p class='v'>El mismo código vale 3 veces más en un súper que en "
+            f"otro. Abrí la ficha: si el precio alto corresponde a OTRO producto, "
+            f"apretá ✗ (el EAN está cruzado). Si los dos son el mismo producto y "
+            f"solo difieren de precio, ✓. Queda guardado en este navegador.</p>"
+            f"<table><tr><th>producto</th><th>precio por súper</th>"
+            f"<th class='n'>factor</th><th class='n'>revisar</th></tr>"
+            f"{''.join(filas)}</table>")
+
+
 def html(est, cam, dias=None):
     """Genera monitor.html: todo en una sola pagina, con pestanas y paginacion.
 
@@ -391,6 +459,11 @@ def html(est, cam, dias=None):
  .pt{{display:inline-block;padding:2px 8px;border-radius:4px;color:#fff;
      font-size:11px;font-weight:700;white-space:nowrap}}
  table.heat td{{padding:3px 8px}}
+ /* Botones de marcar del panel de EAN cruzados. */
+ button.mk{{border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer;
+   width:24px;height:22px;margin-left:2px}}
+ button.mk.ok.sel{{background:#eaf7ee;border-color:#6bc48b;color:#0a6630;font-weight:700}}
+ button.mk.mal.sel{{background:#fdecec;border-color:#e08b8b;color:#a02020;font-weight:700}}
  .prod{{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
  /* ---- pestanas ---- */
@@ -422,6 +495,8 @@ def html(est, cam, dias=None):
 
  {mapa_html}
 
+ {html_sospechosos(sospechosos())}
+
  <h2>Detalle por rango de tiempo</h2>
  <div class="tabs">
    <button data-dias="7" class="on">Últimos 7 días</button>
@@ -451,6 +526,25 @@ def html(est, cam, dias=None):
 
 <script>
 const D = {json.dumps(datos, ensure_ascii=False)};
+// Marca de los posibles EAN cruzados (se guarda en este navegador).
+const CRUZ = JSON.parse(localStorage.getItem('mm_ean_cruzado') || '{{}}');
+function marcarCruz(btn, m) {{
+  const ean = btn.closest('tr').dataset.ean;
+  if (CRUZ[ean] === m) delete CRUZ[ean]; else CRUZ[ean] = m;
+  localStorage.setItem('mm_ean_cruzado', JSON.stringify(CRUZ));
+  pintarCruz();
+}}
+function pintarCruz() {{
+  document.querySelectorAll('tr[data-ean]').forEach(tr => {{
+    const m = CRUZ[tr.dataset.ean];
+    tr.querySelectorAll('button.mk').forEach(b => b.classList.remove('sel'));
+    if (m) {{
+      const b = tr.querySelector('button.mk.' + m);
+      if (b) b.classList.add('sel');
+    }}
+  }});
+}}
+pintarCruz();
 const POR_PAG = 50;
 const ARG = -3 * 60;   // las horas se guardan en UTC: se pasan a Argentina
 

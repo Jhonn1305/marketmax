@@ -61,6 +61,12 @@ ETAPAS = [
     # integridad. Si algun super trajo poco, esta etapa devuelve 1 y la cadena
     # NO se da por buena: sus precios no se pueden mostrar.
     ("informe", "utils/informe.py", 0, ("carga",), None),
+    # Regenera el visor "Revisar productos invalidos" con la base del dia
+    # (seccion 59). Antes era una foto del 4/12 que nadie volvia a armar,
+    # porque el script que la generaba no estaba en el repo.
+    # NO puede romper la cadena: si falla (por ejemplo, no existe la carpeta de
+    # Herramientas), la corrida sigue. La correcion de datos ya termino.
+    ("visor", "utils/generar_invalidos.py", 0, ("carga",), None),
 ]
 
 
@@ -194,7 +200,9 @@ def plan_de_retomada(plan, informe):
     hechas = {e["nombre"] for e in informe.get("etapas", [])
               if e.get("ok") is True}
     # `carga` e `informe` SIEMPRE se repiten: son las que leen los catálogos.
-    obligatorias = {"carga", "informe"}
+    # `visor` también: regenera el HTML con la base del día, y si se saltea
+    # queda mostrando lo de la corrida anterior.
+    obligatorias = {"carga", "informe", "visor"}
     a_correr, salteadas = [], []
     for et in plan:
         if et.nombre in hechas and et.nombre not in obligatorias:
