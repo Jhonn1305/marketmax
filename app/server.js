@@ -3124,6 +3124,44 @@ app.post('/api/cart', requireUser, (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// Editar una compra del historial (seccion 66): fecha, super y los items
+// (nombre, cantidad, precio, verificado, motivo). El total y el ahorro se
+// recalculan.
+app.put('/api/cart/:id', requireUser, (req, res) => {
+  const id = parseInt(req.params.id);
+  const dueno = db.prepare('SELECT user_id FROM cart_purchases WHERE id = ?').get(id);
+  if (!dueno || dueno.user_id !== req.user.id) {
+    return res.status(404).json({ error: 'Compra no encontrada' });
+  }
+  const { items, fecha, store_id } = req.body || {};
+  try {
+    const dia = fecha ? String(fecha).slice(0, 10) : null;
+    if (dia) db.prepare('UPDATE cart_purchases SET fecha = ? WHERE id = ?').run(dia, id);
+    if (store_id !== undefined) {
+      const st = store_id ? db.prepare('SELECT id FROM stores WHERE id = ?').get(String(store_id)) : { id: '' };
+      if (!st) return res.status(400).json({ error: 'Supermercado desconocido' });
+      db.prepare('UPDATE cart_purchases SET store_id = ? WHERE id = ?').run(st.id, id);
+    }
+    if (Array.isArray(items)) {
+      db.prepare('DELETE FROM cart_items WHERE purchase_id = ?').run(id);
+      const insItem = db.prepare(`
+        INSERT INTO cart_items (purchase_id, ean, nombre, cantidad, precio, precio_alterno, verificado, motivo)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      let total = 0;
+      for (const it of items) {
+        insItem.run(id, String(it.ean), it.nombre || null,
+          it.cantidad || 1, it.precio ?? null, it.precio_alterno ?? null,
+          it.verificado ?? null, it.motivo ?? null);
+        total += (Number(it.precio) || 0) * (Number(it.cantidad) || 1);
+      }
+      db.prepare('UPDATE cart_purchases SET total = ? WHERE id = ?')
+        .run(Math.round(total * 100) / 100, id);
+    }
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.delete('/api/cart/:id', requireUser, (req, res) => {
   const id = parseInt(req.params.id);
   const dueno = db.prepare('SELECT user_id FROM cart_purchases WHERE id = ?').get(id);

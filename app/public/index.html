@@ -12,26 +12,34 @@
      izquierda a derecha, con un punto por super. Antes era una cajita
      flotante arriba a la derecha. z-index 60: por encima de la barra fija (50)
      para que no la tape, y por debajo del panel del carrito (70). */
+  /* Cinta de semaforos (seccion 66): mas DELGADA. Los botones de la cinta
+     tienen su propio tamano chico (.health-widget .watchlist-btn). */
   .health-widget {
     position: fixed; top: 0; left: 0; right: 0;
-    display: flex; align-items: center; gap: 22px;
+    display: flex; align-items: center; gap: 14px;
+    height: 28px; box-sizing: border-box;
     background: #ffffff; border-bottom: 2px solid #e2e6ea;
-    padding: 5px 18px; font-size: 12px; z-index: 60;
+    padding: 0 18px; font-size: 11px; z-index: 60;
     box-shadow: 0 1px 4px rgba(0,0,0,.08);
   }
   .health-widget .health-titulo {
     font-weight: bold; color: #666; letter-spacing: .3px; text-transform: uppercase;
-    font-size: 11px; margin-right: 2px;
+    font-size: 10px; margin-right: 2px;
   }
   /* Cada super: nombre + punto, uno al lado del otro (no en columna). */
-  .health-row { display: inline-flex; align-items: center; gap: 6px; }
+  .health-row { display: inline-flex; align-items: center; gap: 5px; }
   .health-row .health-nombre { font-weight: 600; color: #333; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .dot-ok { background: #2ecc71; box-shadow: 0 0 5px #2ecc71; }
   .dot-warning { background: #f1c40f; box-shadow: 0 0 5px #f1c40f; }
   .dot-error { background: #e74c3c; box-shadow: 0 0 5px #e74c3c; }
-  /* La barra es fija: el contenido arranca debajo para no quedar tapado. */
-  body { padding-top: 42px; }
+  /* Botones de la cinta: DELGADOS (Region y sesion). */
+  .health-widget .watchlist-btn {
+    padding: 2px 8px; font-size: 11px; border-radius: 4px;
+  }
+  /* La cinta es fija: el contenido arranca debajo, a una distancia FIJA del
+     titulo (un poco mas que antes: 42 -> 52px). */
+  body { padding-top: 52px; }
   
   h1{margin:0 0 4px;color:#111}
   .stats{color:#666;font-size:14px;margin-bottom:20px}
@@ -968,7 +976,7 @@
          Se deshabilita cuando ya estas en el estado inicial, para que no
          parezca que el boton no hace nada. -->
     <button id="home-btn" class="home-btn" onclick="volverAlInicio()"
-            title="Volver al inicio (sin búsqueda)" disabled aria-label="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 1.4 12.1h3.2v9.3h5.2v-5.9h4.4v5.9h5.2v-9.3h3.2z"/></svg></button>
+            title="Volver al inicio (sin búsqueda)" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 1.4 12.1h3.2v9.3h5.2v-5.9h4.4v5.9h5.2v-9.3h3.2z"/></svg></button>
     <input id="q" placeholder="Buscar producto o marca..." style="width:100%"
            autocomplete="off" spellcheck="false"
            onfocus="abrirSugerencias()"
@@ -1078,19 +1086,14 @@
 <div id="panel-comparar">
 
 <div class="barra-supers">
-  <!-- Favoritos y Alertas: justo arriba de la tabla, a la IZQUIERDA del
-       promo/sin promo/off. Antes estaban en la barra de busqueda. -->
+  <!-- Favoritos y Alertas: justo arriba de la tabla. El selector
+       promo/sin promo/off se quito (seccion 66). -->
   <div class="favoritos-alertas">
     <button id="watchlist-btn" class="watchlist-btn" onclick="toggleWatchlistFilter()">⭐ Favoritos</button>
     <button id="alertas-btn" class="watchlist-btn" onclick="abrirAlertas()"
             title="Productos que te avisan cuando hay oferta o baja de precio">🔔 Alertas</button>
   </div>
   <div id="leyenda" class="leyenda"></div>
-  <div class="modo-promos" role="group" aria-label="Modo de promociones" style="margin-left:auto">
-    <button type="button" data-modo="sin"    onclick="setModoPromos('sin')">Sin promos</button>
-    <button type="button" data-modo="promos" onclick="setModoPromos('promos')">Solo promos</button>
-    <button type="button" data-modo="off"    onclick="setModoPromos('off')">Off</button>
-  </div>
 </div>
 
 <!-- Que se quiere ver. Cada modo trae sus propios controles debajo. -->
@@ -4250,15 +4253,12 @@ function volverAlInicio() {
   setVista('diff');
 }
 
-// El boton se apaga cuando ya estas en el estado inicial.
+// El boton Home queda PERMANENTEMENTE habilitado (seccion 66): antes se
+// apagaba cuando ya estabas en el inicio y parecia que faltaba.
 function actualizarBotonHome() {
   const btn = document.getElementById('home-btn');
   if (!btn) return;
-  const q = (document.getElementById('q').value || '').trim();
-  const cat = document.getElementById('cat') ? document.getElementById('cat').value : '';
-  const enInicio = !q && !eansFijo && !cat && !showWatchlistOnly
-    && vistaActual === 'diff';
-  btn.disabled = enInicio;
+  btn.disabled = false;
 }
 
 document.getElementById('q').addEventListener('input', () => {
@@ -4358,21 +4358,20 @@ const COLORES_FILA = {
 // comparaciones: diferencia entre supers, empates y exclusivos. Se guardan en
 // localStorage para que la seleccion sobreviva al refresh.
 var supersActivos = [];
-var modoPromos = 'off';   // 'sin' | 'promos' | 'off'
+// El selector "sin promo / solo promos / off" se quito (seccion 66): el modo
+// queda SIEMPRE en 'off', que es el de siempre (precio con la promo aplicada).
+var modoPromos = 'off';
 
 function cargarPreferencias() {
   try {
     const guardados = JSON.parse(localStorage.getItem('mm_supers') || 'null');
     if (Array.isArray(guardados)) supersActivos = guardados;
-    const m = localStorage.getItem('mm_modo_promos');
-    if (m === 'sin' || m === 'promos' || m === 'off') modoPromos = m;
   } catch (e) {}
 }
 
 function guardarPreferencias() {
   try {
     localStorage.setItem('mm_supers', JSON.stringify(supersActivos));
-    localStorage.setItem('mm_modo_promos', modoPromos);
   } catch (e) {}
 }
 
@@ -4438,16 +4437,10 @@ function pintarSelectExcl() {
   sel.innerHTML = lista.map(id => `<option value="${esc(id)}">${esc(nombreSuper(id))}</option>`).join('');
   if (lista.includes(previo)) sel.value = previo;
 }
+// El selector de promos se quito (seccion 66). Se deja la funcion por si
+// algun codigo viejo la llama: el modo queda siempre en 'off'.
 function setModoPromos(modo) {
-  modoPromos = modo;
-  // El modo de promos filtra el listado entero, no un producto suelto.
-  eansFijo = null;
-  document.querySelectorAll('.modo-promos button').forEach(b => {
-    b.classList.toggle('activo', b.dataset.modo === modo);
-  });
-  guardarPreferencias();
-  actualizarBotonHome();
-  loadProducts(true);
+  modoPromos = 'off';
 }
 
 // Variacion de precio (%) respecto del ultimo movimiento del precio base.
@@ -5552,6 +5545,9 @@ function abrirHistorialCompras() {
   // Es una PESTAÑA principal ahora (al lado de Inventario).
   setPestana('historial');
 }
+// Compra abierta para editar (indice en historialCompras) o null.
+let historialEditando = null;
+
 function renderHistorial() {
   const body = document.getElementById('historial-compra-lista');
   body.innerHTML = '<div class="cart-vacio">Cargando historial…</div>';
@@ -5560,19 +5556,98 @@ function renderHistorial() {
       body.innerHTML = '<div class="cart-vacio">Todavía no guardaste compras.</div>';
       return;
     }
-    body.innerHTML = lista.map((c, i) => `
+    body.innerHTML = lista.map((c, i) => {
+      if (historialEditando === i) return formEditarCompra(c, i);
+      return `
       <div style="border:1px solid #eee;border-radius:6px;padding:8px;margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;font-size:13px">
           <b>${esc((c.fecha || '').slice(0, 10))}</b>
           <span>${c.total ? fmt(c.total) : ''} ${c.store_id ? '· ' + esc(nombreSuper(c.store_id)) : ''}</span>
         </div>
         <div style="font-size:12px;color:#666;margin-top:4px">
-          ${(c.items || []).map(it => esc(it.nombre || it.ean) + ' ×' + (it.cantidad || 1)).join('<br>')}
+          ${(c.items || []).map(it => esc(it.nombre || it.ean) + ' ×' + (it.cantidad || 1) +
+                (it.precio != null ? ' · ' + fmt(it.precio) : '')).join('<br>')}
         </div>
-        <button class="watchlist-btn" style="font-size:11px;padding:2px 6px;margin-top:6px;color:#c00"
-                onclick="borrarCompraHistorial(${i})">Borrar esta compra</button>
-      </div>`).join('');
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="watchlist-btn" style="font-size:11px;padding:2px 8px"
+                  onclick="editarCompraHistorial(${i})">✏️ Editar</button>
+          <button class="watchlist-btn" style="font-size:11px;padding:2px 6px;color:#c00"
+                  onclick="borrarCompraHistorial(${i})">Borrar</button>
+        </div>
+      </div>`;
+    }).join('');
   });
+}
+
+function editarCompraHistorial(i) {
+  historialEditando = i;
+  renderHistorial();
+}
+
+// Formulario de edicion de una compra: fecha, super (opcional) y items
+// (nombre, cantidad, precio). Al guardar manda PUT /api/cart/:id.
+function formEditarCompra(c, i) {
+  const supOpc = '<option value="">(sin super)</option>' + supersCargados.map(s =>
+    `<option value="${esc(s.id)}"${s.id === c.store_id ? ' selected' : ''}>${esc(s.nombre)}</option>`).join('');
+  return `
+    <div style="border:1px solid #06c;border-radius:6px;padding:10px;margin-bottom:8px;background:#f7fbff">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <label style="font-size:12px">Fecha:
+          <input type="date" id="he-fecha" value="${esc((c.fecha || '').slice(0, 10))}"
+                 style="font-size:12px;padding:3px"></label>
+        <label style="font-size:12px">Super:
+          <select id="he-super" style="font-size:12px;padding:3px">${supOpc}</select></label>
+      </div>
+      <div id="he-items">
+        ${(c.items || []).map((it, j) => `
+          <div class="he-item" data-ean="${esc(it.ean)}" style="display:flex;gap:6px;margin-bottom:4px;align-items:center">
+            <input class="he-nombre" value="${esc(it.nombre || '')}" placeholder="Producto"
+                   style="flex:1;font-size:12px;padding:3px">
+            <input class="he-cant" type="number" min="1" value="${it.cantidad || 1}"
+                   style="width:52px;font-size:12px;padding:3px">
+            <input class="he-precio" type="number" step="0.01" value="${it.precio == null ? '' : it.precio}"
+                   style="width:80px;font-size:12px;padding:3px">
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px;background:#06c;color:#fff"
+                onclick="guardarEdicionCompra(${i})">Guardar</button>
+        <button class="watchlist-btn" style="font-size:11px;padding:3px 8px"
+                onclick="historialEditando=null;renderHistorial()">Cancelar</button>
+      </div>
+    </div>`;
+}
+
+async function guardarEdicionCompra(i) {
+  const c = (historialCompras || [])[i];
+  if (!c) return;
+  const items = [...document.querySelectorAll('#he-items .he-item')].map(d => ({
+    ean: d.dataset.ean,
+    nombre: (d.querySelector('.he-nombre').value || '').trim(),
+    cantidad: parseInt(d.querySelector('.he-cant').value, 10) || 1,
+    precio: d.querySelector('.he-precio').value === '' ? null
+          : Number(d.querySelector('.he-precio').value),
+    verificado: c.items.find(x => String(x.ean) === d.dataset.ean)?.verificado || null,
+    motivo: c.items.find(x => String(x.ean) === d.dataset.ean)?.motivo || null,
+  }));
+  const cuerpo = {
+    fecha: document.getElementById('he-fecha').value || null,
+    store_id: document.getElementById('he-super').value || null,
+    items,
+  };
+  try {
+    const res = await fetch('/api/cart/' + encodeURIComponent(c.id), {
+      method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(cuerpo),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      alert(d.error || 'No se pudo guardar la edición.');
+      return;
+    }
+    historialEditando = null;
+    renderHistorial();
+  } catch (e) { alert('No se pudo guardar la edición.'); }
 }
 async function borrarCompraHistorial(i) {
   const c = (historialCompras || [])[i];
@@ -5586,11 +5661,7 @@ async function borrarCompraHistorial(i) {
 }
 
 // Pinta el switch de promos con el valor guardado.
-function pintarModoPromos() {
-  document.querySelectorAll('.modo-promos button').forEach(b => {
-    b.classList.toggle('activo', b.dataset.modo === modoPromos);
-  });
-}
+function pintarModoPromos() { /* selector de promos quitado (seccion 66) */ }
 
 cargarPreferencias();
 cargarVariaciones();
