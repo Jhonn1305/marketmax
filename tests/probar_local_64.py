@@ -67,7 +67,10 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(1200)
     det = pg.evaluate("() => document.getElementById('cart-body').innerText")
     check("Detalle tiene la tabla", "LO PAGÁS" in det and "AHORRO" in det, det[:120])
-    check("Detalle tiene 'en qué súper me conviene'", "CONVIENE" in det.upper(), det[:200])
+    # Seccion 65: el titulo quedo en "SI REPARTÍS LA COMPRA" + tabla
+    # SÚPER / PRODUCTO/S / TE SALDRÍA (ya no "¿en qué súper me conviene?").
+    check("Detalle tiene el reparto y la tabla por super",
+          "SI REPARTÍS" in det.upper() and "TE SALDRÍA" in det, det[:200])
     check("Detalle avisa mejor en otro super",
           "mejor en" in det, det[:200])
 
@@ -88,8 +91,9 @@ with sync_playwright() as pw:
           pg.evaluate("() => document.querySelectorAll('#inv-items .inv-item').length") > 0)
     pg.evaluate("() => abrirHistorialCompras()")
     pg.wait_for_timeout(600)
-    check("el historial es una ventana", pg.evaluate("() => document.getElementById('historial-modal').open"))
-    pg.evaluate("() => document.getElementById('historial-modal').close()")
+    # Seccion 65: el historial paso de ventana a PESTAÑA principal.
+    check("el historial es una pestaña principal",
+          pg.evaluate("() => document.getElementById('pestana-historial').style.display") != "none")
 
     # 8. Exportar alertas para Telegram.
     pg.evaluate("() => { for (const x of document.querySelectorAll('dialog[open]')) x.close(); }")
