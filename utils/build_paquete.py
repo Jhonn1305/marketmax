@@ -48,6 +48,33 @@ DIAS_HISTORIAL = 120
 DOCS = ("vea", "coto", "jumbo", "carrefour", "atomo")
 
 
+# Codigo de acceso en claro de cada usuario (seccion 71). Lo crea
+# `db/generar_acceso.py` / `preparar_acceso.bat`. `access_hash` de la base es
+# sha256 y de ahi NO se puede volver al codigo: para que el paquete pueda
+# subir alertas al Worker hace falta el codigo en claro, y este archivo es
+# donde vive. Va por usuario, para que la PC de mama use el suyo.
+ACCESO_TXT = BASE / "acceso.txt"
+
+
+def _leer_acceso(usuario):
+    """Devuelve el codigo `usuario-secreto` de acceso.txt, o None.
+
+    Acepta los DOS formatos que hubo: `codigo` pelado (el de ahora) y
+    `usuario=codigo` (el que escribio la primera version, que estaba mal).
+    """
+    try:
+        for linea in ACCESO_TXT.read_text(encoding="utf-8").splitlines():
+            linea = linea.strip()
+            if not linea or linea.startswith("#"):
+                continue
+            valor = linea.split("=", 1)[1].strip() if "=" in linea else linea
+            if valor.lower().startswith(usuario.lower() + "-"):
+                return valor
+    except OSError:
+        pass
+    return None
+
+
 def conectar():
     if not DB.exists():
         sys.exit(f"No existe la base: {DB}")
@@ -174,8 +201,17 @@ def armar_datos(con):
     # Se mandan los de todos los usuarios: el archivo de mama abre con SU perfil
     # y el paquete trae el de casa, por si algun dia entra desde otra maquina.
     perfiles = {}
-    for u in con.execute("SELECT id, username FROM users"):
+    accesos = {}
+    for u in con.execute("SELECT id, username, access_hash FROM users"):
         uid = u["id"]
+        # El codigo de acceso del perfil (seccion 71). El hash en la base es
+        # sha256 del codigo `usuario-<secreto>`: el codigo en si NO se puede
+        # recuperar de ahi, asi que sale de `acceso.txt` (lo escribe
+        # `db/generar_acceso.py` / `preparar_acceso.bat`). Si no esta en el
+        # archivo, el perfil va sin acceso y el paquete igual se arma.
+        acc = _leer_acceso(u["username"])
+        if acc:
+            accesos[u["username"]] = acc
         perfiles[u["username"]] = {
             "favoritos": [r[0] for r in con.execute(
                 "SELECT ean FROM watchlist WHERE user_id = ? AND list_name = 'Favoritos'", (uid,))],
@@ -189,6 +225,8 @@ def armar_datos(con):
                 "SELECT grupo_id FROM users WHERE id = ?", (uid,)).fetchone()["grupo_id"],
         }
     print(f"  perfiles: {', '.join(perfiles)}")
+    if accesos:
+        print(f"  acceso para subir alertas: {', '.join(accesos)}")
 
     # URL publica del tunel al servidor de Juan. El boton "Probar Telegram" del
     # paquete la usa para pedir el pong.
@@ -220,6 +258,18 @@ def armar_datos(con):
             pass
     print(f"  telegram ping: {telegram_ping_url or '(sin URL publica)'}")
 
+    # URL del Worker de alertas (seccion 71). Se lee de `worker_url.txt` en la
+    # raiz (lo crea quien despliega el Worker, una vez). Si no esta, el paquete
+    # sale igual: el boton "Subir mis alertas" dice que no hay URL.
+    alertas_worker_url = None
+    try:
+        wu = (BASE / "worker_url.txt").read_text(encoding="utf-8").strip()
+        if wu.startswith("http"):
+            alertas_worker_url = wu.rstrip("/") + "/alertas"
+    except OSError:
+        pass
+    print(f"  worker alertas: {alertas_worker_url or '(sin URL del Worker)'}")
+
     return {
         "version": 1,
         "generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -231,6 +281,12 @@ def armar_datos(con):
         "precios": precios,
         "historial": historial,
         "perfiles": perfiles,
+        # Codigo de acceso del perfil (seccion 71): con el, el paquete sube
+        # sus alertas al Worker. Va por PERFIL y no global: en la PC de mama
+        # se usa el suyo. Es un secreto de esa persona y viaja en su paquete,
+        # igual que el codigo de `?acceso=`. El repo solo tiene el hash.
+        "accesos": accesos,
+        "alertas_worker_url": alertas_worker_url,
         "telegram_ping_url": telegram_ping_url,
     }
 

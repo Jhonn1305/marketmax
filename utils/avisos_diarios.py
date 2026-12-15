@@ -251,6 +251,21 @@ def main():
             continue
         ts = datetime.now(timezone.utc).isoformat()
         for it in avisados:
+            # `alertas_pendientes` es la ficha de cada aviso (motivo, %,
+            # precio anterior, etiqueta) que despues lee `enviar_telegram.py`
+            # para armar el mensaje. Antes la llenaba el servidor al consultar
+            # `/api/alertas/pendientes`; en Actions ese servidor NO existe y la
+            # tabla quedaba vacia: el mensaje salia sin nombre ni motivo
+            # (seccion 71). El servidor borra y rehace las filas del usuario
+            # (`DELETE ... WHERE user_id = ?`), asi que aca se hace igual.
+            con.execute("DELETE FROM alertas_pendientes WHERE user_id = ?", (u["id"],))
+            con.execute("""
+                INSERT OR REPLACE INTO alertas_pendientes
+                  (user_id, ean, motivo, store_id, precio, precio_antes, pct,
+                   etiqueta, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (u["id"], it["ean"], it["motivo"], it["store_id"], it["precio"],
+                  it["precio_antes"], it["pct"], it["etiqueta"], ts))
             con.execute("""
                 INSERT OR IGNORE INTO alertas_enviadas
                   (user_id, ean, store_id, precio, agua_en)

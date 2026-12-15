@@ -57,6 +57,8 @@ VEA_WORKERS = 8
 # del repo (`python -u db/load.py`), y ahi `esquema` no se encuentra solo.
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
+# utils/ tambien: `importar_alertas.py` vive ahi (seccion 71).
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utils"))
 from esquema import crear as _crear_esquema  # noqa: E402
 
 
@@ -860,6 +862,19 @@ def main():
         for f, n in sorted(selladas.items()):
             print(f"   historial sellado {f}: {n:,} filas")
 
+    con.commit()
+
+    # ALERTAS DEL PAQUETE (seccion 71): en Actions la base nace de cero y no
+    # hay usuarios ni campanitas. El paquete de mama sube sus alertas al
+    # Worker, que las deja en `alertas_usuarios.json`; aca se pasan a la base
+    # como si se hubieran marcado en la web. Sin esto, en la corrida diaria
+    # `avisos_diarios.py` no tiene a quien avisar.
+    try:
+        from importar_alertas import importar as _importar_alertas
+        _importar_alertas(con, Path(__file__).resolve().parent.parent
+                          / "alertas_usuarios.json")
+    except Exception as e:  # noqa: BLE001
+        print(f"[AVISO] no se pudieron importar las alertas del paquete: {e}")
     con.commit()
 
     comp = con.execute("""

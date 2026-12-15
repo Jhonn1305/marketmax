@@ -18,7 +18,44 @@ import sqlite3
 import sys
 from pathlib import Path
 
-DB = Path(__file__).resolve().parent.parent / "db" / "marketmax.db"
+BASE = Path(__file__).resolve().parent.parent
+DB = BASE / "db" / "marketmax.db"
+# El codigo en claro, para el paquete (seccion 71): `build_paquete.py` lo
+# necesita para que la PC de esa persona pueda subir sus alertas al Worker.
+# La base solo tiene el sha256; de ahi no se puede volver al codigo. Se
+# guarda aca (gitignoreado) y NO se imprime.
+ACCESO_TXT = BASE / "acceso.txt"
+
+
+def guardar_acceso(codigo):
+    """Anota el codigo `usuario-secreto` en acceso.txt (una linea por usuario).
+
+    OJO: el codigo YA empieza con el usuario (`raderlycampos-xxx`). Al
+    principio aca se escribia `usuario=codigo` y quedaba
+    `raderlycampos=raderlycampos-xxx`, que `build_paquete` parte por el primer
+    `=` y entonces recibia un codigo sin usuario (`raderlycampos-xxx` no,
+    quedaba la clave `raderlycampos` con el valor entero y al partir por el
+    ULTIMO `-` el "secreto" era de 1 letra). Ahora se guarda el codigo PELADO.
+    """
+    usuario = codigo.split("-", 1)[0].lower()
+    lineas = []
+    if ACCESO_TXT.exists():
+        lineas = ACCESO_TXT.read_text(encoding="utf-8").splitlines()
+    salida = []
+    puesto = False
+    for l in lineas:
+        l = l.strip()
+        if not l:
+            continue
+        u = l.split("-", 1)[0].split("=", 1)[0].lower()
+        if u == usuario:
+            salida.append(codigo)
+            puesto = True
+        else:
+            salida.append(l)
+    if not puesto:
+        salida.append(codigo)
+    ACCESO_TXT.write_text("\n".join(salida) + "\n", encoding="utf-8")
 
 
 def conectar():
@@ -64,6 +101,7 @@ def generar(usuario, verboso=True):
     con.close()
 
     codigo = f"{usuario.lower()}-{secreto}"
+    guardar_acceso(codigo)
     if verboso:
         print(f"[OK] Codigo de acceso para {usuario}:")
         print(f"     {codigo}")
