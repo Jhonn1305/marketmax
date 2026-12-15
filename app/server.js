@@ -25,6 +25,24 @@ function leerSucursales() {
 
 if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR);
 
+// config.txt de ESTA PC (no va al repo): TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, etc.
+// Mismo formato que lee utils/enviar_telegram.py. El servidor lo usa para la
+// prueba de Telegram (seccion 68) cuando faltan las variables de entorno.
+function leerConfigTxt() {
+  const out = {};
+  try {
+    const f = path.join(__dirname, '..', 'config.txt');
+    if (!fs.existsSync(f)) return out;
+    for (const linea of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const l = linea.trim();
+      if (!l || l.startsWith('#') || !l.includes('=')) continue;
+      const i = l.indexOf('=');
+      out[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+    }
+  } catch (e) { /* sin config */ }
+  return out;
+}
+
 let db;
 try {
   db = new Database(DB_PATH, { readonly: false, fileMustExist: true });
@@ -3180,8 +3198,11 @@ app.delete('/api/cart/:id', requireUser, (req, res) => {
 // CORS abierto: el paquete (file://) la llama por el tunel publico.
 app.get('/api/telegram/ping', async (req, res) => {
   res.set('Access-Control-Allow-Origin', '*');
-  const token = process.env.TELEGRAM_TOKEN || '';
-  const chat = process.env.TELEGRAM_CHAT_ID || '';
+  // Las variables de entorno mandan; si faltan, se usa config.txt de esta PC
+  // (el archivo que ya tiene el token y el chat del bot).
+  const cfg = leerConfigTxt();
+  const token = process.env.TELEGRAM_TOKEN || cfg.TELEGRAM_TOKEN || '';
+  const chat = process.env.TELEGRAM_CHAT_ID || cfg.TELEGRAM_CHAT_ID || '';
   if (!token || !chat) {
     return res.status(503).json({ ok: false,
       error: 'Faltan TELEGRAM_TOKEN o TELEGRAM_CHAT_ID en el entorno del servidor.' });
