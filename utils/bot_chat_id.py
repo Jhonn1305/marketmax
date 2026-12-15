@@ -16,13 +16,18 @@ Uso:
 """
 import argparse
 import json
+import os
+import sqlite3
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 CONFIG = BASE / "config.txt"
+DB = Path(os.environ.get("MARKETMAX_DB")) if os.environ.get("MARKETMAX_DB") \
+    else BASE / "db" / "marketmax.db"
 
 
 def leer_config():
@@ -73,6 +78,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--guardar", action="store_true",
                     help="escribe el chat_id del grupo en config.txt")
+    ap.add_argument("--asignar", nargs=2, metavar=("NUMERO", "USUARIO"),
+                    help="guarda el chat NUMERO (de la lista) para USUARIO, "
+                         "o 'general' para el chat general")
+    ap.add_argument("--simular", action="store_true",
+                    help="con --asignar: muestra sin escribir")
     a = ap.parse_args()
 
     cfg = leer_config()
@@ -117,11 +127,71 @@ def main():
     print()
     print("chats encontrados:")
     grupos = []
+    orden = []
     for c in chats.values():
         nombre = "grupo" if c["tipo"] in ("group", "supergroup") else c["tipo"]
-        print(f"  {c['id']:>18}  {nombre:<10} {c['titulo']}")
+        orden.append(c)
+        print(f"  [{len(orden)}] {c['id']:>18}  {nombre:<10} {c['titulo']}")
         if c["tipo"] in ("group", "supergroup"):
             grupos.append(c)
+
+    # --- asignar un chat a un usuario (seccion 70) ---
+    # `--asignar 1 raderlycampos` -> ese chat recibe los avisos de ese usuario.
+    # `--asignar 1 general` -> chat general (recibe los avisos de todos).
+    if a.asignar:
+        try:
+            n = int(a.asignar[0])
+        except ValueError:
+            print("El numero del chat tiene que ser un numero de la lista.")
+            return 1
+        if n < 1 or n > len(orden):
+            print(f"No hay chat numero {n} (hay {len(orden)}).")
+            return 1
+        chat = orden[n - 1]
+        quien = a.asignar[1].strip()
+        con = sqlite3.connect(str(DB))
+        if quien.lower() == "general":
+            uid = None
+        else:
+            u = con.execute("SELECT id FROM users WHERE username = ?", (quien,)).fetchone()
+            if not u:
+                con.close()
+                print(f"No existe el usuario {quien!r} en la base.")
+                return 1
+            uid = u[0]
+        if a.simular:
+            con.close()
+            print(f"[SIMULACION] chat [{n}] {chat['id']} ({chat['tipo']}: {chat['titulo']}) "
+                  f"-> {quien}")
+            return 0
+        con.execute("""INSERT INTO telegram_chats (chat_id, user_id, tipo, titulo, creado_en)
+                       VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT(chat_id) DO UPDATE SET
+                         user_id=excluded.user_id, tipo=excluded.tipo,
+                         titulo=excluded.titulo""",
+                    (str(chat["id"]), uid, chat["tipo"], chat["titulo"],
+                     datetime.now(timezone.utc).isoformat()))
+        con.commit()
+        # ESPEJO EN EL REPO: en GitHub Actions la base se arma de cero y la
+        # tabla se pierde; el archivo viaja con el repo y lo lee
+        # enviar_telegram.py si la tabla esta vacia (seccion 70).
+        try:
+            import json as _json
+            f = BASE / "telegram_chats.json"
+            d = {}
+            if f.exists():
+                d = _json.loads(f.read_text(encoding="utf-8"))
+            d[str(chat["id"])] = {
+                "user_id": uid, "usuario": (None if uid is None else quien),
+                "tipo": chat["tipo"], "titulo": chat["titulo"],
+            }
+            f.write_text(_json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception as e:  # noqa: BLE001
+            print(f"[AVISO] no pude escribir telegram_chats.json: {e}")
+        con.close()
+        print(f"[OK] chat {chat['id']} ({chat['tipo']}: {chat['titulo']}) "
+              f"asociado a {quien}")
+        return 0
 
     if a.guardar:
         if not grupos:
@@ -138,6 +208,8 @@ def main():
     else:
         print()
         print("Para guardar el del grupo:  python utils\\bot_chat_id.py --guardar")
+        print("Para asignar un chat a un usuario:  python utils\\bot_chat_id.py --asignar 1 juanserra")
+        print("Chat general (todos):               python utils\\bot_chat_id.py --asignar 1 general")
     return 0
 
 
