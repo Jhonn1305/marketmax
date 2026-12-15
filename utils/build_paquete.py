@@ -190,16 +190,34 @@ def armar_datos(con):
         }
     print(f"  perfiles: {', '.join(perfiles)}")
 
-    # URL publica del tunel al servidor de Juan (logs/url_publica.txt, la deja
-    # arrancar.bat). El boton "Probar Telegram" del paquete la usa para pedir
-    # el pong. Si el archivo no esta, el boton avisa que no hay a quien pedir.
+    # URL publica del tunel al servidor de Juan. El boton "Probar Telegram" del
+    # paquete la usa para pedir el pong.
+    #
+    # OJO (seccion 69): `logs/url_publica.txt` puede quedar VIEJO (lo escribe
+    # arrancar.bat una vez). La URL que esta sirviendo AHORA se lee de
+    # /metrics del tunel (puerto 20241) — mismo truco que utils/tunel_atomo.py.
+    # Si el tunel no esta arriba, se cae al archivo.
     telegram_ping_url = None
+    host_vivo = None
     try:
-        u = (BASE / "logs" / "url_publica.txt").read_text(encoding="utf-8").strip()
-        if u.startswith("http"):
-            telegram_ping_url = u.rstrip("/") + "/api/telegram/ping"
+        import re as _re
+        import urllib.request as _u
+        with _u.urlopen("http://127.0.0.1:20241/metrics", timeout=3) as r:
+            txt = r.read().decode("utf-8", "replace")
+        m = _re.search(r'userHostname="(https://[^"]+)"', txt)
+        if m:
+            host_vivo = m.group(1)
     except Exception:
-        pass
+        host_vivo = None
+    if host_vivo:
+        telegram_ping_url = host_vivo.rstrip("/") + "/api/telegram/ping"
+    if not telegram_ping_url:
+        try:
+            u = (BASE / "logs" / "url_publica.txt").read_text(encoding="utf-8").strip()
+            if u.startswith("http"):
+                telegram_ping_url = u.rstrip("/") + "/api/telegram/ping"
+        except Exception:
+            pass
     print(f"  telegram ping: {telegram_ping_url or '(sin URL publica)'}")
 
     return {
