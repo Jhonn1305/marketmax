@@ -148,6 +148,18 @@ try {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_alertas_enviadas_unico
       ON alertas_enviadas(user_id, ean, store_id, agua_en);
 
+    -- Chats de Telegram que reciben avisos (seccion 70). Un chat puede ser un
+    -- grupo o un privado; puede estar asociado a un usuario o ser el chat
+    -- general (user_id NULL). "tipo" es lo que informa Telegram: group,
+    -- supergroup o private.
+    CREATE TABLE IF NOT EXISTS telegram_chats (
+      chat_id    TEXT PRIMARY KEY,
+      user_id    INTEGER,
+      tipo       TEXT,
+      titulo     TEXT,
+      creado_en  TEXT NOT NULL
+    );
+
     -- Grupos familiares: comparten supermercados y precios manuales.
     CREATE TABLE IF NOT EXISTS grupos (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,

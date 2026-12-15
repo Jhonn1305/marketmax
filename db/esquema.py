@@ -168,6 +168,17 @@ CREATE TABLE IF NOT EXISTS grupos (
     creado_en TEXT NOT NULL
 );
 
+-- Chats de Telegram que reciben avisos (seccion 70). `user_id` NULL = chat
+-- general (recibe los avisos de todos). `tipo` lo informa Telegram: group,
+-- supergroup o private. Se carga con utils/bot_chat_id.py --asignar.
+CREATE TABLE IF NOT EXISTS telegram_chats (
+    chat_id    TEXT PRIMARY KEY,
+    user_id    INTEGER,
+    tipo       TEXT,
+    titulo     TEXT,
+    creado_en  TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS grupo_invitaciones (
     codigo_hash TEXT PRIMARY KEY,
     grupo_id    INTEGER NOT NULL,

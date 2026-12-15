@@ -148,6 +148,43 @@ def leer_avisos(fecha):
     return [dict(f) for f in filas]
 
 
+def chats_registrados():
+    """Chats de Telegram de la tabla `telegram_chats` (seccion 70).
+
+    Devuelve [] si la tabla no existe o esta vacia: en ese caso el aviso va al
+    chat general de config.txt, como siempre.
+    Cada fila: {chat_id, user_id (None=general), tipo, titulo}.
+    """
+    filas = []
+    try:
+        if DB.exists():
+            con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+            con.row_factory = sqlite3.Row
+            hay = con.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='telegram_chats'"
+            ).fetchone()
+            if hay:
+                filas = [dict(r) for r in con.execute(
+                    "SELECT chat_id, user_id, tipo, titulo FROM telegram_chats ORDER BY chat_id")]
+            con.close()
+    except sqlite3.Error:
+        filas = []
+    if filas:
+        return filas
+    # En GitHub Actions la base nace de cero: la asignacion que dejo
+    # bot_chat_id.py viaja en telegram_chats.json (en el repo).
+    f = BASE / "telegram_chats.json"
+    if f.exists():
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            return [{"chat_id": k, "user_id": v.get("user_id"),
+                     "tipo": v.get("tipo"), "titulo": v.get("titulo")}
+                    for k, v in d.items()]
+        except (OSError, ValueError, AttributeError):
+            return []
+    return []
+
+
 def cantidad_en_campanita():
     """Cuantos productos con la campanita puesta hay (para el mensaje).
 
@@ -292,6 +329,46 @@ def main():
 
     fecha = a.fecha or date.today().isoformat()
     avisos = leer_avisos(fecha)
+
+    # --- Por chat (seccion 70) ---
+    # Si hay chats en `telegram_chats`, el aviso va a CADA chat con lo que le
+    # corresponde: el chat de un usuario recibe solo SUS avisos; un chat
+    # general (user_id NULL) recibe todos. Si no hay ninguno registrado, sigue
+    # el comportamiento de siempre: un solo chat de config.txt.
+    chats = chats_registrados()
+    if chats:
+        if a.simular:
+            for c in chats:
+                suyos = [x for x in avisos
+                         if c["user_id"] is None or x["user_id"] == c["user_id"]]
+                print(f"\n[chat {c['chat_id']} ({c['tipo']}: {c['titulo']})] "
+                      f"{len(suyos)} aviso(s)")
+                print(armar_mensaje(fecha, suyos) if suyos else
+                      mensaje_sin_novedades(fecha, dias_sin_novedad(fecha),
+                                            revisados=cantidad_en_campanita()))
+            return 0
+        fallos = 0
+        for c in chats:
+            suyos = [x for x in avisos
+                     if c["user_id"] is None or x["user_id"] == c["user_id"]]
+            if suyos:
+                texto = armar_mensaje(fecha, suyos)
+            elif a.sin_novedades:
+                continue
+            else:
+                texto = mensaje_sin_novedades(fecha, dias_sin_novedad(fecha),
+                                              revisados=cantidad_en_campanita())
+            ok, r = enviar(token, c["chat_id"], texto)
+            print(f"chat {c['chat_id']} ({c['titulo']}): {len(suyos)} aviso(s) -> "
+                  + ("enviado" if ok else f"FALLO {r}"))
+            if not ok:
+                fallos += 1
+        if avisos:
+            registrar_con_novedad(fecha)
+        else:
+            registrar_sin_novedad(fecha)
+        return 1 if fallos else 0
+
     if not avisos:
         # SIN NOVEDADES TAMBIÉN SE AVISA (por pedido del 11/12).
         # Antes no se mandaba nada, y eso deja la duda de si el bot anda.
