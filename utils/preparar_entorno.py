@@ -101,10 +101,81 @@ def escribir_config_txt():
     print("[env] config.txt escrito")
 
 
+def sembrar_archivos_del_repo():
+    """Copia a la base lo que el repo comparte entre PC y Actions (seccion 71).
+
+    En Actions la base nace de cero: sin esto, `telegram_chats` (a que chat
+    va cada aviso) y `notificaciones` (que producto vigila cada uno) no
+    existen y el envio diario no tiene a quien avisar.
+    """
+    # 1. Chats de Telegram: `telegram_chats.json` -> tabla telegram_chats.
+    import sqlite3
+    from datetime import datetime, timezone
+    db = RAIZ / "db" / "marketmax.db"
+    chats = RAIZ / "telegram_chats.json"
+    if chats.exists() and db.exists():
+        try:
+            d = json.loads(chats.read_text(encoding="utf-8"))
+            con = sqlite3.connect(str(db))
+            con.executescript(
+                "CREATE TABLE IF NOT EXISTS telegram_chats ("
+                "chat_id TEXT PRIMARY KEY, user_id INTEGER, tipo TEXT, "
+                "titulo TEXT, creado_en TEXT NOT NULL)")
+            for chat_id, v in (d or {}).items():
+                uid = v.get("user_id")
+                # OJO: el `user_id` del JSON es el id de la base de la PC. En
+                # el runner la base nace de cero y los ids son OTROS (mama
+                # puede ser 1 en vez de 3). Si el JSON trae `usuario`, se
+                # busca por nombre; asi el chat apunta a la persona correcta.
+                nombre = (v.get("usuario") or "").strip().lower()
+                if nombre:
+                    f = con.execute(
+                        "SELECT id FROM users WHERE username = ?", (nombre,)).fetchone()
+                    if f:
+                        uid = f[0]
+                    else:
+                        print(f"[env] AVISO: el chat {chat_id} apunta a "
+                              f"'{nombre}', que no existe en esta base")
+                        uid = None
+                con.execute(
+                    "INSERT INTO telegram_chats (chat_id, user_id, tipo, titulo, creado_en) "
+                    "VALUES (?, ?, ?, ?, ?) "
+                    "ON CONFLICT(chat_id) DO UPDATE SET user_id=excluded.user_id, "
+                    "tipo=excluded.tipo, titulo=excluded.titulo",
+                    (str(chat_id), uid, v.get("tipo"), v.get("titulo"),
+                     datetime.now(timezone.utc).isoformat()))
+            con.commit()
+            con.close()
+            print(f"[env] telegram_chats: {len(d)} chat(s)")
+        except Exception as e:  # noqa: BLE001
+            print(f"[env] AVISO no se pudieron cargar los chats: {e}")
+
+    # 2. Alertas del paquete: `alertas_usuarios.json` -> users + notificaciones.
+    #    OJO: en este momento la base todavia no tiene tablas (load.py las
+    #    crea recien en el scraping). load.py lo vuelve a llamar al final;
+    #    aca se omite si falta `users`.
+    if (RAIZ / "alertas_usuarios.json").exists() and db.exists():
+        try:
+            import sys as _s
+            _s.path.insert(0, str(RAIZ / "utils"))
+            from importar_alertas import importar as _imp
+            con = sqlite3.connect(str(db))
+            con.row_factory = sqlite3.Row
+            hay = con.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='users'"
+            ).fetchone()
+            if hay:
+                _imp(con, RAIZ / "alertas_usuarios.json")
+            con.close()
+        except Exception as e:  # noqa: BLE001
+            print(f"[env] AVISO no se pudieron importar las alertas: {e}")
+
+
 def main():
     escribir_config()
     escribir_sesion_jumbo()
     escribir_config_txt()
+    sembrar_archivos_del_repo()
     # ÁTOMO POR EL TÚNEL DE CASA.
     # El sitio le bloquea la IP al runner (corta el puerto 443). Si hay un
     # túnel configurado (ATOMO_PROXY_URL + ATOMO_PROXY_TOKEN), Atomo.py sale

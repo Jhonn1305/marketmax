@@ -26,6 +26,13 @@ VEA/vea_session.json
 secrets/
 *secrets*.json
 config.txt
+# Codigos de acceso en claro (seccion 71): `usuario=codigo`. El repo solo
+# lleva el sha256 en la base; el codigo hace falta en la PC para que el
+# paquete pueda subir alertas al Worker.
+acceso.txt
+# URL del Worker de alertas (seccion 71). Es publica pero cambia si se
+# re-deploya o se borra el Worker; se escribe a mano una vez.
+worker_url.txt
 cliente/config.txt
 para_*/
 

@@ -1,0 +1,106 @@
+// Seccion 71: prueba del Worker de alertas sin red.
+// Carga worker.js con una API de GitHub falsa (memoria) y comprueba:
+//   - codigo valido -> guarda las alertas de ESE usuario, no toca las del otro
+//   - codigo invalido -> 401 y no escribe
+//   - usuario sin codigo -> 401
+//   - CORS: OPTIONS responde 204 con Access-Control-Allow-Origin
+//   - validation: EAN basura se descarta
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+
+let fallas = 0;
+function check(n, c, d = "") {
+  if (c) console.log(`  OK    ${n}`);
+  else { fallas++; console.log(`  FALLA ${n}   ${d}`); }
+}
+
+const crypto = await import("node:crypto");
+// Node 24 ya trae globalThis.crypto (getter): no se puede reasignar.
+
+// --- API de GitHub falsa ---
+const store = {
+  "usuarios_alertas.json": {
+    usuarios: { mama: "0000000000000000000000000000000000000000000000000000000000000000" },
+  },
+  "alertas_usuarios.json": { usuarios: {} },
+};
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (u.includes("api.github.com") && u.includes("/contents/")) {
+    const nombre = u.split("/contents/")[1];
+    const metodo = (init.method || "GET").toUpperCase();
+    if (metodo === "GET") {
+      if (!store[nombre]) return new Response("{}", { status: 404 });
+      const texto = JSON.stringify(store[nombre]);
+      return new Response(JSON.stringify({
+        content: Buffer.from(texto).toString("base64"), sha: "sha-" + nombre,
+      }), { status: 200 });
+    }
+    if (metodo === "PUT") {
+      store[nombre] = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8"));
+      return new Response(JSON.stringify({ content: {} }), { status: 200 });
+    }
+  }
+  throw new Error("fetch inesperado: " + u);
+};
+
+const mod = await import(pathToFileURL("worker/alertas/worker.js").href);
+const rand = crypto.webcrypto;
+const secreto = "s3cr3t0";
+const hash = crypto.createHash("sha256").update(secreto).digest("hex");
+store["usuarios_alertas.json"] = { usuarios: { mama: hash, otro: "f".repeat(64) } };
+
+const env = { GITHUB_TOKEN: "x", REPO: "r/r", ARCHIVO: "alertas_usuarios.json" };
+const base = "https://worker.example";
+
+async function pedir(metodo, ruta, cuerpo) {
+  const r = await mod.default.fetch(new Request(base + ruta, {
+    method: metodo,
+    headers: { "Content-Type": "application/json" },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+  }), env);
+  return { status: r.status, json: await r.json().catch(() => null),
+           cors: r.headers.get("Access-Control-Allow-Origin") };
+}
+
+// 1. OPTIONS
+const o = await mod.default.fetch(new Request(base + "/alertas", { method: "OPTIONS" }), env);
+check("OPTIONS responde 204 con CORS", o.status === 204 && o.headers.get("Access-Control-Allow-Origin") === "*");
+
+// 2. codigo valido guarda
+const r1 = await pedir("POST", "/alertas", { codigo: "mama-" + secreto, alertas: ["7790001", "7790002", "basura", "7790001"] });
+check("codigo valido -> ok", r1.status === 200 && r1.json.ok === true, JSON.stringify(r1));
+check("guardó las 2 alertas validas", store["alertas_usuarios.json"].usuarios.mama.alertas.length === 2,
+      JSON.stringify(store["alertas_usuarios.json"].usuarios));
+check("descartó la basura y el duplicado",
+      JSON.stringify(store["alertas_usuarios.json"].usuarios.mama.alertas) === JSON.stringify(["7790001", "7790002"]));
+
+// 3. codigo invalido -> 401 y no escribe
+const antes = JSON.stringify(store["alertas_usuarios.json"]);
+const r2 = await pedir("POST", "/alertas", { codigo: "mama-mal", alertas: ["7790003"] });
+check("codigo invalido -> 401", r2.status === 401 && r2.json.ok === false, JSON.stringify(r2));
+check("no escribio con codigo malo", JSON.stringify(store["alertas_usuarios.json"]) === antes);
+
+// 4. usuario desconocido -> 401
+const r3 = await pedir("POST", "/alertas", { codigo: "nadie-" + secreto, alertas: ["7790003"] });
+check("usuario desconocido -> 401", r3.status === 401);
+
+// 5. sin codigo -> 400
+const r4 = await pedir("POST", "/alertas", { alertas: ["7790003"] });
+check("sin codigo -> 400", r4.status === 400);
+
+// 6. GET muestra lo guardado
+const r5 = await pedir("GET", "/alertas?usuario=mama");
+check("GET devuelve las alertas del usuario", r5.json.alertas && r5.json.alertas.length === 2, JSON.stringify(r5));
+
+// 7. reemplaza (no suma) las del usuario
+const r6 = await pedir("POST", "/alertas", { codigo: "mama-" + secreto, alertas: ["7799999"] });
+check("reemplaza la lista", r6.json.ok && store["alertas_usuarios.json"].usuarios.mama.alertas[0] === "7799999"
+      && store["alertas_usuarios.json"].usuarios.mama.alertas.length === 1);
+
+// 8. salud
+const r7 = await pedir("GET", "/salud");
+check("/salud", r7.status === 200 && r7.json.salud);
+
+console.log(`\nRESULTADO: ${fallas ? fallas + " FALLAS" : "TODO BIEN"}`);
+process.exit(fallas ? 1 : 0);

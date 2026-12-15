@@ -891,6 +891,14 @@
       return json({ success: true, local: true });
     }
 
+    // --- subir las alertas al Worker (seccion 71) ---
+    // El paquete NO tiene servidor: las alertas que marca mama viven en
+    // localStorage. Para que la corrida diaria de Actions las avise por
+    // Telegram, se mandan al Worker de Cloudflare, que las deja en el repo.
+    if (ruta === '/api/alertas/publicar' && metodo === 'POST') {
+      return publicarAlertas();
+    }
+
     // --- lo que avisaria hoy: misma regla que el servidor ---
     if (ruta === '/api/alertas/pendientes') {
       var fechas = Object.keys(DATOS.historial);
@@ -1234,6 +1242,56 @@
           return json({ ok: false, error: 'No se pudo llegar al servidor: ' + e.message }, 502);
         });
     }
+
+  // ------------------- subir alertas al Worker (seccion 71) -----------------
+  // `datos.json` trae `alertas_worker_url` (la URL del Worker de Cloudflare)
+  // y `accesos` (codigo `usuario-secreto` por perfil). Se usa el del PERFIL
+  // que se esta viendo, no el primero: cada PC tiene el suyo.
+  //
+  // La regla de las alertas ya la valida el Worker (sha256 contra el hash
+  // del repo). Aca solo se manda por HTTP.
+  function codigoAcceso() {
+    var m = (DATOS && DATOS.accesos) || {};
+    if (PERFIL && m[PERFIL]) return m[PERFIL];
+    // Si el perfil no trae codigo, probar con el unico que haya: es el caso
+    // de un paquete de una sola persona (mama).
+    var claves = Object.keys(m);
+    return claves.length === 1 ? m[claves[0]] : null;
+  }
+
+  function publicarAlertas() {
+    var url = DATOS && DATOS.alertas_worker_url;
+    if (!url) {
+      return json({ ok: false,
+        error: 'Este paquete no trae la URL para subir alertas.' }, 503);
+    }
+    var codigo = codigoAcceso();
+    if (!codigo) {
+      return json({ ok: false,
+        error: 'Este paquete no trae tu codigo de acceso. Pedile a quien te ' +
+               'lo pasa que lo arme de nuevo con tu codigo.' }, 400);
+    }
+    var lista = alertas();
+    // Se manda con fetchOriginal: la URL del Worker no es /api/ del nuestro,
+    // pero el interceptor intercepta TODO lo que tenga `?acceso=`, mejor no
+    // dar vueltas por el.
+    return fetchOriginal(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: codigo, alertas: lista }),
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok || !d || !d.ok) {
+          return json({ ok: false,
+            error: (d && d.error) || ('El Worker respondio ' + r.status) }, r.status);
+        }
+        return json({ ok: true, usuario: d.usuario, alertas: d.alertas });
+      });
+    }).catch(function (e) {
+      return json({ ok: false,
+        error: 'No se pudo subir: ' + (e && e.message ? e.message : e) }, 502);
+    });
+  }
 
     return null;   // no la manejamos nosotros: se deja pasar
   }

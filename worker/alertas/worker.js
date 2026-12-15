@@ -1,0 +1,268 @@
+/*
+ * MarketMax - Worker de alertas (seccion 71).
+ *
+ * QUE HACE
+ *   Recibe las alertas de la campanita que manda el paquete de mama (o
+ *   cualquier PC que use el paquete) y las guarda en el repo, en
+ *   `alertas_usuarios.json`. La corrida diaria de GitHub Actions lee ese
+ *   archivo y lo pasa a la base, y despues `enviar_telegram.py` manda cada
+ *   aviso al chat del usuario que corresponde.
+ *
+ *   El Worker NO habla con Telegram ni con la base. Solo:
+ *     1. valida el codigo de acceso (el mismo `access_hash` de la web, que
+ *        es sha256 del secreto; el Worker NUNCA guarda el secreto ni el hash
+ *        del usuario: el repo tiene el hash y lo lee de GitHub en cada pedido);
+ *     2. lee el archivo actual del repo, reemplaza las alertas de ESE usuario
+ *        y lo vuelve a commitear.
+ *
+ * POR QUE LA VALIDACION ES ASI
+ *   `db/generar_acceso.py <usuario>` crea `<usuario>-<secreto>` y guarda
+ *   sha256(secreto) en `users.access_hash`. El paquete manda ese codigo y el
+ *   Worker lo compara con `acceso` de `usuarios_alertas.json` (que se arma
+ *   con `utils/exportar_usuarios_alertas.py`). Si el codigo no coincide con
+ *   ningun usuario, no se guarda nada: el repo es publico y el archivo
+ *   tambien, asi que un hash trae poco riesgo pero no queremos abrir la
+ *   puerta a cualquiera.
+ *
+ * CONFIGURACION (en el Worker, Settings -> Variables and Secrets):
+ *   GITHUB_TOKEN   secreto, token de GitHub con permiso de Contents: Read and
+ *                  write SOLO sobre el repo. SIN esto el Worker no arranca.
+ *   REPO           variable: "Jhonn1305/marketmax" (default si falta).
+ *   ARCHIVO        variable: "alertas_usuarios.json" (default).
+ *
+ * ENDPOINTS
+ *   POST /alertas   cuerpo: { "usuario": "raderlycampos", "codigo": "<usuario>-<secreto>", "alertas": ["779...", ...] }
+ *   GET  /alertas?usuario=<usuario>  -> lo que hay guardado (para depurar)
+ *   GET  /salud     -> { ok: true }
+ *
+ * COMO SE CREA: ver worker/alertas/DESPLIEGUE.md (paso a paso, sin instalar nada).
+ *
+ * PRIVACIDAD: el archivo queda en un repo PUBLICO. Solo tiene EANs (codigos
+ * de barra) por usuario. Los EANs no dicen nada por si solos y es lo mismo
+ * que ya viaja en el paquete de datos. Los codigos de acceso NO se guardan:
+ * solo el hash sha256, que es publico por diseno.
+ */
+"use strict";
+
+const REPO_DEFAULT = "Jhonn1305/marketmax";
+const ARCHIVO_DEFAULT = "alertas_usuarios.json";
+// Mas de esto no tiene sentido: una campanita con 5000 productos no es real y
+// es la unica forma de que alguien llene el archivo a lo bobo.
+const MAX_ALERTAS = 2000;
+
+// ---------- respuestas ----------
+function json(cuerpo, status = 200) {
+  return new Response(JSON.stringify(cuerpo), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      // El paquete se abre como `file://` y su Origin es la cadena "null".
+      // Sin esto el navegador bloquea la respuesta del Worker.
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    },
+  });
+}
+
+function opciones() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Max-Age": "86400",
+    },
+  });
+}
+
+// ---------- sha256 ----------
+async function sha256Hex(texto) {
+  const bytes = new TextEncoder().encode(texto);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Comparacion en tiempo constante (los dos son hex de 64, mismo largo).
+function igualSeguro(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+// El codigo es "<usuario>-<secreto>", igual que en /api/acceso del servidor.
+function partirCodigo(codigo) {
+  if (typeof codigo !== "string") return null;
+  const i = codigo.lastIndexOf("-");
+  if (i <= 0) return null;
+  return { usuario: codigo.slice(0, i).toLowerCase(), secreto: codigo.slice(i + 1) };
+}
+
+// ---------- GitHub ----------
+function cabecerasGithub(token) {
+  return {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "User-Agent": "MarketMax-worker",
+  };
+}
+
+// Lee un archivo del repo. Devuelve { texto, sha } o { texto: null, sha: null }
+// si no existe (404).
+async function leerArchivo(env, repo, archivo) {
+  const url = `https://api.github.com/repos/${repo}/contents/${archivo}`;
+  const r = await fetch(url, { headers: cabecerasGithub(env.GITHUB_TOKEN) });
+  if (r.status === 404) return { texto: null, sha: null };
+  if (!r.ok) throw new Error(`GitHub GET ${r.status}`);
+  const d = await r.json();
+  // GitHub devuelve base64 con saltos de linea.
+  const bin = atob(d.content.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return { texto: new TextDecoder().decode(bytes), sha: d.sha };
+}
+
+async function escribirArchivo(env, repo, archivo, texto, sha, mensaje) {
+  const url = `https://api.github.com/repos/${repo}/contents/${archivo}`;
+  const b64 = btoa(unescape(encodeURIComponent(texto)));
+  const cuerpo = { message: mensaje, content: b64 };
+  if (sha) cuerpo.sha = sha;
+  const r = await fetch(url, {
+    method: "PUT",
+    headers: { ...cabecerasGithub(env.GITHUB_TOKEN), "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error(`GitHub PUT ${r.status}: ${t.slice(0, 200)}`);
+  }
+  return r.json();
+}
+
+function leerJson(texto, porDefecto) {
+  if (!texto) return porDefecto;
+  try {
+    const d = JSON.parse(texto);
+    return d && typeof d === "object" ? d : porDefecto;
+  } catch (e) {
+    return porDefecto;
+  }
+}
+
+// ---------- validacion de alertas ----------
+function limpiarAlertas(lista) {
+  if (!Array.isArray(lista)) return null;
+  const out = [];
+  for (const x of lista) {
+    const ean = String(x == null ? "" : x).trim();
+    if (!/^\d{6,14}$/.test(ean)) continue;      // EAN de verdad, no basura
+    if (!out.includes(ean)) out.push(ean);
+    if (out.length >= MAX_ALERTAS) break;
+  }
+  return out;
+}
+
+async function procesarAlertas(request, env) {
+  let cuerpo;
+  try {
+    cuerpo = await request.json();
+  } catch (e) {
+    return json({ ok: false, error: "Cuerpo no es JSON" }, 400);
+  }
+  const codigo = partirCodigo(cuerpo && cuerpo.codigo);
+  if (!codigo) {
+    return json({ ok: false, error: "Falta o es invalido el codigo de acceso" }, 400);
+  }
+  const alertas = limpiarAlertas(cuerpo.alertas);
+  if (!alertas) {
+    return json({ ok: false, error: "Falta la lista de alertas" }, 400);
+  }
+
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  const archivo = (env.ARCHIVO || ARCHIVO_DEFAULT).trim();
+
+  // 1. El hash del usuario y el archivo de alertas salen del repo. Se leen
+  //    EN CADA pedido: si se regenera un codigo (generar_acceso.py), vale
+  //    enseguida y no hace falta tocar el Worker.
+  const usuarios = leerJson((await leerArchivo(env, repo, "usuarios_alertas.json")).texto, { usuarios: {} });
+  const esperado = usuarios.usuarios && usuarios.usuarios[codigo.usuario];
+  if (!esperado) {
+    return json({ ok: false, error: "Usuario desconocido" }, 401);
+  }
+  const calculado = await sha256Hex(codigo.secreto);
+  if (!igualSeguro(String(esperado).toLowerCase(), calculado)) {
+    return json({ ok: false, error: "Codigo de acceso invalido" }, 401);
+  }
+
+  // 2. Releer el archivo e reemplazar SOLO las alertas de este usuario.
+  const actual = await leerArchivo(env, repo, archivo);
+  const datos = leerJson(actual.texto, { usuarios: {}, actualizado: null });
+  datos.usuarios = datos.usuarios || {};
+  datos.usuarios[codigo.usuario] = {
+    alertas,
+    actualizado: new Date().toISOString(),
+  };
+  datos.actualizado = new Date().toISOString();
+  const texto = JSON.stringify(datos, null, 1) + "\n";
+
+  try {
+    await escribirArchivo(
+      env, repo, archivo, texto, actual.sha,
+      `Alertas de ${codigo.usuario}: ${alertas.length} producto(s)`
+    );
+  } catch (e) {
+    // 409 = alguien commiteo al mismo tiempo. Se reintenta una vez con el sha
+    // nuevo: dos personas desde el mismo paquete no es comun, pero no se pierde.
+    if (!String(e.message).includes("409")) throw e;
+    const otra = await leerArchivo(env, repo, archivo);
+    const d2 = leerJson(otra.texto, { usuarios: {} });
+    d2.usuarios = d2.usuarios || {};
+    d2.usuarios[codigo.usuario] = { alertas, actualizado: new Date().toISOString() };
+    d2.actualizado = new Date().toISOString();
+    await escribirArchivo(
+      env, repo, archivo, JSON.stringify(d2, null, 1) + "\n", otra.sha,
+      `Alertas de ${codigo.usuario}: ${alertas.length} producto(s)`
+    );
+  }
+
+  return json({ ok: true, usuario: codigo.usuario, alertas: alertas.length });
+}
+
+async function leerAlertas(url, env) {
+  const usuario = (url.searchParams.get("usuario") || "").toLowerCase();
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  const archivo = (env.ARCHIVO || ARCHIVO_DEFAULT).trim();
+  const datos = leerJson((await leerArchivo(env, repo, archivo)).texto, { usuarios: {} });
+  if (!usuario) return json({ ok: true, usuarios: Object.keys(datos.usuarios || {}) });
+  const u = (datos.usuarios || {})[usuario];
+  if (!u) return json({ ok: true, usuario, alertas: [] });
+  return json({ ok: true, usuario, alertas: u.alertas || [], actualizado: u.actualizado || null });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return opciones();
+
+    if (!env.GITHUB_TOKEN) {
+      return json({ ok: false, error: "Falta configurar GITHUB_TOKEN en el Worker" }, 500);
+    }
+
+    try {
+      if (url.pathname === "/salud" && request.method === "GET") {
+        return json({ ok: true, salud: "MarketMax alertas" });
+      }
+      if (url.pathname === "/alertas" && request.method === "POST") {
+        return await procesarAlertas(request, env);
+      }
+      if (url.pathname === "/alertas" && request.method === "GET") {
+        return await leerAlertas(url, env);
+      }
+      return json({ ok: false, error: "No existe" }, 404);
+    } catch (e) {
+      return json({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
+    }
+  },
+};

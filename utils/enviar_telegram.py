@@ -24,6 +24,7 @@ La config sale de config.txt:
 """
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import urllib.error
@@ -33,7 +34,11 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-DB = BASE / "db" / "marketmax.db"
+# MARKETMAX_DB lo usa `avisos_diarios.py` para apuntar a otra base (pruebas).
+# Antes aca estaba fijo y `enviar_telegram.py` leia la base real aunque la
+# prueba le pasara otra: los avisos no coincidian con los registrados.
+DB = Path(os.environ.get("MARKETMAX_DB")) if os.environ.get("MARKETMAX_DB") \
+    else BASE / "db" / "marketmax.db"
 CONFIG = BASE / "config.txt"
 
 # Cuantos productos se listan por mensaje antes de resumir. Telegram corta los
