@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from utils.http_rapido import Sesion  # noqa: E402
 from utils.http_proxy_tunel import SesionTunel, hay_tunel  # noqa: E402
+from utils.http_worker import SesionWorker, hay_worker  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent
 SALIDA = BASE_DIR / "atomo_catalogo_v1.jsonl"
@@ -221,6 +222,14 @@ class Barrido:
         # configurado, el pedido sale por la PC de casa y Átomo lo deja pasar.
         # Sin túnel, esto hace exactamente lo mismo que antes: va directo.
         # Ver utils/http_proxy_tunel.py y utils/TUNEL_ATOMO.md.
+        # PRIMERO el Worker de Cloudflare (seccion 81): no depende de la PC.
+        # Si no hay Worker, el tunel de casa; si no, directo.
+        if hay_worker():
+            if self.verboso and not getattr(self, "_aviso_worker", False):
+                self._aviso_worker = True
+                print("    [worker] usando el proxy de Cloudflare para Átomo")
+            return SesionWorker(HOST, headers=cabeceras, timeout=TIMEOUT,
+                                reintentos=3, esperas=ESPERAS, verboso=False)
         if hay_tunel():
             if self.verboso and not getattr(self, "_aviso_tunel", False):
                 self._aviso_tunel = True
@@ -449,7 +458,12 @@ def verificar_muestra(productos, cada=20):
     """
     print(f"\n[*] verificando 1 de cada {cada} contra la ficha...")
     # También por el túnel si está: la ficha vive en el mismo sitio.
-    if hay_tunel():
+    if hay_worker():
+        ses = SesionWorker(HOST, headers={"User-Agent": "Mozilla/5.0",
+                                          "Accept": "text/html"},
+                           timeout=TIMEOUT, reintentos=2, esperas=(10, 30),
+                           verboso=False)
+    elif hay_tunel():
         ses = SesionTunel(HOST, headers={"User-Agent": "Mozilla/5.0",
                                          "Accept": "text/html"},
                           timeout=TIMEOUT, reintentos=2, esperas=(10, 30),
