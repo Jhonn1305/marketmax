@@ -138,3 +138,8 @@ logs/bot_ultimo_update.json
 # Token de la API de Cloudflare (seccion 75): permite deployar el Worker y
 # cargarle secretos. NUNCA va al repo (es publico).
 cloudflare_token.txt
+
+# Backup de la base antes de sincronizar (seccion 77) y cache del ultimo
+# paquete bajado del Release (16/12).
+db/marketmax_backup_*.db
+logs/ultimo_paquete.zip
