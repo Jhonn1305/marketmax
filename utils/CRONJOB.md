@@ -120,3 +120,30 @@ falla, la otra deja los datos del día.
 - Si cron-job.org no dispara: la PC sigue haciendo todo igual que hoy.
 
 **El rollback es solo volver a prender la tarea.** Por eso no se borra.
+
+---
+
+## 17/12: el job de cron-job.org se habia perdido -> RECREADO
+
+El job original ("MarketMax actualizacion diaria") **desaparecio de la cuenta**
+(API: `GET https://api.cron-job.org/jobs` devolvia `{"jobs":[]}`). Se volvio a
+crear por la API de cron-job.org (la key esta en `cron_job_token.txt`, local y
+gitignored. Ojo: es la API key de cron-job.org, NO un token de GitHub).
+
+**Job creado: id 9098274** (guardado en `cron_job_id.txt`).
+
+| Campo | Valor |
+|---|---|
+| URL | `https://api.github.com/repos/Jhonn1305/marketmax/actions/workflows/447551753/dispatches` |
+| Metodo | POST |
+| Horario | **11:17 UTC** todos los dias (= 08:17 Mendoza) |
+| Headers | Accept, Authorization (Bearer <token de git>), Content-Type, X-GitHub-Api-Version |
+| Body | `{"ref":"master"}` |
+
+La API de cron-job.org **crea con `PUT /jobs`** (no POST; POST da 404). El
+siguiente disparo previsto: 17/12 11:17 UTC. Si hay que recrearlo:
+
+```
+GET  https://api.cron-job.org/jobs            (Authorization: Bearer <cron_job_token>)
+PUT  https://api.cron-job.org/jobs            body {"job": {...}}
+```
