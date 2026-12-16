@@ -24,6 +24,11 @@ on:
     # Cada hora en punto, todos los dias.
     - cron: "0 * * * *"
   workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Ignorar las reglas de espera (para probar a mano)"
+        type: boolean
+        default: false
 
 concurrency:
   # Un solo intento de Átomo a la vez. Si la hora anterior todavia corre, este
@@ -83,7 +88,7 @@ jobs:
         id: intento
         # `--correr-ahora` aplica las 8 reglas. Sale 0 si hay datos frescos o
         # si una regla dice "ya esta"; 2 si hay que volver a intentar.
-        run: python -u utils/cola_atomo.py --correr-ahora
+        run: python -u utils/cola_atomo.py --correr-ahora ${{ inputs.forzar && '--forzar' || '' }}
 
       - name: Guardar el estado de la cola
         if: always()
