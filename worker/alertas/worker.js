@@ -345,6 +345,20 @@ export default {
       if (url.pathname === "/probar" && request.method === "POST") {
         return await probarTelegram(request, env);
       }
+      // DIAGNOSTICO (seccion 79): hace un fetch a atomoconviene desde la IP de
+      // Cloudflare y devuelve el status. Sirve para saber si la salida de CF
+      // pasa el bloqueo de IP del sitio (el tunel de casa anda porque la
+      // salida es la PC; un fetch directo del Worker saldria desde CF).
+      if (url.pathname === "/diagnostico/atomo" && request.method === "GET") {
+        try {
+          const r = await fetch("https://atomoconviene.com/atomo-ecommerce/833-ofertas",
+            { headers: { "User-Agent": "Mozilla/5.0" } });
+          const t = await r.text();
+          return json({ ok: true, status: r.status, bytes: t.length });
+        } catch (e) {
+          return json({ ok: false, error: String(e && e.message ? e.message : e) }, 502);
+        }
+      }
       return json({ ok: false, error: "No existe" }, 404);
     } catch (e) {
       return json({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
