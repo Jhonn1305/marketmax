@@ -7398,6 +7398,14 @@ Se revisó lo que pasa de verdad (logs de las corridas por la API):
   Favoritos, Favoritos no abre la ventana, sin errores. `probar_renombrar_lista`
   sigue verde. Paquete re-armado.
 
+### Verificacion en vivo (16/12 22:27 UTC)
+Se disparo a mano `atomo_cola.yml` con el tunel arriba: el log dice
+`[>] PROXY: se usa el tunel de casa (ATOMO_PROXY_URL)`, las 13 categorias
+recorridas, **3460 productos** en 120 s, sin bloqueo, y commiteo
+`456d523 Atomo: catalogo 2026-12-16`. O sea: **Atomo en Actions anda con la
+PC prendida**. Con la PC apagada el tunel no existe y sigue fallando
+(restriccion del sitio, no bug).
+
 
 ---
 
