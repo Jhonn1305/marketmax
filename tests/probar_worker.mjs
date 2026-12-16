@@ -102,5 +102,17 @@ check("reemplaza la lista", r6.json.ok && store["alertas_usuarios.json"].usuario
 const r7 = await pedir("GET", "/salud");
 check("/salud", r7.status === 200 && r7.json.salud);
 
+// 9. EL SECRETO PUEDE TENER "-" (token_urlsafe lo genera asi; 16/12:
+//    "Usuario desconocido" con raderlycampos). Se parte por el PRIMER guion.
+const secretoConGuion = "MwG-abc-DEF_123";
+store["usuarios_alertas.json"].usuarios.conguion =
+  crypto.createHash("sha256").update(secretoConGuion).digest("hex");
+const r8 = await pedir("POST", "/alertas", {
+  codigo: "conguion-" + secretoConGuion, alertas: ["7790001"],
+});
+check("secreto con guion: usuario se parte por el primer guion",
+      r8.status === 200 && r8.json.ok === true && r8.json.usuario === "conguion",
+      JSON.stringify(r8));
+
 console.log(`\nRESULTADO: ${fallas ? fallas + " FALLAS" : "TODO BIEN"}`);
 process.exit(fallas ? 1 : 0);

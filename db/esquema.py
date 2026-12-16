@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS users (
     username        TEXT UNIQUE NOT NULL,
     password_hash   TEXT NOT NULL,
     created_at      TEXT NOT NULL
+    -- access_hash y grupo_id se agregan en COLUMNAS_NUEVAS (abajo): la tabla
+    -- ya existe en la PC desde antes y CREATE TABLE no toca las existentes.
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -309,6 +311,15 @@ CREATE TABLE IF NOT EXISTS manual_config (
 # (tabla, columna, definicion)
 COLUMNAS_NUEVAS = [
     ("manual_products", "producto_ean", "TEXT"),
+    # `users.access_hash` (seccion 71): la agrego `app/server.js` en la PC,
+    # pero en Actions la base nace de cero con este esquema y hay que crearla
+    # aca. Sin ella `build_paquete.py` moria con "no such column" -> el paso
+    # quedaba verde (continue-on-error), NO habia zip y el resumen final
+    # decia "falta paquete de datos" (corridas del 15 y 16/12).
+    ("users", "access_hash", "TEXT"),
+    # `users.grupo_id`: la usa `build_paquete.py` para el perfil ("grupo") y
+    # la crea `app/server.js` en la PC. En Actions faltaba tambien.
+    ("users", "grupo_id", "INTEGER"),
 ]
 
 TODO = NUCLEO + USUARIOS + MANUALES

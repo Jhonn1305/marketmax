@@ -1,6 +1,6 @@
 # MARKETMAX — Estado del proyecto
 
-Última actualización: 15/12/2026
+Última actualización: 16/12/2026
 Comparador de precios de supermercados regionalizado a **Mendoza, Argentina**.
 Cinco cadenas: **VEA, COTO, Jumbo, Carrefour y Átomo**.
 
@@ -6933,6 +6933,87 @@ asigna su usuario con `bot_chat_id.py --asignar`.
 3. Re-armar el paquete (ya rehecho hoy: `dist/Carpeta-MarketMax-2026-12-15.zip`)
    y pasarle el nuevo a mama.
 4. Probar una vuelta completa con el Worker real.
+
+---
+
+## 71-bis. 16/12: por qué la corrida diaria salía en ROJO (y 3 bugs más)
+
+### El "Resumen final" en rojo (15 y 16/12)
+
+La anotación del job lo dijo textual: **`falta paquete de datos`**
+(`::error::` de `utils/resumen_final.py`). El paquete no se había creado.
+La cadena de causas:
+
+1. `build_paquete.py` hace `SELECT id, username, access_hash FROM users`.
+2. En **Actions la base la crea `db/esquema.py`**, y ese esquema **no tenía
+   `access_hash`** (la crea `app/server.js` en la PC). Tampoco `grupo_id`.
+3. El paso 4 moría con `no such column: access_hash`. Como lleva
+   `continue-on-error: true`, el paso quedaba **VERDE igual**.
+4. No se escribía el zip ni la marca → `resumen_final.py` decía
+   `falta paquete de datos` y la corrida salía ROJA.
+
+**Arreglado**: `COLUMNAS_NUEVAS` de `db/esquema.py` agrega `access_hash` y
+`grupo_id` a `users` (con `ALTER TABLE` si la tabla ya existe; en la PC no
+toca nada). Prueba nueva: `tests/probar_esquema_actions.py`.
+
+> Mismo patrón que la sección 70: **"verde con 0 filas"**. Un paso con
+> `continue-on-error` que muere temprano se ve verde; lo que lo delató fue el
+> resumen final.
+
+### El path inválido en el repo (visor en Actions)
+
+`utils/generar_invalidos.py` tenía `SALIDA = Path(r"D:\Escritorio\Herramientas
+Marketmax") / "Revisar productos invalidos MarketMax.html"`. En Windows es un
+path absoluto; en **Linux ese string es un NOMBRE RELATIVO válido** (con `\` y
+`:` adentro). El visor lo creaba en la raíz del repo, `git add -A` lo
+commiteaba, y en Windows ningún git podía escribir ese archivo → el `git pull`
+de la PC se caía (`invalid path`). Pasó el 15 y el 16/12 y se limpió a mano
+(commit `5e47741`).
+
+**Arreglado**: en Linux (Actions) escribe en `dist/revisar/` (gitignored); en
+Windows sigue en la misma carpeta de siempre.
+
+### El código de acceso partido mal (bug de verdad, 16/12)
+
+El código es `<usuario>-<secreto>` y el secreto es `secrets.token_urlsafe(24)`,
+que **puede tener `-`**. El código de `raderlycampos` lo tiene
+(`MWgV1iI5P5-p5l...`). `codigoValido` (server.js) y `partirCodigo` (worker.js)
+partían por el **último** `-` → usuario `"raderlycampos-MWgV1iI5P5"` → no
+existía → **"Usuario desconocido"** en el Worker y auto-login roto.
+
+**Arreglado**: partir por el **primer** `-` en los dos (server.js:516,
+worker.js:100). Prueba en `probar_worker.mjs` ("secreto con guion").
+**Hay que re-pegar `worker.js` en Cloudflare y Deploy** (el desplegado tiene
+el bug).
+
+### Átomo: ¿por qué falla si está el túnel?
+
+El túnel de casa (`trycloudflare.com`) lo levanta `tunel_atomo.py` **cuando la
+PC se prende** y sube la URL nueva a los secretos. Si la PC está **apagada**,
+el secreto apunta a una URL muerta, `SesionTunel` intenta igual y Átomo ve
+bloqueo → falla. Medido el 16/12: la URL del secreto
+(`electro-evident-uni-teaching...`) **no resuelve** y no hay `python` ni
+`cloudflared` corriendo. El 15/12 03:22 y el 16/12 00:07 anduvieron los
+reintentos (la PC estaba prendida); el de las 12:09 falló.
+**No es un bug: es "la PC apagada".** Con la PC prendida el reintento horario
+usa el proxy y trae a Átomo.
+
+### Paquete rehecho (16/12)
+
+`dist/Carpeta-MarketMax-2026-12-16.zip` — ahora con `alertas_worker_url`
+(`https://marketmax-alertas.juanserracam1305.workers.dev/alertas`) y los
+códigos de los dos (`juanserra` y `raderlycampos`).
+
+### Otras cosas ya verificadas el 16/12
+
+- Chat privado de `juanserra` (`1448333475`, "J") asignado y commiteado
+  (`telegram_chats.json`, commit `123acc1`).
+- Envío real de prueba al privado: anduvo (`enviar_telegram.py`).
+- Worker real: `POST /alertas` con el código de `juanserra` →
+  `{"ok":true,"usuario":"juanserra","alertas":1}` (commits en el repo).
+- El repo quedó sano (path inválido fuera, `5e47741`).
+- El servidor y el túnel de la PC no se usan para nada de esto (árbitro: son
+  del paquete/Probar Telegram, que llama al servidor). Apagados está bien.
 
 ---
 

@@ -32,8 +32,26 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 DB = BASE / "db" / "marketmax.db"
-SALIDA = (Path(r"D:\Escritorio\Herramientas Marketmax")
-          / "Revisar productos invalidos MarketMax.html")
+# DONDE SE ESCRIBE (seccion 71).
+#
+# ANTES era `D:\Escritorio\Herramientas Marketmax\...`: un path de Windows
+# fijo. En Actions (Linux) `Path(r"D:\...")` NO es un path absoluto: es un
+# nombre de archivo RELATIVO valido, con backslashes y dos puntos adentro. El
+# visor lo creaba en la raiz del repo, `git add -A` lo commiteaba, y el repo
+# quedaba con un archivo llamado `D:\Escritorio\...` que en Windows NINGUN
+# git puede escribir -> el pull de la PC se caia ("invalid path"). Paso el
+# 16/12 y se limpio a mano (commit 5e47741).
+#
+# Ahora:
+#   - En la PC: la misma carpeta de siempre (Herramientas Marketmax).
+#   - En Actions/Linux: `dist/revisar/` dentro del repo (dist/ esta
+#     gitignoreado, asi que no ensucia el commit).
+# Se puede forzar otra con --salida.
+if BASE.drive:                      # Windows
+    SALIDA = (Path(r"D:\Escritorio\Herramientas Marketmax")
+              / "Revisar productos invalidos MarketMax.html")
+else:                               # runner de GitHub Actions (Linux)
+    SALIDA = BASE / "dist" / "revisar" / "Revisar productos invalidos MarketMax.html"
 
 # Cómo se agrupa cada motivo de la base. El orden es el de importancia: arriba
 # lo que más puede estar escondiendo un producto que sí se puede comprar.

@@ -96,7 +96,10 @@ function igualSeguro(a, b) {
 // El codigo es "<usuario>-<secreto>", igual que en /api/acceso del servidor.
 function partirCodigo(codigo) {
   if (typeof codigo !== "string") return null;
-  const i = codigo.lastIndexOf("-");
+  // Por el PRIMER guion: el secreto (`token_urlsafe`) puede tener "-".
+  // Con `lastIndexOf` el codigo de raderlycampos daba usuario
+  // "raderlycampos-MWgV1iI5P5" -> "Usuario desconocido" (medido el 16/12).
+  const i = codigo.indexOf("-");
   if (i <= 0) return null;
   return { usuario: codigo.slice(0, i).toLowerCase(), secreto: codigo.slice(i + 1) };
 }

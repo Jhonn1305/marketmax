@@ -508,7 +508,12 @@ app.post('/api/grupo/salir', requireUser, (req, res) => {
 function codigoValido(codigo) {
   if (!codigo || typeof codigo !== 'string') return null;
   // El codigo es "<usuario>-<secreto>". El secreto se guarda hasheado.
-  const i = codigo.lastIndexOf('-');
+  // OJO: el secreto es `secrets.token_urlsafe(24)`, que PUEDE tener "-".
+  // Por eso se parte por el PRIMER guion (el que separa usuario y secreto) y
+  // no por el ultimo: con `lastIndexOf` el codigo de raderlycampos (secreto
+  // "MWgV1iI5P5-p5l...") daba usuario "raderlycampos-MWgV1iI5P5" -> no
+  // existia -> auto-login y subida de alertas fallaban. Medido el 16/12.
+  const i = codigo.indexOf('-');
   if (i <= 0) return null;
   const username = codigo.slice(0, i);
   const secreto = codigo.slice(i + 1);
