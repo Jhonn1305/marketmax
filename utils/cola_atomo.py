@@ -291,6 +291,9 @@ def decidir(e, forzar=False, ignorar_frescura=False):
     # solo hay que NO descartar el intento: si hay tunel configurado (por env
     # `ATOMO_PROXY_URL` o por `MRK_PROXY`/`proxy.txt`), se intenta con el.
     p = proxy_disponible()
+    if (os.environ.get("ATOMO_WORKER_URL", "").strip()
+            and os.environ.get("ATOMO_WORKER_TOKEN", "").strip()):
+        return True, "PROXY: se usa el Worker de Cloudflare (ATOMO_WORKER_URL)", 0
     if os.environ.get("ATOMO_PROXY_URL", "").strip():
         return True, "PROXY: se usa el tunel de casa (ATOMO_PROXY_URL)", 0
     if pc_encendida():

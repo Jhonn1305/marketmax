@@ -359,6 +359,45 @@ export default {
           return json({ ok: false, error: String(e && e.message ? e.message : e) }, 502);
         }
       }
+      // PROXY DE ATOMO (seccion 81): "Atomo sin la PC".
+      // La salida de Cloudflare pasa el bloqueo de IP de atomoconviene (medido
+      // 4/4, seccion 80), asi que el Worker hace el fetch y devuelve el HTML.
+      // Forma: GET /proxy/{token}{ruta}  (== /t/{token}{ruta} del proxy de
+      // casa: el token va en la RUTA). Solo reenvia rutas de atomoconviene.com
+      // que empiecen con /atomo-ecommerce/ -> no es un proxy abierto.
+      // Token: env.ATOMO_PROXY_TOKEN (secreto del Worker, el mismo del proxy
+      // de casa) o env.PROXY_TOKEN. Sin token configurado, 404.
+      if (url.pathname.startsWith("/proxy/")) {
+        const tokenEsperado = env.ATOMO_PROXY_TOKEN || env.PROXY_TOKEN || "";
+        if (!tokenEsperado) return json({ ok: false, error: "proxy no configurado" }, 404);
+        const resto = url.pathname.slice("/proxy/".length);
+        if (!resto.startsWith(tokenEsperado)) return new Response("", { status: 403 });
+        const ruta = resto.slice(tokenEsperado.length);
+        if (!ruta.startsWith("/atomo-ecommerce/")) {
+          return new Response("", { status: 400 });
+        }
+        const destino = "https://atomoconviene.com" + ruta + url.search;
+        try {
+          const r = await fetch(destino, {
+            headers: {
+              "User-Agent": request.headers.get("User-Agent")
+                || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+              "Accept": request.headers.get("Accept") || "text/html",
+              "Accept-Language": "es-AR,es;q=0.9",
+            },
+          });
+          if (r.status === 200 || r.status === 206) {
+            return new Response(await r.text(), {
+              status: 200,
+              headers: { "Content-Type": "text/html; charset=utf-8",
+                         "Cache-Control": "no-store" },
+            });
+          }
+          return new Response("", { status: r.status === 429 || r.status >= 500 ? r.status : 502 });
+        } catch (e) {
+          return new Response("", { status: 502 });
+        }
+      }
       return json({ ok: false, error: "No existe" }, 404);
     } catch (e) {
       return json({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
