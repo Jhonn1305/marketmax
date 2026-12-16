@@ -814,6 +814,42 @@ app.delete('/api/watchlist/:ean', requireUser, (req, res) => {
   res.json({ success: true });
 });
 
+// RENOMBRAR UNA LISTA (seccion 75): mueve todos sus productos al nombre nuevo.
+// El nombre de la lista vive en `watchlist.list_name`; renombrar es cambiar
+// ese valor en las filas del usuario. Si el nombre nuevo ya existe, se
+// MERGEAN (los EAN repetidos quedan en la lista nueva una sola vez) y se
+// vacia la vieja: es lo que espera cualquiera al "renombrar a una lista que
+// ya existe". 'Favoritos' NO se puede renombrar (es la lista de la estrella y
+// la que siempre aparece).
+app.post('/api/watchlist/renombrar', requireUser, (req, res) => {
+  const viejo = String(req.body.viejo || '').trim();
+  const nuevo = String(req.body.nuevo || '').trim();
+  if (!viejo || !nuevo) return res.status(400).json({ error: 'Falta el nombre' });
+  if (viejo === 'Favoritos' || nuevo === 'Favoritos')
+    return res.status(400).json({ error: 'La lista Favoritos no se puede renombrar' });
+  if (viejo === nuevo) return res.json({ success: true, movidos: 0 });
+  const filas = db.prepare(
+    'SELECT ean, note, created_at FROM watchlist WHERE user_id = ? AND list_name = ?')
+    .all(req.user.id, viejo);
+  if (!filas.length) {
+    // lista vacia: no hay filas que mover. El nombre vacio vive en
+    // localStorage del cliente, que se encarga.
+    return res.json({ success: true, movidos: 0, vacia: true });
+  }
+  const tx = db.transaction(() => {
+    for (const f of filas) {
+      db.prepare(`INSERT INTO watchlist (user_id, ean, list_name, note, created_at)
+                  VALUES (?, ?, ?, ?, ?)
+                  ON CONFLICT(user_id, list_name, ean) DO UPDATE SET note = excluded.note`)
+        .run(req.user.id, f.ean, nuevo, f.note, f.created_at);
+    }
+    db.prepare('DELETE FROM watchlist WHERE user_id = ? AND list_name = ?')
+      .run(req.user.id, viejo);
+  });
+  tx();
+  res.json({ success: true, movidos: filas.length });
+});
+
 // Version del paquete de datos (Nivel local). La PC que no tiene servidor
 // pregunta esto para saber si lo que tiene es lo ultimo. Con servidor Node
 // siempre dice la fecha real de la base.
