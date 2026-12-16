@@ -1,7 +1,8 @@
 {
- "generado": "2026-12-15T05:10:02.195674+00:00",
+ "generado": "2026-12-16T06:26:04.338245+00:00",
  "nota": "sha256 de cada codigo de acceso; el Worker lo lee de aca",
  "usuarios": {
+  "juanserra": "688eb2cc90aa8224c5d0c522eefaa8986ac1c6887c26f5e43cc31f287552f90f",
   "raderlycampos": "e3ced9771863d99e9e61e46daf1fe97f1bff1e0981c1eb04fb099ea3877212e2"
  }
 }
