@@ -893,6 +893,30 @@
       } catch (e) { /* no bloquea */ }
       return json({ success: true, movidos: movidos, local: true });
     }
+    // --- eliminar una lista (seccion 78) ---
+    // Saca los productos de esa lista del localStorage y el nombre de las
+    // listas vacias. Favoritos no se borra (mismo criterio que el servidor).
+    if (ruta === '/api/watchlist/eliminar' && metodo === 'POST') {
+      var nombreLista = String(cuerpo.lista || '').trim();
+      if (!nombreLista) return json({ error: 'Falta el nombre de la lista' }, 400);
+      if (nombreLista === 'Favoritos')
+        return json({ error: 'La lista Favoritos no se puede eliminar' }, 400);
+      var favs3 = favs();
+      var borrados = 0;
+      for (var ean3 in favs3) {
+        if ((favs3[ean3] || 'Favoritos') === nombreLista) {
+          delete favs3[ean3];
+          borrados++;
+        }
+      }
+      guardarFavs(favs3);
+      try {
+        var vacias2 = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+        vacias2 = vacias2.filter(function (n) { return n !== nombreLista; });
+        localStorage.setItem('marketmax_listas_vacias', JSON.stringify(vacias2));
+      } catch (e) { /* no bloquea */ }
+      return json({ success: true, borrados: borrados, local: true });
+    }
 
     // --- campanita ---
     if (ruta === '/api/alertas' && metodo === 'GET') {
