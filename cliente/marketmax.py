@@ -164,11 +164,80 @@ def bajar_y_armar():
         version = z.read("version.json")
     json.loads(datos)          # si viene roto, el .html abriria en blanco
 
+    # CONSERVAR LOS DATOS QUE EL RELEASE NO TRAE (seccion 73):
+    # En GitHub Actions no existen `acceso.txt` ni `worker_url.txt` (estan
+    # gitignored), asi que el `datos.json` del Release sale con `accesos: {}`
+    # y `alertas_worker_url: null`. Si el .exe rearmara el .html solo con eso,
+    # "Subir mis alertas" y "Probar Telegram" dejarian de andar en la PC que
+    # se actualizo. Se copian del html que habia antes.
+    try:
+        d = json.loads(datos)
+        viejo = html_actual()
+        if viejo is not None and viejo.exists():
+            previo = json.loads(
+                re.search(r'id="mm-datos"[^>]*>(.*?)</script>',
+                          viejo.read_text(encoding="utf-8"), re.S).group(1))
+            if not d.get("accesos") and previo.get("accesos"):
+                d["accesos"] = previo["accesos"]
+            if not d.get("alertas_worker_url") and previo.get("alertas_worker_url"):
+                d["alertas_worker_url"] = previo["alertas_worker_url"]
+            if not d.get("telegram_ping_url") and previo.get("telegram_ping_url"):
+                d["telegram_ping_url"] = previo["telegram_ping_url"]
+            # armar_html espera BYTES (les escapa <, U+2028...): antes aca se
+            # dejaba como str y reventaba con 'str' object has no attribute
+            # 'decode' (seccion 73). Con el .exe viejo no pasaba porque no
+            # habia conservacion.
+            datos = json.dumps(d, ensure_ascii=False,
+                               separators=(",", ":")).encode("utf-8")
+    except Exception:  # noqa: BLE001   si algo raro, se arma como vino
+        pass
+
     destino = AQUI / "MarketMax.html"
     destino.write_text(armar_html(datos, pagina, adaptador), encoding="utf-8")
     (AQUI / "version.json").write_bytes(version)
     log(f"  armado {destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
     return destino
+
+
+def fecha_local():
+    """La fecha_datos del version.json que hay al lado del .html, o None."""
+    for carpeta in BUSQUEDA:
+        f = carpeta / "version.json"
+        if f.exists():
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                return d.get("fecha_datos")
+            except (OSError, ValueError):
+                return None
+    return None
+
+
+def actualizar_si_hay_nueva():
+    """Chequea si el Release del dia es mas nuevo que el .html que hay.
+
+    AHORA (seccion 73) el .exe se actualiza solo: antes solo bajaba si NO habia
+    .html y la foto quedaba vieja para siempre (el 16/12 la PC tenia datos del
+    14). Si el Release tiene otra fecha, baja el zip y rearma el .html.
+
+    Si no hay internet o el release falla, NO rompe: devuelve el .html que ya
+    estaba (la pagina tiene que abrir igual, con los datos que tenga).
+    Devuelve el Path del .html a abrir, o None.
+    """
+    actual = html_actual()
+    if actual is None:
+        return bajar_y_armar()
+    tag, url = ultimo_release()
+    if not url:
+        return actual
+    # El tag es "datos-YYYY-MM-DD"; la fecha va adentro del nombre.
+    fecha_release = tag[len("datos-"):] if tag and tag.startswith("datos-") else None
+    local = fecha_local()
+    if not fecha_release or local == fecha_release:
+        return actual
+    log(f"  hay datos nuevos ({fecha_release}): el html es del {local or '?'}.")
+    log("  bajando el paquete nuevo ...")
+    nuevo = bajar_y_armar()
+    return nuevo or actual
 
 
 # ------------------------------------------------------------------ navegador
@@ -206,8 +275,13 @@ def main():
     if archivo is None:
         log()
         log("  No hay ningún MarketMax.html en la carpeta.")
-        log("  Lo bajo del paquete del día y lo armo (una sola vez)...")
+        log("  Lo bajo del paquete del día y lo armo...")
         archivo = bajar_y_armar()
+    else:
+        # Se actualiza solo si el Release del día es mas nuevo (seccion 73).
+        # Antes solo bajaba si NO habia .html: la foto quedaba vieja para
+        # siempre (el 16/12 la PC tenia datos del 14). Sin internet no rompe.
+        archivo = actualizar_si_hay_nueva() or archivo
 
     if archivo is None:
         log()
@@ -250,4 +324,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-

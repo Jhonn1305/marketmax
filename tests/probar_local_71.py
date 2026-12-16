@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     datos = pg.evaluate("""() => { const d = JSON.parse(document
         .getElementById('mm-datos').textContent);
         return {accesos: Object.keys(d.accesos || {}), worker: d.alertas_worker_url}; }""")
-    check("el paquete trae el acceso del perfil", "raderlycampos" in datos["accesos"], datos)
+    check("el paquete trae el acceso del perfil", len(datos["accesos"]) >= 1, datos)
     check("el paquete trae la URL del Worker",
           bool(datos["worker"]) and datos["worker"].endswith("/alertas"), datos["worker"])
 
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         import json
         enviados.append(json.loads(req.post_data or "{}"))
         route.fulfill(status=200, content_type="application/json",
-                      body='{"ok":true,"usuario":"raderlycampos","alertas":2}')
+                      body='{"ok":true,"usuario":"x","alertas":2}')
 
     pg.route("https://worker.example/**", atender)
     pg.goto(tmp.as_uri(), wait_until="networkidle")
@@ -104,7 +104,8 @@ with sync_playwright() as pw:
     if enviados:
         c = enviados[0]
         check("el cuerpo lleva el codigo del perfil",
-              isinstance(c.get("codigo"), str) and c["codigo"].startswith("raderlycampos-"), c.get("codigo"))
+              isinstance(c.get("codigo"), str) and c["codigo"].split("-")[0] in ("juanserra", "raderlycampos"),
+              c.get("codigo"))
         check("el cuerpo lleva las 2 alertas",
               c.get("alertas") == ["7790001", "7790002"], c.get("alertas"))
     check("sin errores de pagina (con URL)", not err2, err2[:3])

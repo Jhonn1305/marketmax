@@ -69,6 +69,9 @@ PUERTO = 3000
 # choca con el de ayer: uno nuevo nunca pisa un archivo abierto.
 FECHA_ZIP = datetime.now().strftime("%Y-%m-%d")
 ZIP_FINAL = DIST / f"Carpeta-MarketMax-{FECHA_ZIP}.zip"
+# Se llena en `armar_html()` si se usaron datos del Release (seccion 73):
+# el version.json del paquete tiene que decir la fecha de ESOS datos.
+VERSION_DATOS = None
 
 
 def paso(msg):
@@ -155,6 +158,80 @@ def armar_paquete(publicar=False):
     return True
 
 
+# -------------------------------------------------------------------
+# DATOS FRESCOS DEL RELEASE (seccion 73)
+#
+# La PC arma el paquete con SU base local, que puede estar dias atras: el 16/12
+# la base local era del 14 y Actions YA habia publicado el 16. El .exe ya se
+# actualiza solo (baja del Release), pero si se re-armaba a mano en la PC
+# salia la foto vieja.
+#
+# Ahora, antes de armar el HTML, si el Release mas nuevo es MAS NUEVO que la
+# base local, se usa `datos.json` de ese Release (conservando accesos y la URL
+# del Worker, que el Release no trae porque Actions no tiene esos archivos).
+# Si no hay internet o el Release es viejo, sigue con la base local.
+def datos_del_release():
+    """Datos (dict) del ultimo Release si es mas nuevo que la base local, o None."""
+    import io
+    import json
+    import re
+    import urllib.request
+    import zipfile
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/repos/Jhonn1305/marketmax/releases/latest",
+            headers={"User-Agent": "MarketMax"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rel = json.load(r)
+    except Exception:
+        return None
+    tag = rel.get("tag_name", "")
+    if not tag.startswith("datos-"):
+        return None
+    fecha_release = tag[len("datos-"):]
+    # fecha de la base local
+    try:
+        import sqlite3
+        con = sqlite3.connect(f"file:{BASE / 'db' / 'marketmax.db'}?mode=ro", uri=True)
+        fecha_local = con.execute(
+            "SELECT MAX(date) FROM price_history WHERE available=1 AND price>0").fetchone()[0]
+        con.close()
+    except Exception:
+        fecha_local = None
+    if fecha_local and fecha_release <= fecha_local:
+        return None
+    asset = None
+    for a in rel.get("assets", []):
+        if a.get("name") == "marketmax-paquete.zip":
+            asset = a
+            break
+    if not asset:
+        return None
+    try:
+        req = urllib.request.Request(asset["browser_download_url"],
+                                     headers={"User-Agent": "MarketMax"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            datos = json.loads(z.read("datos.json"))
+            version = json.loads(z.read("version.json"))
+    except Exception:
+        return None
+    # Conservar accesos y URL del Worker del html que ya hay (el Release no
+    # los trae: Actions no tiene acceso.txt ni worker_url.txt).
+    try:
+        f = HTML if HTML.exists() else (PAQUETE / "MarketMax.html")
+        prev = json.loads(re.search(r'id="mm-datos"[^>]*>(.*?)</script>',
+                                    f.read_text(encoding="utf-8"), re.S).group(1))
+        for k in ("accesos", "alertas_worker_url", "telegram_ping_url"):
+            if not datos.get(k) and prev.get(k):
+                datos[k] = prev[k]
+    except Exception:
+        pass
+    ok(f"datos del Release {tag} (la base local es del {fecha_local})")
+    return datos, version
+
+
 def armar_exe():
     paso("2. MarketMax.exe")
     script = BASE / "utils" / "build_exe_cliente.py"
@@ -180,11 +257,14 @@ PARA MAMÁ
 ---------
 
   1. Descomprimir esta carpeta en el Escritorio.
-  2. Doble clic en "MarketMax.html". Listo.
+  2. Doble clic en "MarketMax.exe" (o en "MarketMax.html"). Listo.
 
-También sirve "MarketMax.exe": abre el mismo archivo.
-Cualquiera de los dos abre la página: no hay que escribir usuario
-ni clave, ni instalar nada.
+El .exe abre la página y ADEMÁS se actualiza solo: cada vez que lo
+abrís, mira si hay datos nuevos publicados y los baja. No hace falta
+pedirle nada a Juan.
+El .html es la misma página pero no se actualiza solo: si lo abrís,
+son los precios del día en que se armó este archivo.
+No hay que escribir usuario ni clave, ni instalar nada.
 
 
 QUÉ ES
@@ -199,12 +279,9 @@ supermercados de Mendoza:
 LOS PRECIOS SON DEL DÍA
 -----------------------
 
-El archivo trae los precios del día en que se armó (todos los
-días alrededor de las 8 de la mañana).
-
-Si querés los de hoy, pedile a Juan que te mande el archivo
-nuevo: guardalo en la MISMA carpeta, reemplazando el anterior.
-Abrirlo de nuevo no cambia nada.
+Los precios se actualizan todos los días alrededor de las 8 de
+la mañana. Si abrís el .exe, ya trae los del día (lo baja solo).
+Si abrís el .html, son los del día en que se armó el archivo.
 
 
 FAVORITOS, LISTAS Y "GESTIONAR"
@@ -288,6 +365,21 @@ def armar_html():
         pagina = z.read("index.html").decode("utf-8")
         adaptador = z.read("modo-local.js").decode("utf-8")
 
+    # Si el Release tiene datos MAS NUEVOS que la base local, se usan esos
+    # (seccion 73): re-armar en la PC no tiene que dar una foto vieja.
+    try:
+        del_rel = datos_del_release()
+    except Exception:
+        del_rel = None
+    if del_rel:
+        datos_rel, version_rel = del_rel
+        datos_bruto = json.dumps(datos_rel, ensure_ascii=False,
+                                 separators=(",", ":")).encode("utf-8")
+        # El version.json del paquete tiene que decir la fecha de los datos
+        # que se usaron (los del Release), no la de la base local.
+        global VERSION_DATOS
+        VERSION_DATOS = version_rel
+
     # El JSON se valida antes de meterlo: si viene roto, el HTML abriría en
     # blanco sin decir por qué.
     try:
@@ -363,7 +455,8 @@ def armar_carpeta(version):
     (PAQUETE / "LEEME.txt").write_bytes(b"\xef\xbb\xbf" + texto.encode("utf-8"))
 
     (PAQUETE / "version.json").write_text(
-        json.dumps(version, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps(VERSION_DATOS or version, ensure_ascii=False, indent=1),
+        encoding="utf-8")
 
     print(f"  {PAQUETE}")
     for f in sorted(PAQUETE.iterdir()):
