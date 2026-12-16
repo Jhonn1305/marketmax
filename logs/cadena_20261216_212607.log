@@ -1,0 +1,119 @@
+======================================================================
+CADENA 2026-12-16 21:26:07 | 10 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+  10. visor   (depende de carga)
+
+
+[1/10] VEA_CATALOGO  (VEA/VEA.py)
+        ~18 min restantes despues de esta etapa
+    ==> OK en 66.0s
+
+[2/10] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 12.9s
+
+[3/10] COTO  (COTO/COTO.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 65.7s
+
+[4/10] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 48.0s
+
+[5/10] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 10.3s
+
+[6/10] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 343.5s
+
+[7/10] ATOMO  (ATOMO/Atomo.py)
+        ~6 min restantes despues de esta etapa
+    ==> FALLO (codigo 2) en 180.3s
+    [*] 13 categorias a recorrer, 2 hilos
+        [tunel] usando el proxy de casa para Átomo
+        [ 1/13] almacen                    +   0 nuevos
+        [ 2/13] ofertas                    +   0 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 3/13] lacteos-fiambres           +   0 nuevos
+        [ 4/13] bebidas                    +   0 nuevos
+    [*] barrido en 180.2s
+    [*] productos: 0 (con stock 0, con precio 0)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+[8/10] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 5.8s
+
+[9/10] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 0.4s
+
+[10/10] VISOR  (utils/generar_invalidos.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.4s
+
+--- REINTENTO 1: atomo ---
+[>] atomo: intento 2/2
+    esperando 10s antes de reintentar...
+    ==> FALLO en 360.5s
+    [*] 13 categorias a recorrer, 2 hilos
+        [tunel] usando el proxy de casa para Átomo
+        [ 1/13] ofertas                    +   0 nuevos
+        [ 2/13] almacen                    +   0 nuevos
+    [ABORTO] 3 fallos seguidos: el sitio nos corto la IP.
+        [ 3/13] lacteos-fiambres           +   0 nuevos
+        [ 4/13] bebidas                    +   0 nuevos
+    [*] barrido en 180.2s
+    [*] productos: 0 (con stock 0, con precio 0)
+    [*] errores HTTP: 4
+    [!] Cortado por bloqueo. Se guardaron 0 productos en atomo_parcial.jsonl.
+    [!] Esperar ~20 min y correr:  Atomo.py --continuar
+
+--- REINTENTO 2: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+--- REINTENTO 3: atomo ---
+[x] atomo: se agotaron los 2 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          66.0s  (1 intento/s)
+  vea_promos         OK          12.9s  (1 intento/s)
+  coto               OK          65.7s  (1 intento/s)
+  jumbo_catalogo     OK          48.0s  (1 intento/s)
+  jumbo_promos       OK          10.3s  (1 intento/s)
+  carrefour          OK         343.5s  (1 intento/s)
+  atomo              FALLO     codigo=2  (2 intento/s)
+  carga              OK           5.8s  (1 intento/s)
+  informe            OK           0.4s  (1 intento/s)
+  visor              OK           0.4s  (1 intento/s)
+
+TOTAL 923.4s (15.4 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-16
+    datos actuales: 3364 productos, fecha 2026-12-15
+    frescos: NO
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+  [!] Atomo fallo en esta corrida: la cola horaria lo reintenta.
+      A mano:  python utils\cola_atomo.py --correr-ahora
+Diagnostico: cadena_20261216_212607.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.
