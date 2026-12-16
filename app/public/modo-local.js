@@ -867,6 +867,32 @@
       }
       return json({ success: true, local: true });
     }
+    // --- renombrar una lista (seccion 75) ---
+    // Mismo criterio que el servidor: Favoritos no se renombra; si el nombre
+    // nuevo ya existe, los productos caen ahi (es un merge). El nombre de una
+    // lista VACIA vive solo en localStorage (`marketmax_listas_vacias`): aca
+    // se cambia tambien.
+    if (ruta === '/api/watchlist/renombrar' && metodo === 'POST') {
+      var viejo = String(cuerpo.viejo || '').trim();
+      var nuevo = String(cuerpo.nuevo || '').trim();
+      if (!viejo || !nuevo) return json({ error: 'Falta el nombre' }, 400);
+      if (viejo === 'Favoritos' || nuevo === 'Favoritos')
+        return json({ error: 'La lista Favoritos no se puede renombrar' }, 400);
+      var favs2 = favs();
+      var movidos = 0;
+      for (var ean2 in favs2) {
+        if ((favs2[ean2] || 'Favoritos') === viejo) { favs2[ean2] = nuevo; movidos++; }
+      }
+      guardarFavs(favs2);
+      try {
+        var vacias = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+        vacias = vacias.map(function (n) { return n === viejo ? nuevo : n; });
+        // sin duplicados
+        vacias = vacias.filter(function (n, i) { return vacias.indexOf(n) === i; });
+        localStorage.setItem('marketmax_listas_vacias', JSON.stringify(vacias));
+      } catch (e) { /* no bloquea */ }
+      return json({ success: true, movidos: movidos, local: true });
+    }
 
     // --- campanita ---
     if (ruta === '/api/alertas' && metodo === 'GET') {

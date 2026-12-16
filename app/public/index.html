@@ -241,6 +241,17 @@
     background: #eef5ff; }
   .inv-item.arrastrando { opacity: .45; }
   .inv-lista-btn .cuenta { margin-left: auto; font-size: 11px; opacity: .7; }
+  /* Renombrar lista (seccion 75): la fila lleva el boton de la lista y, al
+     costado, el ✎. Aparece al pasar el mouse (o siempre en pantallas sin
+     hover) para no ensuciar la barra. */
+  .inv-lista-fila { display: flex; align-items: center; gap: 2px; }
+  .inv-lista-fila .inv-lista-btn { flex: 1; min-width: 0; }
+  .inv-lista-renombrar { border: none; background: none; cursor: pointer;
+    font-size: 13px; color: #888; padding: 4px 6px; border-radius: 6px;
+    opacity: 0; }
+  .inv-lista-fila:hover .inv-lista-renombrar { opacity: 1; }
+  .inv-lista-renombrar:hover { background: #ececec; color: #333; }
+  @media (hover: none) { .inv-lista-renombrar { opacity: .7; } }
   .inv-contenido { flex: 1; min-width: 0; }
   .inv-cabecera { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
     flex-wrap: wrap; }
@@ -2299,13 +2310,19 @@ function pintarBotonesListas(esBandeja) {
     || { list_name: NOMBRE_FAVORITOS, total: 0 };
   const otras = listasPorUsuario.filter(l => l.list_name !== NOMBRE_FAVORITOS);
   const botonLista = (l, fav) => `
+    <div class="inv-lista-fila">
     <button class="inv-lista-btn ${fav ? 'favoritos-btn' : ''} ${listaActual === l.list_name ? 'active' : ''}"
             onclick="elegirLista(${attrJSON(l.list_name)})"
+            ondblclick="renombrarLista(${attrJSON(l.list_name)})"
+            title="${fav ? '' : 'Doble clic para renombrar'}"
             ondragover="listaSobre(event)" ondragleave="listaFuera(event)"
             ondrop="listaSoltar(event, ${attrJSON(l.list_name)})">
       <span>${fav ? '⭐' : '📋'} ${esc(l.list_name)}</span>
       <span class="cuenta">${l.total}</span>
-    </button>`;
+    </button>
+    ${fav ? '' : `<button class="inv-lista-renombrar" title="Renombrar esta lista"
+            onclick="event.stopPropagation(); renombrarLista(${attrJSON(l.list_name)})">✎</button>`}
+    </div>`;
   const botonBandeja = `
     <button class="inv-lista-btn ${esBandeja ? 'active' : ''}" id="inv-btn-bandeja"
             onclick="elegirLista('__bandeja__')"
@@ -2486,6 +2503,42 @@ async function crearLista() {
   listasPorUsuario.push({ list_name: nombre, total: 0 });
   listaActual = nombre;
   await dibujarInventario();
+}
+
+// RENOMBRAR UNA LISTA (seccion 75): pide el nombre nuevo y llama al server
+// (o al adaptador local, que hace lo mismo sobre localStorage). Si la lista
+// esta VACIA no hay filas que mover: se cambia el nombre en
+// `listasCreadasSesion`/localStorage. Favoritos no se renombra.
+async function renombrarLista(viejo) {
+  if (!authToken()) { openAuth('Ingresá para renombrar listas'); return; }
+  if (viejo === NOMBRE_FAVORITOS) return;
+  const nuevo = (prompt('Nuevo nombre para la lista "' + viejo + '":', viejo) || '').trim();
+  if (!nuevo || nuevo === viejo) return;
+  if (nuevo === NOMBRE_FAVORITOS) {
+    alert('Ese nombre está reservado para Favoritos.');
+    return;
+  }
+  if (listasPorUsuario.some(l => l.list_name === nuevo && l.list_name !== viejo)) {
+    if (!confirm('Ya tenés una lista "' + nuevo + '".\n¿Mover todos los productos de "' +
+                 viejo + '" a esa lista?')) return;
+  }
+  try {
+    const res = await fetch('/api/watchlist/renombrar', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ viejo, nuevo }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || d.error) { alert(d.error || 'No se pudo renombrar la lista.'); return; }
+  } catch (e) { alert('No se pudo renombrar: ' + (e.message || e)); return; }
+  // Nombre local (lista vacia) y memoria en la pagina.
+  const i = listasCreadasSesion.indexOf(viejo);
+  if (i >= 0) listasCreadasSesion[i] = nuevo;
+  if (!listasCreadasSesion.includes(nuevo)) listasCreadasSesion.push(nuevo);
+  localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  if (listaActual === viejo) listaActual = nuevo;
+  await dibujarInventario();
+  await loadProducts();
 }
 
 function anadirAListaActual() {
