@@ -57,8 +57,6 @@ env:
   # "Preparar el entorno", así que ese paso informaba el túnel pero Atomo.py
   # nunca veía las variables y salía directo → bloqueado por IP (corrida #6).
   # Si no están cargadas, quedan vacías y Atomo.py va directo como siempre.
-  ATOMO_PROXY_URL: ${{ secrets.ATOMO_PROXY_URL }}
-  ATOMO_PROXY_TOKEN: ${{ secrets.ATOMO_PROXY_TOKEN }}
   ATOMO_WORKER_URL: ${{ vars.ATOMO_WORKER_URL }}
   ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
 
@@ -95,8 +93,6 @@ jobs:
           JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
           # Túnel de casa para Átomo (ver utils/TUNEL_ATOMO.md). La URL la
           # actualiza sola utils/tunel_atomo.py cuando la PC arranca.
-          ATOMO_PROXY_URL: ${{ secrets.ATOMO_PROXY_URL }}
-          ATOMO_PROXY_TOKEN: ${{ secrets.ATOMO_PROXY_TOKEN }}
           # Seccion 73: el paquete publicado tiene que traer los codigos de
           # acceso de los perfiles y la URL del Worker. Sin esto, la PC que se
           # actualiza con el .exe perdia 'Subir alertas' y 'Probar Telegram'.

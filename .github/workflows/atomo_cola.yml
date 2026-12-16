@@ -48,8 +48,6 @@ env:
   # se bloqueaba por IP y fallaba: la cola que deberia arreglar Atomo nunca
   # usaba el tunel. Si faltan los secretos, Atomo va directo como siempre
   # (degradacion limpia).
-  ATOMO_PROXY_URL: ${{ secrets.ATOMO_PROXY_URL }}
-  ATOMO_PROXY_TOKEN: ${{ secrets.ATOMO_PROXY_TOKEN }}
   ATOMO_WORKER_URL: ${{ vars.ATOMO_WORKER_URL }}
   ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
 
