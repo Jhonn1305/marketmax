@@ -168,6 +168,19 @@ jobs:
         continue-on-error: true
         run: python -u utils/avisos_diarios.py
 
+      # ---------------------------------------------------------------- 5.5
+      - name: 5.5. Bienvenida del bot (los /start pendientes)
+        # Quien le escribe /start al bot recibe un mensaje de bienvenida con los
+        # 5 productos de mayor diferencia entre supers. El bot no tiene servidor:
+        # esto lee los mensajes pendientes con getUpdates y contesta. El offset
+        # se guarda en logs/bot_ultimo_update.json (para no repetir).
+        #
+        # Va ANTES del paso 6 para que el chat nuevo quede en telegram_chats.json
+        # y reciba tambien el aviso de hoy.
+        if: ${{ !inputs.solo_scraping && !cancelled() }}
+        continue-on-error: true
+        run: python -u utils/bot_bienvenida.py
+
       # ---------------------------------------------------------------- 6
       - name: 6. Avisos por Telegram
         # Un mensaje por chat. La regla es:

@@ -113,6 +113,33 @@ def main():
             "titulo": c.get("title") or c.get("username") or c.get("first_name") or "(sin nombre)",
         }
 
+    # Ya registrados (seccion 72): `bot_bienvenida.py` consume los /start
+    # (avanza el offset de getUpdates), asi que despues el chat NO aparece en
+    # `updates`. Se suman los que ya estan en telegram_chats.json / la tabla
+    # para poder reasignarlos sin volver a escribirle al bot.
+    try:
+        f = BASE / "telegram_chats.json"
+        if f.exists():
+            for cid, v in json.loads(f.read_text(encoding="utf-8")).items():
+                chats.setdefault(int(cid), {
+                    "id": int(cid), "tipo": v.get("tipo") or "private",
+                    "titulo": v.get("titulo") or "(sin nombre)",
+                })
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        if DB.exists():
+            con = sqlite3.connect(str(DB))
+            for cid, tipo, titulo in con.execute(
+                    "SELECT chat_id, tipo, titulo FROM telegram_chats"):
+                chats.setdefault(int(cid), {
+                    "id": int(cid), "tipo": tipo or "private",
+                    "titulo": titulo or "(sin nombre)",
+                })
+            con.close()
+    except (sqlite3.Error, ValueError, TypeError):
+        pass
+
     if not chats:
         print()
         print("No hay ninguna conversacion todavia.")
