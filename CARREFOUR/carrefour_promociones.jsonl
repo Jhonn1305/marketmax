@@ -223,6 +223,7 @@
 {"id": "d44eb793-6eba-4ce7-9366-27d1703317c2", "name": "APP CUPÓN SEG Gaseosas consumo personal 40%", "tipo": "otra"}
 {"id": "66765cbe-a8cf-49c7-b08a-23966e9e6323", "name": "APP CUPÓN SEG Coca Cola y Sprite 2.25L 2ndo al 70%", "tipo": "otra"}
 {"id": "dd80594e-2a35-433e-a204-87af2ba6f7ef", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-5014/12 al 31/12", "tipo": "2do"}
+{"id": "3ac0720f-dce3-466d-b986-40544befb159", "name": "CUPÓN 20% CUMPLEAÑOS DICIEMBRE", "tipo": "otra"}
 {"id": "9e486182-0042-4b75-b9eb-40bb7dbcfc1f", "name": "ENVIO GRATIS ELECTRO", "tipo": "otra"}
 {"id": "b9856820-a433-4f2c-a3b7-6561f5825a95", "name": "APP CUPÓN SEG Gomez de Costa 30%", "tipo": "otra"}
 {"id": "b08ee9ce-0d6b-4c68-b9f2-9913ec028015", "name": "APP CUPÓN SEG Galletitas Les Tablettes 35%", "tipo": "otra"}
@@ -370,7 +371,6 @@
 {"id": "d7373908-6ce9-4981-b35c-0f5499147627", "name": "RR GD CUPON 20%", "tipo": "otra"}
 {"id": "08d6ce0c-60c8-4f83-bd3e-c4535b0a9ca1", "name": "RR GD CUPON 15%.", "tipo": "otra"}
 {"id": "f37b212d-9065-4e46-82bb-b40caacadf5e", "name": "CUPON 10% BONDA", "tipo": "otra"}
-{"id": "3ac0720f-dce3-466d-b986-40544befb159", "name": "CUPÓN 20% CUMPLEAÑOS DICIEMBRE", "tipo": "otra"}
 {"id": "27b9dc5c-ccce-41e6-aa40-6cb8f6b81f57", "name": "Descuento Empleados", "tipo": "otra"}
 {"id": "6f6e6317-f28f-4132-b935-03e8dde3d779", "name": "Tarjeta Carrefour 20% Off Martes", "tipo": "medio_pago"}
 {"id": "3acef56b-adba-4a17-82a5-95a2382305bb", "name": "Cuenta Digital Carrefour 10% Off", "tipo": "otra"}
@@ -385,7 +385,6 @@
 {"id": "3b3aa241-6016-473c-ad0f-c2193a6d0fab", "name": "PROMO-2do al 70% combinable-Reg-2-70-BlackSilisur", "tipo": "2do"}
 {"id": "a0d78c0f-a3f3-4fa0-95c9-c3e4ee70289b", "name": "PROMO-10% Off -Reg-1-10-BlackTrazano", "tipo": "otra"}
 {"id": "fdde0ba8-c44f-4b68-8a26-55a8fd77183f", "name": "PROMO-20% Off -Reg-1-20-BlackBazar", "tipo": "otra"}
-{"id": "dcf3d1a8-9995-42a4-a68b-9c8977c93451", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackOjotas", "tipo": "2do"}
 {"id": "9d218235-f165-4b2e-bbca-97c8f1eb1bbd", "name": "PROMO-3x2 Combinable-Reg-3-100-BlackRopainteriorMedias", "tipo": "3x2"}
 {"id": "d47fd115-95d9-4a78-a4f7-07a5feadb403", "name": "Descuento Empleados", "tipo": "otra"}
 {"id": "25726512-bc64-4022-979e-e953fd14d08c", "name": "APP CUPÓN SEG Quilmes y Brahma 35%", "tipo": "otra"}
@@ -651,7 +650,6 @@
 {"id": "57408abc-5809-4f59-8ab8-31454f000546", "name": "PROMO-2do al 50% Max 48 unidades Combinable MILLER-Reg-2-50-Ahorro18 al 24/11", "tipo": "2do"}
 {"id": "3bd35e4e-59c8-4478-8f5e-35eab8cef5c7", "name": "PROMO-2do al 50% Max 48 unidades Combinable SALTA CAUTIVA-Reg-2-50-Ahorro18 al 24/11", "tipo": "2do"}
 {"id": "e2efc5c8-bd56-428b-84c0-54fe44d07eaa", "name": "PROMO-4x3 Max 12 unidades Combinable-Reg-4-100-BlackFancyfast", "tipo": "otra"}
-{"id": "b81ef2c1-b3d1-44a9-9c34-75e8c45efea0", "name": "PROMO-2do al 50% Combinable-Reg-2-50-AhorroLijas", "tipo": "2do"}
 {"id": "a843798e-c01b-4afc-a7bc-37e45c5b0a70", "name": "PROMO-3x2 Combinable-Reg-3-100-AhorroRepasadores", "tipo": "3x2"}
 {"id": "c5ac96dd-705b-474a-b83b-0f90f5a31c51", "name": "PROMO-3x2 Combinable-Reg-3-100-AhorroRopainteriorMedias", "tipo": "3x2"}
 {"id": "766d3597-00eb-4d40-a29e-d1fefbe79e8c", "name": "PROMO-20% Off -Reg-1-20-Of Int 02/12 AL 09/12", "tipo": "otra"}
@@ -2421,8 +2419,6 @@
 {"id": "29f109cc-dcf0-4b58-a8b1-0b2b8a568f09", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-2/12 al 9/12", "tipo": "online"}
 {"id": "2ccb2e71-3d7c-49aa-9115-26b52337ddfc", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-2/12 al 7/12", "tipo": "online"}
 {"id": "08e754cf-65ad-4190-b1d4-8e5daf69b53e", "name": "PROMO-Exclusivo online 55% Off -Reg-1-55-2/12 al 9/12", "tipo": "online"}
-{"id": "2d55274f-0797-41f4-9b3b-ff4a6dc0ae7a", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackLedvanceOsram", "tipo": "2do"}
-{"id": "2e1304bd-0574-4627-a5b2-67479a25a877", "name": "PROMO-2do al 50% Max 6 unidades Combinable-Reg-2-50-BlackDuracell", "tipo": "2do"}
 {"id": "527ca34c-62c8-4141-9038-e664b48e8831", "name": "PROMO-2do al 70% Combinable-Reg-2-70-BlackCintasEmbalaje", "tipo": "2do"}
 {"id": "af51696b-5e2a-48c0-9a3f-5e3bf0f03c8e", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackCrfLimpieza", "tipo": "2do"}
 {"id": "3504d839-7cbb-4f37-a81f-d6e9d5e4c62b", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackGlow", "tipo": "2do"}
@@ -2437,7 +2433,6 @@
 {"id": "6e73f544-f251-4d14-b267-4b0e7dc8e369", "name": "PROMO-2x1 Combinable-Reg-2-100-FdsSemillas", "tipo": "2x1"}
 {"id": "2e5060f5-626b-414f-92b6-237c9ed49131", "name": "PROMO-25% Off Max 12 unidades -Reg-1-25-BlackMascotas", "tipo": "otra"}
 {"id": "d5341574-2236-474c-a5cc-ccaad53653ed", "name": "PROMO-30% Off -Reg-1-30-BlackBazar", "tipo": "otra"}
-{"id": "b54ae297-1a19-4f36-9b94-2ab481ddf099", "name": "2x1 Black Vajilla Tarjeta carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "7eaa3ef2-7dc9-4363-bff4-e276ce9049be", "name": "2x1 Black Vasos y Copas Tarjeta carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "88bcc82b-987e-434c-9af1-269e54f7038e", "name": "40% Off Black Bazar Tarjeta Carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "836da222-9a52-4af8-8be9-37d964ce5519", "name": "APP CUPÓN Yogures SER PRO+ 40%", "tipo": "otra"}
@@ -2482,5 +2477,163 @@
 {"id": "6fe0122d-121a-4711-bc98-84e643e041fd", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-EspecialJugueteria", "tipo": "online"}
 {"id": "ec439eeb-900d-4b22-a8f1-1a2f406ba35f", "name": "50% Off Tarjeta Carrefour o cuenta digital Navidad", "tipo": "medio_pago"}
 {"id": "dddfe103-0311-4903-a85f-d4e871818cb8", "name": "CUPON 15% SUPER", "tipo": "otra"}
-{"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
+{"id": "2a4aad15-896b-4d08-96d4-3813c3b6cbb3", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "a155c490-bdaa-4a7f-9bd4-2af527e98603", "name": "PROMO-15% Off Mi Crf Max 24 unidades -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
+{"id": "e8b04111-502f-422f-8ade-92c18f3d8e48", "name": "PROMO-15% Off Mi Crf Max 8 unidades -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
+{"id": "6e9c75e8-cd72-4266-a549-2b99ad0f2239", "name": "PROMO-15% Off Mi Crf -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
+{"id": "3b63eb39-a699-46de-9a86-96c65f90f841", "name": "PROMO-15% Off -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
+{"id": "bf34e4e1-a019-4d1d-8866-ebdfd24fc2fc", "name": "PROMO-20% Off Mi Crf Max 24 unidades -Reg-1-20-Black18 al 27.12", "tipo": "otra"}
+{"id": "0316f17d-c379-469f-a301-f2f0c3fdc0cd", "name": "PROMO-20% Off Mi Crf Max 48 unidades -Reg-1-20-Black18 al 27.12", "tipo": "otra"}
+{"id": "0ea09d00-a6a1-436a-aa70-a297bb7fbfaa", "name": "PROMO-20% Off Mi Crf -Reg-1-20-Black18 al 27.12", "tipo": "otra"}
+{"id": "703479de-8cf6-4fec-8974-ad14601213ed", "name": "PROMO-25% Off Mi Crf Max 8 unidades -Reg-1-25-Black18 al 27.12", "tipo": "otra"}
+{"id": "e91c746f-89f2-4317-92e5-5948a8fede87", "name": "PROMO-25% Off Mi Crf -Reg-1-25-Black18 al 27.12", "tipo": "otra"}
+{"id": "44af371d-496e-46c4-9a05-2a6eb1e9f28c", "name": "PROMO-25% Off -Reg-1-25-Black18 al 27.12", "tipo": "otra"}
+{"id": "b81ef2c1-b3d1-44a9-9c34-75e8c45efea0", "name": "PROMO-2do al 50% Combinable Crf-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "0c552fbd-63ef-4ef4-b3da-e8630148b0ca", "name": "PROMO-2do al 50% Max 12 unidades Combinable MOGUL-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "778849a2-9c02-4b96-ac37-42c412c02588", "name": "PROMO-2do al 50% Max 24 unidades Combinable ADES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "f5437365-f004-4c77-bc4a-00ea902c21af", "name": "PROMO-2do al 50% Max 24 unidades Combinable AQUARIUS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "3a028dec-0cef-4494-96d4-de18c6be8f9c", "name": "PROMO-2do al 50% Max 24 unidades Combinable CARREFOUR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "afeba52b-7498-4a2a-a45c-6ca21ce8ef0e", "name": "PROMO-25% Off Max 12 unidades -Reg-1-25-Black", "tipo": "otra"}
+{"id": "626e1511-9a0c-4ec1-9cee-70e032edd4de", "name": "PROMO-2do al 50% Max 24 unidades Combinable CEPITA -Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "d345e644-2691-475e-b0cd-443e1359ec40", "name": "PROMO-2do al 50% Max 24 unidades Combinable CEPITA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "ac24b9f4-dfc6-4a6d-9986-ea809d60e3cc", "name": "PROMO-2do al 50% Max 24 unidades Combinable ECO DE LOS ANDES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "bd15b4c4-4af6-4086-b26b-60b622d4af60", "name": "PROMO-2do al 50% Max 24 unidades Combinable GLACIAR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "9fc9e96d-4728-4315-b29f-c468c576351c", "name": "PROMO-2do al 50% Max 24 unidades Combinable MILKAUT-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "ca5bdd48-13ab-433c-bebc-e20c62ac4372", "name": "PROMO-2do al 50% Max 24 unidades Combinable NESTLE-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "82faf208-4f2b-4bd1-b4a1-27d20841b1ee", "name": "PROMO-2do al 50% Max 24 unidades Combinable NIDO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "fe78c4f6-95f6-4a39-8046-c86708c0986c", "name": "PROMO-2do al 50% Max 24 unidades Combinable SPEED-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "9c9ca548-3e0e-4d19-a3ef-324d3596eb0b", "name": "PROMO-2do al 50% Max 24 unidades Combinable TREGAR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "e46f756d-b880-4f74-a188-0f7aad445f27", "name": "PROMO-2do al 50% Max 48 unidades Combinable ANDES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "143ca48d-6a54-4ea8-93ec-b2af7ee40e89", "name": "PROMO-2do al 50% Max 48 unidades Combinable BRAHMA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "172453b5-aa05-45bd-82d6-7cd7229806a1", "name": "PROMO-2do al 50% Max 48 unidades Combinable COCA COLA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "c89e9824-24b6-4083-9f03-23fb7af7eb16", "name": "PROMO-2do al 50% Max 48 unidades Combinable FANTA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "ee3c86d2-8067-4b53-88df-8ebe3c2065b4", "name": "PROMO-2do al 50% Max 48 unidades Combinable MICHELOB-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "f9d341e1-79cf-4410-95d6-d1fe823d6803", "name": "PROMO-2do al 50% Max 48 unidades Combinable QUILMES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "9e2b0cdc-39f2-4225-8fc2-84c67fd2b2a9", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "8ae5ffea-bd37-4080-b18f-c25dfd11f7a6", "name": "PROMO-10% Off -Reg-1-10-Black baterias", "tipo": "otra"}
+{"id": "63749349-3921-4cca-b716-1428db06caaf", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "3527a7b0-e7ff-4294-9003-67ab26dd2078", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackGuantes", "tipo": "2do"}
+{"id": "5f0b16c5-14a4-45ce-88da-46b20df999df", "name": "PROMO-30% Off -Reg-1-30-Blackbazar", "tipo": "otra"}
+{"id": "39700744-a8a8-4839-889e-667e70347141", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackSilverShadow", "tipo": "2do"}
+{"id": "19cc9bbd-0c9c-4b51-b8a1-9e87a2fb6293", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackRevigal", "tipo": "2do"}
+{"id": "b544b99c-61be-4d91-a785-6e573c2282b9", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackMacetasCrf", "tipo": "2do"}
+{"id": "2bec4ace-8015-4940-a2de-46ed16407f8f", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackLijas", "tipo": "2do"}
+{"id": "c16f043a-11dd-4a92-a56f-3a95c9afdf38", "name": "PROMO-3x2 Combinable-Reg-3-100-BlackRepasadores", "tipo": "3x2"}
+{"id": "215238cc-2bdf-491d-aeb7-ec46a6c3f7ba", "name": "PROMO-2do al 50% Max 48 unidades Combinable STELLA ARTOIS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "4f3a4b56-98f2-409f-816f-719b1f07f646", "name": "PROMO-2x1 Combinable-Reg-2-100-BlackAlmohadas", "tipo": "2x1"}
+{"id": "f40b908c-5f45-40c3-a796-cd9ecde0cf7e", "name": "PROMO-10% Off -Reg-1-10-Black neumaticos", "tipo": "otra"}
+{"id": "52f1fd1f-e04b-40cb-a93e-51c05d1582e5", "name": "PROMO-20% Off -Reg-1-20-Black", "tipo": "otra"}
+{"id": "d281b34f-f650-41f1-a01b-746d660f0ed6", "name": "PROMO-2do al 70% Max 24 unidades Combinable FULL SPORT-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "e3d08a22-becb-4e8a-b13b-3ec15cf4b24f", "name": "PROMO-2do al 70% Max 48 unidades Combinable BRAHMA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "e4907f25-1ba3-49c3-807d-73264cd80d37", "name": "PROMO-2do al 70% Max 24 unidades Combinable POWERADE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "e4cc1c0b-d2a2-496e-9365-575179687627", "name": "PROMO-2do al 50% Max 8 unidades Combinable BAUDUCCO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "d6435e0b-b396-4bcb-85f7-4f81db443f69", "name": "PROMO-2do al 50% Max 8 unidades Combinable CABRALES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "dd253fa7-f5f2-4ced-9e75-98659fec7f07", "name": "PROMO-2do al 50% Max 8 unidades Combinable CEREALITAS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "080b4553-8d3c-4328-b172-9102fbd6516f", "name": "PROMO-2do al 50% Max 8 unidades Combinable CHEETOS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "16989f6b-6964-4c88-bd0c-0f31c223c12c", "name": "PROMO-2do al 50% Max 8 unidades Combinable COSMICO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "55c70cce-9f0c-499f-a294-af3b59e7297f", "name": "PROMO-2do al 50% Max 8 unidades Combinable DOS ANCLAS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "03b71189-dff6-4bc5-83e8-631fc8d8caf8", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "db7afa2a-d3a4-4180-90f4-12d970fa5d60", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "88c118ad-a5de-40f7-94e0-98ed830c9e7d", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "9ecf6b95-651c-407d-be55-459188c29afa", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "d17b0367-579f-4d7c-bfcc-95934b07fd08", "name": "PROMO-2do al 50% Max 8 unidades Combinable FAVINCO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "5a6bec63-139a-4aad-bba8-67e5dc83f177", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "5a3b601c-d6b4-48ba-b54d-10df2e26f20b", "name": "PROMO-2do al 50% Max 8 unidades Combinable KNORR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "88bc7f1f-bbc8-489e-b6e1-613388015d93", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "33eeb9c3-64b7-4ab8-8e99-17ed3bc2f447", "name": "PROMO-2do al 50% Max 8 unidades Combinable LA LECHERA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "b33678d3-bb01-4c15-9f29-64252c97fa18", "name": "PROMO-2do al 50% Max 8 unidades Combinable LA SERENISIMA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "cbffe2ac-3d5c-4857-bced-dd18d5170d64", "name": "PROMO-2do al 50% Max 8 unidades Combinable MAGGI-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "1206690b-5ca7-4d39-900d-849341f33074", "name": "PROMO-2do al 50% Max 8 unidades Combinable MARETTI-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "bb122161-4ad2-4f50-a3e9-5b39ea6154b7", "name": "PROMO-2do al 50% Max 8 unidades Combinable MINERVA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "48aeab4a-d0fa-4544-a409-0f56aeca9cb7", "name": "PROMO-2do al 50% Max 8 unidades Combinable MONTE LIRIO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "7befa061-d72a-4124-8459-6bd86d31ff41", "name": "PROMO-2do al 50% Max 8 unidades Combinable NATURA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "cd0bf7bf-6f9a-4a44-85ed-ef754f3bda6b", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackPhilips", "tipo": "2do"}
+{"id": "1d1eedfc-64d2-4594-897c-7290a978c291", "name": "PROMO-2do al 50% Max 8 unidades Combinable NESCAFE-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "319bd315-480e-4206-af29-190f8d7c65ba", "name": "PROMO-2do al 50% Max 8 unidades Combinable NESQUIK-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "45f5a818-b0c7-4f98-8d0e-0e23b799d68a", "name": "PROMO-2do al 50% Max 8 unidades Combinable NESTLE-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "14d2f3b4-64b7-4fe0-8969-c3c52661185c", "name": "PROMO-2do al 50% Max 8 unidades Combinable NIDO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "244c7149-1451-451f-a548-7d0cd6a11b21", "name": "PROMO-2do al 50% Max 8 unidades Combinable PATY-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "1dd5067c-98e6-40c4-9ab1-41e6de6c873d", "name": "PROMO-2do al 50% Max 8 unidades Combinable PRINGLES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "e5200957-6a3e-4d5c-b488-19f9b0ec54b1", "name": "PROMO-2do al 50% Max 8 unidades Combinable ROYAL-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "2266b334-1780-49cc-b7ce-492c1e57a5df", "name": "PROMO-2do al 50% Max 8 unidades Combinable SWIFT-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "b42dd316-2145-4386-8731-009da2a01372", "name": "PROMO-2do al 50% Max 8 unidades Combinable TREGAR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "f05344f4-1ddd-4d6f-b906-af41727504ed", "name": "PROMO-2do al 50% Max 8 unidades Combinable VARIEDAD-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "61df6b1d-d790-4986-8fc4-611761f765a8", "name": "PROMO-2do al 50% Max 8 unidades Combinable VITA CEREAL-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "30029a0a-fa6e-497f-b451-964f8684e808", "name": "PROMO-2do al 50% Mi Crf Combinable BENEDICTINO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "9ea2a3f1-6f62-4d23-8946-95ef877e3a17", "name": "PROMO-2do al 70% Max 24 unidades Combinable SERENITO-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "cc851521-cdf6-4cf6-9ff1-4f63a860f38a", "name": "PROMO-2do al 50% Mi Crf Combinable BONAQUA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "a9c86244-3147-4ae3-8b9e-6077f548b8b6", "name": "PROMO-2do al 50% Mi Crf Combinable SCHWEPPES-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "8f90350d-505d-477c-8028-cd674ddf0536", "name": "PROMO-2do al 50% Mi Crf Combinable SMART WATER-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "8662df61-e49b-4c11-b44c-6712c5fe6040", "name": "PROMO-2do al 70% Iguales-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "0af54c49-363a-42ab-8600-531b909f034b", "name": "PROMO-2do al 70% Max 12 unidades Combinable ARCOR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "94a840a5-6c5f-4634-bb11-e1fbe41ba2ab", "name": "PROMO-2do al 70% Max 12 unidades Combinable BELDENT-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "69244a34-18a1-4a45-b977-1b3d6999b8ef", "name": "PROMO-2do al 70% Max 12 unidades Combinable BON O BON-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "d106a2b7-0d73-4756-8e7b-b519bc45a9b4", "name": "PROMO-2do al 70% Max 12 unidades Combinable CADBURY-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "f8b44986-4c05-4779-972c-fa91bd0b2fc6", "name": "PROMO-2do al 70% Max 12 unidades Combinable CHOCOLINAS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "a70ec3e4-6199-4e74-8638-a042ef20ac39", "name": "PROMO-2do al 70% Max 12 unidades Combinable COFLER-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "38881a91-a0fd-4107-b8eb-8c36df762cbf", "name": "PROMO-2do al 70% Max 12 unidades Combinable FERRERO ROCHER-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "b792dda8-f619-4e11-abd5-04897158f2f7", "name": "PROMO-2do al 70% Max 12 unidades Combinable KINDER-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "dbfae3ec-96bb-4a56-9fa7-ea6b0a90e671", "name": "PROMO-2do al 70% Max 12 unidades Combinable MILKA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "ce327b18-020c-4db3-b0ed-9c3c5bda5543", "name": "PROMO-2do al 70% Max 12 unidades Combinable NESTLE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "7d30c46a-0909-4e41-a5f3-391d110f1ae4", "name": "PROMO-2do al 70% Max 12 unidades Combinable RAFFAELLO-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "d723ed54-93a6-4f6e-a247-3d247dab23b6", "name": "PROMO-2do al 70% Max 12 unidades Combinable SHOT-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "259182ff-8daa-49ce-89b7-8cfebb6d7f8c", "name": "PROMO-2do al 70% Max 12 unidades Combinable TERRABUSI-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "6b8623a8-4aee-4639-8568-b03e1af9d55e", "name": "PROMO-2do al 70% Max 12 unidades Combinable TITA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "35209dbd-6b14-4ae8-b2b6-5697278a3dac", "name": "PROMO-2do al 70% Max 12 unidades Combinable TOPLINE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "7c2b6e8d-41d4-4a03-b630-3e3c2531de35", "name": "PROMO-2do al 70% Max 24 unidades Combinable CINDOR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "516ddbe8-a6c4-4003-bf0f-60904144c1a7", "name": "PROMO-2do al 70% Max 24 unidades Combinable SER-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "1e5148ec-83ed-4316-a257-e9f91775bce7", "name": "PROMO-2do al 70% Max 24 unidades Combinable CITRIC-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "23bf9e2c-eb81-4195-ba86-28fdbca03eaa", "name": "PROMO-2do al 70% Max 24 unidades Combinable DANETTE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "f21bcf76-09e8-4bfd-a812-44a89d711e67", "name": "PROMO-2do al 70% Max 24 unidades Combinable VILLA DEL SUR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "1a51eab2-837b-44d9-b721-ca2e8265b776", "name": "PROMO-2do al 70% Max 48 unidades Combinable FLYING FISH-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "f774e5b6-f450-49e0-994d-fa7e7eeb376e", "name": "PROMO-2do al 70% Max 24 unidades Combinable LA SERENISIMA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "84592921-3b26-45a5-87b6-2a43e545a02b", "name": "PROMO-2do al 70% Max 48 unidades Combinable MICHELOB-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "5ac202af-f6e2-4a5c-809f-e0605e469881", "name": "PROMO-2do al 70% Max 48 unidades Combinable QUILMES-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "d52f7fb7-86f0-4648-b571-024f6d8a5e7b", "name": "PROMO-2do al 70% Max 48 unidades Combinable STELLA ARTOIS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "710934a2-73ad-4dd9-9e23-a985784159be", "name": "PROMO-2do al 70% Max 8 unidades Combinable 9 DE ORO-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "098bee4c-bf2a-4718-b850-c36774d48e5d", "name": "PROMO-2do al 70% Max 8 unidades Combinable ALA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "78ea8e03-9321-493d-b172-8f85521d2ccf", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "162b0acb-ba30-444c-916a-7ffd18aa46f4", "name": "PROMO-2do al 70% Max 8 unidades Combinable AMOR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "78003cbc-f708-40c8-be60-d1cd03dfae23", "name": "PROMO-2do al 70% Max 8 unidades Combinable ARCOR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "c8a0698d-1ed2-4634-be1f-0a378ab91400", "name": "PROMO-2do al 70% Max 8 unidades Combinable AYUDIN-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "91c961d2-c1e9-4bec-8dc8-f99f3b45a197", "name": "PROMO-2do al 70% Max 8 unidades Combinable BIMBO-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "e6668175-b7e8-46e0-817f-b2d36f87f17d", "name": "PROMO-2do al 70% Max 8 unidades Combinable CALSA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "a99453f3-7966-490a-b604-e56c76c61062", "name": "PROMO-2do al 70% Max 8 unidades Combinable CANUELAS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "20a14e7d-c3b1-45cb-919a-0b3907c25f1a", "name": "PROMO-2do al 70% Max 8 unidades Combinable CARREFOUR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "72ac2bf1-713e-424d-9a59-ecc511405a11", "name": "PROMO-2do al 70% Max 8 unidades Combinable CASANCREM-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "c7f14e7c-efd8-40a5-95ef-841e7bf512f0", "name": "PROMO-2do al 50% Max 12 unidades Combinable-Reg-2-50-BlackRaza", "tipo": "2do"}
+{"id": "36953309-c3a7-44cc-9847-8289af817ebd", "name": "PROMO-2do al 70% Max 8 unidades Combinable CASTELL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "b42ccbb4-dfc6-4a90-95e3-144f814ab0f3", "name": "PROMO-2do al 70% Max 8 unidades Combinable CERAMICOL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "d7d6cb55-878b-42f1-b87b-05b0571ef79b", "name": "PROMO-2do al 70% Max 8 unidades Combinable CHOCOLINAS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "65b3db1b-91e8-4628-95d8-5ee29d1dfa17", "name": "PROMO-2do al 70% Max 8 unidades Combinable CIF-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "a2d6b9e6-7cff-4a22-82f8-74a27773b0a9", "name": "PROMO-2do al 70% Max 8 unidades Combinable COFLER-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "7e073076-b1d3-4057-99fa-661b1745fe44", "name": "PROMO-2do al 70% Max 8 unidades Combinable DERMOVAGISIL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "dd3f9ad4-52d0-4e88-a15f-465f2dc91b9b", "name": "PROMO-2do al 70% Max 8 unidades Combinable DORITOS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "8d81a806-57ec-4f42-ac0d-5d811eb28db8", "name": "PROMO-2do al 50% Max 12 unidades Iguales-Reg-2-50-BlackWondercat", "tipo": "2do"}
+{"id": "0db1478b-6894-4458-bdd4-164b20f614b2", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "e122b13a-3622-4fac-bfa4-7c27f81a8cad", "name": "PROMO-2do al 70% Max 8 unidades Combinable ELEGANTE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "d876b871-ed82-4abe-95cf-274a44dc090b", "name": "PROMO-2do al 50% Max 6 unidades Combinable-Reg-2-50-BlackEnergizer", "tipo": "2do"}
+{"id": "3b014b6d-6cd3-4e7a-99b8-443cc872785f", "name": "PROMO-2do al 70% Max 8 unidades Combinable ELITE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "bc42ce79-9d51-403f-8514-f2712633fc4b", "name": "PROMO-2do al 70% Max 8 unidades Combinable ESPADOL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "61847ca1-8ab9-4e72-a6df-17c55130a366", "name": "PROMO-2do al 70% Max 8 unidades Combinable FORMIS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "b30d8037-63cc-42f8-acb7-7e16424b2aa9", "name": "PROMO-2do al 70% Max 8 unidades Combinable GALLO SNACKS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "c28cec59-0a69-4705-a739-db0000ca1a78", "name": "PROMO-2do al 70% Max 8 unidades Combinable GRANJA DEL SOL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "b8b69e9e-1d37-4824-8c66-1a876c47044a", "name": "PROMO-2do al 70% Max 8 unidades Combinable HERBAL ESSENCE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "a04e6eb9-a850-47e0-854f-4794b2e8793c", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "52a48df4-5f13-4623-a172-0cd9e6eb4322", "name": "PROMO-2do al 70% Max 8 unidades Combinable KESITAS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "f1ea9607-e2b6-4a2c-ac0e-1ad13c26d5fd", "name": "PROMO-2do al 70% Max 8 unidades Combinable KNORR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "6cc21a38-407c-44a1-a6b1-e82b9d974f9d", "name": "PROMO-2do al 70% Max 8 unidades Combinable KRACHITOS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "a1feb3b8-484f-461e-a545-6db7911226d6", "name": "PROMO-2do al 70% Max 8 unidades Combinable LA SALTENA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "f46fccf2-a8a8-42a3-a4b8-c934ba332ad9", "name": "PROMO-2do al 80% Max 24 unidades Combinable-Reg-2-80-BlackPlatos", "tipo": "2do"}
+{"id": "99e679d1-926f-4a74-8447-896ca8bb1b06", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "d63b6722-f11c-4ea3-bac2-ae573b3bd0a1", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "71f0ca58-3d83-4f29-b971-2dfefcb46761", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "c315ff29-c017-4e50-9355-826c9e9850c9", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackCrfEssencial", "tipo": "2do"}
 {"id": "8c752910-39c3-4849-a39a-53885819d185", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
+{"id": "d503b414-77be-4b77-90f2-b76057377f2a", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackLaGauchita", "tipo": "2do"}
+{"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
+{"id": "6760f532-f02d-4aca-8b52-e772d381ae88", "name": "PROMO-2do al 70% Max 8 unidades Combinable LA SERENISIMA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
+{"id": "2d55274f-0797-41f4-9b3b-ff4a6dc0ae7a", "name": "PROMO-2do al 50% Combinable Tonadita-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "2e1304bd-0574-4627-a5b2-67479a25a877", "name": "PROMO-2do al 50% Iguales-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "dcf3d1a8-9995-42a4-a68b-9c8977c93451", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackBazar", "tipo": "2do"}
+{"id": "b54ae297-1a19-4f36-9b94-2ab481ddf099", "name": "PROMO-2do al 50% Combinable Aurora-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
