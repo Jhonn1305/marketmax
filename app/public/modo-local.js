@@ -1214,32 +1214,37 @@
       return noDisponible('Guardar en la base');
     }
 
-    // --- Prueba de Telegram (seccion 68) ---
-    // En el paquete no hay token de Telegram. Se pide el pong al servidor de
-    // Juan por la URL publica del tunel (viene en datos.json como
-    // `telegram_ping_url`). Si no hay URL, se dice.
+    // --- Prueba de Telegram (seccion 68; 73: ahora por el Worker) ---
+    // ANTES se le pedia el pong al servidor de Juan por la URL del tunel de la
+    // PC (`telegram_ping_url`), que esta apagada -> "no llego" siempre. Ahora
+    // se lo pide al Worker (siempre arriba): manda el mensaje al chat privado
+    // del perfil. Necesita `alertas_worker_url` + codigo del perfil.
     if (ruta === '/api/telegram/ping') {
-      var pingUrl = DATOS && DATOS.telegram_ping_url;
-      if (!pingUrl) {
+      var workerUrl = DATOS && DATOS.alertas_worker_url;
+      if (!workerUrl) {
         return json({ ok: false,
-          error: 'Este paquete no trae la URL del servidor para probar Telegram.' }, 503);
+          error: 'Este paquete no trae la URL del Worker para probar Telegram.' }, 503);
       }
-      // OJO: hay que usar fetchOriginal. `fetch` aca es window.fetch, que este
-      // mismo archivo reemplazo: la URL del tunel tambien tiene `/api/` y
-      // volveria a entrar a responder() -> recursivo y se cuelga.
-      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timer = null;
-      if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 6000);
-      return fetchOriginal(pingUrl, { method: 'GET', mode: 'cors',
-                                      signal: ctrl ? ctrl.signal : undefined })
-        .then(function (r) { if (timer) clearTimeout(timer); return r.json(); })
+      var codigoPing = codigoAcceso();
+      if (!codigoPing) {
+        return json({ ok: false,
+          error: 'Este paquete no trae tu codigo de acceso para probar Telegram.' }, 400);
+      }
+      // El endpoint /probar esta en la MISMA base del Worker (/alertas ->
+      // /probar).
+      var probarUrl = workerUrl.replace(/\/alertas\/?$/, '') + '/probar';
+      return fetchOriginal(probarUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo: codigoPing }),
+      })
+        .then(function (r) { return r.json(); })
         .then(function (d) {
           return json({ ok: !!(d && d.ok), pong: !!(d && d.pong),
                         error: (d && d.error) || null });
         })
         .catch(function (e) {
-          if (timer) clearTimeout(timer);
-          return json({ ok: false, error: 'No se pudo llegar al servidor: ' + e.message }, 502);
+          return json({ ok: false, error: 'No se pudo llegar al Worker: ' + e.message }, 502);
         });
     }
 

@@ -17,6 +17,10 @@ No hace falta instalar nada: se puede hacer todo desde la web de Cloudflare.
 - `REPO` — variable de texto: `Jhonn1305/marketmax` (si falta, ese es el
   default).
 - `ARCHIVO` — variable de texto: `alertas_usuarios.json` (default).
+- `TELEGRAM_TOKEN` — **secreto**, el mismo token del bot `@Marketmax2_bot`.
+  Lo usa el botón **"Probar Telegram"** del paquete para mandar el mensaje al
+  chat privado del usuario (endpoint `/probar`). Si falta, el botón dice
+  "Falta configurar TELEGRAM_TOKEN en el Worker".
 
 ## 3. URL
 La URL queda como `https://marketmax-alertas.<tu-subdominio>.workers.dev`.
@@ -41,6 +45,14 @@ curl -X POST https://...workers.dev/alertas ^
   -d "{\"codigo\":\"<usuario>-<secreto>\",\"alertas\":[\"7790001\"]}"
 ```
 Debe responder `{"ok":true,"usuario":"...","alertas":1}` y aparecer un commit
+```
+curl -X POST https://...workers.dev/probar ^
+  -H "Content-Type: application/json" ^
+  -d "{\"codigo\":\"<usuario>-<secreto>\"}"
+```
+Debe responder `{"ok":true,"pong":true,"chat":"..."}` y llegar el mensaje al
+chat privado de ese usuario (necesita su chat asignado en
+`telegram_chats.json` y `TELEGRAM_TOKEN`).
 en el repo tocando `alertas_usuarios.json`.
 
 ## Límites del plan gratis (docs de Cloudflare, 15/12/2026)

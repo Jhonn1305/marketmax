@@ -167,6 +167,23 @@ function limpiarAlertas(lista) {
   return out;
 }
 
+// Valida el codigo contra `usuarios_alertas.json` del repo. Devuelve null si
+// esta bien o una Response con el error (401/500) si no.
+// El hash se lee EN CADA pedido: si se regenera un codigo, vale enseguida.
+async function validarCodigo(codigo, env) {
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  const usuarios = leerJson((await leerArchivo(env, repo, "usuarios_alertas.json")).texto, { usuarios: {} });
+  const esperado = usuarios.usuarios && usuarios.usuarios[codigo.usuario];
+  if (!esperado) {
+    return json({ ok: false, error: "Usuario desconocido" }, 401);
+  }
+  const calculado = await sha256Hex(codigo.secreto);
+  if (!igualSeguro(String(esperado).toLowerCase(), calculado)) {
+    return json({ ok: false, error: "Codigo de acceso invalido" }, 401);
+  }
+  return null;
+}
+
 async function procesarAlertas(request, env) {
   let cuerpo;
   try {
@@ -178,6 +195,8 @@ async function procesarAlertas(request, env) {
   if (!codigo) {
     return json({ ok: false, error: "Falta o es invalido el codigo de acceso" }, 400);
   }
+  const errorCodigo = await validarCodigo(codigo, env);
+  if (errorCodigo) return errorCodigo;
   const alertas = limpiarAlertas(cuerpo.alertas);
   if (!alertas) {
     return json({ ok: false, error: "Falta la lista de alertas" }, 400);
@@ -186,20 +205,7 @@ async function procesarAlertas(request, env) {
   const repo = (env.REPO || REPO_DEFAULT).trim();
   const archivo = (env.ARCHIVO || ARCHIVO_DEFAULT).trim();
 
-  // 1. El hash del usuario y el archivo de alertas salen del repo. Se leen
-  //    EN CADA pedido: si se regenera un codigo (generar_acceso.py), vale
-  //    enseguida y no hace falta tocar el Worker.
-  const usuarios = leerJson((await leerArchivo(env, repo, "usuarios_alertas.json")).texto, { usuarios: {} });
-  const esperado = usuarios.usuarios && usuarios.usuarios[codigo.usuario];
-  if (!esperado) {
-    return json({ ok: false, error: "Usuario desconocido" }, 401);
-  }
-  const calculado = await sha256Hex(codigo.secreto);
-  if (!igualSeguro(String(esperado).toLowerCase(), calculado)) {
-    return json({ ok: false, error: "Codigo de acceso invalido" }, 401);
-  }
-
-  // 2. Releer el archivo e reemplazar SOLO las alertas de este usuario.
+  // 1. Releer el archivo e reemplazar SOLO las alertas de este usuario.
   const actual = await leerArchivo(env, repo, archivo);
   const datos = leerJson(actual.texto, { usuarios: {}, actualizado: null });
   datos.usuarios = datos.usuarios || {};
@@ -244,6 +250,63 @@ async function leerAlertas(url, env) {
   return json({ ok: true, usuario, alertas: u.alertas || [], actualizado: u.actualizado || null });
 }
 
+// POST /probar  { codigo } -> manda un "pong" al chat privado de ese usuario.
+//
+// Este reemplaza al boton "Probar Telegram" del paquete, que dependia del
+// tunel de la PC de Juan (apagada = "no llego"). Ahora lo manda el Worker,
+// que esta siempre arriba. Necesita `TELEGRAM_TOKEN` como secreto del Worker
+// y que el usuario tenga su chat asignado en `telegram_chats.json`.
+async function probarTelegram(request, env) {
+  let cuerpo;
+  try {
+    cuerpo = await request.json();
+  } catch (e) {
+    return json({ ok: false, error: "Cuerpo no es JSON" }, 400);
+  }
+  const codigo = partirCodigo(cuerpo && cuerpo.codigo);
+  if (!codigo) {
+    return json({ ok: false, error: "Falta o es invalido el codigo de acceso" }, 400);
+  }
+  const errorCodigo = await validarCodigo(codigo, env);
+  if (errorCodigo) return errorCodigo;
+
+  if (!env.TELEGRAM_TOKEN) {
+    return json({ ok: false,
+      error: "Falta configurar TELEGRAM_TOKEN en el Worker" }, 500);
+  }
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  const chats = leerJson((await leerArchivo(env, repo, "telegram_chats.json")).texto, {});
+  let chat = null;
+  for (const [cid, v] of Object.entries(chats || {})) {
+    if (String((v && v.usuario) || "").toLowerCase() === codigo.usuario) {
+      chat = cid;
+      break;
+    }
+  }
+  if (!chat) {
+    return json({ ok: false,
+      error: "Todavia no tiene chat asignado: escribile /start al bot y avisale a Juan." }, 404);
+  }
+
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chat,
+      text: "✅ <b>MarketMax</b>\n\nEl bot quedó conectado.\n\n"
+          + "Cada mañana, después de actualizar los precios, te va a escribir "
+          + "acá si algún producto de tu campanita bajó de precio o tiene oferta.",
+      parse_mode: "HTML",
+    }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!d || !d.ok) {
+    return json({ ok: false,
+      error: (d && d.description) || "Telegram no aceptó el mensaje" }, 502);
+  }
+  return json({ ok: true, pong: true, chat: chat });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -262,6 +325,9 @@ export default {
       }
       if (url.pathname === "/alertas" && request.method === "GET") {
         return await leerAlertas(url, env);
+      }
+      if (url.pathname === "/probar" && request.method === "POST") {
+        return await probarTelegram(request, env);
       }
       return json({ ok: false, error: "No existe" }, 404);
     } catch (e) {

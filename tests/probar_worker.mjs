@@ -114,5 +114,42 @@ check("secreto con guion: usuario se parte por el primer guion",
       r8.status === 200 && r8.json.ok === true && r8.json.usuario === "conguion",
       JSON.stringify(r8));
 
+// 10. /probar (seccion 73): manda el pong al chat privado del usuario.
+// Se falsifica Telegram: el Worker llama a api.telegram.org/sendMessage.
+store["telegram_chats.json"] = {
+  "1448333475": { "usuario": "juanserra", "tipo": "private" },
+  "1552824062": { "usuario": "mama", "tipo": "private" },
+};
+let telegramLlamada = null;
+const fetchAnterior = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (u.includes("api.telegram.org")) {
+    telegramLlamada = JSON.parse(init.body || "{}");
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  }
+  return fetchAnterior(url, init);
+};
+const envConTg = { ...env, TELEGRAM_TOKEN: "123:abc" };
+const r9 = await mod.default.fetch(new Request(base + "/probar", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ codigo: "mama-" + secreto }),
+}), envConTg).then(async (r) => ({ status: r.status, json: await r.json() }));
+check("/probar manda al chat del usuario",
+      r9.status === 200 && r9.json.ok && r9.json.pong === true
+      && telegramLlamada && telegramLlamada.chat_id === "1552824062",
+      JSON.stringify({ r9, telegramLlamada }));
+check("/probar sin TELEGRAM_TOKEN avisa",
+      (await pedir("POST", "/probar", { codigo: "mama-" + secreto })).status === 500);
+check("/probar con codigo malo -> 401",
+      (await pedir("POST", "/probar", { codigo: "mama-mal" })).status === 401);
+store["telegram_chats.json"] = {};
+const r10 = await mod.default.fetch(new Request(base + "/probar", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ codigo: "mama-" + secreto }),
+}), envConTg).then(async (r) => ({ status: r.status, json: await r.json() }));
+check("/probar sin chat asignado -> 404", r10.status === 404
+      && String(r10.json.error || "").toLowerCase().includes("chat"), JSON.stringify(r10));
+
 console.log(`\nRESULTADO: ${fallas ? fallas + " FALLAS" : "TODO BIEN"}`);
 process.exit(fallas ? 1 : 0);

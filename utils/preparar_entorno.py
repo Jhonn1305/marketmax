@@ -101,6 +101,33 @@ def escribir_config_txt():
     print("[env] config.txt escrito")
 
 
+def escribir_accesos_y_worker():
+    """`acceso.txt` y `worker_url.txt` en Actions (seccion 73).
+
+    En la PC esos dos archivos existen (gitignored) y `build_paquete.py` los
+    lee para meter el codigo de cada perfil y la URL del Worker en el paquete.
+    En Actions NO existen, asi que el paquete que publica el Release sale sin
+    `accesos` ni `alertas_worker_url` y la PC que se actualiza pierde "Subir
+    alertas" y "Probar Telegram".
+
+    Se cargan como:
+      - ACCESOS_JSON (secreto): lineas "usuario-codigo" (una por linea).
+      - WORKER_URL (variable): https://<worker>.workers.dev
+    """
+    acc = os.environ.get("ACCESOS_JSON", "").strip()
+    if acc:
+        (RAIZ / "acceso.txt").write_text(acc + "\n", encoding="utf-8")
+        print(f"[env] acceso.txt escrito ({len(acc.splitlines())} lineas)")
+    else:
+        print("[env] sin ACCESOS_JSON: el paquete no va a traer codigos de acceso")
+    url = os.environ.get("WORKER_URL", "").strip()
+    if url:
+        (RAIZ / "worker_url.txt").write_text(url + "\n", encoding="utf-8")
+        print("[env] worker_url.txt escrito")
+    else:
+        print("[env] sin WORKER_URL: el paquete no va a traer la URL del Worker")
+
+
 def sembrar_archivos_del_repo():
     """Copia a la base lo que el repo comparte entre PC y Actions (seccion 71).
 
@@ -175,6 +202,7 @@ def main():
     escribir_config()
     escribir_sesion_jumbo()
     escribir_config_txt()
+    escribir_accesos_y_worker()
     sembrar_archivos_del_repo()
     # ÁTOMO POR EL TÚNEL DE CASA.
     # El sitio le bloquea la IP al runner (corta el puerto 443). Si hay un
