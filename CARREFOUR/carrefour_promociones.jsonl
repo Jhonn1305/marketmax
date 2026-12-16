@@ -213,6 +213,10 @@
 {"id": "781e0dd6-eced-4092-9954-906e129ab4cb", "name": "PROMO-3x2 Max 48 unidades Combinable BRAHMA-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "b7a5affb-2908-4264-a7c5-60f08decfb44", "name": "PROMO-2do al 80% Max 8 unidades Combinable DOVE-Reg-2-80-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "6c5427a9-e1b5-4f70-8a8c-5fba64f89852", "name": "PROMO-40% Off Mi Crf Max 24 unidades -Reg-1-40-Gigante10 al 17.12", "tipo": "otra"}
+{"id": "7eccfda0-c738-45b2-a62d-e0615a34a843", "name": "CUPON CH 30%", "tipo": "otra"}
+{"id": "2376c957-e74f-4e11-b40b-311c951bad1a", "name": "CUPON CH $5.000", "tipo": "otra"}
+{"id": "4181ee94-f7bd-4a79-bab0-6d58b6b3e544", "name": "CUPON CH $6.000", "tipo": "otra"}
+{"id": "f24cc95e-c997-4001-a68e-91c56bbb4c70", "name": "CUPON CH $10.000", "tipo": "otra"}
 {"id": "3ebc2495-3481-45b9-bd5b-9d6fc959e710", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 10 al 17.12 SERENITO", "tipo": "medio_pago"}
 {"id": "0fcd0f49-154d-4ad8-ae4e-ffd1336196ea", "name": "PROMO-2do al 70% Max 12 unidades Combinable MOGUL-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "cccafcd4-f826-4144-a43d-402af11ba3ae", "name": "PROMO-35% Off Mi Crf Max 8 unidades -Reg-1-35-Gigante10 al 17.12", "tipo": "otra"}
@@ -290,6 +294,7 @@
 {"id": "e69143b3-ec1c-4b3b-b41d-20df1378e7b2", "name": "PROMO-2do al 50% Max 8 unidades Combinable FUYI-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "fc76c7f1-941c-4391-923f-705b246ce6e9", "name": "PROMO-2do al 50% Max 8 unidades Combinable FORMIS-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "9f7e9783-0652-4f12-9b13-7753936db5a0", "name": "PROMO-2do al 50% Max 8 unidades Combinable ELEGANTE-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
+{"id": "b481b470-d3c4-4f59-b7ec-b8ae0a3ad46b", "name": "PROMO-35% Off -Reg-1-35-InternaSussex", "tipo": "otra"}
 {"id": "6db06e6f-a1bc-4867-8913-556ba0ab6a2f", "name": "PROMO-3x2 Max 72 unidades Combinable CLIGHT-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "dd14b1ac-0166-4f8a-b5f3-acac3a8a69f1", "name": "APP CUPÓN SEG Pañuelos descartables 2x1", "tipo": "2x1"}
 {"id": "4f3048c5-c56a-4463-8710-e01df0c6750f", "name": "APP CUPÓN SEG Hamburguesas y salchichas Carrefour 35%", "tipo": "otra"}
@@ -1212,18 +1217,12 @@
 {"id": "80f3a0fa-f995-4207-8ccb-4a516e041f5e", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 SADIA", "tipo": "medio_pago"}
 {"id": "589423be-985a-4f58-8b05-4a2662e4bad1", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 TRESEMME", "tipo": "medio_pago"}
 {"id": "370b6386-92f7-4ad2-aa48-b4ab90b8d093", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 CITRIC", "tipo": "medio_pago"}
-{"id": "cdec32bd-f8a0-43df-8f18-85e4338837e2", "name": "PROMO-2do al 70% Combinable-Reg-2-70-Aniv3 Skay", "tipo": "2do"}
-{"id": "786b92b3-816e-43a0-aef7-fdc90ba64ebb", "name": "PROMO-2do al 70% Combinable-Reg-2-70-Aniv3Cotilloncumpleaños", "tipo": "2do"}
-{"id": "c984e848-a66e-44aa-9e04-da98e77be5ca", "name": "PROMO-35% Off -Reg-1-35-Aniv3 16 al 22.10", "tipo": "otra"}
 {"id": "ba217fb2-8357-43b7-bc80-e9df8b26e099", "name": "PROMO-35% Off Mi Crf -Reg-1-35-Black30 al 11/11", "tipo": "otra"}
-{"id": "7cdbbb85-52a4-43cf-9a9b-d6d917b2d357", "name": "PROMO-30% Off Mi Crf -Reg-1-30-Aniv3 16 al 22.10", "tipo": "otra"}
 {"id": "b07683b5-2cfd-4cd2-b026-e9ee445a7337", "name": "PROMO-35% Off Max 12 unidades -Reg-1-35-Black30 al 11/11", "tipo": "otra"}
 {"id": "f00e98cb-c18c-4bd8-909d-56e3696d03a0", "name": "PROMO-3x2 Combinable-Reg-3-100-repasadores", "tipo": "3x2"}
 {"id": "dcef6623-7996-476b-ac2e-4b804f2218da", "name": "PROMO-3x2 Mi Crf Max 72 unidades Combinable TANG-Reg-3-100-Black30 al 11/11", "tipo": "3x2"}
-{"id": "327824ec-9f69-4548-9114-c11bcca433df", "name": "PROMO-3x2 Combinable-Reg-3-100-Aniv3 Repasadores", "tipo": "3x2"}
 {"id": "c54eb208-e235-4079-b481-3f06a888bc71", "name": "PROMO-3x2 Max 72 unidades Combinable ARCOR-Reg-3-100-Black30 al 11/11", "tipo": "3x2"}
 {"id": "265da901-6d6b-493b-ae63-f61977d4e8aa", "name": "PROMO-40% Off -Reg-1-40-menaje", "tipo": "otra"}
-{"id": "a1fb348b-4e78-4639-be8b-20bd983fc844", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 16 al 22.10 MELLIZAS", "tipo": "medio_pago"}
 {"id": "998d6466-b9fa-4492-9b02-63142fb46cf8", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 16 al 22.10 MELITAS", "tipo": "medio_pago"}
 {"id": "33491e33-e0a2-44b5-9240-d84f94ee0905", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 TERMA", "tipo": "medio_pago"}
 {"id": "2ab983a7-efde-44d9-aee9-56792af1b7e3", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 48 Combinable 30 al 11/11 ANDES", "tipo": "medio_pago"}
@@ -1436,7 +1435,6 @@
 {"id": "904d008d-fa21-49d1-b67e-b26d4327d25c", "name": "PROMO-2do al 80% Mi Crf Max 8 unidades Combinable GREEN LIFE-Reg-2-80-Aniv3 16 al 22.10", "tipo": "2do"}
 {"id": "e78ae2f8-7659-4da0-8b83-5fa5307aa0fe", "name": "PROMO-30% Off Max 12 unidades -Reg-1-30-mascotas", "tipo": "otra"}
 {"id": "12675c98-5b4a-49a4-93c1-2d1403bebcd3", "name": "PROMO-35% Off Mi Crf Max 48 unidades -Reg-1-35-Aniv3 16 al 22.10", "tipo": "otra"}
-{"id": "b481b470-d3c4-4f59-b7ec-b8ae0a3ad46b", "name": "PROMO-35% Off -Reg-1-35-Halloween", "tipo": "otra"}
 {"id": "4245d674-a218-48ea-9b47-e301e9a86ee1", "name": "APP CUPÓN SEG Aromatizantes de tela Carrefour 30%", "tipo": "otra"}
 {"id": "c8cb816b-964e-4595-affe-903505929048", "name": "APP CUPÓN Fideos Lucchetti 40%", "tipo": "otra"}
 {"id": "877f14c6-29f2-4352-8d59-b9523021a6a4", "name": "APP CUPÓN SEG Galletitas Les Tablettes 35%", "tipo": "otra"}
@@ -2484,3 +2482,5 @@
 {"id": "6fe0122d-121a-4711-bc98-84e643e041fd", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-EspecialJugueteria", "tipo": "online"}
 {"id": "ec439eeb-900d-4b22-a8f1-1a2f406ba35f", "name": "50% Off Tarjeta Carrefour o cuenta digital Navidad", "tipo": "medio_pago"}
 {"id": "dddfe103-0311-4903-a85f-d4e871818cb8", "name": "CUPON 15% SUPER", "tipo": "otra"}
+{"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
+{"id": "8c752910-39c3-4849-a39a-53885819d185", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
