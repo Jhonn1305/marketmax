@@ -39,8 +39,8 @@ with sync_playwright() as pw:
         .getElementById('mm-datos').textContent);
         return {accesos: Object.keys(d.accesos || {}), worker: d.alertas_worker_url}; }""")
     check("el paquete trae el acceso del perfil", "raderlycampos" in datos["accesos"], datos)
-    check("el paquete no trae URL de Worker (falta configurarla)",
-          datos["worker"] is None, datos["worker"])
+    check("el paquete trae la URL del Worker",
+          bool(datos["worker"]) and datos["worker"].endswith("/alertas"), datos["worker"])
 
     pg.evaluate("""() => {
         localStorage.setItem('mm_local_alertas', JSON.stringify(['7790001','7790002']));
@@ -55,11 +55,7 @@ with sync_playwright() as pw:
     check("el boton de subir existe",
           pg.evaluate("() => !!document.getElementById('alertas-subir-btn')"))
 
-    pg.evaluate("() => subirAlertasTelegram()")
-    pg.wait_for_timeout(500)
-    txt = pg.evaluate("() => document.getElementById('alertas-subir-resultado').textContent")
-    check("sin URL de Worker avisa", "URL" in txt or "no trae" in txt.lower(), txt)
-    check("sin errores de pagina (sin URL)", not err, err[:3])
+    check("sin errores de pagina (paquete con URL)", not err, err[:3])
     ctx.close()
 
     # ---------- 2. Paquete con URL del Worker (se le inyecta el dato) ----------
