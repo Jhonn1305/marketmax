@@ -151,5 +151,25 @@ const r10 = await mod.default.fetch(new Request(base + "/probar", {
 check("/probar sin chat asignado -> 404", r10.status === 404
       && String(r10.json.error || "").toLowerCase().includes("chat"), JSON.stringify(r10));
 
+// 11. Freno con KV (seccion 74): el mismo usuario no puede repetir en 60 s.
+store["telegram_chats.json"] = { "1552824062": { "usuario": "mama", "tipo": "private" } };
+const kv = new Map();
+const envKv = { ...envConTg, TASA: {
+  get: async (k) => kv.get(k) || null,
+  put: async (k, v) => { kv.set(k, v); },
+} };
+const primero = await mod.default.fetch(new Request(base + "/probar", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ codigo: "mama-" + secreto }),
+}), envKv).then(async (r) => ({ status: r.status, json: await r.json() }));
+const segundo = await mod.default.fetch(new Request(base + "/probar", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ codigo: "mama-" + secreto }),
+}), envKv).then(async (r) => ({ status: r.status, json: await r.json() }));
+check("primera prueba ok con KV", primero.status === 200 && primero.json.ok === true,
+      JSON.stringify(primero));
+check("segunda prueba seguida -> 429", segundo.status === 429
+      && String(segundo.json.error || "").includes("Esper"), JSON.stringify(segundo));
+
 console.log(`\nRESULTADO: ${fallas ? fallas + " FALLAS" : "TODO BIEN"}`);
 process.exit(fallas ? 1 : 0);

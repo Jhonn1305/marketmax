@@ -288,6 +288,22 @@ async function probarTelegram(request, env) {
       error: "Todavia no tiene chat asignado: escribile /start al bot y avisale a Juan." }, 404);
   }
 
+  // FRENO (seccion 74): 1 prueba por minuto por usuario. Con KV (binding
+  // opcional, ver DESPLIEGUE.md): si no hay KV configurado, NO frena (el
+  // boton del paquete igual tiene su cooldown en el cliente). El estado va
+  // en `probar:<usuario>` con vencimiento a los 60 s.
+  if (env.TASA) {
+    try {
+      const clave = "probar:" + codigo.usuario;
+      const hasta = await env.TASA.get(clave);
+      if (hasta && Number(hasta) > Date.now()) {
+        const falta = Math.ceil((Number(hasta) - Date.now()) / 1000);
+        return json({ ok: false, error: "Esperá " + falta + " s para volver a probar." }, 429);
+      }
+      await env.TASA.put(clave, String(Date.now() + 60000), { expirationTtl: 120 });
+    } catch (e) { /* si KV falla, no frena */ }
+  }
+
   const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

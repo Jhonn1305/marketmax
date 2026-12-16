@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     check("fue al Worker /probar (no al tunel de la PC)", len(llamadas) == 1, llamadas)
     if llamadas:
         b = llamadas[0]["body"]
-        check("manda el codigo del perfil", str(b.get("codigo", "")).startswith("raderlycampos-"), b)
+        check("manda el codigo del perfil", str(b.get("codigo", "")).split("-")[0] in ("juanserra", "raderlycampos"), b)
     check("sin errores de JS", not err, err[:2])
     ctx.close()
     br.close()

@@ -22,6 +22,17 @@ No hace falta instalar nada: se puede hacer todo desde la web de Cloudflare.
   chat privado del usuario (endpoint `/probar`). Si falta, el botón dice
   "Falta configurar TELEGRAM_TOKEN en el Worker".
 
+## 2-bis. Frenar los clics (KV opcional, recomendado)
+El botón del paquete ya tiene un **cooldown de 60 s** en la página (la ruedita
+que se vacía). Para que nadie llame `/probar` en loop por fuera del paquete:
+1. Cloudflare → **Storage & Databases → KV → Create a namespace** (nombre
+   `marketmax-tasa`).
+2. En el Worker → **Settings → Bindings → Add binding → KV namespace**:
+   nombre de variable **`TASA`** → el namespace creado. Deploy.
+3. Si `TASA` no está, el Worker **no frena** (no rompe nada). Con `TASA`,
+   `/probar` devuelve **429** "Esperá N s" si el mismo usuario repite en menos
+   de 60 s.
+
 ## 3. URL
 La URL queda como `https://marketmax-alertas.<tu-subdominio>.workers.dev`.
 Se prueba abriendo `.../salud` → `{"ok":true,...}`.
