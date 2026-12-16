@@ -130,3 +130,7 @@ PARA_MAMA_MARKETMAX/
 # novedades. Es estado de la maquina, no codigo. Si viajara al repo, la PC y
 # Actions se pisarian la cuenta entre si.
 logs/telegram_sin_novedad.json
+
+# Ultimo update de Telegram ya contestado por el bot (seccion 72). Es estado
+# de la maquina: si viajara al repo, la PC y Actions se pisarian el offset.
+logs/bot_ultimo_update.json
