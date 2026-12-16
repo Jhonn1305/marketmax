@@ -850,6 +850,19 @@ app.post('/api/watchlist/renombrar', requireUser, (req, res) => {
   res.json({ success: true, movidos: filas.length });
 });
 
+// ELIMINAR UNA LISTA (seccion 78): borra todas las filas de `watchlist` de
+// ese usuario con ese list_name. Favoritos no se borra (es la lista de la
+// estrella). La lista VACIA vive solo en localStorage (ver modo-local.js).
+app.post('/api/watchlist/eliminar', requireUser, (req, res) => {
+  const lista = String(req.body.lista || '').trim();
+  if (!lista) return res.status(400).json({ error: 'Falta el nombre de la lista' });
+  if (lista === 'Favoritos')
+    return res.status(400).json({ error: 'La lista Favoritos no se puede eliminar' });
+  const r = db.prepare('DELETE FROM watchlist WHERE user_id = ? AND list_name = ?')
+    .run(req.user.id, lista);
+  res.json({ success: true, borrados: r.changes });
+});
+
 // Version del paquete de datos (Nivel local). La PC que no tiene servidor
 // pregunta esto para saber si lo que tiene es lo ultimo. Con servidor Node
 // siempre dice la fecha real de la base.

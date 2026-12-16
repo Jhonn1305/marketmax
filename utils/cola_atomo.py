@@ -283,8 +283,17 @@ def decidir(e, forzar=False, ignorar_frescura=False):
     # (El lock real se toma en `correr_intento`; acá solo se informa.)
 
     # Regla 6/7: PC encendida -> primero el proxy.
+    # OJO (seccion 78): ANTES solo se usaba el proxy si `pc_encendida()` (o sea
+    # correr en la PC, no en Actions). En Actions el tunel de casa TAMBIEN se
+    # puede usar: el workflow `atomo_cola.yml` ahora le pasa
+    # `ATOMO_PROXY_URL`/`ATOMO_PROXY_TOKEN` (los mismos secretos que
+    # `actualizar.yml`). `Atomo.py` los lee solo (`hay_tunel()`), asi que aca
+    # solo hay que NO descartar el intento: si hay tunel configurado (por env
+    # `ATOMO_PROXY_URL` o por `MRK_PROXY`/`proxy.txt`), se intenta con el.
+    p = proxy_disponible()
+    if os.environ.get("ATOMO_PROXY_URL", "").strip():
+        return True, "PROXY: se usa el tunel de casa (ATOMO_PROXY_URL)", 0
     if pc_encendida():
-        p = proxy_disponible()
         if p:
             return True, f"PROXY: la PC está encendida, se usa {p}", 0
         return True, "PC ENCENDIDA: sin proxy configurado, intento local", 0
