@@ -14,8 +14,25 @@ datos. La consulta previa de Átomo dio 39 lecturas. Se arrancó
 salida en `monitor/ronda17.log` y `monitor/ronda17.err`. Usa la muestra
 original y no tocó la base. Primera ronda en 50.0 s, 0 errores; leyó 39 VEA,
 40 COTO, 40 Jumbo, 40 Carrefour y 39 Átomo. Cambios: VEA 1, COTO 11, Jumbo 5,
-Carrefour 8 y Átomo 10 (suma exacta 35). El proceso termina tras 2h; **no
-queda programado para volver a medir**.
+Carrefour 8 y Átomo 10 (suma exacta 35). Esa corrida terminó a las 04:14 ART;
+el seguimiento quedó desde entonces en la tarea **MarketMax - Monitor**.
+
+### Seguimiento automático
+
+`scripts/configurar_monitor.ps1` instala la tarea de usuario Windows
+**MarketMax - Monitor**. Corre en segundo plano al iniciar sesión (2 min
+después) y cada hora a los :01. `monitor/Ejecutar seguimiento.ps1` ejecuta
+`monitor.py --una-pasada` y regenera `monitor.html`; el log diario queda en
+`monitor/seguimiento-AAAA-MM-DD.log`. Cada ejecución respeta la espera de cada
+súper (1–24 h). No consulta tiendas si no vence ninguno. Con Windows cerrado
+no corre: reintenta la próxima hora al volver. El proceso orquestado toma un
+lock para impedir que dos pasadas se pisen; no se comprobó contra la corrida
+manual anterior ni durante la renovación del lock de Windows.
+
+La tarea real corrió el 17/12 a las 02:39 ART y salió 0: respetó los intervalos
+y regeneró el visor sin cambiar los 124 eventos. Una ejecución previa falló
+(exit 1, parser de `--duracion`); corregido y probado. `--duracion=2h` sigue
+disponible para una corrida manual acotada.
 
 ### Grandes cambios
 
