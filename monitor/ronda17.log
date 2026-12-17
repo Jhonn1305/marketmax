@@ -1,0 +1,12 @@
+[*] nombres cargados para COTO: 40
+[*] monitor hasta 17/12 04:14
+[*] muestra: 40 productos por super
+
+[ronda 1] 02:14:07 -> vea, coto, jumbo, carrefour, atomo
+    vea: 39/40 leidos
+    coto: 40/40 leidos
+    jumbo: 40/40 leidos
+    carrefour: 40/40 leidos
+    atomo: 40 eans, 40 links en memoria
+    atomo: 39 leidos
+    consultado en 50.0s
