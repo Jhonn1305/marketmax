@@ -269,6 +269,9 @@ manuales, inventario, carrito, compras y bandeja. Para navegar como
 invitado, cerrá el diálogo de ingreso: el invitado no guarda compras ni
 ve datos de cuentas.
 
+Para cambiar la contraseña propia: Gestionar → Configuración →
+Cambiar contraseña. Hay que ingresar la actual y repetir la nueva.
+
 El .exe actualiza el catálogo al iniciar, sin borrar las cuentas. Los
 datos viven en "cuentas.json", en esta misma carpeta. Si movés el
 paquete, mové la carpeta completa con ese archivo.

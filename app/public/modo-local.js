@@ -882,6 +882,14 @@
              'cuentas que ya trae adentro.',
       local: true,
     }, 409);
+    if (ruta === '/api/password' && metodo === 'POST') {
+      return fetchOriginal('/api/local/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json',
+                   'Authorization': 'Bearer ' + tokenLocal() },
+        body: JSON.stringify({ actual: cuerpo.actual || '', nueva: cuerpo.nueva || '' }),
+      });
+    }
     // Todo lo que sigue lee o modifica datos de una cuenta. Sin sesión válida
     // no se contesta ninguna colección privada.
     if (!ESTADO) return json({ error: 'Ingresá para continuar' }, 401);

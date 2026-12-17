@@ -355,6 +355,43 @@ def main():
             assert mm.limpiar_datos_publicos(json.loads(pagina.evaluate("() => document.getElementById('mm-datos').textContent"))).get("perfiles") is None
             assert canon(snapshot(pagina)) == canon(esperos["cuenta_ana"]), "la actualización cambió datos de cuenta"
             print("OK actualización de catálogo sin tocar cuentas")
+
+            # Cambio de contraseña desde Configuración, con la cuenta ficticia.
+            nueva = "Clave-nueva-ficticia-ana"
+            pagina.evaluate("() => openManualModal()")
+            esperar(pagina, "() => document.getElementById('manual-modal').open")
+            pagina.click("button[data-tab-manual='config']")
+            esperar(pagina, "() => !document.getElementById('manual-panel-config').hidden")
+            assert pagina.is_visible("#pass-cambiar-btn")
+            pagina.fill("#pass-actual", "clave-que-no-es")
+            pagina.fill("#pass-nueva", nueva)
+            pagina.fill("#pass-nueva2", nueva)
+            pagina.click("#pass-cambiar-btn")
+            esperar(pagina, "() => document.getElementById('pass-resultado').textContent.includes('actual no es correcta')")
+            assert pagina.evaluate("() => currentUser()") == "cuenta_ana"
+            pagina.fill("#pass-actual", "Clave-ficticia-cuenta_ana")
+            pagina.fill("#pass-nueva", nueva)
+            pagina.fill("#pass-nueva2", nueva)
+            pagina.once("dialog", lambda d: d.accept())
+            pagina.click("#pass-cambiar-btn")
+            esperar(pagina, "() => typeof currentUser === 'function' && !currentUser()")
+            login(pagina, "cuenta_ana", "Clave-ficticia-cuenta_ana", bien=False)
+            assert pagina.evaluate("() => currentUser()") == "", "la contraseña vieja siguió entrando"
+            login(pagina, "cuenta_ana", nueva)
+            assert canon(snapshot(pagina)) == canon(esperos["cuenta_ana"]), "el cambio alteró datos"
+            print("OK cambio de contraseña desde Configuración")
+            ctx.close()
+            cerrar_exe(proc)
+            proc = None
+
+            proc, url3 = iniciar_exe(MOVIDA)
+            ctx = navegador.new_context()
+            ctx.add_init_script("try{localStorage.setItem('marketmax_localidad','Mendoza Capital')}catch(e){}")
+            pagina = ctx.new_page()
+            pagina.goto(url3, wait_until="networkidle")
+            login(pagina, "cuenta_ana", nueva)
+            assert canon(snapshot(pagina)) == canon(esperos["cuenta_ana"]), "la contraseña nueva no sobrevivió"
+            print("OK contraseña nueva tras cierre y reapertura")
             ctx.close()
             navegador.close()
         cerrar_exe(proc)

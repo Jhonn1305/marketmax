@@ -209,6 +209,32 @@ def probar_telegram(token):
                         datos.get("error") or "Telegram no aceptó el mensaje")}
 
 
+def cambiar_clave(token, actual, nueva):
+    """Cambia la contraseña de la cuenta de la sesión y cierra sus sesiones."""
+    nombre = usuario_de_token(token)
+    if not nombre:
+        return 401, {"ok": False, "error": "Ingresá para continuar"}
+    actual, nueva = str(actual or ""), str(nueva or "")
+    if len(nueva) < 8:
+        return 400, {"ok": False, "error": "La contraseña nueva debe tener al menos 8 caracteres."}
+    if len(nueva) > 200:
+        return 400, {"ok": False, "error": "La contraseña nueva es demasiado larga."}
+    if actual == nueva:
+        return 400, {"ok": False, "error": "La contraseña nueva debe ser distinta de la actual."}
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        cuenta = datos["accounts"][nombre]
+        if not verificar_clave(nombre, actual, cuenta):
+            return 400, {"ok": False, "error": "La contraseña actual no es correcta."}
+        cuenta.update(nueva_clave(nueva, nombre))
+        datos["sessions"] = {
+            k: v for k, v in datos["sessions"].items()
+            if v.get("usuario") != nombre
+        }
+        guardar_cuentas(datos)
+    return 200, {"ok": True}
+
+
 # ------------------------------------------------------------------ catálogo público
 def limpiar_datos_publicos(datos):
     """Saca cualquier identidad, perfil o secreto antes de publicar/servir."""
@@ -417,6 +443,12 @@ class Manejador(BaseHTTPRequestHandler):
             return
         if ruta == "/api/local/telegram/ping":
             status, datos = probar_telegram(self._token())
+            self._enviar(status, datos)
+            return
+        if ruta == "/api/local/password":
+            cuerpo = self._cuerpo()
+            status, datos = cambiar_clave(
+                self._token(), cuerpo.get("actual"), cuerpo.get("nueva"))
             self._enviar(status, datos)
             return
         self._enviar(404, {"error": "No encontrado"})
