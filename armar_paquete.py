@@ -36,6 +36,7 @@ USO
 SALE CON CÓDIGO 1 si algo falla: sirve para llamarlo desde un .bat o Actions.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -58,6 +59,7 @@ PAQUETE = DIST / "paquete"
 ZIP = DIST / "marketmax-paquete.zip"
 EXE = DIST / "MarketMax.exe"
 HTML = DIST / "MarketMax.html"
+CUENTAS = DIST / "cuentas.json"
 PY = sys.executable
 # Ya NO se usa: verificar() abre el MarketMax.html, que no tiene servidor. Se
 # deja solo como dato histórico de lo que era con el .exe.
@@ -122,6 +124,9 @@ def version_del_proyecto():
         # Si estos dos existen, la versión del paquete y la del .exe coinciden.
         "pagina_bytes": pagina.stat().st_size if pagina.exists() else 0,
         "adaptador_bytes": adaptador.stat().st_size if adaptador.exists() else 0,
+        "app_version": hashlib.sha256(
+            pagina.read_bytes() + adaptador.read_bytes()
+        ).hexdigest()[:16] if pagina.exists() and adaptador.exists() else None,
         # Qué sabe hacer el adaptador: sirve para detectar un paquete viejo
         # (uno armado antes de que existiera Gestionar).
         "gestionar_en_local": False,
@@ -214,22 +219,18 @@ def datos_del_release():
             raw = r.read()
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             datos = json.loads(z.read("datos.json"))
-            version = json.loads(z.read("version.json"))
+            version_crudo = json.loads(z.read("version.json"))
+        version = {k: version_crudo[k] for k in (
+            "fecha_datos", "generado", "productos", "desde_historial",
+            "app_version") if k in version_crudo}
     except Exception:
         return None
-    # Conservar accesos y URL del Worker del html que ya hay (el Release no
-    # los trae: Actions no tiene acceso.txt ni worker_url.txt).
-    try:
-        f = HTML if HTML.exists() else (PAQUETE / "MarketMax.html")
-        prev = json.loads(re.search(r'id="mm-datos"[^>]*>(.*?)</script>',
-                                    f.read_text(encoding="utf-8"), re.S).group(1))
-        for k in ("accesos", "alertas_worker_url", "telegram_ping_url"):
-            if not datos.get(k) and prev.get(k):
-                datos[k] = prev[k]
-    except Exception:
-        pass
+    # El paquete público no lleva perfiles, accesos ni URL de alertas.
+    for k in ("perfiles", "accesos", "alertas_worker_url",
+              "telegram_ping_url", "perfil_preferido"):
+        datos.pop(k, None)
     ok(f"datos del Release {tag} (la base local es del {fecha_local})")
-    return datos, version
+    return datos, version, asset.get("updated_at")
 
 
 def armar_exe():
@@ -256,15 +257,21 @@ LEEME = """MARKETMAX — CÓMO USARLO
 PARA MAMÁ
 ---------
 
-  1. Descomprimir esta carpeta en el Escritorio.
-  2. Doble clic en "MarketMax.exe" (o en "MarketMax.html"). Listo.
+  1. Descomprimir la carpeta completa en el Escritorio.
+  2. Doble clic en "MarketMax.exe". Se abre el navegador.
+  3. Ingresar con el usuario y la contraseña propios.
 
-El .exe abre la página y ADEMÁS se actualiza solo: cada vez que lo
-abrís, mira si hay datos nuevos publicados y los baja. No hace falta
-pedirle nada a Juan.
-El .html es la misma página pero no se actualiza solo: si lo abrís,
-son los precios del día en que se armó este archivo.
-No hay que escribir usuario ni clave, ni instalar nada.
+Usá siempre MarketMax.exe. Abrir MarketMax.html directamente no permite
+guardar datos de la cuenta.
+
+Cada cuenta ve solo sus favoritos, listas, alertas, locales, precios
+manuales, inventario, carrito, compras y bandeja. Para navegar como
+invitado, cerrá el diálogo de ingreso: el invitado no guarda compras ni
+ve datos de cuentas.
+
+El .exe actualiza el catálogo al iniciar, sin borrar las cuentas. Los
+datos viven en "cuentas.json", en esta misma carpeta. Si movés el
+paquete, mové la carpeta completa con ese archivo.
 
 
 QUÉ ES
@@ -372,19 +379,26 @@ def armar_html():
     except Exception:
         del_rel = None
     if del_rel:
-        datos_rel, version_rel = del_rel
+        datos_rel, version_rel, publicado = del_rel
         datos_bruto = json.dumps(datos_rel, ensure_ascii=False,
                                  separators=(",", ":")).encode("utf-8")
         # El version.json del paquete tiene que decir la fecha de los datos
         # que se usaron (los del Release), no la de la base local.
         global VERSION_DATOS
         VERSION_DATOS = version_rel
+        VERSION_DATOS["app_version"] = version_del_proyecto().get("app_version")
+        VERSION_DATOS["publicado"] = publicado
 
     # El JSON se valida antes de meterlo: si viene roto, el HTML abriría en
     # blanco sin decir por qué.
     try:
-        json.loads(datos_bruto)
-    except ValueError as e:
+        datos_obj = json.loads(datos_bruto)
+        for k in ("perfiles", "accesos", "alertas_worker_url",
+                  "telegram_ping_url", "perfil_preferido"):
+            datos_obj.pop(k, None)
+        datos_bruto = json.dumps(datos_obj, ensure_ascii=False,
+                                 separators=(",", ":")).encode("utf-8")
+    except (ValueError, AttributeError) as e:
         fallo(f"datos.json inválido: {e}")
         return None
 
@@ -435,6 +449,18 @@ def armar_html():
     return salida
 
 
+def preparar_cuentas():
+    """Crea cuentas.json local si falta y completa su configuración privada."""
+    script = BASE / "utils" / "build_cuentas_locales.py"
+    r = subprocess.run([PY, str(script)], cwd=str(BASE), capture_output=True,
+                       text=True)
+    if r.returncode != 0 or not CUENTAS.exists():
+        fallo("no se pudo crear cuentas.json local: " + (r.stdout or r.stderr or "")[-400:])
+        return False
+    ok(f"cuentas locales: {CUENTAS.name}")
+    return True
+
+
 def armar_carpeta(version):
     paso("3. Carpeta lista para pasar")
     if PAQUETE.exists():
@@ -445,9 +471,11 @@ def armar_carpeta(version):
         shutil.copy2(HTML, PAQUETE / "MarketMax.html")
     if EXE.exists():
         shutil.copy2(EXE, PAQUETE / "MarketMax.exe")
-    if ZIP.exists():
-        # ZIP_FINAL lleva la fecha adentro: ver FECHA_ZIP arriba.
-        shutil.copy2(ZIP, PAQUETE / ZIP_FINAL.name)
+    if CUENTAS.exists():
+        shutil.copy2(CUENTAS, PAQUETE / "cuentas.json")
+    else:
+        fallo(f"falta {CUENTAS} para el paquete local")
+        return False
 
     # El LEEME va en UTF-8 con BOM y saltos CRLF: sin BOM, el Bloc de notas
     # viejo mostraba "MARKETMAX â€” CÃ“MO USARLO" en vez de los acentos.
@@ -544,6 +572,74 @@ def _probar_gestionar_en_navegador(url):
     return res
 
 
+def _matar_exe_de(carpeta):
+    """Cierra solo los procesos cuyo ejecutable vive en esta carpeta de prueba."""
+    exe = str(carpeta / "MarketMax.exe").replace("'", "''")
+    guion = ("Get-CimInstance Win32_Process -Filter \"Name='MarketMax.exe'\" | "
+             "Where-Object { $_.ExecutablePath -ieq '" + exe + "' } | "
+             "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+    subprocess.run(["powershell", "-NoProfile", "-Command", guion],
+                   capture_output=True, timeout=30)
+
+
+def _probar_exe_y_pagina(carpeta):
+    """Abre el paquete por el servicio del EXE y comprueba el estado invitado."""
+    exe = carpeta / "MarketMax.exe"
+    cuentas = carpeta / "cuentas.json"
+    if not exe.exists() or not cuentas.exists():
+        return [("el paquete abre con su EXE", False, "falta MarketMax.exe o cuentas.json")]
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return [("el paquete abre con su EXE", True, "salteado: Playwright no instalado")]
+    huella = hashlib.sha256(cuentas.read_bytes()).hexdigest()
+    proc = subprocess.Popen(
+        [str(exe), "--no-abrir", "--sin-red"], cwd=str(carpeta),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        encoding="utf-8", errors="replace")
+    url = None
+    limite = time.time() + 30
+    try:
+        while time.time() < limite:
+            linea = proc.stdout.readline()
+            if linea.strip().startswith("http://127.0.0.1:"):
+                url = linea.strip()
+                break
+            if proc.poll() is not None:
+                break
+        if not url:
+            return [("el paquete abre con su EXE", False, "el EXE no anunció la URL local")]
+        with sync_playwright() as p:
+            nav = p.chromium.launch()
+            page = nav.new_page()
+            errores = []
+            page.on("pageerror", lambda e: errores.append(str(e)))
+            page.goto(url, wait_until="networkidle")
+            page.wait_for_function("() => typeof currentUser === 'function'", timeout=15000)
+            estado = page.evaluate("""async () => {
+              const r = await fetch('/api/watchlist');
+              return {user: currentUser(), modal: document.getElementById('auth-modal').open,
+                      status: r.status, errores: []};
+            }""")
+            nav.close()
+        return [
+            ("el EXE sirve la página en 127.0.0.1", True, url),
+            ("la página pide ingreso y no abre una cuenta", estado["modal"] and not estado["user"], str(estado)),
+            ("el invitado no obtiene favoritos", estado["status"] == 401, str(estado)),
+            ("sin errores de JS", not errores, str(errores[:2])),
+            ("abrir la página no modifica cuentas.json",
+             hashlib.sha256(cuentas.read_bytes()).hexdigest() == huella, ""),
+        ]
+    except Exception as e:  # noqa: BLE001
+        return [("el paquete abre con su EXE", False, f"{type(e).__name__}: {e}")]
+    finally:
+        _matar_exe_de(carpeta)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+
+
 def matar_marketmax():
     """Cierra cualquier MarketMax.exe que haya quedado abierto.
 
@@ -573,9 +669,11 @@ def _comparar_con_release():
         with urllib.request.urlopen(req, timeout=20) as r:
             rels = json.load(r)
         fecha = None
-        if ZIP.exists():
-            with zipfile.ZipFile(ZIP) as z:
-                fecha = json.loads(z.read("version.json")).get("fecha_datos")
+        if HTML.exists():
+            m = re.search(r'id="mm-datos"[^>]*>(.*?)</script>',
+                          HTML.read_text(encoding="utf-8", errors="replace"), re.S)
+            if m:
+                fecha = json.loads(m.group(1)).get("fecha_datos")
         for rel in rels:
             for a in rel.get("assets", []):
                 if a.get("name") == "marketmax-paquete.zip":
@@ -635,10 +733,6 @@ def verificar():
         fallo(f"no existe {html_paquete}")
         return False
 
-    if matar_marketmax():
-        print("  (cerré un MarketMax que había quedado abierto)", flush=True)
-        time.sleep(2)
-
     aviso_rel = _comparar_con_release()
     if aviso_rel:
         aviso(aviso_rel)
@@ -668,6 +762,11 @@ def verificar():
         fallo(f"los datos embebidos del .html están rotos: {e}")
         return False
 
+    check("el HTML público no trae perfiles, accesos ni URL de alertas",
+          not any(k in datos for k in ("perfiles", "accesos", "alertas_worker_url",
+                                      "telegram_ping_url", "perfil_preferido")),
+          str([k for k in ("perfiles", "accesos") if k in datos]))
+    check("cuentas.json viaja junto al EXE", (PAQUETE / "cuentas.json").exists())
     check("trae productos", len(datos.get("productos") or []) > 1000,
           str(len(datos.get("productos") or [])))
     check("trae los 5 supers",
@@ -691,12 +790,8 @@ def verificar():
         check(f"el adaptador maneja {ruta}", ruta in texto,
               "la página abriría con productos pero sin gráficos")
 
-    # ---- 2. El .exe abre ese .html y no usa puerto ----------------------
-    for nombre, bien, detalle in _probar_exe_abre():
-        check(nombre, bien, detalle)
-
-    # ---- 3. Abrirla DE VERDAD y usarla, como lo haría ella -------------
-    for nombre, bien, detalle in _probar_gestionar_en_navegador(html_paquete.as_uri()):
+    # ---- 2. Abrir el paquete con su EXE y comprobar el estado invitado ----
+    for nombre, bien, detalle in _probar_exe_y_pagina(PAQUETE):
         check(nombre, bien, detalle)
 
     return fallas == 0
@@ -750,6 +845,8 @@ def main():
         if armar_html() is None:
             fallo("no se pudo armar el .html; queda solo el .exe")
 
+    if not preparar_cuentas():
+        return 1
     if not armar_carpeta(version):
         return 1
     destino = armar_zip_final()
@@ -762,8 +859,7 @@ def main():
     paso("LISTO")
     print(f"  Para pasarle a mamá:  {destino}")
     print(f"  O la carpeta:         {PAQUETE}")
-    print(f"  El archivo que abre:  {PAQUETE / 'MarketMax.html'}  (sin puerto)")
-    print(f"  También lo abre:      {PAQUETE / 'MarketMax.exe'}")
+    print(f"  El programa que abre: {PAQUETE / 'MarketMax.exe'}")
     return 0
 
 

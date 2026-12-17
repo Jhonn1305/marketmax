@@ -1672,12 +1672,9 @@
       if (d && d.modo !== 'local') return;        // servidor real: no tocar nada
     } catch (e) { /* sin stats: se prueba igual, si hay datos.json anda */ }
   }
-  // La sesion se siembra ANTES del script principal, que decide en su primera
-  // linea si muestra la pantalla de ingreso. Sin backend, el perfil ya viene
-  // dentro del paquete y no hay a quien autenticarse.
+  // El adaptador se carga antes del script principal. La sesión NO se siembra:
+  // la crea MarketMax.exe después de verificar usuario y contraseña.
   window.MM_MODO = 'local';
-  if (!localStorage.getItem('marketmax_token')) localStorage.setItem('marketmax_token', 'local');
-  if (!localStorage.getItem('marketmax_user')) localStorage.setItem('marketmax_user', 'local');
   document.write('<script src="modo-local.js"><\/script>');
 })();
 </script>
@@ -1828,9 +1825,8 @@ async function submitAuth(mode) {
     localStorage.removeItem(GUEST_KEY);   // ya no es invitado
     document.getElementById('auth-pass').value = '';
     document.getElementById('auth-modal').close();
-    renderAuth();
-    await refreshWatchlist();
-    loadProducts();
+    // Recarga limpia: no queda DOM, memoria ni contadores de otra cuenta.
+    location.reload();
   } catch (e) {
     out.textContent = 'No se pudo conectar con el servidor';
   }
@@ -1842,8 +1838,9 @@ async function logout() {
   localStorage.removeItem(GUEST_KEY);
   sessionStorage.removeItem(GUEST_KEY);
   watchlistCache = [];
-  renderAuth();
-  loadProducts();
+  // El token ya quedó invalidado en MarketMax.exe. La recarga descarta todo
+  // estado privado de la página antes de mostrar el ingreso.
+  location.reload();
 }
 
 function renderAuth() {
@@ -2266,6 +2263,10 @@ let listasPorUsuario = [];   // [{list_name, total}]
 let seleccion = new Set();
 
 function setPestana(cual) {
+  if ((cual === 'inventario' || cual === 'historial') && !currentUser()) {
+    openAuth('Ingresá para ver ' + (cual === 'inventario' ? 'tu inventario' : 'tu historial'));
+    cual = 'comparar';
+  }
   // "inventario" no es una vista de la tabla: es otra pantalla. Los filtros y
   // la busqueda quedan guardados por si se vuelve.
   // El desplegable de sugerencias se tapa a mano: ningun click en la pagina
@@ -2295,10 +2296,11 @@ let listaContenido = [];
 // Listas creadas que todavia no tienen productos. La watchlist es por PRODUCTO,
 // asi que una lista vacia no existe en la base: vive aca y en localStorage.
 // Tiene que estar declarada ANTES de cargarListas(), que la usa.
-let listasCreadasSesion = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+let listasCreadasSesion = [];
 
 async function cargarListas() {
   if (!authToken()) return [];
+  listasCreadasSesion = leerAuxCuenta('listas_vacias', []);
   try {
     const res = await fetch('/api/watchlist', { headers: authHeaders() });
     const rows = res.ok ? await res.json() : [];
@@ -2321,7 +2323,7 @@ async function cargarListas() {
         listasPorUsuario.push({ list_name: n, total: 0 });
       }
     }
-    localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+    guardarAuxCuenta('listas_vacias', listasCreadasSesion);
   } catch (e) { listasPorUsuario = [{ list_name: NOMBRE_FAVORITOS, total: 0 }]; }
   return listasPorUsuario;
 }
@@ -2447,17 +2449,13 @@ async function dibujarInventario() {
 
 // Super elegido a mano en el inventario (localStorage, {ean: sid}).
 function leerSuperInventario(ean) {
-  try {
-    const m = JSON.parse(localStorage.getItem('mm_inv_super') || '{}');
-    return m[ean] || null;
-  } catch (e) { return null; }
+  const m = leerAuxCuenta('inv_super', {});
+  return m[ean] || null;
 }
 function cambiarSuperInventario(ean, sid) {
-  try {
-    const m = JSON.parse(localStorage.getItem('mm_inv_super') || '{}');
-    if (sid) m[ean] = sid; else delete m[ean];
-    localStorage.setItem('mm_inv_super', JSON.stringify(m));
-  } catch (e) {}
+  const m = Object.assign({}, leerAuxCuenta('inv_super', {}));
+  if (sid) m[ean] = sid; else delete m[ean];
+  guardarAuxCuenta('inv_super', m);
   dibujarInventario();
 }
 
@@ -2513,7 +2511,7 @@ async function crearLista() {
   // que una lista sin items no existe en la base. Se persiste sola cuando se le
   // agrega el primer producto.
   if (!listasCreadasSesion.includes(nombre)) listasCreadasSesion.push(nombre);
-  localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  guardarAuxCuenta('listas_vacias', listasCreadasSesion);
   // Se agrega a la lista EN MEMORIA antes de elegirla. dibujarInventario() vuelve
   // a pedir al servidor y, como la nueva no tiene productos, si no estuviera aca
   // la descartaria y volveria a Favoritos.
@@ -2552,7 +2550,7 @@ async function renombrarLista(viejo) {
   const i = listasCreadasSesion.indexOf(viejo);
   if (i >= 0) listasCreadasSesion[i] = nuevo;
   if (!listasCreadasSesion.includes(nuevo)) listasCreadasSesion.push(nuevo);
-  localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  guardarAuxCuenta('listas_vacias', listasCreadasSesion);
   if (listaActual === viejo) listaActual = nuevo;
   await dibujarInventario();
   await loadProducts();
@@ -2599,7 +2597,7 @@ async function confirmarEliminarLista() {
   // Nombre local (lista vacia) y memoria.
   const i = listasCreadasSesion.indexOf(nombre);
   if (i >= 0) listasCreadasSesion.splice(i, 1);
-  localStorage.setItem('marketmax_listas_vacias', JSON.stringify(listasCreadasSesion));
+  guardarAuxCuenta('listas_vacias', listasCreadasSesion);
   if (listaActual === nombre) listaActual = NOMBRE_FAVORITOS;
   listaAEliminar = null;
   await dibujarInventario();
@@ -2879,6 +2877,42 @@ const K_RESPALDO = 'marketmax_ultimo_respaldo';
 // cuando intercepta el fetch. Es la única marca confiable: `MM_LOCAL` no existe.
 function esModoLocal() {
   return typeof window.MM_MODO !== 'undefined' && window.MM_MODO === 'local';
+}
+
+// Datos privados que la página guardaba directo en localStorage. En el paquete
+// local, una cuenta usa el estado de MarketMax.exe; el invitado solo conserva
+// su carrito de prueba en una clave propia y nunca hereda listas ni compras.
+function leerAuxCuenta(nombre, porDefecto) {
+  if (esModoLocal()) {
+    if (currentUser() && window.MM_CUENTA) {
+      return window.MM_CUENTA.leer(nombre, porDefecto);
+    }
+    if (!currentUser() && nombre === 'carrito') {
+      try {
+        const v = JSON.parse(localStorage.getItem('mm_carrito_invitado') || 'null');
+        return v === null ? porDefecto : v;
+      } catch (e) { return porDefecto; }
+    }
+    return porDefecto;
+  }
+  try {
+    const v = JSON.parse(localStorage.getItem(nombre) || 'null');
+    return v === null ? porDefecto : v;
+  } catch (e) { return porDefecto; }
+}
+
+function guardarAuxCuenta(nombre, valor) {
+  if (esModoLocal()) {
+    if (currentUser() && window.MM_CUENTA) {
+      return window.MM_CUENTA.guardar(nombre, valor);
+    }
+    if (!currentUser() && nombre === 'carrito') {
+      try { localStorage.setItem('mm_carrito_invitado', JSON.stringify(valor)); } catch (e) {}
+    }
+    return Promise.resolve();
+  }
+  try { localStorage.setItem(nombre, JSON.stringify(valor)); } catch (e) {}
+  return Promise.resolve();
 }
 
 // Las alertas vienen con OTRA forma segun el modo: el servidor devuelve
@@ -5030,14 +5064,12 @@ function pintarLocalidad() {
 }
 
 function guardarCarrito() {
-  try { localStorage.setItem('mm_carrito', JSON.stringify(carrito)); } catch (e) {}
+  guardarAuxCuenta('carrito', carrito);
 }
 
 function cargarCarrito() {
-  try {
-    const raw = localStorage.getItem('mm_carrito');
-    carrito = raw ? JSON.parse(raw) : [];
-  } catch (e) { carrito = []; }
+  carrito = leerAuxCuenta('carrito', []);
+  if (!Array.isArray(carrito)) carrito = [];
 }
 
 function agregarAlCarrito(ean, nombre, precio, linksJson, preciosJson, superGanador) {
@@ -5755,6 +5787,11 @@ function renderDetalleCarrito() {
 // El súper se puede dejar vacío: se completa despues en la bandeja.
 async function guardarCompra() {
   if (!carrito.length) return;
+  if (!currentUser()) {
+    alert('Para guardar la compra necesitás iniciar sesión.');
+    openAuth('Ingresá para guardar tu compra');
+    return;
+  }
   const items = carrito.map(c => ({
     ean: c.ean,
     nombre: c.nombre,
@@ -5813,20 +5850,17 @@ async function guardarCompra() {
 }
 
 // ---------------- BANDEJA (productos comprados sin clasificar) ----------------
-// Vive en localStorage, en los dos modos: es de esta PC, no del servidor.
+// Vive en el almacén de la cuenta; el invitado siempre la ve vacía.
 // El formato es una lista de {ean, nombre, cantidad, precio, super, lista,
 // compra}. 'super' y 'lista' son null hasta que la persona los asigna.
 const K_BANDEJA = 'mm_bandeja';
 let bandeja = [];
 function cargarBandeja() {
-  try {
-    const raw = localStorage.getItem(K_BANDEJA);
-    bandeja = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(bandeja)) bandeja = [];
-  } catch (e) { bandeja = []; }
+  bandeja = leerAuxCuenta('bandeja', []);
+  if (!Array.isArray(bandeja)) bandeja = [];
 }
 function guardarBandeja() {
-  try { localStorage.setItem(K_BANDEJA, JSON.stringify(bandeja)); } catch (e) {}
+  guardarAuxCuenta('bandeja', bandeja);
 }
 async function enviarABandeja(items) {
   const bus = items.filter(x => x && x.ean);
@@ -6130,14 +6164,16 @@ Promise.all([
   if (!primeraCargaHecha) { primeraCargaHecha = true; loadProducts(); }
 });
 
-initAuth();
+(async () => {
+  await initAuth();
+  cargarCarrito();
+  cargarBandeja();
+  actualizarBotonCarrito();
+  actualizarCuentasCarrito();
+})();
 checkHealth();
 loadStats(); 
 loadCategories(); 
-cargarCarrito();
-cargarBandeja();
-actualizarBotonCarrito();
-actualizarCuentasCarrito();
 
 // Localidad: se restaura la guardada; si es la primera vez se pregunta.
 // Se hace DESPUES de los demas arranques para no demorar la tabla.

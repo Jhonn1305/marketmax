@@ -1,0 +1,35 @@
+name: Prueba de cuentas locales
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-limpio:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check playwright pyinstaller
+          python -m playwright install chromium
+      - name: Obtener catálogo público
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $headers = @{ 'User-Agent' = 'MarketMax-prueba' }
+          $rel = Invoke-RestMethod -Headers $headers 'https://api.github.com/repos/Jhonn1305/marketmax/releases/latest'
+          $asset = $rel.assets | Where-Object { $_.name -eq 'marketmax-paquete.zip' } | Select-Object -First 1
+          if (-not $asset) { throw 'No hay marketmax-paquete.zip en el Release' }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile 'dist\marketmax-paquete.zip' -Headers $headers
+      - name: Compilar MarketMax.exe
+        run: python utils/build_exe_cliente.py
+      - name: Probar invitado y tres cuentas
+        run: python tests/prueba_cuentas_local.py
