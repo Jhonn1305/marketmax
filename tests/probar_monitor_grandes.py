@@ -16,6 +16,7 @@ def main():
         pg.on("pageerror", lambda e: errores.append(str(e)))
         pg.on("request", lambda r: pedidos.append(r.url) if not r.url.startswith("file:") else None)
         pg.add_init_script("localStorage.clear();")
+        pg.clock.install(time=__import__("datetime").datetime.now().astimezone())
         pg.goto(H.as_uri(), wait_until="domcontentloaded")
         pg.wait_for_timeout(200)
         assert pg.url.startswith("file:///"), pg.url
@@ -29,28 +30,33 @@ def main():
         def esperadas(limite):
             lista = [(c["despues"] / c["antes"] - 1) * 100 for c in datos["cambios"]
                       if c["antes"] > 0 and c["despues"] > 0 and abs(c["despues"] / c["antes"] - 1) * 100 >= limite]
-            return len(lista), round(max(abs(x) for x in lista), 1) if lista else 0
+            return len(lista), max(abs(x) for x in lista) if lista else 0
 
         datos = json.loads(pg.evaluate("JSON.stringify(D)"))
-        assert len(datos["cambios"]) == 89
+        pg.reload(wait_until="domcontentloaded")
+        historial = (RAIZ / "monitor" / "cambios.jsonl").read_text(encoding="utf-8").splitlines()
+        assert len(datos["cambios"]) >= 89 and len(datos["cambios"]) == len(historial), len(historial)
+        fuente = [{k: c[k] for k in c if not k.startswith("_")} for c in datos["cambios"]]
+        assert fuente == [json.loads(lin) for lin in historial if lin.strip()]
+        assert all(c.get("_nombre") for c in datos["cambios"])
         assert pg.locator("#umbral").input_value() == "50"
-        assert not pedidos, pedidos
+        assert not [u for u in pedidos if not u.endswith("/monitor/cambios.jsonl")], pedidos
         filas = tabla()
         n, mayor = esperadas(50)
         assert len(filas) == n and n > 0, (len(filas), n)
         assert abs(abs(filas[0]["variacion"]) - mayor) < 0.051, (filas[0], mayor)
         assert [abs(f["variacion"]) for f in filas] == sorted([abs(f["variacion"]) for f in filas], reverse=True)
-        assert all(c["variacion"] > 0 for c in filas), filas
-        pg.locator("#umbral").fill("35")
-        assert any(c["variacion"] < 0 for c in tabla())
-        pg.locator("#umbral").fill("50")
-        assert all(c["variacion"] > 0 for c in tabla()) and len(tabla()) == n
-
-        for valor in ("10", "", "0", "10000"):
+        n35, _ = esperadas(35)
+        if any(c["despues"] < c["antes"] for c in datos["cambios"] if c["antes"] > 0 and c["despues"] > 0):
+            pg.locator("#umbral").fill("35")
+            assert len(tabla()) == n35 and any(c["variacion"] < 0 for c in tabla())
+        for valor in ("10", "", "0", "10000", "-5"):
             pg.locator("#umbral").fill(valor)
-            n, _ = esperadas(float(valor)) if valor not in ("", "0") else (0, 0)
+            n, _ = esperadas(float(valor)) if valor not in ("", "0", "-5") else (0, 0)
             assert len(tabla()) == n, (valor, len(tabla()), n)
+            assert pg.locator("#umbral").evaluate("campo => campo.matches(':invalid')") == (valor in ("0", "-5")), valor
         pg.locator("#umbral").fill("50")
+        assert pg.locator("#umbral").evaluate("campo => campo.matches(':valid')")
         original = len(tabla())
 
         # Navegación por teclado: conserva el detalle para un súper y un día.

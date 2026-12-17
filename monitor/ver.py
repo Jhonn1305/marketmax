@@ -692,11 +692,15 @@ for (const b of document.querySelectorAll('.tabs button[data-dias]')) {{
 function pintarGrandes() {{
   const raw = document.getElementById('umbral').value;
   const umbral = Number(raw);
+  document.getElementById('umbral').setCustomValidity('');
   const items = raw === '' || !Number.isFinite(umbral) || umbral <= 0 ? [] : D.cambios
     .filter(c => c.antes > 0 && c.despues > 0)
     .map(c => ({{...c, variacion:(c.despues / c.antes - 1) * 100}}))
     .filter(c => Math.abs(c.variacion) >= umbral)
     .sort((a, b) => Math.abs(b.variacion) - Math.abs(a.variacion));
+  if (raw !== '' && (!Number.isFinite(umbral) || umbral <= 0)) {{
+    document.getElementById('umbral').setCustomValidity('Ingresá un porcentaje mayor que cero.');
+  }}
   document.getElementById('resumen-grandes').textContent = `${{items.length}} cambios con variación de al menos ${{umbral}}% en los datos registrados.`;
   document.getElementById('lista-grandes').innerHTML = items.length ? items.map(c => {{
     const sube = c.variacion > 0;
