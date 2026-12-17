@@ -1,6 +1,6 @@
 # MARKETMAX — Estado del proyecto (indice)
 
-Última actualización: 16/12/2026
+Última actualización: 17/12/2026
 
 Cada nota de esta carpeta es UNA seccion del estado. Se lee y se toca
 solo la que interesa (no todo el documento). El archivo plano de antes
@@ -94,3 +94,4 @@ nota nueva y se agrega al indice.
 - [79. cron-job.org: el job se habia perdido y se recreo (16/12)](79-cron-job-org-el-job-se-habia-perdido-y-se-recreo.md)
 - [80. Átomo sin la PC: opciones evaluadas (16/12)](80-atomo-sin-la-pc-opciones-evaluadas-16-12.md)
 - [81. Átomo sin la PC: proxy por Cloudflare Worker (16/12)](81-atomo-por-worker-de-cloudflare-sin-la-pc.md)
+- [82. Monitor local: grandes cambios de precio (17/12)](82-monitor-local-grandes-cambios.md)
