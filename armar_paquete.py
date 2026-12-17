@@ -213,7 +213,10 @@ def datos_del_release():
     if not asset:
         return None
     try:
-        req = urllib.request.Request(asset["browser_download_url"],
+        url_asset = asset["browser_download_url"]
+        if asset.get("updated_at"):
+            url_asset += "?cb=" + re.sub(r"[^0-9A-Za-z]", "", asset["updated_at"])
+        req = urllib.request.Request(url_asset,
                                      headers={"User-Agent": "MarketMax"})
         with urllib.request.urlopen(req, timeout=120) as r:
             raw = r.read()
