@@ -147,3 +147,6 @@ logs/ultimo_paquete.zip
 # Token de la API de cron-job.org (seccion 79): gestiona el job diario.
 # Es un secreto: NUNCA va al repo.
 cron_job_token.txt
+
+# Grafo del codigo (graphify): se regenera con `graphify update .`
+graphify-out/
