@@ -33,3 +33,5 @@ jobs:
         run: python utils/build_exe_cliente.py
       - name: Probar invitado y tres cuentas
         run: python tests/prueba_cuentas_local.py
+      - name: Probar restablecimiento local
+        run: python tests/prueba_restablecer_clave.py
