@@ -19,25 +19,12 @@
   'use strict';
 
   var DATOS = null;
-  var PERFIL = null;          // nombre del perfil que se está usando
-
-  // Claves de localStorage donde vive lo que la persona edita.
-  //
-  // OJO CON EL ORDEN: tienen que estar declaradas ANTES de `var cargado =
-  // cargar()`. Con `var` la declaración se hoistea pero la ASIGNACIÓN no:
-  // `cargar()` (con los datos embebidos) llama a `usarDatos` SINCRÓNICAMENTE,
-  // y allí `sembrarDesdePaquete()` usaba K_FAV/K_ALERTAS, que todavía valían
-  // `undefined` -> se guardaba `localStorage["undefined"]` y los favoritos del
-  // perfil no se sembraban nunca (medido: favs=0, setItem(undefined, ...)).
-  var K_FAV = 'mm_local_favoritos';      // {ean: list_name}
-  var K_ALERTAS = 'mm_local_alertas';    // [ean]
-  var K_PERFIL = 'mm_local_perfil';      // nombre de perfil elegido
-  // Gestionar (seccion 49). Todo esto vive en ESTA PC, igual que los favoritos.
-  var K_MANUALES = 'mm_local_manuales';  // [ {ean, store_id, producto_ean, price, nombre, marca, creado} ]
-  var K_LOCALES = 'mm_local_locales';    // [ {id, nombre, color, en_compra} ]
-  var K_CONFIG = 'mm_local_config';      // {en_rankings, en_comparaciones, ocultos}
-  var K_COMPRAS = 'mm_local_compras';    // historial de compras (lista)
-  var K_BANDEJA = 'mm_local_bandeja';    // productos comprados sin clasificar
+  var PERFIL = null;
+  // El servicio local es dueño de este objeto. Vive solo en memoria y se
+  // guarda en cuentas.json del lado de MarketMax.exe, nunca en localStorage.
+  var ESTADO = null;
+  var cargandoEstado = null;
+  var guardando = Promise.resolve();
 
   var cargado = cargar();
 
@@ -66,55 +53,81 @@
 
   function usarDatos(d) {
     DATOS = d;
-    // Quien arma el paquete puede fijar el perfil con `perfil_preferido`
-    // (build_paquete.py lo escribe). Si no, se elige el perfil con MAS
-    // datos: abrir con el usuario vacio mostraba el inventario en blanco.
-    var preferido = d.perfil_preferido;
-    var guardado = localStorage.getItem(K_PERFIL);
-    PERFIL = guardado && d.perfiles[guardado]
-      ? guardado
-      : (preferido && d.perfiles[preferido] ? preferido : null) ||
-        Object.keys(d.perfiles).sort(function (a, b) {
-          return (d.perfiles[b].listas || []).length -
-                 (d.perfiles[a].listas || []).length;
-        })[0] || null;
-    sembrarDesdePaquete();
     return d;
   }
 
-  // La primera vez que se abre, el perfil del paquete pasa a localStorage.
-  // Después manda localStorage: lo que la persona cambió no se pisa nunca con
-  // lo que trae el paquete nuevo.
-  //
-  // OJO: `localStorage.getItem(K_FAV) === null` NO sirve como "primera vez".
-  // La pagina puede haber guardado ya un objeto vacio en una corrida anterior
-  // (o el mismo dia), y entonces el perfil del paquete no se sembraria nunca.
-  // La marca real es una clave aparte: 'mm_local_sembrado'.
-  function sembrarDesdePaquete() {
-    if (localStorage.getItem('mm_local_sembrado') === '1') return;
-    var p = PERFIL ? DATOS.perfiles[PERFIL] : null;
-    if (!p) return;
-
-    var fav = {};
-    for (var i = 0; i < p.listas.length; i++) {
-      fav[p.listas[i].ean] = p.listas[i].list_name || 'Favoritos';
-    }
-    localStorage.setItem(K_FAV, JSON.stringify(fav));
-
-    var al = (p.alertas || []).filter(function (a) { return a.activo; })
-      .map(function (a) { return a.ean; });
-    localStorage.setItem(K_ALERTAS, JSON.stringify(al));
-
-    localStorage.setItem('mm_local_sembrado', '1');
+  function tokenLocal() {
+    return localStorage.getItem('marketmax_token') ||
+           sessionStorage.getItem('marketmax_token') || '';
   }
+
+  function usuarioLocal() {
+    return localStorage.getItem('marketmax_user') ||
+           sessionStorage.getItem('marketmax_user') || '';
+  }
+
+  function asegurarEstado() {
+    if (ESTADO) return Promise.resolve(ESTADO);
+    if (cargandoEstado) return cargandoEstado;
+    var token = tokenLocal();
+    if (!token) return Promise.resolve(null);
+    cargandoEstado = fetchOriginal('/api/local/state', {
+      headers: { 'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-store' },
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (d) {
+      if (d && d.state && typeof d.state === 'object') {
+        ESTADO = d.state;
+        PERFIL = usuarioLocal() || null;
+      }
+      return ESTADO;
+    }).catch(function () { return null; }).then(function (e) {
+      cargandoEstado = null;
+      return e;
+    });
+    return cargandoEstado;
+  }
+
+  function programarGuardado() {
+    if (!ESTADO) return Promise.resolve();
+    var token = tokenLocal();
+    if (!token) return Promise.reject(new Error('Ingresá para guardar'));
+    var foto = JSON.stringify({ state: ESTADO });
+    guardando = guardando.catch(function () {}).then(function () {
+      return fetchOriginal('/api/local/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json',
+                   'Authorization': 'Bearer ' + token },
+        body: foto,
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('No se pudo guardar en cuentas.json');
+    });
+    return guardando;
+  }
+
+  // La página usa estas cuatro claves privadas. En modo local salen del mismo
+  // estado por cuenta del adaptador; nunca se consultan claves compartidas.
+  window.MM_CUENTA = {
+    leer: function (nombre, porDefecto) {
+      if (!ESTADO || ESTADO[nombre] === undefined) return porDefecto;
+      return ESTADO[nombre];
+    },
+    guardar: function (nombre, valor) {
+      if (!ESTADO) return Promise.reject(new Error('Ingresá para guardar'));
+      ESTADO[nombre] = valor;
+      return programarGuardado();
+    },
+  };
 
   function favs() {
-    try { return JSON.parse(localStorage.getItem(K_FAV) || '{}'); } catch (e) { return {}; }
+    return (ESTADO && ESTADO.favoritos) || {};
   }
   function alertas() {
-    try { return JSON.parse(localStorage.getItem(K_ALERTAS) || '[]'); } catch (e) { return []; }
+    return (ESTADO && ESTADO.alertas) || [];
   }
-  function guardarFavs(o) { localStorage.setItem(K_FAV, JSON.stringify(o)); }
+  function guardarFavs(o) { if (ESTADO) { ESTADO.favoritos = o; programarGuardado(); } }
 
   // --- Sucursales por localidad (vienen en el paquete) ---
   // Misma forma que responde el servidor en /api/sucursales/:localidad.
@@ -150,7 +163,7 @@
     };
   }
 
-  function guardarAlertas(a) { localStorage.setItem(K_ALERTAS, JSON.stringify(a)); }
+  function guardarAlertas(a) { if (ESTADO) { ESTADO.alertas = a; programarGuardado(); } }
 
   function json(obj, status) {
     return new Response(JSON.stringify(obj), {
@@ -843,7 +856,35 @@
       return json(h);
     }
 
-    if (ruta === '/api/me') return json({ username: PERFIL, modo: 'local' });
+    if (ruta === '/api/me') {
+      if (!ESTADO || !PERFIL) return json({ error: 'Ingresá para continuar' }, 401);
+      return json({ username: PERFIL, modo: 'local' });
+    }
+    // La contraseña se verifica en MarketMax.exe. El adaptador solo transporta
+    // la respuesta; nunca elige un perfil por su cuenta.
+    if (ruta === '/api/login' || ruta === '/api/acceso') {
+      return fetchOriginal('/api/local/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: cuerpo.username || '', password: cuerpo.password || '' }),
+      });
+    }
+    if (ruta === '/api/logout') {
+      ESTADO = null;
+      PERFIL = null;
+      return fetchOriginal('/api/local/logout', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + tokenLocal() },
+      }).then(function () { return json({ ok: true, local: true }); });
+    }
+    if (ruta === '/api/register') return json({
+      error: 'En esta PC no se pueden crear cuentas: el paquete abre con las ' +
+             'cuentas que ya trae adentro.',
+      local: true,
+    }, 409);
+    // Todo lo que sigue lee o modifica datos de una cuenta. Sin sesión válida
+    // no se contesta ninguna colección privada.
+    if (!ESTADO) return json({ error: 'Ingresá para continuar' }, 401);
 
     // --- watchlist: los cambios quedan en esta PC ---
     if (ruta === '/api/watchlist' && metodo === 'GET') return json(watchlist());
@@ -870,8 +911,7 @@
     // --- renombrar una lista (seccion 75) ---
     // Mismo criterio que el servidor: Favoritos no se renombra; si el nombre
     // nuevo ya existe, los productos caen ahi (es un merge). El nombre de una
-    // lista VACIA vive solo en localStorage (`marketmax_listas_vacias`): aca
-    // se cambia tambien.
+      // Las listas vacías viven en el estado de esta cuenta.
     if (ruta === '/api/watchlist/renombrar' && metodo === 'POST') {
       var viejo = String(cuerpo.viejo || '').trim();
       var nuevo = String(cuerpo.nuevo || '').trim();
@@ -885,11 +925,12 @@
       }
       guardarFavs(favs2);
       try {
-        var vacias = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+        var vacias = (ESTADO.listas_vacias || []).slice();
         vacias = vacias.map(function (n) { return n === viejo ? nuevo : n; });
         // sin duplicados
         vacias = vacias.filter(function (n, i) { return vacias.indexOf(n) === i; });
-        localStorage.setItem('marketmax_listas_vacias', JSON.stringify(vacias));
+        ESTADO.listas_vacias = vacias;
+        programarGuardado();
       } catch (e) { /* no bloquea */ }
       return json({ success: true, movidos: movidos, local: true });
     }
@@ -911,9 +952,10 @@
       }
       guardarFavs(favs3);
       try {
-        var vacias2 = JSON.parse(localStorage.getItem('marketmax_listas_vacias') || '[]');
+        var vacias2 = (ESTADO.listas_vacias || []).slice();
         vacias2 = vacias2.filter(function (n) { return n !== nombreLista; });
-        localStorage.setItem('marketmax_listas_vacias', JSON.stringify(vacias2));
+        ESTADO.listas_vacias = vacias2;
+        programarGuardado();
       } catch (e) { /* no bloquea */ }
       return json({ success: true, borrados: borrados, local: true });
     }
@@ -1122,93 +1164,6 @@
       guardarBandeja(b3);
       return json({ success: true, bandeja: b3, local: true });
     }
-    // --- sesión: en modo local NO se inicia sesión contra nadie ---
-    //
-    // OJO CON EL 200 (sección 56): antes esto contestaba
-    //   {error: '...', local: true} con status 200
-    // La página (submitAuth) mira `res.ok` y, si es true, sigue como si hubiera
-    // entrado bien:
-    //   guardarSesion(TOKEN_KEY, data.token)      // undefined
-    //   guardarSesion(USER_KEY,  data.username)   // undefined
-    // localStorage guarda el STRING "undefined", que es truthy, así que
-    // currentUser() devolvía "undefined" y el botón quedaba en
-    // "👤 undefined · Salir". Medido: await fetch(...).json() -> sin token ni
-    // username, y localStorage.marketmax_user === 'undefined'.
-    //
-    // Ahora se contesta 200 SOLO si de verdad hay un usuario con el que entrar,
-    // y si no hay (modo local): 409, que la página trata como error y muestra
-    // el mensaje. Un "no hace falta entrar" NO es un login exitoso.
-    if (ruta === '/api/login' || ruta === '/api/acceso') {
-      // El usuario que se ESCRIBIÓ manda (sección 62).
-      //
-      // ANTES se devolvía siempre `PERFIL`, que se elige por "el perfil con más
-      // listas": raderlycampos tiene 13 y juanserra 0, así que entrar como
-      // juanserra mostraba "raderlycampos · Salir". El login del paquete ignora
-      // la clave (no hay a quién pedírsela) pero el NOMBRE sí hay que respetarlo.
-      //
-      // Si el usuario escrito no está en los perfiles del paquete, se contesta
-      // 409 con lo que sí hay, en vez de entrar como otro sin avisar.
-      var pedido = String((cuerpo && cuerpo.username) || '').trim().toLowerCase();
-      var perfiles = (DATOS && DATOS.perfiles) || {};
-      var elegido = null;
-      if (pedido) {
-        for (var nombre in perfiles) {
-          if (String(nombre).toLowerCase() === pedido) { elegido = nombre; break; }
-        }
-      }
-      if (elegido) {
-        PERFIL = elegido;
-        try { localStorage.setItem(K_PERFIL, elegido); } catch (e) {}
-        return json({
-          token: 'local',
-          username: elegido,
-          recordar: true,
-          local: true,
-          mensaje: 'Entraste como ' + elegido + ' (datos del paquete).',
-        });
-      }
-      if (typeof PERFIL === 'string' && PERFIL) {
-        // Escribió un usuario que NO está en el paquete: no se lo mete como
-        // si nada (antes quedaba entrando como raderlycampos sin decir nada).
-        if (pedido) {
-          var hay = Object.keys(perfiles).join(', ') || '(ninguno)';
-          return json({
-            error: 'El usuario "' + pedido + '" no viene en este paquete. ' +
-                   'Los que están: ' + hay + '.',
-            local: true,
-          }, 409);
-        }
-        return json({
-          token: 'local',
-          username: PERFIL,
-          recordar: true,
-          local: true,
-          mensaje: 'En esta PC no hace falta ingresar: se usa el perfil ' +
-                   PERFIL + ', que ya viene en el paquete.',
-        });
-      }
-      return json({
-        error: 'En esta PC no hace falta ingresar, pero el paquete no trae ' +
-               'ningún perfil para usar. Pedile un paquete nuevo a quien te ' +
-               'lo mandó.',
-        local: true,
-      }, 409);
-    }
-    if (ruta === '/api/logout') {
-      // Sin servidor no hay sesión que cerrar, pero la página tiene que poder
-      // salir sin romperse.
-      return json({ ok: true, local: true });
-    }
-    if (ruta === '/api/register') {
-      // Crear una cuenta necesita un servidor donde guardarla. Antes se
-      // contestaba 200 y la página guardaba "undefined" como usuario.
-      return json({
-        error: 'En esta PC no se pueden crear cuentas: el paquete abre con el ' +
-               'perfil que ya trae adentro.',
-        local: true,
-      }, 409);
-    }
-
     // ---------------- GESTIONAR en modo local (seccion 49) ----------------
     // Sin servidor, todo esto se guarda en localStorage. Los LOCALES propios y
     // los PRODUCTOS manuales son de esta PC: no viajan en el paquete y no se
@@ -1255,7 +1210,8 @@
         if (cuerpo.en_rankings !== undefined) c.en_rankings = !!cuerpo.en_rankings;
         if (cuerpo.en_comparaciones !== undefined) c.en_comparaciones = !!cuerpo.en_comparaciones;
         if (cuerpo.ocultos !== undefined) c.ocultos = !!cuerpo.ocultos;
-        localStorage.setItem(K_CONFIG, JSON.stringify(c));
+        ESTADO.config = c;
+        programarGuardado();
         return json(Object.assign({ success: true }, c));
       }
     }
@@ -1264,38 +1220,13 @@
       return noDisponible('Guardar en la base');
     }
 
-    // --- Prueba de Telegram (seccion 68; 73: ahora por el Worker) ---
-    // ANTES se le pedia el pong al servidor de Juan por la URL del tunel de la
-    // PC (`telegram_ping_url`), que esta apagada -> "no llego" siempre. Ahora
-    // se lo pide al Worker (siempre arriba): manda el mensaje al chat privado
-    // del perfil. Necesita `alertas_worker_url` + codigo del perfil.
+    // La prueba de Telegram la hace MarketMax.exe: allí viven la URL del Worker
+    // y el código de esta cuenta. El navegador nunca recibe esos secretos.
     if (ruta === '/api/telegram/ping') {
-      var workerUrl = DATOS && DATOS.alertas_worker_url;
-      if (!workerUrl) {
-        return json({ ok: false,
-          error: 'Este paquete no trae la URL del Worker para probar Telegram.' }, 503);
-      }
-      var codigoPing = codigoAcceso();
-      if (!codigoPing) {
-        return json({ ok: false,
-          error: 'Este paquete no trae tu codigo de acceso para probar Telegram.' }, 400);
-      }
-      // El endpoint /probar esta en la MISMA base del Worker (/alertas ->
-      // /probar).
-      var probarUrl = workerUrl.replace(/\/alertas\/?$/, '') + '/probar';
-      return fetchOriginal(probarUrl, {
+      return fetchOriginal('/api/local/telegram/ping', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codigo: codigoPing }),
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          return json({ ok: !!(d && d.ok), pong: !!(d && d.pong),
-                        error: (d && d.error) || null });
-        })
-        .catch(function (e) {
-          return json({ ok: false, error: 'No se pudo llegar al Worker: ' + e.message }, 502);
-        });
+        headers: { 'Authorization': 'Bearer ' + tokenLocal() },
+      });
     }
 
   // ------------------- subir alertas al Worker (seccion 71) -----------------
@@ -1352,22 +1283,16 @@
   }
 
   // ---------------------------------------- GESTIONAR: helpers
-  function leer(clave, porDefecto) {
-    try {
-      var v = JSON.parse(localStorage.getItem(clave) || 'null');
-      return v === null ? porDefecto : v;
-    } catch (e) { return porDefecto; }
-  }
-  function manualesLista() { return leer(K_MANUALES, []); }
-  function guardarManuales(a) { localStorage.setItem(K_MANUALES, JSON.stringify(a)); }
-  function locales() { return leer(K_LOCALES, []); }
-  function guardarLocales(a) { localStorage.setItem(K_LOCALES, JSON.stringify(a)); }
+  function manualesLista() { return (ESTADO && ESTADO.manuales) || []; }
+  function guardarManuales(a) { if (ESTADO) { ESTADO.manuales = a; programarGuardado(); } }
+  function locales() { return (ESTADO && ESTADO.locales) || []; }
+  function guardarLocales(a) { if (ESTADO) { ESTADO.locales = a; programarGuardado(); } }
 
   // ---------------------------------------- CARRITO GUARDADO (local)
   // Historial de compras confirmadas. Misma forma que devuelve el servidor en
   // GET /api/cart: una lista de compras, cada una con sus `items`.
-  function comprasGuardadas() { return leer(K_COMPRAS, []); }
-  function guardarCompras(a) { localStorage.setItem(K_COMPRAS, JSON.stringify(a)); }
+  function comprasGuardadas() { return (ESTADO && ESTADO.compras) || []; }
+  function guardarCompras(a) { if (ESTADO) { ESTADO.compras = a; programarGuardado(); } }
 
   function guardarCompraLocal(cuerpo) {
     var items = (cuerpo && cuerpo.items) || [];
@@ -1441,10 +1366,11 @@
     return json({ success: true, local: true });
   }
 
-  function bandeja() { return leer(K_BANDEJA, []); }
-  function guardarBandeja(a) { localStorage.setItem(K_BANDEJA, JSON.stringify(a)); }
+  function bandeja() { return (ESTADO && ESTADO.bandeja) || []; }
+  function guardarBandeja(a) { if (ESTADO) { ESTADO.bandeja = a; programarGuardado(); } }
   function config() {
-    return leer(K_CONFIG, { en_rankings: true, en_comparaciones: true, ocultos: false });
+    return (ESTADO && ESTADO.config) ||
+      { en_rankings: true, en_comparaciones: true, ocultos: false };
   }
 
   function nombreDe(id) {
@@ -1640,23 +1566,18 @@
     }
 
     return cargado.then(function () {
-      var resp = responder(url, metodo, cuerpo);
-      return resp || fetchOriginal(entrada, init);
+      return asegurarEstado().then(function () {
+        return responder(url, metodo, cuerpo);
+      });
+    }).then(function (resp) {
+      if (!resp) return fetchOriginal(entrada, init);
+      return guardando.then(function () { return resp; });
     });
   };
 
   // Marca la pagina para que el CSS pueda avisar que es un paquete.
   window.MM_MODO = 'local';
   cargado.then(function (d) {
-    // El token ya lo sembro el <script> del index.html ANTES de que arranque
-    // el script principal (si no, la pantalla de ingreso aparecia primero).
-    // Aca solo se completa el nombre del perfil, que recien se conoce ahora.
-    if (localStorage.getItem('marketmax_user') === 'local' && PERFIL) {
-      localStorage.setItem('marketmax_user', PERFIL);
-    }
-    var modal = document.getElementById('auth-modal');
-    if (modal && modal.open) modal.close();
-
     document.documentElement.setAttribute('data-modo', 'local');
     var v = document.getElementById('mm-aviso-local');
     if (v) {

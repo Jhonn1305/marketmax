@@ -1,128 +1,232 @@
-r"""MarketMax en la PC de mama: abre la pagina (el .html) y nada mas.
+r"""MarketMax local: sirve la página y guarda las cuentas junto al .exe.
 
-DESDE LA SECCION 53 ESTE PROGRAMA SOLO ABRE EL MarketMax.html.
-  Antes levantaba un servidor en el puerto 3000 para que la pagina pudiera leer
-  `datos.json` por fetch. Eso traia tres problemas que se veian seguido:
-    - dos MarketMax abiertos peleaban el puerto y uno servia datos del otro;
-    - `localStorage` (los favoritos) queda atado al puerto: si el 3000 lo
-      ocupaba otro programa, parecian perdidos;
-    - y en la PC de mama el `.exe` que contestaba podia ser uno viejo que
-      tiraba datos vacios, y la pagina abria SIN comparaciones ni graficos.
-
-  Con los datos EMBEBIDOS en el MarketMax.html no hace falta servidor. Este
-  `.exe` existe solo para que ella tenga un icono para hacer doble clic.
-
-  RARA VEZ BAJA ALGO. El .html es una foto: trae los precios del dia que se
-  armo. La unica vez que este programa baja algo es cuando en la carpeta NO hay
-  ningun MarketMax.html (primera vez, o se borro). En ese caso baja el paquete
-  publicado en GitHub y arma el .html con ESOS datos, igual que lo hace
-  `armar_paquete.py`. Si ya hay un .html, se abre ese y no se toca nada.
-
-  OJO CON LOS DATOS EN UN <script>: si el JSON trae `</script>` en algun nombre
-  de producto cortaria el script antes de tiempo. Se escapa `<` como
-  `\\u003c`, que es JSON valido y no cambia el significado. Lo mismo con
-  U+2028 y U+2029, que en JavaScript son fin de linea. (Es la misma regla que
-  aplica `armar_paquete.py`; si una cambia, la otra tambien.)
-
-DONDE SE GUARDA LO QUE LA PERSONA CAMBIA:
-  en el `localStorage` del navegador, para el archivo `file://`. Sigue atado al
-  navegador y al LUGAR del archivo: si lo mueve de carpeta, el navegador lo
-  trata como otro sitio y parece que los favoritos se perdieron. Por eso el
-  `.exe` lo busca al lado suyo primero y NO en una carpeta temporal (que se
-  borra en cada arranque).
+El navegador no escribe archivos. `MarketMax.exe` atiende solo en 127.0.0.1,
+verifica usuario y contraseña, y es el único que lee o escribe `cuentas.json`
+en la carpeta del ejecutable. El catálogo público se actualiza por separado:
+nunca se mezcla con las cuentas ni con sus datos.
 
 Uso:
-  MarketMax.exe             (lo normal: doble clic)
-  MarketMax.exe --arpdf RUTA (lo usa Windows cuando el .exe es el programa
-                              predeterminado para abrir los .html)
-  MarketMax.exe --no-abrir  (solo verificar que encuentre el .html)
+  MarketMax.exe                 inicia el servicio y abre el navegador
+  MarketMax.exe --no-abrir      inicia el servicio sin abrir el navegador
+  MarketMax.exe --sin-red       no consulta GitHub al iniciar
 """
 import argparse
+import hashlib
+import hmac
 import io
 import json
 import os
 import re
+import secrets
 import sys
+import threading
+import time
 import urllib.error
 import urllib.request
 import webbrowser
 import zipfile
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-# ------------------------------------------------------------------ config
 REPO = "Jhonn1305/marketmax"
-# El .exe armado por PyInstaller vive en %TEMP%\_MEIxxxx y esa carpeta se borra
-# al salir: los datos NO pueden quedar ahi.
+API_RELEASES = os.environ.get(
+    "MARKETMAX_RELEASES_API", f"https://api.github.com/repos/{REPO}/releases")
 FROZEN = getattr(sys, "frozen", False)
 AQUI = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
-# Donde se busca el .html, en orden. 'datos' es la cache del .exe viejo (por si
-# ella ya tenía sus favoritos ahí y no queremos mudarle el sitio).
-CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MarketMax"
-BUSQUEDA = [AQUI, AQUI / "paquete", CACHE]
+HTML = AQUI / "MarketMax.html"
+CUENTAS = AQUI / "cuentas.json"
+VERSION = AQUI / "version.json"
+BLOQUEO = threading.RLock()
+SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
+PRIVADOS = ("perfiles", "accesos", "alertas_worker_url", "telegram_ping_url",
+            "perfil_preferido")
 
 
 def log(msg=""):
     print(msg, flush=True)
 
 
-def html_actual():
-    """El MarketMax.html que hay que abrir, o None."""
-    for carpeta in BUSQUEDA:
-        f = carpeta / "MarketMax.html"
-        if f.exists():
-            return f
+# ------------------------------------------------------------------ cuentas
+def _scrypt(password, sal, n, r, p):
+    return hashlib.scrypt(
+        password.encode("utf-8"), salt=sal, n=n, r=r, p=p,
+        maxmem=64 * 1024 * 1024, dklen=32).hex()
+
+
+def nueva_clave(password, usuario):
+    sal = secrets.token_bytes(16)
+    return {"sal": sal.hex(), "hash": _scrypt(password, sal, **SCRYPT), **SCRYPT}
+
+
+def verificar_clave(usuario, password, datos):
+    try:
+        sal = bytes.fromhex(datos["sal"])
+        esperado = datos["hash"]
+        actual = _scrypt(password, sal, int(datos["n"]), int(datos["r"]),
+                         int(datos["p"]))
+        return hmac.compare_digest(actual, esperado)
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
+def _cuentas_vacio():
+    return {"version": 1, "accounts": {}, "sessions": {}}
+
+
+def cargar_cuentas():
+    with BLOQUEO:
+        if not CUENTAS.exists():
+            return _cuentas_vacio()
+        datos = json.loads(CUENTAS.read_text(encoding="utf-8"))
+        if not isinstance(datos, dict) or not isinstance(datos.get("accounts"), dict):
+            raise ValueError("cuentas.json inválido")
+        datos.setdefault("sessions", {})
+        ahora = time.time()
+        datos["sessions"] = {
+            k: v for k, v in datos["sessions"].items()
+            if isinstance(v, dict) and float(v.get("expira", 0)) > ahora
+        }
+        return datos
+
+
+def guardar_cuentas(datos):
+    with BLOQUEO:
+        CUENTAS.parent.mkdir(parents=True, exist_ok=True)
+        temporal = CUENTAS.with_name(CUENTAS.name + ".tmp")
+        temporal.write_text(json.dumps(datos, ensure_ascii=False, indent=1),
+                            encoding="utf-8")
+        os.replace(temporal, CUENTAS)
+
+
+def _digest_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _buscar_usuario(accounts, pedido):
+    pedido = str(pedido or "").strip().lower()
+    for nombre in accounts:
+        if nombre.lower() == pedido:
+            return nombre
     return None
 
 
-# ------------------------------------------------------------------ descarga
-def ultimo_release():
-    """(tag, url_del_zip) del ultimo release de datos, o (None, None).
+def login(usuario, password):
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        nombre = _buscar_usuario(datos["accounts"], usuario)
+        cuenta = datos["accounts"].get(nombre) if nombre else None
+        if not cuenta or not verificar_clave(nombre, str(password or ""), cuenta):
+            return None
+        token = secrets.token_urlsafe(32)
+        datos["sessions"][_digest_token(token)] = {
+            "usuario": nombre, "expira": time.time() + 30 * 24 * 3600}
+        guardar_cuentas(datos)
+        return {"token": token, "username": nombre, "recordar": True,
+                "local": True, "modo": "local"}
 
-    Marca `sin_permiso` en el llamador cuando GitHub responde 404: en un repo
-    publico 404 significa "no hay releases todavia"; en uno privado significa
-    "no tengo permiso de leer". El mensaje al usuario cambia segun el caso.
-    """
-    api = f"https://api.github.com/repos/{REPO}/releases"
-    req = urllib.request.Request(api, headers={"User-Agent": "MarketMax"})
+
+def usuario_de_token(token):
+    if not token:
+        return None
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        sesion = datos["sessions"].get(_digest_token(token))
+        if not sesion or float(sesion.get("expira", 0)) <= time.time():
+            return None
+        nombre = sesion.get("usuario")
+        return nombre if nombre in datos["accounts"] else None
+
+
+def cerrar_sesion(token):
+    if not token:
+        return
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        if datos["sessions"].pop(_digest_token(token), None) is not None:
+            guardar_cuentas(datos)
+
+
+def leer_estado(token):
+    nombre = usuario_de_token(token)
+    if not nombre:
+        return None
+    with BLOQUEO:
+        return json.loads(json.dumps(cargar_cuentas()["accounts"][nombre].get("estado", {})))
+
+
+def guardar_estado(token, estado):
+    nombre = usuario_de_token(token)
+    if not nombre:
+        return False
+    if not isinstance(estado, dict):
+        return False
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        datos["accounts"][nombre]["estado"] = estado
+        guardar_cuentas(datos)
+    return True
+
+
+def probar_telegram(token):
+    """Pide al Worker que mande el pong. El código no sale del proceso del EXE."""
+    nombre = usuario_de_token(token)
+    if not nombre:
+        return 401, {"ok": False, "error": "Ingresá para continuar"}
+    with BLOQUEO:
+        cfg = dict(cargar_cuentas().get("config") or {})
+    base = str(cfg.get("worker_url") or "").strip().rstrip("/")
+    codigo = (cfg.get("accesos") or {}).get(nombre)
+    if not base:
+        return 503, {"ok": False,
+                     "error": "Este paquete no trae la URL del Worker para probar Telegram."}
+    if not codigo:
+        return 400, {"ok": False,
+                     "error": "Este paquete no trae tu código de acceso para probar Telegram."}
+    if base.endswith("/alertas"):
+        base = base[:-len("/alertas")]
+    req = urllib.request.Request(
+        base + "/probar",
+        data=json.dumps({"codigo": codigo}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Accept": "application/json",
+                 "User-Agent": "MarketMax"},
+        method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            releases = json.load(r)
+        with urllib.request.urlopen(req, timeout=25) as r:
+            status, cuerpo = r.status, r.read()
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            log("  GitHub respondió 404.")
-            log(f"  Con un repositorio PRIVADO ese 404 significa 'sin permiso'.")
-            log(f"  El repo {REPO} tiene que ser PUBLICO, o configurar un token.")
-        elif e.code == 403:
-            log("  GitHub bloqueó la consulta (límite de pedidos). Probá más tarde.")
-        else:
-            log(f"  GitHub respondió {e.code}.")
-        return None, None
-    except (urllib.error.URLError, TimeoutError) as e:
-        log(f"  No pude llegar a GitHub: {e}")
-        log("  Revisá la conexión a internet.")
-        return None, None
+        status, cuerpo = e.code, e.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return 502, {"ok": False, "error": "No se pudo llegar al Worker: " + str(e)}
+    try:
+        datos = json.loads(cuerpo.decode("utf-8"))
+        if not isinstance(datos, dict):
+            raise ValueError
+    except (ValueError, UnicodeDecodeError):
+        return 502, {"ok": False, "error": "El Worker respondió algo inválido"}
+    return status, {"ok": bool(datos.get("ok")), "pong": bool(datos.get("pong")),
+                    "error": None if datos.get("ok") else (
+                        datos.get("error") or "Telegram no aceptó el mensaje")}
 
-    if not releases:
-        log("  El repositorio no tiene ningún release publicado todavía.")
-        log("  El paquete se publica solo con la actualización diaria.")
-        return None, None
 
-    for rel in releases:
-        if not rel.get("tag_name", "").startswith("datos-"):
-            continue
-        for asset in rel.get("assets", []):
-            if asset["name"].endswith(".zip"):
-                return rel["tag_name"], asset["browser_download_url"]
-    log("  Hay releases pero ninguno tiene el paquete (.zip).")
-    return None, None
+# ------------------------------------------------------------------ catálogo público
+def limpiar_datos_publicos(datos):
+    """Saca cualquier identidad, perfil o secreto antes de publicar/servir."""
+    limpio = dict(datos)
+    for clave in PRIVADOS:
+        limpio.pop(clave, None)
+    return limpio
 
 
 def armar_html(datos_bruto, pagina, adaptador):
-    """El mismo procedimiento que `armar_paquete.armar_html()`, con texto.
-
-    Se duplica a proposito: `armar_paquete.py` NO viaja en el paquete (usa la
-    base y git), asi que el .exe no puede importarlo ni tiene que poder.
-    """
+    """Incrusta catálogo público, página y adaptador en un solo HTML."""
+    if isinstance(datos_bruto, dict):
+        datos_bruto = json.dumps(limpiar_datos_publicos(datos_bruto),
+                                 ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    else:
+        datos = json.loads(datos_bruto)
+        datos_bruto = json.dumps(limpiar_datos_publicos(datos),
+                                 ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     datos_txt = (datos_bruto.decode("utf-8")
                  .replace("<", "\\u003c")
                  .replace("\u2028", "\\u2028")
@@ -142,183 +246,235 @@ def armar_html(datos_bruto, pagina, adaptador):
                   "", html, flags=re.I)
 
 
-def bajar_y_armar():
-    """No hay ningun .html: baja el paquete publicado y lo arma. Path o None."""
-    tag, url = ultimo_release()
-    if not url:
-        return None
-    log(f"  bajando {tag} ...")
-    req = urllib.request.Request(url, headers={"User-Agent": "MarketMax"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            data = r.read()
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-        log(f"  no pude bajar los datos: {e}")
-        return None
-    log(f"  {len(data) / 1024 / 1024:.1f} MB recibidos")
+def _escribir_atomico(ruta, contenido):
+    temporal = ruta.with_name(ruta.name + ".tmp")
+    if isinstance(contenido, bytes):
+        temporal.write_bytes(contenido)
+    else:
+        temporal.write_text(contenido, encoding="utf-8")
+    os.replace(temporal, ruta)
 
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        datos = z.read("datos.json")
+
+def instalar_publico(zip_bytes, publicado=None):
+    """Instala catálogo/página nuevos. No toca cuentas.json."""
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+        datos = json.loads(z.read("datos.json"))
         pagina = z.read("index.html").decode("utf-8")
         adaptador = z.read("modo-local.js").decode("utf-8")
-        version = z.read("version.json")
-    json.loads(datos)          # si viene roto, el .html abriria en blanco
+        version_bytes = z.read("version.json")
+    if not isinstance(datos, dict):
+        raise ValueError("datos.json inválido")
+    if datos.get("perfiles") or datos.get("accesos"):
+        raise ValueError("el paquete público trae datos privados; no se instala")
+    version = json.loads(version_bytes)
+    if publicado:
+        version["publicado"] = publicado
+    html = armar_html(datos, pagina, adaptador)
+    _escribir_atomico(HTML, html)
+    _escribir_atomico(VERSION, json.dumps(version, ensure_ascii=False, indent=1))
+    return version
 
-    # CONSERVAR LOS DATOS QUE EL RELEASE NO TRAE (seccion 73):
-    # En GitHub Actions no existen `acceso.txt` ni `worker_url.txt` (estan
-    # gitignored), asi que el `datos.json` del Release sale con `accesos: {}`
-    # y `alertas_worker_url: null`. Si el .exe rearmara el .html solo con eso,
-    # "Subir mis alertas" y "Probar Telegram" dejarian de andar en la PC que
-    # se actualizo. Se copian del html que habia antes.
+
+def ultimo_release():
+    req = urllib.request.Request(API_RELEASES, headers={"User-Agent": "MarketMax"})
     try:
-        d = json.loads(datos)
-        viejo = html_actual()
-        if viejo is not None and viejo.exists():
-            previo = json.loads(
-                re.search(r'id="mm-datos"[^>]*>(.*?)</script>',
-                          viejo.read_text(encoding="utf-8"), re.S).group(1))
-            if not d.get("accesos") and previo.get("accesos"):
-                d["accesos"] = previo["accesos"]
-            if not d.get("alertas_worker_url") and previo.get("alertas_worker_url"):
-                d["alertas_worker_url"] = previo["alertas_worker_url"]
-            if not d.get("telegram_ping_url") and previo.get("telegram_ping_url"):
-                d["telegram_ping_url"] = previo["telegram_ping_url"]
-            # armar_html espera BYTES (les escapa <, U+2028...): antes aca se
-            # dejaba como str y reventaba con 'str' object has no attribute
-            # 'decode' (seccion 73). Con el .exe viejo no pasaba porque no
-            # habia conservacion.
-            datos = json.dumps(d, ensure_ascii=False,
-                               separators=(",", ":")).encode("utf-8")
-    except Exception:  # noqa: BLE001   si algo raro, se arma como vino
-        pass
-
-    destino = AQUI / "MarketMax.html"
-    destino.write_text(armar_html(datos, pagina, adaptador), encoding="utf-8")
-    (AQUI / "version.json").write_bytes(version)
-    log(f"  armado {destino} ({destino.stat().st_size / 1024 / 1024:.1f} MB)")
-    return destino
+        with urllib.request.urlopen(req, timeout=20) as r:
+            releases = json.load(r)
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        log(f"  No pude consultar el catálogo nuevo: {e}")
+        return None, None, None
+    for rel in releases if isinstance(releases, list) else []:
+        if not rel.get("tag_name", "").startswith("datos-"):
+            continue
+        for asset in rel.get("assets", []):
+            if asset.get("name", "").endswith(".zip"):
+                return rel["tag_name"], asset["browser_download_url"], asset.get("updated_at")
+    return None, None, None
 
 
-def fecha_local():
-    """La fecha_datos del version.json que hay al lado del .html, o None."""
-    for carpeta in BUSQUEDA:
-        f = carpeta / "version.json"
-        if f.exists():
-            try:
-                d = json.loads(f.read_text(encoding="utf-8"))
-                return d.get("fecha_datos")
-            except (OSError, ValueError):
-                return None
-    return None
+def bajar_y_armar(tag=None, url=None, publicado=None):
+    if not url:
+        tag, url, publicado = ultimo_release()
+    if not url:
+        return None
+    log(f"  bajando catálogo {tag} ...")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "MarketMax"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = r.read()
+        instalar_publico(data, publicado)
+        log(f"  catálogo actualizado ({len(data) / 1024 / 1024:.1f} MB); cuentas intactas")
+        return HTML
+    except Exception as e:  # noqa: BLE001
+        log(f"  no pude actualizar el catálogo: {e}")
+        return None
+
+
+def _version_local():
+    try:
+        return json.loads(VERSION.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def actualizar_si_hay_nueva():
-    """Chequea si el Release del dia es mas nuevo que el .html que hay.
-
-    AHORA (seccion 73) el .exe se actualiza solo: antes solo bajaba si NO habia
-    .html y la foto quedaba vieja para siempre (el 16/12 la PC tenia datos del
-    14). Si el Release tiene otra fecha, baja el zip y rearma el .html.
-
-    Si no hay internet o el release falla, NO rompe: devuelve el .html que ya
-    estaba (la pagina tiene que abrir igual, con los datos que tenga).
-    Devuelve el Path del .html a abrir, o None.
-    """
-    actual = html_actual()
-    if actual is None:
-        return bajar_y_armar()
-    tag, url = ultimo_release()
+    if not HTML.exists():
+        return bajar_y_armar() or None
+    tag, url, publicado = ultimo_release()
     if not url:
-        return actual
-    # El tag es "datos-YYYY-MM-DD"; la fecha va adentro del nombre.
-    fecha_release = tag[len("datos-"):] if tag and tag.startswith("datos-") else None
-    local = fecha_local()
-    if not fecha_release or local == fecha_release:
-        return actual
-    log(f"  hay datos nuevos ({fecha_release}): el html es del {local or '?'}.")
-    log("  bajando el paquete nuevo ...")
-    nuevo = bajar_y_armar()
-    return nuevo or actual
+        return HTML
+    local = _version_local()
+    fecha_nueva = tag[len("datos-"):] if tag.startswith("datos-") else ""
+    fecha_vieja = str(local.get("fecha_datos") or "")
+    cambio_catalogo = fecha_nueva > fecha_vieja
+    cambio_pagina = not local.get("publicado") or local.get("publicado") != publicado
+    if not cambio_catalogo and not cambio_pagina:
+        return HTML
+    log("  hay versión nueva del paquete público.")
+    return bajar_y_armar(tag, url, publicado) or HTML
 
 
-# ------------------------------------------------------------------ navegador
-def abrir_en_el_navegador(archivo):
-    """Abre el .html. En Windows, por el shell, para que use su navegador."""
+# ------------------------------------------------------------------ servicio local
+class Manejador(BaseHTTPRequestHandler):
+    server_version = "MarketMaxLocal"
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _enviar(self, status, cuerpo, tipo="application/json; charset=utf-8"):
+        if isinstance(cuerpo, (dict, list)):
+            cuerpo = json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
+        elif isinstance(cuerpo, str):
+            cuerpo = cuerpo.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def _cuerpo(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return {}
+        if n <= 0 or n > 4 * 1024 * 1024:
+            return {}
+        try:
+            valor = json.loads(self.rfile.read(n).decode("utf-8"))
+            return valor if isinstance(valor, dict) else {}
+        except (ValueError, UnicodeDecodeError):
+            return {}
+
+    def _token(self):
+        h = self.headers.get("Authorization") or ""
+        return h[7:].strip() if h.lower().startswith("bearer ") else ""
+
+    def do_GET(self):
+        ruta = self.path.split("?", 1)[0]
+        if ruta in ("/", "/MarketMax.html", "/index.html"):
+            try:
+                self._enviar(200, HTML.read_bytes(), "text/html; charset=utf-8")
+            except OSError:
+                self._enviar(404, {"error": "Falta MarketMax.html"})
+            return
+        if ruta == "/api/stats":
+            self._enviar(200, {"modo": "local"})
+            return
+        if ruta == "/api/local/me":
+            nombre = usuario_de_token(self._token())
+            if not nombre:
+                self._enviar(401, {"error": "Ingresá para continuar"})
+            else:
+                self._enviar(200, {"username": nombre, "modo": "local"})
+            return
+        if ruta == "/api/local/state":
+            estado = leer_estado(self._token())
+            if estado is None:
+                self._enviar(401, {"error": "Ingresá para continuar"})
+            else:
+                self._enviar(200, {"state": estado})
+            return
+        self._enviar(404, {"error": "No encontrado"})
+
+    def do_POST(self):
+        ruta = self.path.split("?", 1)[0]
+        if ruta == "/api/local/login":
+            cuerpo = self._cuerpo()
+            sesion = login(cuerpo.get("username"), cuerpo.get("password"))
+            if sesion is None:
+                self._enviar(401, {"error": "Usuario o contraseña incorrectos"})
+            else:
+                self._enviar(200, sesion)
+            return
+        if ruta == "/api/local/logout":
+            cerrar_sesion(self._token())
+            self._enviar(200, {"ok": True})
+            return
+        if ruta == "/api/local/telegram/ping":
+            status, datos = probar_telegram(self._token())
+            self._enviar(status, datos)
+            return
+        self._enviar(404, {"error": "No encontrado"})
+
+    def do_PUT(self):
+        ruta = self.path.split("?", 1)[0]
+        if ruta != "/api/local/state":
+            self._enviar(404, {"error": "No encontrado"})
+            return
+        cuerpo = self._cuerpo()
+        if not guardar_estado(self._token(), cuerpo.get("state")):
+            self._enviar(401, {"error": "Ingresá para continuar"})
+            return
+        self._enviar(200, {"ok": True})
+
+
+def abrir_en_el_navegador(url):
     if os.name == "nt":
-        os.startfile(str(archivo))       # usa el programa predeterminado de .html
+        os.startfile(url)
     else:
-        webbrowser.open(archivo.as_uri())
+        webbrowser.open(url)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arpdf", metavar="RUTA",
-                    help="abrir este .html (lo pasa Windows)")
     ap.add_argument("--no-abrir", action="store_true",
-                    help="no abrir el navegador, solo verificar")
+                    help="inicia el servicio sin abrir el navegador")
+    ap.add_argument("--sin-red", action="store_true",
+                    help="no consulta GitHub al iniciar")
     a = ap.parse_args()
 
     log("=" * 52)
     log("  MarketMax")
     log("=" * 52)
-
-    # Windows pasa un ARGUMENTO con la ruta cuando el .exe es el programa
-    # predeterminado de los .html. Si la ruta parece un .html, ese manda.
-    archivo = None
-    if a.arpdf:
-        cand = Path(a.arpdf)
-        if cand.suffix.lower() in (".html", ".htm") and cand.exists():
-            archivo = cand
-        else:
-            log(f"  (no hay ningún .html en {a.arpdf})")
-    archivo = archivo or html_actual()
-
-    if archivo is None:
-        log()
-        log("  No hay ningún MarketMax.html en la carpeta.")
-        log("  Lo bajo del paquete del día y lo armo...")
-        archivo = bajar_y_armar()
-    else:
-        # Se actualiza solo si el Release del día es mas nuevo (seccion 73).
-        # Antes solo bajaba si NO habia .html: la foto quedaba vieja para
-        # siempre (el 16/12 la PC tenia datos del 14). Sin internet no rompe.
-        archivo = actualizar_si_hay_nueva() or archivo
-
-    if archivo is None:
-        log()
-        log("  No pude conseguir la página.")
-        log()
-        log("  Si el mensaje de arriba dijo 404 o 'sin permiso':")
-        log(f"    el repositorio {REPO} tiene que ser PUBLICO,")
-        log("    o pedile a quien lo mantiene la carpeta MarketMax-para-mama.")
-        log()
-        input("  Enter para cerrar...")
+    if not CUENTAS.exists():
+        log(f"  Falta {CUENTAS.name} en la carpeta de MarketMax.exe.")
+        if not a.no_abrir:
+            input("  Enter para cerrar...")
+        return 1
+    if not a.sin_red:
+        actualizar_si_hay_nueva()
+    if not HTML.exists():
+        log("  No hay MarketMax.html. Abrí el paquete completo una vez con internet.")
+        if not a.no_abrir:
+            input("  Enter para cerrar...")
         return 1
 
-    if a.no_abrir:
-        log(f"  Encontrado: {archivo}")
-        return 0
-
-    log(f"  Abriendo: {archivo.name}")
-    # NO se relanza el navegador acá: si el .html ya viene abierto, abrirlo de
-    # nuevo mete una segunda ventana (lo vio la verificación: "Abierto 2 veces").
-    # Se abre esa misma dirección y el navegador reusa la ventana.
-    #
-    # OJO CON EL CWD: si este .exe quedó como programa predeterminado de los
-    # .html, Windows arranca el navegador (y a los hijos que heredan carpeta de
-    # trabajo) con la carpeta de ESTE programa. Abrir una consola con Python
-    # ahí haría que el arranque del día falle al borrar/mover esta carpeta.
-    # Se intenta soltar la referencia antes de salir; igual es cortés sacar al
-    # .exe de esa asociación (el LEEME lo explica).
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), Manejador)
+    url = f"http://127.0.0.1:{servidor.server_address[1]}/"
+    log(url)
+    if not a.no_abrir:
+        try:
+            abrir_en_el_navegador(url)
+        except OSError as e:
+            log(f"  No pude abrir el navegador: {e}")
+        log("  Cerrá esta ventana para detener MarketMax.")
     try:
-        os.chdir(CACHE if CACHE.exists() else Path.home())
-    except OSError:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
         pass
-    try:
-        abrir_en_el_navegador(archivo)
-    except OSError as e:
-        log(f"  No pude abrir el navegador: {e}")
-        log(f"  Abrí el archivo a mano: {archivo}")
-        return 1
+    finally:
+        servidor.server_close()
     return 0
 
 

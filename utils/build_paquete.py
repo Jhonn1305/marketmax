@@ -20,6 +20,7 @@ El historial se recorta a los ultimos DIAS_HISTORIAL dias. Con todo el
 historial el paquete pesa cientos de MB y en un anio no entra en ningun lado.
 """
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -280,14 +281,6 @@ def armar_datos(con):
         "productos": productos,
         "precios": precios,
         "historial": historial,
-        "perfiles": perfiles,
-        # Codigo de acceso del perfil (seccion 71): con el, el paquete sube
-        # sus alertas al Worker. Va por PERFIL y no global: en la PC de mama
-        # se usa el suyo. Es un secreto de esa persona y viaja en su paquete,
-        # igual que el codigo de `?acceso=`. El repo solo tiene el hash.
-        "accesos": accesos,
-        "alertas_worker_url": alertas_worker_url,
-        "telegram_ping_url": telegram_ping_url,
     }
 
 
@@ -298,19 +291,15 @@ def escribir_zip(datos):
     if ZIP.exists():
         ZIP.unlink()
 
-    # Perfil con el que abre la PC de destino. Se elige el que MAS datos tiene:
-    # abrir con un usuario vacio mostraba el inventario en blanco. Se puede
-    # fijar a mano con --perfil.
-    preferido = max(datos["perfiles"],
-                    key=lambda u: len(datos["perfiles"][u]["listas"] or []),
-                    default=None)
-
     version = {
         "fecha_datos": datos["fecha_datos"],
         "generado": datos["generado"],
         "productos": len(datos["productos"]),
         "desde_historial": datos["desde_historial"],
-        "perfil_preferido": datos.get("perfil_preferido") or preferido,
+        "app_version": hashlib.sha256(
+            PUBLIC.read_bytes() +
+            (BASE / "app" / "public" / "modo-local.js").read_bytes()
+        ).hexdigest()[:16],
     }
 
     bruto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))

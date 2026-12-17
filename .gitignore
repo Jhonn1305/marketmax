@@ -30,6 +30,8 @@ config.txt
 # lleva el sha256 en la base; el codigo hace falta en la PC para que el
 # paquete pueda subir alertas al Worker.
 acceso.txt
+# Cuentas locales: contraseñas con hash y datos privados de cada persona.
+cuentas.json
 # URL del Worker de alertas (seccion 71). Es publica pero cambia si se
 # re-deploya o se borra el Worker; se escribe a mano una vez.
 worker_url.txt
