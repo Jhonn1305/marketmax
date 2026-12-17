@@ -95,3 +95,4 @@ nota nueva y se agrega al indice.
 - [80. Átomo sin la PC: opciones evaluadas (16/12)](80-atomo-sin-la-pc-opciones-evaluadas-16-12.md)
 - [81. Átomo sin la PC: proxy por Cloudflare Worker (16/12)](81-atomo-por-worker-de-cloudflare-sin-la-pc.md)
 - [82. Monitor local: grandes cambios de precio (17/12)](82-monitor-local-grandes-cambios.md)
+- [83. Chequeo del paquete para raderlycampos (17/12)](83-chequeo-paquete-para-raderlycampos-17-12.md)
