@@ -32,6 +32,7 @@ cuánto cambian, para decidir después cada cuánto conviene scrapear.
 """
 import argparse
 import json
+import os
 import random
 import re
 import sqlite3
@@ -47,8 +48,8 @@ sys.path.insert(0, str(Path(r"D:\Escritorio\MARKETMAX")))
 from utils.http_rapido import Sesion  # noqa: E402
 
 RAIZ = Path(r"D:\Escritorio\MARKETMAX")
-DIR = RAIZ / "monitor"
-DB = RAIZ / "db" / "marketmax.db"
+DIR = Path(os.environ.get("MARKETMAX_MONITOR_DIR", RAIZ / "monitor"))
+DB = Path(os.environ.get("MARKETMAX_DB", RAIZ / "db" / "marketmax.db"))
 CAMBIOS = DIR / "cambios.jsonl"      # una linea por CADA cambio visto
 ESTADO = DIR / "estado.json"         # intervalo y ultimo precio de cada super
 MADRE = DIR / "precios_base.json"    # muestra congelada al arrancar
@@ -347,6 +348,10 @@ def dato_valido(d):
 
 
 # ---------------------------------------------------------------- pasada
+def quiere_consultar(d, ahora, una_pasada=False):
+    return ahora - d["ultima_vez"] >= d["espera"]
+
+
 def una_pasada(supers, rid):
     """Consulta todos los EANs de los supers indicados. Devuelve {sid: {ean: dato}}."""
     from utils.http_rapido import pedir_varios
@@ -446,15 +451,31 @@ def armar_base(por_super, semilla):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--duracion", default="7d",
-                    help="cuanto corre: 6h, 7d, 30d")
+    ap.add_argument("--duracion", default=None,
+                    help="cuanto corre: 6h, 7d, 30d (con --una-pasada una ronda si se omite)")
     ap.add_argument("--muestra", type=int, default=40,
                     help="productos por super a monitorear")
     ap.add_argument("--semilla", type=int, default=20261202)
     ap.add_argument("--estado", action="store_true", help="solo mostrar el estado")
+    ap.add_argument("--una-pasada", action="store_true",
+                    help="hace una ronda solo sin esperar; los supers vencidos segun su intervalo")
     a = ap.parse_args()
+    if a.duracion is None:
+        a.duracion = "primera" if a.una_pasada else "7d"
 
     DIR.mkdir(parents=True, exist_ok=True)
+    if not a.estado:
+        # Evita que dos procesos del monitor pisen el mismo estado.
+        estado_lock = open(DIR / "monitor.lock", "a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+                estado_lock.seek(0)
+                msvcrt.locking(estado_lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            print("[AVISO] ya hay un monitor activo; esta ejecucion no consulta.", flush=True)
+            estado_lock.close()
+            return 0
 
     global MADRE_DATOS
     if MADRE.exists():
@@ -507,8 +528,11 @@ def main():
 
     dur = a.duracion.strip().lower()
     mult = {"h": 3600, "d": 86400}
-    fin = time.time() + int(float(dur[:-1]) * mult.get(dur[-1], 3600))
-    print(f"[*] monitor hasta {datetime.fromtimestamp(fin).strftime('%d/%m %H:%M')}")
+    fin = time.time() + (0 if dur == "primera" else int(float(dur[:-1]) * mult.get(dur[-1], 3600)))
+    if dur == "primera":
+        print("[*] una ronda por ejecucion")
+    else:
+        print(f"[*] monitor hasta {datetime.fromtimestamp(fin).strftime('%d/%m %H:%M')}")
     print(f"[*] muestra: {a.muestra} productos por super\n")
 
     rid = None
@@ -531,8 +555,11 @@ def main():
     while not parar["v"]:
         ahora = time.time()
         # Que supers toca consultar: solo los que ya cumplieron su espera.
-        vencidos = [sid for sid, d in st.items() if ahora - d["ultima_vez"] >= d["espera"]]
+        vencidos = [sid for sid, d in st.items() if quiere_consultar(d, ahora)]
         if not vencidos:
+            if a.una_pasada:
+                print("[*] Ningún súper cumple su intervalo de espera.", flush=True)
+                break
             prox = min(st[sid]["ultima_vez"] + st[sid]["espera"] for sid in st)
             espera = max(5, min(300, prox - time.time()))
             time.sleep(espera)
@@ -597,7 +624,7 @@ def main():
         guardar_estado(st)
         MADRE.write_text(json.dumps(MADRE_DATOS, ensure_ascii=False), encoding="utf-8")
 
-        if time.time() >= fin:
+        if time.time() >= fin or a.una_pasada:
             break
 
     print("\n[*] terminado. Resultados en:", CAMBIOS)
