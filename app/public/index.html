@@ -1561,6 +1561,25 @@
       </span>
       <div id="tg-ping-resultado" style="font-size:12px;margin-top:6px;color:#555"></div>
     </div>
+
+    <div class="manual-nota" style="margin-top:18px">
+      <b>Cambiar contraseña</b>
+      <div style="font-size:12px;color:#666;margin:4px 0 8px">
+        Cambia la contraseña de esta cuenta. Las demás sesiones abiertas se cierran.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:320px">
+        <input id="pass-actual" type="password" placeholder="Contraseña actual"
+               autocomplete="current-password" style="padding:7px">
+        <input id="pass-nueva" type="password" placeholder="Contraseña nueva (mínimo 8 caracteres)"
+               autocomplete="new-password" style="padding:7px">
+        <input id="pass-nueva2" type="password" placeholder="Repetir contraseña nueva"
+               autocomplete="new-password" style="padding:7px">
+        <button type="button" class="watchlist-btn" id="pass-cambiar-btn"
+                style="font-size:12px;padding:4px 10px" onclick="cambiarContrasena()">
+          Cambiar contraseña</button>
+      </div>
+      <div id="pass-resultado" style="font-size:12px;margin-top:6px;color:#555"></div>
+    </div>
   </div>
 </dialog>
 
@@ -3647,6 +3666,51 @@ async function probarTelegram() {
     // Arranca el cooldown (aunque haya fallado: igual se llamo al Worker).
     try { localStorage.setItem(TG_COOLDOWN_KEY, String(Date.now() + TG_COOLDOWN_MS)); } catch (e) {}
     pintarCooldownTelegram();
+  }
+}
+
+async function cambiarContrasena() {
+  const actual = document.getElementById('pass-actual').value;
+  const nueva = document.getElementById('pass-nueva').value;
+  const repetir = document.getElementById('pass-nueva2').value;
+  const out = document.getElementById('pass-resultado');
+  const btn = document.getElementById('pass-cambiar-btn');
+  out.textContent = '';
+  if (!actual || !nueva || !repetir) {
+    out.textContent = 'Completá la contraseña actual y la nueva.';
+    return;
+  }
+  if (nueva.length < 8) {
+    out.textContent = 'La contraseña nueva debe tener al menos 8 caracteres.';
+    return;
+  }
+  if (nueva !== repetir) {
+    out.textContent = 'Las dos contraseñas nuevas no coinciden.';
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/password', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ actual, nueva }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      out.textContent = d.error || 'No se pudo cambiar la contraseña.';
+      if (res.status === 401) await logout();
+      return;
+    }
+    document.getElementById('pass-actual').value = '';
+    document.getElementById('pass-nueva').value = '';
+    document.getElementById('pass-nueva2').value = '';
+    out.textContent = 'Contraseña cambiada. Ingresá con la nueva.';
+    alert('Contraseña cambiada. Ingresá con la nueva.');
+    await logout();
+  } catch (e) {
+    out.textContent = 'No se pudo cambiar la contraseña: ' + (e.message || e);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 // Al cargar la pagina, si habia cooldown, que siga corriendo la ruedita.
