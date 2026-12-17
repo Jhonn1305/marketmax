@@ -482,10 +482,22 @@ def html(est, cam, dias=None):
  .pag button.on{{background:#06c;color:#fff;border-color:#06c;font-weight:700}}
  .pag button:disabled{{opacity:.4;cursor:default}}
  .vacio{{color:#999;font-style:italic;padding:8px 0}}
+ #grandes tbody tr{{cursor:pointer}}
+ #grandes tbody tr:focus td{{outline:2px solid #06c;outline-offset:-2px}}
+ #grandes .pt{{margin-right:8px}}
 </style></head><body>
  <h1>Monitor de precios — MarketMax</h1>
- <div class="sub">Actualizado: <b>{ahora}</b> · {len(cam)} cambios registrados.
-   Recargá esta página para ver lo nuevo.</div>
+  <div class="sub">Actualizado: <b>{ahora}</b> · {len(cam)} cambios registrados.
+    Recargá esta página para ver lo nuevo.</div>
+ <section id="grandes">
+  <h2>Grandes cambios <small>desde el cambio anterior · variación porcentual</small></h2>
+  <label>Variación mínima (%) <input id="umbral" type="number" min="0.1" step="any" value="50" style="font:inherit;width:100px;padding:4px 6px"></label>
+  <p class="v" id="resumen-grandes"></p>
+  <table><thead><tr><th>cuándo (Argentina)</th><th>producto</th><th>súper</th>
+    <th class="n">precio anterior</th><th class="n">precio nuevo</th><th class="n">variación</th></tr></thead>
+    <tbody id="lista-grandes"></tbody></table>
+  <p class="v">Ordenado por magnitud de la variación (suba o baja). Tocá una fila para filtrar el detalle por ese súper y ese día. Un cambio grande puede ser fin de promoción, no un aumento permanente.</p>
+ </section>
 
  <h2>Intervalo de espera <small>búsqueda binaria</small></h2>
  <table><tr><th>súper</th><th class='n'>espera actual</th><th class='n'>anterior</th>
@@ -630,15 +642,21 @@ let estado = {{dias:'7', desde:'', hasta:'', paginas:{{}}}};
 function pintar() {{
   const items = D.cambios.filter(c => enRango(c, estado.dias, estado.desde, estado.hasta));
   const por = {{}};
-  for (const c of items) (por[c.store] = por[c.store] || []).push(c);
+  for (const c of items) {{
+    if (!estado.super || c.store === estado.super) (por[c.store] = por[c.store] || []).push(c);
+  }}
   const partes = [];
   for (const sid of D.orden) {{
     const lista = por[sid] || [];
     if (!lista.length) continue;
     partes.push(tablaSuper(sid, lista, estado.paginas[sid]));
   }}
+  const alcance = estado.super ? `<p><button id="ver-todos-supers" style="font:inherit;padding:5px 12px;cursor:pointer">Ver todos los súper</button></p>` : '';
   document.getElementById('salida').innerHTML = partes.length
-    ? partes.join('') : "<p class='vacio'>No hubo cambios en este rango de tiempo.</p>";
+    ? alcance + partes.join('') : `<p class='vacio'>No hubo cambios en este rango de tiempo.</p>${{alcance}}`;
+  document.getElementById('ver-todos-supers')?.addEventListener('click', () => {{
+    estado.super = null; estado.paginas = {{}}; pintar();
+  }});
   engancharPag();
 }}
 
@@ -656,18 +674,58 @@ for (const b of document.querySelectorAll('.tabs button[data-dias]')) {{
   b.onclick = () => {{
     for (const x of document.querySelectorAll('.tabs button[data-dias]')) x.classList.remove('on');
     b.classList.add('on');
-    estado.dias = b.dataset.dias; estado.desde = ''; estado.hasta = ''; estado.paginas = {{}};
+    estado.dias = b.dataset.dias; estado.desde = ''; estado.hasta = ''; estado.paginas = {{}}; estado.super = null;
     pintar();
   }};
 }}
-document.getElementById('aplicar').onclick = () => {{
+ document.getElementById('aplicar').onclick = () => {{
   estado.dias = null;
   estado.desde = document.getElementById('d1').value;
   estado.hasta = document.getElementById('d2').value;
   estado.paginas = {{}};
+  estado.super = null;
   for (const x of document.querySelectorAll('.tabs button[data-dias]')) x.classList.remove('on');
   pintar();
 }};
+
+// Grandes cambios respecto de la medición anterior, sin filtrar por sucursal.
+function pintarGrandes() {{
+  const raw = document.getElementById('umbral').value;
+  const umbral = Number(raw);
+  const items = raw === '' || !Number.isFinite(umbral) || umbral <= 0 ? [] : D.cambios
+    .filter(c => c.antes > 0 && c.despues > 0)
+    .map(c => ({{...c, variacion:(c.despues / c.antes - 1) * 100}}))
+    .filter(c => Math.abs(c.variacion) >= umbral)
+    .sort((a, b) => Math.abs(b.variacion) - Math.abs(a.variacion));
+  document.getElementById('resumen-grandes').textContent = `${{items.length}} cambios con variación de al menos ${{umbral}}% en los datos registrados.`;
+  document.getElementById('lista-grandes').innerHTML = items.length ? items.map(c => {{
+    const sube = c.variacion > 0;
+    const d = fechaCambio(c);
+    const dia = `${{d.getFullYear()}}-${{String(d.getMonth()+1).padStart(2,'0')}}-${{String(d.getDate()).padStart(2,'0')}}`;
+    const detalle = c._tenia_dto ? ` <span class="dto">tenía ${{esc(c._tenia_dto)}}</span>` : '';
+    const etiqueta = `${{ddmm(d)}} ${{D.nombre[c.store] || c.store}}, ${{c._nombre}}, de ${{pesos(c.antes)}} a ${{pesos(c.despues)}}, ${{c.variacion > 0 ? '+' : ''}}${{c.variacion.toFixed(1)}}%`;
+    return `<tr tabindex="0" data-super="${{esc(c.store)}}" data-dia="${{dia}}" aria-label="${{esc(etiqueta)}}">
+      <td class="m">${{ddmm(d)}}</td>
+      <td class="prod" title="${{esc(c._nombre)}}">${{esc(c._nombre)}}${{detalle}}</td>
+      <td><span class="pt" style="background:${{D.color[c.store] || '#999'}}">${{esc(D.nombre[c.store] || c.store)}}</span></td>
+      <td class="n">${{pesos(c.antes)}}</td><td class="n">${{pesos(c.despues)}}</td>
+      <td class="n ${{sube ? 'sube' : 'baja'}}">${{sube ? '+' : ''}}${{c.variacion.toFixed(1)}}%</td></tr>`;
+  }}).join('') : '<tr><td colspan="6" class="vacio">Sin cambios que alcancen ese umbral.</td></tr>';
+  for (const tr of document.querySelectorAll('#lista-grandes tr[data-super]')) {{
+    const filtrar = () => {{
+      estado.dias = null; estado.desde = tr.dataset.dia; estado.hasta = tr.dataset.dia;
+      estado.super = tr.dataset.super; estado.paginas = {{}};
+      document.getElementById('d1').value = estado.desde;
+      document.getElementById('d2').value = estado.hasta;
+      for (const x of document.querySelectorAll('.tabs button[data-dias]')) x.classList.remove('on');
+      pintar();
+      document.querySelector('#salida').scrollIntoView();
+    }};
+    tr.onclick = filtrar;
+    tr.onkeydown = e => {{ if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); filtrar(); }} }};
+  }}
+}}
+document.getElementById('umbral').addEventListener('input', pintarGrandes);
 
 // ---- SEPA ----
 let sepaEstado = {{dias:'7', pagina:1}};
@@ -728,6 +786,7 @@ document.getElementById('d2').value = hoy.toISOString().slice(0,10);
 const d7 = new Date(hoy.getTime() - 7*86400000);
 document.getElementById('d1').value = d7.toISOString().slice(0,10);
 pintar();
+pintarGrandes();
 tablaSepa();
 </script>
 </body></html>"""
