@@ -299,7 +299,11 @@ def bajar_y_armar(tag=None, url=None, publicado=None):
         return None
     log(f"  bajando catálogo {tag} ...")
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "MarketMax"})
+        url_descarga = url
+        if publicado:
+            marca = re.sub(r"[^0-9A-Za-z]", "", str(publicado))
+            url_descarga += ("&" if "?" in url_descarga else "?") + "cb=" + marca
+        req = urllib.request.Request(url_descarga, headers={"User-Agent": "MarketMax"})
         with urllib.request.urlopen(req, timeout=180) as r:
             data = r.read()
         instalar_publico(data, publicado)
