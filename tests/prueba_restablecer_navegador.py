@@ -17,7 +17,8 @@ def main():
     ruta = t.CARPETA / "cuentas.json"
     antes = json.loads(ruta.read_text(encoding="utf-8"))
     proc = subprocess.Popen(
-        [str(t.CARPETA / "MarketMax.exe"), "--restablecer", "cuenta_ana", "--no-abrir"],
+        [str(t.RAIZ / "dist" / "MarketMax.exe"), "--carpeta", str(t.CARPETA),
+         "--restablecer", "cuenta_ana", "--no-abrir"],
         cwd=str(t.CARPETA), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace")
     url = None

@@ -580,7 +580,7 @@ def abrir_en_el_navegador(url):
 
 
 def main():
-    global RESET_ACTIVO
+    global RESET_ACTIVO, CUENTAS, HTML, VERSION
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-abrir", action="store_true",
                     help="inicia el servicio sin abrir el navegador")
@@ -588,7 +588,16 @@ def main():
                     help="no consulta GitHub al iniciar")
     ap.add_argument("--restablecer", metavar="USUARIO",
                     help="abre una página local para restablecer esa contraseña")
+    ap.add_argument("--carpeta", metavar="RUTA",
+                    help="carpeta del paquete cuyo cuentas.json se va a usar")
     a = ap.parse_args()
+    if a.carpeta:
+        carpeta = Path(a.carpeta).expanduser().resolve()
+        if not carpeta.is_dir():
+            log(f"  No existe la carpeta: {carpeta}")
+            return 1
+        CUENTAS, HTML, VERSION = (carpeta / "cuentas.json", carpeta / "MarketMax.html",
+                                  carpeta / "version.json")
 
     log("=" * 52)
     log("  MarketMax")
