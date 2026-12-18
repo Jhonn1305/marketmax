@@ -274,6 +274,8 @@ ve datos de cuentas.
 
 Para cambiar la contraseña propia: Gestionar → Configuración →
 Cambiar contraseña. Hay que ingresar la actual y repetir la nueva.
+Si no podés ingresar, quien administra el paquete puede restablecerla
+sin borrar tus datos.
 
 El .exe actualiza el catálogo al iniciar, sin borrar las cuentas. Los
 datos viven en "cuentas.json", en esta misma carpeta. Si movés el
