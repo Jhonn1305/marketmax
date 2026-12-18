@@ -13,6 +13,7 @@ Uso:
 import argparse
 import hashlib
 import hmac
+import html
 import io
 import json
 import os
@@ -28,6 +29,7 @@ import zipfile
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, quote, urlsplit
 
 REPO = "Jhonn1305/marketmax"
 API_RELEASES = os.environ.get(
@@ -38,6 +40,7 @@ HTML = AQUI / "MarketMax.html"
 CUENTAS = AQUI / "cuentas.json"
 VERSION = AQUI / "version.json"
 BLOQUEO = threading.RLock()
+RESET_ACTIVO = None
 SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
 PRIVADOS = ("perfiles", "accesos", "alertas_worker_url", "telegram_ping_url",
             "perfil_preferido")
@@ -235,6 +238,90 @@ def cambiar_clave(token, actual, nueva):
     return 200, {"ok": True}
 
 
+def restablecer_local(token, nueva, repetir):
+    """Cambia la clave desde el modo --restablecer, sin pedir la anterior."""
+    global RESET_ACTIVO
+    if (RESET_ACTIVO is None or RESET_ACTIVO.get("usado") or
+            not hmac.compare_digest(str(token or ""), RESET_ACTIVO["token"])):
+        return 403, {"ok": False, "error": "El enlace de restablecimiento no es válido o ya se usó."}
+    nueva, repetir = str(nueva or ""), str(repetir or "")
+    if len(nueva) < 8:
+        return 400, {"ok": False, "error": "La contraseña nueva debe tener al menos 8 caracteres."}
+    if len(nueva) > 200:
+        return 400, {"ok": False, "error": "La contraseña nueva es demasiado larga."}
+    if nueva != repetir:
+        return 400, {"ok": False, "error": "Las dos contraseñas no coinciden."}
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        nombre = RESET_ACTIVO["usuario"]
+        cuenta = datos["accounts"].get(nombre)
+        if not cuenta:
+            return 404, {"ok": False, "error": "La cuenta ya no existe en cuentas.json."}
+        cuenta.update(nueva_clave(nueva, nombre))
+        datos["sessions"] = {
+            k: v for k, v in datos["sessions"].items()
+            if v.get("usuario") != nombre
+        }
+        guardar_cuentas(datos)
+        RESET_ACTIVO["usado"] = True
+    return 200, {"ok": True}
+
+
+def pagina_restablecer(usuario):
+    nombre = html.escape(str(usuario))
+    return """<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restablecer contraseña · MarketMax</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#f3f6f4;color:#22302b;margin:0}
+main{max-width:460px;margin:50px auto;background:white;border:1px solid #d7e2dc;border-radius:14px;padding:26px;box-shadow:0 8px 28px #1f403318}
+h1{font-size:23px;margin:0 0 8px} p{line-height:1.45} label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #b9c9c1;border-radius:8px;font-size:16px}
+button{margin-top:16px;width:100%;padding:11px;border:0;border-radius:8px;background:#19754b;color:white;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6} #aviso{margin-top:16px;min-height:24px;font-weight:600} .malo{color:#b42318}.bien{color:#177245}
+small{color:#5b6b64}
+</style></head><body><main>
+<h1>Restablecer contraseña</h1>
+<p>Cuenta: <b>__USUARIO__</b></p>
+<p>Escribí una contraseña nueva de al menos 8 caracteres. Se conservarán tus datos y se cerrarán tus sesiones abiertas.</p>
+<form id="form">
+<label for="nueva">Contraseña nueva</label>
+<input id="nueva" type="password" autocomplete="new-password" required>
+<label for="repetir">Repetir contraseña nueva</label>
+<input id="repetir" type="password" autocomplete="new-password" required>
+<button id="guardar" type="submit">Guardar contraseña nueva</button>
+</form>
+<div id="aviso" role="status"></div>
+<p><small>Esta ventana es local. La contraseña no se envía a internet.</small></p>
+</main>
+<script>
+const form=document.getElementById('form'), aviso=document.getElementById('aviso');
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const nueva=document.getElementById('nueva').value;
+  const repetir=document.getElementById('repetir').value;
+  aviso.className='malo'; aviso.textContent='';
+  if (nueva.length < 8) { aviso.textContent='La contraseña nueva debe tener al menos 8 caracteres.'; return; }
+  if (nueva !== repetir) { aviso.textContent='Las dos contraseñas no coinciden.'; return; }
+  const boton=document.getElementById('guardar'); boton.disabled=true; boton.textContent='Guardando…';
+  try {
+    const token=new URLSearchParams(location.search).get('token') || '';
+    const r=await fetch('/api/local/reset',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token,nueva,repetir})});
+    const d=await r.json().catch(()=>({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo restablecer la contraseña.');
+    form.style.display='none';
+    aviso.className='bien';
+    aviso.textContent='Contraseña restablecida. Ya podés cerrar esta pestaña y abrir MarketMax.exe con la contraseña nueva.';
+  } catch (e) {
+    aviso.textContent=e.message || String(e);
+    boton.disabled=false; boton.textContent='Guardar contraseña nueva';
+  }
+});
+</script></body></html>""".replace("__USUARIO__", nombre)
+
+
 # ------------------------------------------------------------------ catálogo público
 def limpiar_datos_publicos(datos):
     """Saca cualquier identidad, perfil o secreto antes de publicar/servir."""
@@ -402,6 +489,15 @@ class Manejador(BaseHTTPRequestHandler):
 
     def do_GET(self):
         ruta = self.path.split("?", 1)[0]
+        if RESET_ACTIVO is not None:
+            token = parse_qs(urlsplit(self.path).query).get("token", [""])[0]
+            if (ruta in ("/", "/reset") and not RESET_ACTIVO.get("usado") and
+                    hmac.compare_digest(token, RESET_ACTIVO["token"])):
+                self._enviar(200, pagina_restablecer(RESET_ACTIVO["usuario"]),
+                             "text/html; charset=utf-8")
+            else:
+                self._enviar(404, {"error": "Enlace de restablecimiento inválido o vencido"})
+            return
         if ruta in ("/", "/MarketMax.html", "/index.html"):
             try:
                 self._enviar(200, HTML.read_bytes(), "text/html; charset=utf-8")
@@ -429,6 +525,17 @@ class Manejador(BaseHTTPRequestHandler):
 
     def do_POST(self):
         ruta = self.path.split("?", 1)[0]
+        if RESET_ACTIVO is not None:
+            if ruta != "/api/local/reset":
+                self._enviar(404, {"error": "No encontrado"})
+                return
+            cuerpo = self._cuerpo()
+            status, datos = restablecer_local(
+                cuerpo.get("token"), cuerpo.get("nueva"), cuerpo.get("repetir"))
+            self._enviar(status, datos)
+            if status == 200:
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
         if ruta == "/api/local/login":
             cuerpo = self._cuerpo()
             sesion = login(cuerpo.get("username"), cuerpo.get("password"))
@@ -473,11 +580,14 @@ def abrir_en_el_navegador(url):
 
 
 def main():
+    global RESET_ACTIVO
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-abrir", action="store_true",
                     help="inicia el servicio sin abrir el navegador")
     ap.add_argument("--sin-red", action="store_true",
                     help="no consulta GitHub al iniciar")
+    ap.add_argument("--restablecer", metavar="USUARIO",
+                    help="abre una página local para restablecer esa contraseña")
     a = ap.parse_args()
 
     log("=" * 52)
@@ -488,6 +598,35 @@ def main():
         if not a.no_abrir:
             input("  Enter para cerrar...")
         return 1
+    if a.restablecer:
+        try:
+            cuentas = cargar_cuentas()["accounts"]
+        except (OSError, ValueError) as e:
+            log(f"  No pude leer cuentas.json: {e}")
+            return 1
+        nombre = _buscar_usuario(cuentas, a.restablecer)
+        if not nombre:
+            log("  No existe la cuenta indicada en cuentas.json.")
+            return 1
+        RESET_ACTIVO = {"token": secrets.token_urlsafe(24), "usuario": nombre,
+                        "usado": False}
+        servidor = ThreadingHTTPServer(("127.0.0.1", 0), Manejador)
+        url = f"http://127.0.0.1:{servidor.server_address[1]}/reset?token={quote(RESET_ACTIVO['token'])}"
+        log("  Restablecimiento abierto en el navegador.")
+        if not a.no_abrir:
+            try:
+                abrir_en_el_navegador(url)
+            except OSError as e:
+                log(f"  No pude abrir el navegador: {e}")
+        else:
+            log(url)
+        try:
+            servidor.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            servidor.server_close()
+        return 0
     if not a.sin_red:
         actualizar_si_hay_nueva()
     if not HTML.exists():

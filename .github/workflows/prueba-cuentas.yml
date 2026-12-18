@@ -35,3 +35,5 @@ jobs:
         run: python tests/prueba_cuentas_local.py
       - name: Probar restablecimiento local
         run: python tests/prueba_restablecer_clave.py
+      - name: Probar restablecimiento por navegador
+        run: python tests/prueba_restablecer_navegador.py
