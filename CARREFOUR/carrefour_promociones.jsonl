@@ -55,6 +55,7 @@
 {"id": "5a3471c2-b99c-4ba7-8d28-ce354c2fed6f", "name": "PROMO-Mi CRF-mfl-1-15-Dto de 15% Doble Precio", "tipo": "otra"}
 {"id": "40387a60-2e27-4807-9448-a7d9812d2165", "name": "PROMO-Mi CRF -mfl-1-17-Dto de 17% Doble Precio", "tipo": "otra"}
 {"id": "e4120553-8a67-423a-b646-84202602e753", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-2511 al 31/12", "tipo": "online"}
+{"id": "8c532089-9fca-4f7f-968a-b35edf096c56", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-18/12 al 28/12", "tipo": "online"}
 {"id": "a498d6a5-9f6a-40e7-be2e-283486875195", "name": "Promo 10% Off en 1 pago.", "tipo": "otra"}
 {"id": "49d04eac-b771-413c-b382-d04477fe28e7", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-UnileverRexonaPack", "tipo": "online"}
 {"id": "6fe2a076-65fb-4c5e-acf2-c9e3775d1550", "name": "APP CUPÓN SEG Snacks Krachitos 35%", "tipo": "otra"}
@@ -64,6 +65,9 @@
 {"id": "14649a17-624d-4427-bbe8-6c2d4d8b21c9", "name": "Copia de PROMO-2do al 80% Mi Crf Combinable-Reg-2-80-OI", "tipo": "2do"}
 {"id": "dee513f1-8d8f-4c59-9c74-5118a64a42e5", "name": "PROMO-2x1 Combinables Crf-Reg-2-100-OI", "tipo": "2x1"}
 {"id": "320ebe36-cead-4930-ba93-0d04efb16ecf", "name": "PROMO-2x1Combinable Crf-Reg-2-100-OI", "tipo": "2x1"}
+{"id": "43e45e6e-ef1c-43ee-8b3d-d31e16f0cae0", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-18/12 al 27/12", "tipo": "online"}
+{"id": "aa22b60f-5bab-4a16-b3c7-5e44e6955316", "name": "PROMO-Exclusivo online 55% Off -Reg-1-55-18/12 al 28/12", "tipo": "online"}
+{"id": "d8bce10c-5bd7-4424-bcd1-113b480a9d00", "name": "PROMO-Exclusivo online 20% Off -Reg-1-20-18/12 al 20/12", "tipo": "online"}
 {"id": "dd80594e-2a35-433e-a204-87af2ba6f7ef", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-5014/12 al 31/12", "tipo": "2do"}
 {"id": "2a4aad15-896b-4d08-96d4-3813c3b6cbb3", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "a155c490-bdaa-4a7f-9bd4-2af527e98603", "name": "PROMO-15% Off Mi Crf Max 24 unidades -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
@@ -120,14 +124,10 @@
 {"id": "080b4553-8d3c-4328-b172-9102fbd6516f", "name": "PROMO-2do al 50% Max 8 unidades Combinable CHEETOS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "16989f6b-6964-4c88-bd0c-0f31c223c12c", "name": "PROMO-2do al 50% Max 8 unidades Combinable COSMICO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "55c70cce-9f0c-499f-a294-af3b59e7297f", "name": "PROMO-2do al 50% Max 8 unidades Combinable DOS ANCLAS-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
-{"id": "03b71189-dff6-4bc5-83e8-631fc8d8caf8", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "db7afa2a-d3a4-4180-90f4-12d970fa5d60", "name": "BONO FIN DE AÑO", "tipo": "otra"}
-{"id": "88c118ad-a5de-40f7-94e0-98ed830c9e7d", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "9ecf6b95-651c-407d-be55-459188c29afa", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "d17b0367-579f-4d7c-bfcc-95934b07fd08", "name": "PROMO-2do al 50% Max 8 unidades Combinable FAVINCO-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
-{"id": "5a6bec63-139a-4aad-bba8-67e5dc83f177", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "5a3b601c-d6b4-48ba-b54d-10df2e26f20b", "name": "PROMO-2do al 50% Max 8 unidades Combinable KNORR-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
-{"id": "88bc7f1f-bbc8-489e-b6e1-613388015d93", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "33eeb9c3-64b7-4ab8-8e99-17ed3bc2f447", "name": "PROMO-2do al 50% Max 8 unidades Combinable LA LECHERA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "b33678d3-bb01-4c15-9f29-64252c97fa18", "name": "PROMO-2do al 50% Max 8 unidades Combinable LA SERENISIMA-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "cbffe2ac-3d5c-4857-bced-dd18d5170d64", "name": "PROMO-2do al 50% Max 8 unidades Combinable MAGGI-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
@@ -197,7 +197,6 @@
 {"id": "7e073076-b1d3-4057-99fa-661b1745fe44", "name": "PROMO-2do al 70% Max 8 unidades Combinable DERMOVAGISIL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "dd3f9ad4-52d0-4e88-a15f-465f2dc91b9b", "name": "PROMO-2do al 70% Max 8 unidades Combinable DORITOS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "8d81a806-57ec-4f42-ac0d-5d811eb28db8", "name": "PROMO-2do al 50% Max 12 unidades Iguales-Reg-2-50-BlackWondercat", "tipo": "2do"}
-{"id": "0db1478b-6894-4458-bdd4-164b20f614b2", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "e122b13a-3622-4fac-bfa4-7c27f81a8cad", "name": "PROMO-2do al 70% Max 8 unidades Combinable ELEGANTE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "d876b871-ed82-4abe-95cf-274a44dc090b", "name": "PROMO-2do al 50% Max 6 unidades Combinable-Reg-2-50-BlackEnergizer", "tipo": "2do"}
 {"id": "3b014b6d-6cd3-4e7a-99b8-443cc872785f", "name": "PROMO-2do al 70% Max 8 unidades Combinable ELITE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
@@ -206,14 +205,12 @@
 {"id": "b30d8037-63cc-42f8-acb7-7e16424b2aa9", "name": "PROMO-2do al 70% Max 8 unidades Combinable GALLO SNACKS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "c28cec59-0a69-4705-a739-db0000ca1a78", "name": "PROMO-2do al 70% Max 8 unidades Combinable GRANJA DEL SOL-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "b8b69e9e-1d37-4824-8c66-1a876c47044a", "name": "PROMO-2do al 70% Max 8 unidades Combinable HERBAL ESSENCE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
-{"id": "a04e6eb9-a850-47e0-854f-4794b2e8793c", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "52a48df4-5f13-4623-a172-0cd9e6eb4322", "name": "PROMO-2do al 70% Max 8 unidades Combinable KESITAS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "f1ea9607-e2b6-4a2c-ac0e-1ad13c26d5fd", "name": "PROMO-2do al 70% Max 8 unidades Combinable KNORR-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "6cc21a38-407c-44a1-a6b1-e82b9d974f9d", "name": "PROMO-2do al 70% Max 8 unidades Combinable KRACHITOS-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "a1feb3b8-484f-461e-a545-6db7911226d6", "name": "PROMO-2do al 70% Max 8 unidades Combinable LA SALTENA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "f46fccf2-a8a8-42a3-a4b8-c934ba332ad9", "name": "PROMO-2do al 80% Max 24 unidades Combinable-Reg-2-80-BlackPlatos", "tipo": "2do"}
 {"id": "99e679d1-926f-4a74-8447-896ca8bb1b06", "name": "BONO FIN DE AÑO", "tipo": "otra"}
-{"id": "d63b6722-f11c-4ea3-bac2-ae573b3bd0a1", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "71f0ca58-3d83-4f29-b971-2dfefcb46761", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "c315ff29-c017-4e50-9355-826c9e9850c9", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackCrfEssencial", "tipo": "2do"}
 {"id": "8c752910-39c3-4849-a39a-53885819d185", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
@@ -258,7 +255,11 @@
 {"id": "bbc27a98-d107-4a9c-8cb2-5568abaeb98d", "name": "PROMO-2do al 70% Mi Crf Max 24 unidades Combinable H2OH!-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "06579b46-95a9-4f81-af2f-1df47bde64e4", "name": "PROMO-3x2 Max 12 unidades Combinable-Reg-3-100-BlackCrf", "tipo": "3x2"}
 {"id": "8e8a339c-a991-4dd7-b69f-e9175610bde0", "name": "PROMO-3x2 Max 12 unidades Combinable-Reg-3-100-BlackGolocan", "tipo": "3x2"}
+{"id": "40097229-4ab6-40ad-9e5b-ae451e072ffd", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-18/12 al 28/12", "tipo": "2do"}
 {"id": "92a9adf0-c7fb-4518-b522-088743338d96", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-10/12 al 4/1", "tipo": "2do"}
+{"id": "a07fe4ee-f306-44b7-8903-d1e55e8dba92", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-18/12 al 27/12", "tipo": "2x1"}
+{"id": "974d2bbf-ab09-4c45-94d6-5bf01da25ce4", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-14/12 al 25/12", "tipo": "online"}
+{"id": "f42b97e3-5b2b-473f-9621-446ce3c91606", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-18/12 al 27/12", "tipo": "2do"}
 {"id": "5079ae64-9d56-498b-bd74-057770569c05", "name": "APP CUPÓN SEG Gaseosas Linea Pepsi 35%", "tipo": "otra"}
 {"id": "b481b470-d3c4-4f59-b7ec-b8ae0a3ad46b", "name": "PROMO-35% Off -Reg-1-35-InternaSussex", "tipo": "otra"}
 {"id": "4f3048c5-c56a-4463-8710-e01df0c6750f", "name": "APP CUPÓN SEG Hamburguesas y salchichas Carrefour 35%", "tipo": "otra"}
@@ -394,6 +395,7 @@
 {"id": "06a1935f-d1c6-440c-b1e0-e21a7982d84b", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 18 al 27.12 TREGAR", "tipo": "medio_pago"}
 {"id": "8af3c06a-b4a9-41dc-95c4-d054f4df94de", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 18 al 27.12 VARIEDAD", "tipo": "medio_pago"}
 {"id": "0d681e1d-20ba-46b1-a99a-ba93f0da415d", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 18 al 27.12 VITA CEREAL", "tipo": "medio_pago"}
+{"id": "b63ca060-6e1c-4881-b7fb-268facbaed54", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-18/12 al 27/12", "tipo": "online"}
 {"id": "5d575963-9dfd-4b3f-a071-456c2fb7e90d", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 4/1", "tipo": "online"}
 {"id": "0a466e44-3ed1-41ae-be98-a05497851c85", "name": "PROMO-25% Off Max 8 unidades -Reg-1-25-Black18 al 27.12", "tipo": "otra"}
 {"id": "a47c9ed0-91fd-4dd7-8d3d-f79b922fa9cd", "name": "PROMO-2do al 70% Max 8 unidades Combinable HUGGIES-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
@@ -407,6 +409,7 @@
 {"id": "243a871d-f54d-4e16-a966-7b98a8fc316a", "name": "PROMO-3x2 Max 24 unidades Combinable vinos y espumantes-Reg-3-100-Black18 al 27.12", "tipo": "3x2"}
 {"id": "25f64fe9-db8e-4472-9036-17ef4110a2da", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-Mantecol", "tipo": "2x1"}
 {"id": "60c1b0c0-8759-4f1b-a5ae-25a3bf48abe8", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 31/12", "tipo": "online"}
+{"id": "7cb7c363-38d0-42dc-b9b7-9dda50e50db9", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-18/12 al 28/12", "tipo": "online"}
 {"id": "cf61a374-4ff7-40b0-ac18-11c625b4cb5f", "name": "40% Off Tarjeta Carrefour o Cuenta digital Bazar", "tipo": "medio_pago"}
 {"id": "124b3e5f-d789-400f-8dd3-716967440858", "name": "APP CUPÓN Cervezas sin alcohol 2x1", "tipo": "2x1"}
 {"id": "e321349f-7994-4eda-b2b0-e5b5b04817c5", "name": "APP CUPÓN Chocolatadas Cindor 2x1", "tipo": "2x1"}
@@ -441,6 +444,7 @@
 {"id": "d518825a-96ac-4cf0-ae81-372a81363ba3", "name": "APP CUPÓN Jabón en pan Argentino 35%", "tipo": "otra"}
 {"id": "9a95aabd-0d91-4f59-ae79-4ae5940c62d6", "name": "APP CUPÓN Jamon cocido PDT y Queso tybo feteado Cremac 2ndo al 70%", "tipo": "otra"}
 {"id": "b191c9be-f71a-449e-a25a-c9817f018eac", "name": "APP CUPÓN Jugos en polvo 4x2", "tipo": "4x2"}
+{"id": "a795b892-c900-4e9d-864d-1fe871bd115d", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-18/12 al 4/1", "tipo": "online"}
 {"id": "b049e02b-e571-4d10-a87c-17048b86cbe1", "name": "APP CUPÓN Limpiadores Multiuso Carrefour 35%", "tipo": "otra"}
 {"id": "4cad5732-760d-4a81-a303-8965a3586f36", "name": "APP CUPÓN Magistral 35%", "tipo": "otra"}
 {"id": "8bf55ca0-1b05-4bad-95d6-1b8924596ddc", "name": "APP CUPÓN Oreo 2ndo al 80%", "tipo": "otra"}
@@ -460,6 +464,20 @@
 {"id": "87ac837e-1ef9-4780-a343-5fe1b8287a12", "name": "APP CUPÓN Yerba mate Nobleza Gaucha 35%", "tipo": "otra"}
 {"id": "a83f1a22-3b3a-4937-a4a0-b83a33f31b58", "name": "APP CUPÓN Yogures La Serenisima 40%", "tipo": "otra"}
 {"id": "2af3b882-5aaa-4995-bfb7-e35319713318", "name": "APP CUPÓN Suavizante concentrado Carrefour 40%", "tipo": "otra"}
+{"id": "88bc7f1f-bbc8-489e-b6e1-613388015d93", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "a9ac1f51-6386-4dcf-80f5-84e771045425", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-18/12 al 4/1", "tipo": "2do"}
+{"id": "5e8812f4-193e-4f04-a285-d766d2e78dfa", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-18/12 al 28/12", "tipo": "2do"}
+{"id": "88c118ad-a5de-40f7-94e0-98ed830c9e7d", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "03b71189-dff6-4bc5-83e8-631fc8d8caf8", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "5a6bec63-139a-4aad-bba8-67e5dc83f177", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "ef7fafeb-a445-489b-abdc-eb234846e941", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-18/12 al 27/12", "tipo": "online"}
+{"id": "9e995359-a011-41a4-9f2c-03ce312e6f1e", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-18/12 al 27/12", "tipo": "3x2"}
+{"id": "c484482d-e325-423b-afe1-a7e8ba824428", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-14/12 al 25/12", "tipo": "online"}
+{"id": "0db1478b-6894-4458-bdd4-164b20f614b2", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "a04e6eb9-a850-47e0-854f-4794b2e8793c", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "8967634e-0a91-4de7-aec1-d27bd8331b12", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-14/12 al 25/12", "tipo": "online"}
+{"id": "857a7827-f594-4109-a0cb-20369f69d8ea", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-18/12 al 27/12", "tipo": "online"}
+{"id": "d63b6722-f11c-4ea3-bac2-ae573b3bd0a1", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "2132ad4a-8400-4a5d-97a5-8aaeb36c0809", "name": "APP CUPÓN JOYSTICK PS5 10%", "tipo": "otra"}
 {"id": "5b51b94a-91b7-441f-89ac-84bb432aaf39", "name": "RR GD CUPON 30%", "tipo": "otra"}
 {"id": "88a61e94-80ce-4d1d-8623-bd08515b3cef", "name": "RR GD CUPON 20%", "tipo": "otra"}
@@ -474,14 +492,22 @@
 {"id": "3acef56b-adba-4a17-82a5-95a2382305bb", "name": "Cuenta Digital Carrefour 10% Off", "tipo": "otra"}
 {"id": "e63f8bf7-31a3-4fae-9f7b-ca09658cd37b", "name": "Cuenta Digital Carrefour 15% Off Viernes", "tipo": "otra"}
 {"id": "d81e484a-b15f-4460-9856-12fd8d003130", "name": "Promo 10% Off en 1 pago.", "tipo": "otra"}
+{"id": "24e19472-59ba-4113-9f4b-48ab2a2c7cb9", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-18/12 al 27/12", "tipo": "2do"}
+{"id": "c4f77eed-c967-4677-b3a5-bc23fb615381", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-18/12 al 28/12", "tipo": "3x2"}
+{"id": "4b20f2c8-38df-4f5f-8ea0-24d295f8bb00", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-18/12 al 28/12", "tipo": "online"}
 {"id": "b84b7015-01a3-440a-871a-c260da02d0eb", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 7/1", "tipo": "online"}
 {"id": "b633caaf-6817-4ba7-995f-6feb04382d53", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-2/12 al 4/1", "tipo": "online"}
+{"id": "e9bb5413-4a8a-45cf-921c-4a8375fc8bab", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-18/12 al 28/12", "tipo": "online"}
+{"id": "29f109cc-dcf0-4b58-a8b1-0b2b8a568f09", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-18/12 al 4/1", "tipo": "online"}
+{"id": "2ccb2e71-3d7c-49aa-9115-26b52337ddfc", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-18/12 al 27/12", "tipo": "online"}
+{"id": "b89b4cff-d0c6-49c5-92a9-d024802fd04e", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-14/12 al 25/12", "tipo": "online"}
 {"id": "2d55274f-0797-41f4-9b3b-ff4a6dc0ae7a", "name": "PROMO-2do al 50% Combinable Tonadita-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "2e1304bd-0574-4627-a5b2-67479a25a877", "name": "PROMO-2do al 50% Iguales-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "dcf3d1a8-9995-42a4-a68b-9c8977c93451", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackBazar", "tipo": "2do"}
 {"id": "b54ae297-1a19-4f36-9b94-2ab481ddf099", "name": "PROMO-2do al 50% Combinable Aurora-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
 {"id": "d47fd115-95d9-4a78-a4f7-07a5feadb403", "name": "Descuento Empleados", "tipo": "otra"}
 {"id": "25726512-bc64-4022-979e-e953fd14d08c", "name": "APP CUPÓN SEG Quilmes y Brahma 35%", "tipo": "otra"}
+{"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-14/12 al 25/12", "tipo": "online"}
 {"id": "e11429ec-4e04-4179-a403-7c16561d3eed", "name": "PROMO-3x2 Mi Crf Max 12 unidades Combinable MISTER POPS-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "d4b9c06a-0338-47e5-a165-a3c85e1d3c2d", "name": "PROMO-3x2 Mi Crf Max 48 unidades Combinable MIRINDA-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "2e1b3fcc-9027-43ce-9a70-cae8284925d8", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 12 Combinable 10 al 17.12 AGUILA", "tipo": "medio_pago"}
@@ -601,8 +627,6 @@
 {"id": "3f3de7e2-78d9-499c-aa89-6f96ce5f1dad", "name": "PROMO-2do al 70% Max 12 unidades Combinable Pan dulce y confituras-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "ce6ec356-3e0e-4d12-8231-997c48a0d154", "name": "PROMO-25% Off Mi Crf Max 8 unidades 1-Reg-1-25-Ahorro18 al 24/11", "tipo": "otra"}
 {"id": "7f076b6b-d374-4e83-a42b-dc133bb84713", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-10/12 al 17/12", "tipo": "2do"}
-{"id": "c484482d-e325-423b-afe1-a7e8ba824428", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-2/12 al 17/12", "tipo": "online"}
-{"id": "8967634e-0a91-4de7-aec1-d27bd8331b12", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-10/12 al 17/12", "tipo": "online"}
 {"id": "cb29edcd-f290-4adb-91b5-df2e7cb22194", "name": "PROMO-25% Off Mi Crf -Reg-1-25-Ahorro18 al 24/11", "tipo": "otra"}
 {"id": "dd5f4ac4-62a5-486d-a085-5134d6f41738", "name": "PROMO-2x1 Iguales-Reg-2-100-OI", "tipo": "2x1"}
 {"id": "7f099345-40d3-4ddc-b3fa-72934817b739", "name": "PROMO-2do al 50% Iguales-Reg-2-50-Ahorro18 al 24/11", "tipo": "2do"}
@@ -1077,7 +1101,6 @@
 {"id": "c5bc5018-0b7e-4faa-99c1-e7f96588550f", "name": "PROMO-2do al 50% Max 12 unidades Combinable TERRABUSI-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "2ad92a08-2615-40e4-a8ec-c9f91860ee8e", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-5/11 al 8/11", "tipo": "online"}
 {"id": "073b796a-763a-419f-936b-ef8e36044003", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-3/11 al 4/11", "tipo": "2do"}
-{"id": "8c532089-9fca-4f7f-968a-b35edf096c56", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-2/12 al 9/12", "tipo": "online"}
 {"id": "16903848-9023-40ff-bd20-460228e711f0", "name": "PROMO-Exclusivo online 6x3 Combinable Tang-Reg-6-300-2/11 al 8/11", "tipo": "online"}
 {"id": "307e4dc0-e3ca-452a-bb99-f70e70754b1a", "name": "Tarjeta Carrefour 25% Off Martes Cyber", "tipo": "medio_pago"}
 {"id": "fd8e4fc0-bc63-4841-a50c-da7023fee5d8", "name": "PROMO-20% Off Mi Crf -Reg-1-20-Black30 al 11/11", "tipo": "otra"}
@@ -1207,7 +1230,6 @@
 {"id": "d360530f-6dcc-425d-b5d0-35f87e52102a", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-0-BlackCyber", "tipo": "otra"}
 {"id": "ac35700e-2f92-43e6-b67f-1daa4c07871b", "name": "PROMO-10% Off -Reg-1-10- neumaticos", "tipo": "otra"}
 {"id": "ea3c6661-4ed6-4a75-9244-3baf998bea13", "name": "CUPONERA ELECTRO 15% EN AURICULARES", "tipo": "otra"}
-{"id": "43e45e6e-ef1c-43ee-8b3d-d31e16f0cae0", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-2/12 al 9/12", "tipo": "online"}
 {"id": "47aaecfb-f551-4a98-8813-44400837b1ae", "name": "PROMO-2do al 70% Max 8 unidades Combinable HUGGIES-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "f20bb6e4-17c4-47a4-a79f-5d57bdf8bec3", "name": "PROMO-3x2 Mi Crf Max 48 unidades Combinable PASO DE LOS TOROS-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "56026d2e-fd39-4b33-b8ed-ab066ed8bc37", "name": "PROMO-2do al 80% Max 8 unidades Combinable ZORRO-Reg-2-80-Black30 al 11/11", "tipo": "2do"}
@@ -1256,8 +1278,6 @@
 {"id": "3ebc2495-3481-45b9-bd5b-9d6fc959e710", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 10 al 17.12 SERENITO", "tipo": "medio_pago"}
 {"id": "6ae268eb-b6df-419c-9d80-4342c374c63e", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 BENEDICTINO", "tipo": "medio_pago"}
 {"id": "b5720b8e-0ee6-40f3-b921-fb9933e792bb", "name": "35% Off Tarjeta Carrefour o Cuenta digital Max 12 18 al 24/11", "tipo": "medio_pago"}
-{"id": "d8bce10c-5bd7-4424-bcd1-113b480a9d00", "name": "PROMO-Exclusivo online 20% Off -Reg-1-20-25/11 al 30/11", "tipo": "online"}
-{"id": "5e8812f4-193e-4f04-a285-d766d2e78dfa", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-1/12 al 9/12", "tipo": "2do"}
 {"id": "9f1388b6-f995-4b85-be34-d435f7155556", "name": "APP CUPÓN Pringles 35%", "tipo": "otra"}
 {"id": "3c6faccc-5a39-4cb8-b7e2-1650d0740bbf", "name": "APP CUPÓN Tapas y pastas no rellenas La Salteña 25%", "tipo": "otra"}
 {"id": "8ff5b23b-5c65-4449-8d7a-74aa10ae1e7d", "name": "CUPÓN 20% CUMPLEAÑOS OCTUBRE", "tipo": "otra"}
@@ -1317,7 +1337,6 @@
 {"id": "b3b282db-07aa-405b-9278-0def6e61c4f7", "name": "APP CUPÓN Traviatas clásicas 35%", "tipo": "otra"}
 {"id": "048cf20d-8107-4061-80a3-55156045dbac", "name": "APP CUPÓN SEG Maizena 40%", "tipo": "otra"}
 {"id": "7bab518a-7c8c-43b2-a53a-f38eff947028", "name": "APP CUPÓN Smirnoff 35%", "tipo": "otra"}
-{"id": "40097229-4ab6-40ad-9e5b-ae451e072ffd", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-3/12 al 16/12", "tipo": "2do"}
 {"id": "370b6386-92f7-4ad2-aa48-b4ab90b8d093", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 CITRIC", "tipo": "medio_pago"}
 {"id": "ba217fb2-8357-43b7-bc80-e9df8b26e099", "name": "PROMO-35% Off Mi Crf -Reg-1-35-Black30 al 11/11", "tipo": "otra"}
 {"id": "b07683b5-2cfd-4cd2-b026-e9ee445a7337", "name": "PROMO-35% Off Max 12 unidades -Reg-1-35-Black30 al 11/11", "tipo": "otra"}
@@ -1347,14 +1366,11 @@
 {"id": "c0c62918-f9ab-4df0-9733-bd62f0cb508f", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-3/11 al 4/11", "tipo": "2do"}
 {"id": "41cc6420-fe1c-49cb-930f-2db6c1c3222c", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-26/11 al 6/12", "tipo": "online"}
 {"id": "3d967024-e645-4eb8-9887-6869a0ba7994", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-9/11 al 16/11", "tipo": "online"}
-{"id": "a07fe4ee-f306-44b7-8903-d1e55e8dba92", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-10/12 al 17/12", "tipo": "2x1"}
 {"id": "ff55af0d-4d03-43e5-bd60-7c0e0d23e5ae", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-4/11 al 6/11", "tipo": "2x1"}
 {"id": "cd696803-a813-4827-8f72-8bfa5fc30764", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-5/11 al 8/11", "tipo": "2do"}
-{"id": "974d2bbf-ab09-4c45-94d6-5bf01da25ce4", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-17/11 al 23/11", "tipo": "online"}
 {"id": "cc82e782-e14d-4ee1-886b-bf1c6ff5e9b0", "name": "PROMO-Exclusivo online 6X3 Combinable Clight-Reg-6-300-2/11 al 8/11", "tipo": "online"}
 {"id": "eaf3fbc9-7f93-4377-956b-522c8d75f98b", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-26/11 al 6/12", "tipo": "online"}
 {"id": "c75fc8a0-cf9c-4cd0-affd-43d1187793ca", "name": "PROMO-3x2 Max 8 unidades Combinable Alfajores-Reg-3-100-EspecialAlfajores", "tipo": "3x2"}
-{"id": "f42b97e3-5b2b-473f-9621-446ce3c91606", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-10/12 al 17/12", "tipo": "2do"}
 {"id": "eecf71b6-426f-4d74-a053-f8bdf73db0c8", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-5/11 al 8/11", "tipo": "online"}
 {"id": "581f8dbd-c609-4af7-8634-382786b0ea7c", "name": "PROMO-2do al 50% Max 24 unidades Combinable MONSTER-Reg-2-50-Black30 al 11/11", "tipo": "2do"}
 {"id": "41c3a736-5954-4999-8d81-88427d80b0f7", "name": "PROMO-Adicional 15% Off en 1 pago -Reg-1-5-CyberElectro", "tipo": "otra"}
@@ -1682,7 +1698,6 @@
 {"id": "97c6e2e0-d677-496f-8e5c-c1e1588a6b4b", "name": "PROMO-35% Off Max 24 unidades -Reg-1-35-Gigante25 al 1.12", "tipo": "otra"}
 {"id": "9d5ceedc-4f60-4e57-b30e-7bc870f84a34", "name": "APP CUPÓN SEG Papel higienico Carrefour 30%", "tipo": "otra"}
 {"id": "831b2d4e-46d7-4743-82e6-c9706a25ea51", "name": "APP CUPÓN Pepas Carrefour 30%", "tipo": "otra"}
-{"id": "ef7fafeb-a445-489b-abdc-eb234846e941", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-19/11 al 30/11", "tipo": "online"}
 {"id": "67726a70-22ab-4f13-a0af-c70b9fdd8c63", "name": "APP CUPÓN Tapas para tartas y empanadas Carrefour 25%", "tipo": "otra"}
 {"id": "f286a8f9-3936-4c12-a672-ffd25575b498", "name": "APP CUPÓN SEG Yogurisimo Potes 40%", "tipo": "otra"}
 {"id": "dc748d7a-c70a-4a83-8b29-b5bdd55c949e", "name": "PROMO-2do al 50% Max 8 unidades Combinable DOVE-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
@@ -1695,7 +1710,6 @@
 {"id": "80820f6f-f646-430e-bc8d-a6682a28f5db", "name": "PROMO-Ultimas Unidades! -Reg-1-5-CyberElectro", "tipo": "otra"}
 {"id": "b85f26d5-5582-4e2d-9bca-d6c5b3c4bf64", "name": "PROMO-Adicional 15% Off en 1 pago -Reg-1-5-CyberElectro", "tipo": "otra"}
 {"id": "ad77d080-b5cf-4119-b3e2-05b225f72c08", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-9/11 al 30/11", "tipo": "online"}
-{"id": "a9ac1f51-6386-4dcf-80f5-84e771045425", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-9/11 al 15/11", "tipo": "2do"}
 {"id": "2fd49316-9b22-479c-a512-f7ff6650bc6d", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-9/11 al 15/11", "tipo": "2do"}
 {"id": "5fb9598d-5452-4d92-99c2-b54b13601c00", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-5-CyberElectro", "tipo": "otra"}
 {"id": "ca86cfbc-3f74-44ff-9633-56f9130d4cb1", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-10-CyberElectro", "tipo": "otra"}
@@ -1711,7 +1725,6 @@
 {"id": "039abdf1-e3eb-4ea0-82cd-4668ca0c9075", "name": "APP CUPÓN PRUEBA", "tipo": "otra"}
 {"id": "9132fe38-3a3f-4259-b480-0f251bdbcec8", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-25/11 al 30/11", "tipo": "online"}
 {"id": "9988d98a-c0a5-40e5-b354-5e85e8446afa", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-25/11 al 30/11", "tipo": "online"}
-{"id": "857a7827-f594-4109-a0cb-20369f69d8ea", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-25/11 al 30/11", "tipo": "online"}
 {"id": "fd2e6821-89bd-4d18-8424-a8440fc189a1", "name": "PROMO-2do al 50% Max 24 unidades Combinable BENEDICTINO-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "31214c6c-1335-4621-be1e-e28f4311cabf", "name": "PROMO-25% Off -Reg-1-25-Of Int 02/12 AL 09/12", "tipo": "otra"}
 {"id": "767f3dcb-d6fb-4da1-8176-87e33c9c41ad", "name": "PROMO-15% Off -Reg-1-15-Of Int 02/12 AL 09/12", "tipo": "otra"}
@@ -1826,9 +1839,7 @@
 {"id": "4ce842bf-363e-46ac-b0e5-db3598bf15ae", "name": "PROMO-3x2 Max 24 unidades Combinable-Reg-3-100-Aniv4VasosyCopas", "tipo": "3x2"}
 {"id": "5ca1f77a-3dcb-4553-be39-aec08a850616", "name": "Vasos y Copas 2x1 Tarjeta Carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "bebbbf18-c9b2-4ee3-b66e-d58595d85934", "name": "APP CUPÓN SEG Traviatas clásicas 40%", "tipo": "otra"}
-{"id": "b63ca060-6e1c-4881-b7fb-268facbaed54", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-18/11 al 24/11", "tipo": "online"}
 {"id": "c1ac6ae4-7dc6-4c5b-b510-a397e4e07444", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
-{"id": "9e995359-a011-41a4-9f2c-03ce312e6f1e", "name": "PROMO-Exclusivo online 3X2 Combinable Laddubar-Reg-3-100-25/11 al 30/11", "tipo": "3x2"}
 {"id": "7aab5e54-a920-4969-b6b9-493379ae0632", "name": "PROMO-2do al 70% Max 48 unidades Combinable STELLA ARTOIS-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
 {"id": "b16af7ee-b2ef-478e-87e3-dddbcee64c2a", "name": "PROMO-2do al 70% Max 8 unidades Combinable CIF-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
 {"id": "b29e997b-94c1-4ac0-b13a-33abd79bee5d", "name": "PROMO-2do al 50% Max 8 unidades Combinable NESCAFE-Reg-2-50-Aniv4 23 al 29.10", "tipo": "2do"}
@@ -1944,9 +1955,7 @@
 {"id": "b4c544d6-d7ed-4f94-ab45-c7934343c74b", "name": "CUPONERA ELECTRO 10% en PAE", "tipo": "otra"}
 {"id": "7f1b3b41-ab77-4d33-91c8-7038e1aab80e", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-26/11 al 6/12", "tipo": "online"}
 {"id": "34ba91c8-5ee3-44b4-b8e6-ecf34f06ad1f", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-26/11 al 6/12", "tipo": "3x2"}
-{"id": "7cb7c363-38d0-42dc-b9b7-9dda50e50db9", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-26/11 al 6/12", "tipo": "online"}
 {"id": "3948a729-ed88-48ad-933d-1b787d4adbf1", "name": "PROMO-Exclusivo online 15% Off -Reg-1-15-25/11 al 30/11", "tipo": "online"}
-{"id": "a795b892-c900-4e9d-864d-1fe871bd115d", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-10/12 al 17/12", "tipo": "online"}
 {"id": "528cca87-3194-4746-a61c-7ec5f2974162", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
 {"id": "010f4fa8-76e0-4f1f-bba8-0869bbe370b2", "name": "PROMO-2do al 70% Combinable Crf-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "7e4c79ee-9800-40b3-b7c4-1e71740febf1", "name": "PROMO-20% Off -Reg-1-20-FdsBazar", "tipo": "otra"}
@@ -2296,16 +2305,9 @@
 {"id": "02f9ae19-119e-49a9-bb00-afced6686c85", "name": "APP CUPÓN Cacao en polvo Nesquik 40%", "tipo": "otra"}
 {"id": "60e68244-fd92-4f33-8ebd-e55b41889a32", "name": "Exclusivo online Cuenta Digital Crf 20% Off Lunes", "tipo": "online"}
 {"id": "7c576923-82c4-48d6-8e33-5f335cb0082c", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-2/12 al 17/12", "tipo": "online"}
-{"id": "24e19472-59ba-4113-9f4b-48ab2a2c7cb9", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-50-10/12 al 17/12", "tipo": "2do"}
 {"id": "bd2be31e-0404-4352-b7cb-433551137e28", "name": "PROMO-Exclusivo online 2do al 70% Iguales-Reg-2-70-2/12 al 7/12", "tipo": "2do"}
-{"id": "c4f77eed-c967-4677-b3a5-bc23fb615381", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-1/12 al 9/12", "tipo": "3x2"}
 {"id": "aa629c0b-6188-48fa-93e4-376515c2ea11", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-2/12 al 7/12", "tipo": "2x1"}
-{"id": "4b20f2c8-38df-4f5f-8ea0-24d295f8bb00", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 17/12", "tipo": "online"}
 {"id": "97dc8899-97e7-4248-b461-a726e7865310", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-2/12 al 9/12", "tipo": "online"}
-{"id": "e9bb5413-4a8a-45cf-921c-4a8375fc8bab", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-2/12 al 7/12", "tipo": "online"}
-{"id": "29f109cc-dcf0-4b58-a8b1-0b2b8a568f09", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-2/12 al 9/12", "tipo": "online"}
-{"id": "2ccb2e71-3d7c-49aa-9115-26b52337ddfc", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-2/12 al 7/12", "tipo": "online"}
-{"id": "b89b4cff-d0c6-49c5-92a9-d024802fd04e", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-10/12 al 17/12", "tipo": "online"}
 {"id": "08e754cf-65ad-4190-b1d4-8e5daf69b53e", "name": "PROMO-Exclusivo online 55% Off -Reg-1-55-2/12 al 9/12", "tipo": "online"}
 {"id": "3b3aa241-6016-473c-ad0f-c2193a6d0fab", "name": "PROMO-2do al 70% combinable-Reg-2-70-BlackSilisur", "tipo": "2do"}
 {"id": "a0d78c0f-a3f3-4fa0-95c9-c3e4ee70289b", "name": "PROMO-10% Off -Reg-1-10-BlackTrazano", "tipo": "otra"}
@@ -2370,7 +2372,6 @@
 {"id": "6fe0122d-121a-4711-bc98-84e643e041fd", "name": "PROMO-Exclusivo online 30% Off -Reg-1-30-EspecialJugueteria", "tipo": "online"}
 {"id": "ec439eeb-900d-4b22-a8f1-1a2f406ba35f", "name": "50% Off Tarjeta Carrefour o cuenta digital Navidad", "tipo": "medio_pago"}
 {"id": "c550c032-5147-4ee7-99bb-45a226c43bd1", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-3/12 al 16/12", "tipo": "2do"}
-{"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-10/12 al 17/12", "tipo": "online"}
 {"id": "a5c0276b-0f74-4b1a-96f7-b9830fb78fa8", "name": "PROMO-15% Off Mi Crf Max 8 unidades -Reg-1-15-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "ff547b75-1e26-4556-b014-532611eedbcd", "name": "PROMO-15% Off Mi Crf -Reg-1-15-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "88af552f-1f05-4c77-bd35-4157078bc8b0", "name": "PROMO-20% Off Mi Crf -Reg-1-20-Gigante10 al 17.12", "tipo": "otra"}
@@ -2485,3 +2486,4 @@
 {"id": "b613460e-017c-4722-af48-9db5f342258b", "name": "PROMO-3x2 Max 48 unidades Combinable PEPSI-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "686ede02-4ff9-4ef0-8370-f05878b474ac", "name": "PROMO-2do al 70% Combinable-Reg-2-70-almohadas", "tipo": "2do"}
+{"id": "f6e303e3-9ddc-4209-96ca-a40c49bf5e96", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
