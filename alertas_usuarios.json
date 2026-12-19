@@ -1,15 +1,13 @@
 {
  "usuarios": {
   "juanserra": {
-   "alertas": [
-    "0000042277057"
-   ],
-   "actualizado": "2026-12-19T00:37:19.437Z"
+   "alertas": [],
+   "actualizado": "2026-12-19T00:37:21.928Z"
   },
   "raderlycampos": {
    "alertas": [],
    "actualizado": "2026-12-16T20:26:50.266Z"
   }
  },
- "actualizado": "2026-12-19T00:37:19.437Z"
+ "actualizado": "2026-12-19T00:37:21.928Z"
 }
