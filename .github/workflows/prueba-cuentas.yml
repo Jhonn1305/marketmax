@@ -37,3 +37,5 @@ jobs:
         run: python tests/prueba_restablecer_clave.py
       - name: Probar restablecimiento por navegador
         run: python tests/prueba_restablecer_navegador.py
+      - name: Probar envío de alertas al Worker
+        run: python tests/prueba_alertas_worker.py

@@ -212,6 +212,52 @@ def probar_telegram(token):
                         datos.get("error") or "Telegram no aceptó el mensaje")}
 
 
+def publicar_alertas(token):
+    """Sube al Worker las alertas de la cuenta de esta sesión."""
+    nombre = usuario_de_token(token)
+    if not nombre:
+        return 401, {"ok": False, "error": "Ingresá para continuar"}
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        cfg = dict(datos.get("config") or {})
+        estado = datos["accounts"][nombre].get("estado") or {}
+        alertas = [str(e) for e in (estado.get("alertas") or [])]
+    base = str(cfg.get("worker_url") or "").strip().rstrip("/")
+    codigo = (cfg.get("accesos") or {}).get(nombre)
+    if not base:
+        return 503, {"ok": False,
+                     "error": "Este paquete no trae la URL para subir alertas."}
+    if not codigo:
+        return 400, {"ok": False,
+                     "error": "Este paquete no trae tu código de acceso para subir alertas."}
+    if base.endswith("/alertas"):
+        base = base[:-len("/alertas")]
+    req = urllib.request.Request(
+        base + "/alertas",
+        data=json.dumps({"codigo": codigo, "alertas": alertas}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Accept": "application/json",
+                 "User-Agent": "MarketMax"},
+        method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            status, cuerpo = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        status, cuerpo = e.code, e.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return 502, {"ok": False, "error": "No se pudo llegar al Worker: " + str(e)}
+    try:
+        respuesta = json.loads(cuerpo.decode("utf-8"))
+        if not isinstance(respuesta, dict):
+            raise ValueError
+    except (ValueError, UnicodeDecodeError):
+        return 502, {"ok": False, "error": "El Worker respondió algo inválido"}
+    if respuesta.get("ok"):
+        return 200, {"ok": True, "usuario": respuesta.get("usuario") or nombre,
+                     "alertas": int(respuesta.get("alertas") or 0)}
+    return status, {"ok": False,
+                    "error": respuesta.get("error") or "No se pudieron subir las alertas."}
+
+
 def cambiar_clave(token, actual, nueva):
     """Cambia la contraseña de la cuenta de la sesión y cierra sus sesiones."""
     nombre = usuario_de_token(token)
@@ -550,6 +596,10 @@ class Manejador(BaseHTTPRequestHandler):
             return
         if ruta == "/api/local/telegram/ping":
             status, datos = probar_telegram(self._token())
+            self._enviar(status, datos)
+            return
+        if ruta == "/api/local/alertas/publicar":
+            status, datos = publicar_alertas(self._token())
             self._enviar(status, datos)
             return
         if ruta == "/api/local/password":
