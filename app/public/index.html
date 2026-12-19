@@ -1234,16 +1234,16 @@
       Te aviso cuando un producto de esta lista baje de precio o tenga una
       oferta. Además de la fecha de compra no llevo ningún registro.
     </div>
-    <!-- En el paquete, las alertas quedan en ESTA PC: para que Telegram las
-         avise, hay que exportarlas y pasárselas a quien actualiza los datos. -->
+    <!-- Al marcar o desmarcar, MarketMax.exe envía la lista de la cuenta al
+         Worker. Este botón permite reenviarla o corregir un envío fallido. -->
     <div id="alertas-exportar" style="display:none;margin-bottom:12px;padding:10px;
          background:#fff8e1;border:1px solid #f0d58c;border-radius:6px;font-size:12px;color:#7a5a00">
       <div style="margin-bottom:6px">
-        En esta PC las alertas se guardan <b>acá</b>. Subilas para que Telegram
-        te avise todos los días.
+        Las alertas se suben solas al marcar o desmarcar la campanita.
+        También podés reenviarlas ahora.
       </div>
       <button class="watchlist-btn" id="alertas-subir-btn"
-              onclick="subirAlertasTelegram()">⬆️ Subir mis alertas</button>
+              onclick="subirAlertasTelegram()">🔄 Reenviar mis alertas</button>
       <button class="watchlist-btn" onclick="exportarAlertasTelegram()">
         📤 Exportar alertas para Telegram</button>
       <div id="alertas-subir-resultado" style="margin-top:6px;color:#555"></div>
@@ -2060,6 +2060,7 @@ async function toggleCampana(ean) {
   const activa = alertasCache.includes(ean);
   pintarCampana(ean, !activa);
   alertasCache = activa ? alertasCache.filter(e => e !== ean) : [...alertasCache, ean];
+  let cambioGuardado = false;
   try {
     const res = await fetch(
       activa ? '/api/alertas/' + encodeURIComponent(ean) : '/api/alertas',
@@ -2073,11 +2074,17 @@ async function toggleCampana(ean) {
       pintarCampana(ean, activa);
       alertasCache = activa ? [...alertasCache, ean] : alertasCache.filter(e => e !== ean);
       alert(err.error || 'No se pudo guardar la alerta');
-    }
+    } else { cambioGuardado = true; }
   } catch (e) {
     pintarCampana(ean, activa);
     alertasCache = activa ? [...alertasCache, ean] : alertasCache.filter(e => e !== ean);
     alert('No se pudo conectar con el servidor');
+  }
+  if (cambioGuardado && esModoLocal()) {
+    const envio = await sincronizarAlertasDiarias();
+    if (!envio.ok) {
+      alert('La alerta quedó guardada en esta PC, pero no se pudo enviar al aviso diario: ' + envio.error);
+    }
   }
   // El cambio mueve el "avisaria hoy": se invalida la copia que se muestra.
   alertasPendientes = null;
@@ -2132,14 +2139,7 @@ function exportarAlertasTelegram() {
         `Telegram las empiece a avisar.`);
 }
 
-// Sube las alertas al Worker de Cloudflare (seccion 71). En el paquete no hay
-// servidor: esto es lo que hace que la corrida diaria les mande los avisos.
-// Tiene que existir el codigo de acceso del perfil dentro del paquete.
-async function subirAlertasTelegram() {
-  const out = document.getElementById('alertas-subir-resultado');
-  const btn = document.getElementById('alertas-subir-btn');
-  if (out) out.textContent = 'Subiendo…';
-  if (btn) btn.disabled = true;
+async function sincronizarAlertasDiarias() {
   try {
     const res = await fetch('/api/alertas/publicar', {
       method: 'POST',
@@ -2147,6 +2147,23 @@ async function subirAlertasTelegram() {
       body: JSON.stringify({}),
     });
     const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) {
+      return { ok: false, error: d.error || 'No se pudieron subir las alertas.' };
+    }
+    return { ok: true, usuario: d.usuario || '', alertas: d.alertas || 0 };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e) };
+  }
+}
+
+// Reenvía al Worker la lista de esta cuenta. El envío diario lee ese archivo.
+async function subirAlertasTelegram() {
+  const out = document.getElementById('alertas-subir-resultado');
+  const btn = document.getElementById('alertas-subir-btn');
+  if (out) out.textContent = 'Subiendo…';
+  if (btn) btn.disabled = true;
+  try {
+    const d = await sincronizarAlertasDiarias();
     if (d.ok) {
       if (out) out.innerHTML = '<span style="color:#0a6630;font-weight:600">' +
         '✔ Subidas: ' + (d.alertas || 0) + ' producto(s) para ' +
@@ -2155,9 +2172,6 @@ async function subirAlertasTelegram() {
       if (out) out.innerHTML = '<span style="color:#c00">✘ ' +
         esc(d.error || 'No se pudo subir.') + '</span>';
     }
-  } catch (e) {
-    if (out) out.innerHTML = '<span style="color:#c00">✘ ' +
-      esc((e && e.message) || e) + '</span>';
   } finally {
     if (btn) btn.disabled = false;
   }

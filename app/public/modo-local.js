@@ -992,11 +992,14 @@
     }
 
     // --- subir las alertas al Worker (seccion 71) ---
-    // El paquete NO tiene servidor: las alertas que marca mama viven en
-    // localStorage. Para que la corrida diaria de Actions las avise por
-    // Telegram, se mandan al Worker de Cloudflare, que las deja en el repo.
+    // MarketMax.exe lee la lista de esta cuenta y la envía al Worker usando
+    // la URL y el código privados que viven en cuentas.json.
     if (ruta === '/api/alertas/publicar' && metodo === 'POST') {
-      return publicarAlertas();
+      return fetchOriginal('/api/local/alertas/publicar', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + tokenLocal() },
+        body: '{}',
+      });
     }
 
     // --- lo que avisaria hoy: misma regla que el servidor ---
