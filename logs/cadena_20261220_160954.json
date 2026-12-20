@@ -1,0 +1,97 @@
+{
+ "fecha": "2026-12-20T16:27:16",
+ "duracion_s": 1042.2,
+ "todo_ok": false,
+ "etapas": [
+  {
+   "nombre": "vea_catalogo",
+   "archivo": "VEA/VEA.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 87.3,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "vea_promos",
+   "archivo": "VEA/VEA_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 25.2,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "coto",
+   "archivo": "COTO/COTO.py",
+   "ok": false,
+   "codigo": 1,
+   "intentos": 3,
+   "duracion_s": 407.4,
+   "ultimo_error": "[16:27:16]   [AVISO] pagina 57 no vino; se reintenta la proxima corrida\n[16:27:16]   [AVISO] pagina 58 no vino; se reintenta la proxima corrida\n[16:27:16]   [AVISO] pagina 59 no vino; se reintenta la proxima corrida\n[16:27:16]   [AVISO] pagina 60 no vino; se reintenta la proxima corrida\n[16:27:16] \n[16:27:16] [FALLO] quedaron 60 paginas sin descargar de 60\n[16:27:16] [checkpoint] COTO: 0 tareas hechas, 60 pendientes, 360 errores\n[16:27:16]               360x  pagina vacia o sin respuesta\n[16:27:16]              primer error: 2026-12-20T11:21:42 pagina vacia o sin respuesta\n[16:27:16]              ultimo error: 2026-12-20T16:27:16 pagina vacia o sin respuesta\n[16:27:16]          El catalogo anterior NO se toco: coto_catalogo_v1.jsonl sigue intacto.\n[16:27:16]          La proxima corrida reanuda desde aca (60 tareas pendientes)."
+  },
+  {
+   "nombre": "jumbo_catalogo",
+   "archivo": "JUMBO/Jumbo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 50.3,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "jumbo_promos",
+   "archivo": "JUMBO/Jumbo_promotions.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 13.7,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carrefour",
+   "archivo": "CARREFOUR/Carrefour.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 350.2,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "atomo",
+   "archivo": "ATOMO/Atomo.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 64.1,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "carga",
+   "archivo": "db/load.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 3.2,
+   "ultimo_error": ""
+  },
+  {
+   "nombre": "informe",
+   "archivo": "utils/informe.py",
+   "ok": false,
+   "codigo": 1,
+   "intentos": 1,
+   "duracion_s": 0.3,
+   "ultimo_error": "  COTO                                                     0\n  Jumbo                                               15.408\n  Carrefour                                            7.408\n  Átomo                                                3.394\n  [!] Carrefour: precios que cambiaron mas de 2.5x\n      7791905024927: $2.990 -> $7.750 (2.6x)\n======================================================================\n  INTEGRIDAD: HAY PROBLEMAS\n======================================================================\n  [X] COTO: solo 0 productos con stock (minimo 10.000)\n  Los precios NO se pueden dar por buenos. Revisar logs\\cadena_*.log\n  informe guardado: changelog_20261220.json"
+  },
+  {
+   "nombre": "visor",
+   "archivo": "utils/generar_invalidos.py",
+   "ok": true,
+   "codigo": 0,
+   "intentos": 1,
+   "duracion_s": 0.4,
+   "ultimo_error": ""
+  }
+ ]
+}
