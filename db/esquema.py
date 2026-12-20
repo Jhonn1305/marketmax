@@ -193,12 +193,17 @@ CREATE TABLE IF NOT EXISTS grupo_invitaciones (
 CREATE INDEX IF NOT EXISTS idx_grupo_inv_grupo ON grupo_invitaciones(grupo_id);
 
 CREATE TABLE IF NOT EXISTS sepa_checks (
-    ean      TEXT NOT NULL,
-    store_id TEXT NOT NULL,
-    date     TEXT NOT NULL,
-    estado   TEXT,
-    PRIMARY KEY (ean, store_id, date)
+    ean            TEXT NOT NULL,
+    store_id       TEXT NOT NULL,
+    fecha          TEXT NOT NULL,
+    estado         TEXT NOT NULL,
+    precio_sepa    REAL,
+    precio_nuestro REAL,
+    sepa_desc      TEXT,
+    racha          INTEGER DEFAULT 0,
+    PRIMARY KEY (ean, store_id)
 );
+CREATE INDEX IF NOT EXISTS idx_sepa_estado ON sepa_checks(estado);
 
 -- EAN ya revisado a mano (sección 60).
 --

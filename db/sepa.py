@@ -203,22 +203,61 @@ def _extraer(data):
 # ---------------------------------------------------------------- base
 
 
+SEPA_COLUMNS = (
+    "ean", "store_id", "fecha", "estado", "precio_sepa",
+    "precio_nuestro", "sepa_desc", "racha",
+)
+
+
+def _crear_tabla_sepa(con, nombre="sepa_checks"):
+    con.execute(f"""
+    CREATE TABLE IF NOT EXISTS {nombre} (
+      ean            TEXT NOT NULL,
+      store_id       TEXT NOT NULL,
+      fecha          TEXT NOT NULL,
+      estado         TEXT NOT NULL,
+      precio_sepa    REAL,
+      precio_nuestro REAL,
+      sepa_desc      TEXT,
+      racha          INTEGER DEFAULT 0,
+      PRIMARY KEY (ean, store_id)
+    )""")
+
+
+def _migrar_sepa_checks(con, columnas):
+    """Pasa la tabla vieja (date, PK por fecha) a la que usa este script."""
+    con.execute("ALTER TABLE sepa_checks RENAME TO sepa_checks_anterior")
+    _crear_tabla_sepa(con)
+    fecha = "fecha" if "fecha" in columnas else "date"
+    def expr(nombre, defecto):
+        return nombre if nombre in columnas else defecto
+    con.execute(f"""
+        INSERT OR REPLACE INTO sepa_checks ({", ".join(SEPA_COLUMNS)})
+        SELECT ean, store_id, {fecha}, {expr("estado", "'ok'")},
+               {expr("precio_sepa", "NULL")}, {expr("precio_nuestro", "NULL")},
+               {expr("sepa_desc", "NULL")}, {expr("racha", "0")}
+        FROM sepa_checks_anterior
+        ORDER BY {fecha} ASC
+    """)
+    con.execute("DROP TABLE sepa_checks_anterior")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_sepa_estado ON sepa_checks(estado)")
+
+
 def abrir_db():
     con = sqlite3.connect(DB_FILE)
-    con.executescript("""
-    CREATE TABLE IF NOT EXISTS sepa_checks (
-      ean           TEXT NOT NULL,
-      store_id      TEXT NOT NULL,
-      fecha         TEXT NOT NULL,        -- dia en que se verifico
-      estado        TEXT NOT NULL,        -- ok | difiere | no_esta
-      precio_sepa   REAL,
-      precio_nuestro REAL,
-      sepa_desc     TEXT,
-      racha         INTEGER DEFAULT 0,    -- dias seguidos seguidos que se rodo
-      PRIMARY KEY (ean, store_id)
-    );
-    CREATE INDEX IF NOT EXISTS idx_sepa_estado ON sepa_checks(estado);
-    """)
+    con.row_factory = sqlite3.Row
+    columnas = {r[1] for r in con.execute("PRAGMA table_info(sepa_checks)")}
+    if not columnas:
+        _crear_tabla_sepa(con)
+        con.execute("CREATE INDEX IF NOT EXISTS idx_sepa_estado ON sepa_checks(estado)")
+        con.commit()
+    elif not set(SEPA_COLUMNS).issubset(columnas):
+        try:
+            _migrar_sepa_checks(con, columnas)
+            con.commit()
+        except Exception:
+            con.rollback()
+            raise
     return con
 
 
