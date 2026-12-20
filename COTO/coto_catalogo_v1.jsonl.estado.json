@@ -1,9 +1,8 @@
 {
  "fuente": "COTO",
- "iniciado": "2026-12-19T15:56:34",
- "actualizado": "2026-12-19T15:56:49",
- "pendientes": [],
- "completadas": [
+ "iniciado": "2026-12-20T11:19:24",
+ "actualizado": "2026-12-20T11:36:16",
+ "pendientes": [
   "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=0",
   "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=1000",
   "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=2000",
@@ -65,7 +64,910 @@
   "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=58000",
   "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=59000"
  ],
- "errores": [],
- "fallos_seguidos": 0,
- "terminado": true
+ "completadas": [],
+ "errores": [
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=0",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=1000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=2000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=3000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=4000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=5000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=6000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=7000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=8000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=9000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=10000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=11000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=12000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=13000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=14000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=15000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=16000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=17000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=18000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=19000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=20000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=21000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=22000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=23000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=24000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=25000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=26000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=27000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=28000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=29000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=30000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=31000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=32000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=33000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=34000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=35000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=36000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=37000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=38000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=39000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=40000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=41000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=42000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=43000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=44000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=45000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=46000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=47000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=48000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=49000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=50000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=51000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=52000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=53000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=54000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=55000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=56000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=57000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=58000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:21:42",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=59000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=0",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=1000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=2000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=3000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=4000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=5000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=6000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=7000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=8000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=9000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=10000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=11000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=12000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=13000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=14000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=15000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=16000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=17000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=18000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=19000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=20000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=21000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=22000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=23000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=24000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=25000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=26000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=27000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=28000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=29000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=30000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=31000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=32000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=33000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=34000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=35000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=36000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=37000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=38000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=39000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=40000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=41000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=42000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=43000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=44000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=45000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=46000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=47000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=48000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=49000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=50000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=51000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=52000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=53000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=54000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=55000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=56000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=57000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=58000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:33:27",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=59000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=0",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=1000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=2000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=3000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=4000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=5000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=6000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=7000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=8000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=9000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=10000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=11000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=12000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=13000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=14000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=15000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=16000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=17000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=18000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=19000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=20000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=21000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=22000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=23000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=24000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=25000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=26000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=27000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=28000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=29000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=30000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=31000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=32000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=33000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=34000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=35000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=36000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=37000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=38000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=39000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=40000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=41000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=42000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=43000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=44000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=45000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=46000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=47000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=48000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=49000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=50000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=51000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=52000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=53000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=54000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=55000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=56000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=57000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=58000",
+   "detalle": "pagina vacia o sin respuesta"
+  },
+  {
+   "cuando": "2026-12-20T11:36:16",
+   "tarea": "/sitios/cdigi/browse/catalogo-almacen?format=json&Nrpp=1000&No=59000",
+   "detalle": "pagina vacia o sin respuesta"
+  }
+ ],
+ "fallos_seguidos": 180,
+ "terminado": false,
+ "motivo_final": "quedaron 60 paginas sin descargar de 60"
 }

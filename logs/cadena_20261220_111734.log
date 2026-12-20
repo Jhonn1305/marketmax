@@ -1,0 +1,134 @@
+======================================================================
+CADENA 2026-12-20 11:17:34 | 10 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+  10. visor   (depende de carga)
+
+
+[1/10] VEA_CATALOGO  (VEA/VEA.py)
+        ~18 min restantes despues de esta etapa
+    ==> OK en 81.9s
+
+[2/10] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 27.5s
+
+[3/10] COTO  (COTO/COTO.py)
+        ~14 min restantes despues de esta etapa
+    ==> FALLO (codigo 1) en 138.4s
+    [11:21:42]   [AVISO] pagina 57 no vino; se reintenta la proxima corrida
+    [11:21:42]   [AVISO] pagina 58 no vino; se reintenta la proxima corrida
+    [11:21:42]   [AVISO] pagina 59 no vino; se reintenta la proxima corrida
+    [11:21:42]   [AVISO] pagina 60 no vino; se reintenta la proxima corrida
+    [11:21:42] 
+    [11:21:42] [FALLO] quedaron 60 paginas sin descargar de 60
+    [11:21:42] [checkpoint] COTO: 0 tareas hechas, 60 pendientes, 60 errores
+    [11:21:42]                60x  pagina vacia o sin respuesta
+    [11:21:42]              primer error: 2026-12-20T11:21:42 pagina vacia o sin respuesta
+    [11:21:42]              ultimo error: 2026-12-20T11:21:42 pagina vacia o sin respuesta
+    [11:21:42]          El catalogo anterior NO se toco: coto_catalogo_v1.jsonl sigue intacto.
+    [11:21:42]          La proxima corrida reanuda desde aca (60 tareas pendientes).
+
+[4/10] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 65.5s
+
+[5/10] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 17.9s
+
+[6/10] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 391.1s
+
+[7/10] ATOMO  (ATOMO/Atomo.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 78.1s
+
+[8/10] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 3.3s
+
+[9/10] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    ==> FALLO (codigo 1) en 0.3s
+
+[10/10] VISOR  (utils/generar_invalidos.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.4s
+
+--- REINTENTO 1: coto, informe ---
+[>] coto: intento 2/3
+    esperando 10s antes de reintentar...
+    ==> FALLO en 277.3s
+    [11:33:27]   [AVISO] pagina 57 no vino; se reintenta la proxima corrida
+    [11:33:27]   [AVISO] pagina 58 no vino; se reintenta la proxima corrida
+    [11:33:27]   [AVISO] pagina 59 no vino; se reintenta la proxima corrida
+    [11:33:27]   [AVISO] pagina 60 no vino; se reintenta la proxima corrida
+    [11:33:27] 
+    [11:33:27] [FALLO] quedaron 60 paginas sin descargar de 60
+    [11:33:27] [checkpoint] COTO: 0 tareas hechas, 60 pendientes, 120 errores
+    [11:33:27]               120x  pagina vacia o sin respuesta
+    [11:33:27]              primer error: 2026-12-20T11:21:42 pagina vacia o sin respuesta
+    [11:33:27]              ultimo error: 2026-12-20T11:33:27 pagina vacia o sin respuesta
+    [11:33:27]          El catalogo anterior NO se toco: coto_catalogo_v1.jsonl sigue intacto.
+    [11:33:27]          La proxima corrida reanuda desde aca (60 tareas pendientes).
+[x] informe: se agotaron los 1 intentos
+
+--- REINTENTO 2: coto, informe ---
+[>] coto: intento 3/3
+    esperando 30s antes de reintentar...
+    ==> FALLO en 415.9s
+    [11:36:16]   [AVISO] pagina 57 no vino; se reintenta la proxima corrida
+    [11:36:16]   [AVISO] pagina 58 no vino; se reintenta la proxima corrida
+    [11:36:16]   [AVISO] pagina 59 no vino; se reintenta la proxima corrida
+    [11:36:16]   [AVISO] pagina 60 no vino; se reintenta la proxima corrida
+    [11:36:16] 
+    [11:36:16] [FALLO] quedaron 60 paginas sin descargar de 60
+    [11:36:16] [checkpoint] COTO: 0 tareas hechas, 60 pendientes, 180 errores
+    [11:36:16]               180x  pagina vacia o sin respuesta
+    [11:36:16]              primer error: 2026-12-20T11:21:42 pagina vacia o sin respuesta
+    [11:36:16]              ultimo error: 2026-12-20T11:36:16 pagina vacia o sin respuesta
+    [11:36:16]          El catalogo anterior NO se toco: coto_catalogo_v1.jsonl sigue intacto.
+    [11:36:16]          La proxima corrida reanuda desde aca (60 tareas pendientes).
+[x] informe: se agotaron los 1 intentos
+
+--- REINTENTO 3: coto, informe ---
+[x] coto: se agotaron los 3 intentos
+[x] informe: se agotaron los 1 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          81.9s  (1 intento/s)
+  vea_promos         OK          27.5s  (1 intento/s)
+  coto               FALLO     codigo=1  (3 intento/s)
+  jumbo_catalogo     OK          65.5s  (1 intento/s)
+  jumbo_promos       OK          17.9s  (1 intento/s)
+  carrefour          OK         391.1s  (1 intento/s)
+  atomo              OK          78.1s  (1 intento/s)
+  carga              OK           3.3s  (1 intento/s)
+  informe            FALLO     codigo=1  (1 intento/s)
+  visor              OK           0.4s  (1 intento/s)
+
+TOTAL 1121.9s (18.7 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-20
+    datos actuales: 3413 productos, fecha 2026-12-20
+    frescos: SÍ
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+Diagnostico: cadena_20261220_111734.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.

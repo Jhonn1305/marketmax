@@ -215,7 +215,6 @@
 {"id": "c315ff29-c017-4e50-9355-826c9e9850c9", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackCrfEssencial", "tipo": "2do"}
 {"id": "d503b414-77be-4b77-90f2-b76057377f2a", "name": "PROMO-2do al 80% Combinable-Reg-2-80-BlackLaGauchita", "tipo": "2do"}
 {"id": "3ac0720f-dce3-466d-b986-40544befb159", "name": "CUPÓN 20% CUMPLEAÑOS DICIEMBRE", "tipo": "otra"}
-{"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "6760f532-f02d-4aca-8b52-e772d381ae88", "name": "PROMO-2do al 70% Max 8 unidades Combinable LA SERENISIMA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "9e486182-0042-4b75-b9eb-40bb7dbcfc1f", "name": "ENVIO GRATIS ELECTRO", "tipo": "otra"}
 {"id": "8703bea2-e813-41fb-804d-302c67f71e8a", "name": "PROMO-2do al 70% Max 8 unidades Combinable LADYSOFT-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
@@ -478,6 +477,7 @@
 {"id": "8967634e-0a91-4de7-aec1-d27bd8331b12", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-14/12 al 25/12", "tipo": "online"}
 {"id": "857a7827-f594-4109-a0cb-20369f69d8ea", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-18/12 al 27/12", "tipo": "online"}
 {"id": "d63b6722-f11c-4ea3-bac2-ae573b3bd0a1", "name": "BONO FIN DE AÑO", "tipo": "otra"}
+{"id": "f6e303e3-9ddc-4209-96ca-a40c49bf5e96", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
 {"id": "bbc665d7-fa75-4abe-9f7c-de9614376536", "name": "PROMO-20% Off -Reg-1-20-Black", "tipo": "otra"}
 {"id": "2bce7f1b-7349-48eb-80ff-edbdacb8c2fe", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackFraganciasVelas", "tipo": "2do"}
 {"id": "e03d6058-977e-4c20-bee7-c77bbe7f4abc", "name": "PROMO-3x2 Combinable-Reg-3-100-BlackRopaInteriorMedias", "tipo": "3x2"}
@@ -1318,6 +1318,7 @@
 {"id": "8c752910-39c3-4849-a39a-53885819d185", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "eee27ccd-195d-491b-9596-d507cf39e200", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-10-CyberElectro", "tipo": "otra"}
 {"id": "b3fef5d3-0eb3-44cc-b3d1-d55cc9531289", "name": "PROMO-Adicional 15% Off en 1 pago -Reg-1-5-CyberElectro", "tipo": "otra"}
+{"id": "eef386e8-10f4-4379-8e46-fed6e25b49d3", "name": "CUPON 15% SUPER", "tipo": "otra"}
 {"id": "fa236381-4f5c-49d6-9b06-af65bbd9a379", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-Gancia", "tipo": "online"}
 {"id": "e3fea6fa-eb9e-40ba-aad9-06b3f53934aa", "name": "PROMO-25% Off Mi Crf Max 8 unidades -Reg-1-25-Black30 al 11/11", "tipo": "otra"}
 {"id": "6ca69a4d-72bb-4e2c-a73d-02523b8d2809", "name": "CUPONERA ELECTRO 10% PEQUEÑOS APARATOS", "tipo": "otra"}
@@ -2485,4 +2486,3 @@
 {"id": "a9a00fe7-530f-425f-b102-18dc10f32e33", "name": "PROMO-3x2 Max 48 unidades Combinable 7 UP-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "b613460e-017c-4722-af48-9db5f342258b", "name": "PROMO-3x2 Max 48 unidades Combinable PEPSI-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "686ede02-4ff9-4ef0-8370-f05878b474ac", "name": "PROMO-2do al 70% Combinable-Reg-2-70-almohadas", "tipo": "2do"}
-{"id": "f6e303e3-9ddc-4209-96ca-a40c49bf5e96", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
