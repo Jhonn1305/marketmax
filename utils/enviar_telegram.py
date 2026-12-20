@@ -271,7 +271,42 @@ def ocultar(texto, token):
     return texto
 
 
-def enviar(token, chat_id, texto):
+TELEGRAM_MAX = 3900
+
+
+def partir_mensaje(texto, limite=TELEGRAM_MAX):
+    """Parte por líneas sin recortar el contenido; Telegram acepta hasta 4096."""
+    partes = []
+    actual = []
+    largo = 0
+    for linea in str(texto).split("\n"):
+        # Una línea desmesurada se parte por espacios, nunca se descarta texto.
+        if len(linea) > limite:
+            if actual:
+                partes.append("\n".join(actual))
+                actual, largo = [], 0
+            resto = linea
+            while len(resto) > limite:
+                corte = resto.rfind(" ", 0, limite + 1)
+                if corte <= 0:
+                    corte = limite
+                partes.append(resto[:corte].rstrip())
+                resto = resto[corte:].lstrip()
+            if resto:
+                actual, largo = [resto], len(resto)
+            continue
+        extra = len(linea) + (1 if actual else 0)
+        if actual and largo + extra > limite:
+            partes.append("\n".join(actual))
+            actual, largo = [], 0
+        actual.append(linea)
+        largo += len(linea) + (1 if len(actual) > 1 else 0)
+    if actual:
+        partes.append("\n".join(actual))
+    return [p for p in partes if p.strip()]
+
+
+def _enviar_parte(token, chat_id, texto):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     datos = urllib.parse.urlencode({
         "chat_id": chat_id,
@@ -289,6 +324,23 @@ def enviar(token, chat_id, texto):
             e.read().decode("utf-8", "replace")[:300], token)}
     except (urllib.error.URLError, TimeoutError) as e:
         return False, {"error": ocultar(e, token)}
+
+
+def enviar(token, chat_id, texto):
+    """Manda el texto completo. Si supera el límite, usa varias partes."""
+    partes = partir_mensaje(texto)
+    if len(partes) > 1:
+        partes = [f"<b>Parte {i}/{len(partes)}</b>\n{p}"
+                  for i, p in enumerate(partes, 1)]
+    ultimo = {"ok": False}
+    for i, parte in enumerate(partes, 1):
+        ok, detalle = _enviar_parte(token, chat_id, parte)
+        ultimo = detalle if isinstance(detalle, dict) else {"ok": ok, "result": detalle}
+        if not ok:
+            if isinstance(ultimo, dict):
+                ultimo = {**ultimo, "parte": i, "partes": len(partes)}
+            return False, ultimo
+    return bool(ultimo.get("ok", False)), ultimo
 
 
 def main():

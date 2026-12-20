@@ -109,14 +109,18 @@ def armar(fallidas, problemas):
     lineas = ["⚠️ <b>MarketMax</b> · revisar la actualización", ""]
     if fallidas:
         lineas.append("<b>Etapas que fallaron</b>")
-        for e in fallidas[:8]:
+        for e in fallidas:
             motivo = (e.get("ultimo_error") or e.get("codigo") or "").strip()
-            motivo = " ".join(motivo.split())[:120]
-            lineas.append(f"· {escapar(e.get('nombre', '?'))}: {escapar(motivo)}")
+            lineas.append(f"· <b>{escapar(e.get('nombre', '?'))}</b>:")
+            detalle = [x.rstrip() for x in motivo.splitlines() if x.strip()]
+            if detalle:
+                lineas.extend("  " + escapar(x) for x in detalle)
+            else:
+                lineas.append("  sin detalle")
         lineas.append("")
     if problemas:
         lineas.append("<b>Menos productos que antes</b>")
-        lineas.extend("· " + p for p in problemas[:8])
+        lineas.extend("· " + p for p in problemas)
         lineas.append("")
         lineas.append("Puede que un súper haya cambiado el sitio. "
                       "Revisar <code>logs/cadena_*.log</code>.")
