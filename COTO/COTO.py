@@ -41,9 +41,6 @@ PAGE_SIZE = 100
 MAX_RESULTS = 10_000          # Constructor corta una consulta en 10.000 resultados.
 MIN_PAGES = 1
 MAX_WORKERS = 12
-# Textil y Hogar son 58.000 artículos que antes no estaban en el catálogo de
-# alimentos. Se excluyen para conservar el alcance histórico (~39.000 filas).
-EXCLUIR_TOP = {"catv00001259", "catv00001260"}
 
 OUT = Path(__file__).resolve().parent / "coto_catalogo_v1.jsonl"
 DTO_DIRECTO = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:Dto|dto|DTO)?\s*$")
@@ -81,12 +78,10 @@ def _hojas(grupo, depth=0):
 
 
 def categorias():
-    """Categorías de alimentos/hogar, ya divididas en consultas paginables."""
+    """Todas las categorías de Coto, ya divididas en consultas paginables."""
     raiz = _grupo("categoria")
     salida = []
     for top in raiz.get("children") or []:
-        if top.get("group_id") in EXCLUIR_TOP:
-            continue
         if int(top.get("count") or 0) > MAX_RESULTS:
             salida.extend(_hojas(top))
         else:
