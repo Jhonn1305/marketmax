@@ -70,3 +70,39 @@ en el repo tocando `alertas_usuarios.json`.
 100.000 peticiones/día · 10 ms de CPU por petición · 50 subrequests por
 petición · 64 MiB de código · cuerpo de pedido hasta 100 MB · sin tarjeta.
 Alcanza de sobra: son unas pocas peticiones por día.
+
+## Actualización 1.1.0: confirmaciones del autoactualizador
+
+El `worker.js` de esta carpeta ahora también atiende
+`POST /actualizaciones/confirmar`. Usa el mismo `usuario` + `codigo` que
+`/alertas` y guarda el último listado en `actualizaciones_confirmadas.json`
+del repo. No requiere bindings nuevos.
+
+**Hay que volver a pegar/desplegar `worker.js` en Cloudflare** para que el
+cliente 1.1.0 deje de reintentar sus confirmaciones. Mientras no se despliegue,
+la cola local `%APPDATA%\MarketMax\data\update-confirmations.json` se conserva.
+
+Prueba manual (reemplazar usuario, secreto y versión):
+```
+curl -X POST https://...workers.dev/actualizaciones/confirmar ^
+  -H "Content-Type: application/json" ^
+  -d "{\"codigo\":\"<usuario>-<secreto>\",\"evento\":{\"event_id\":\"prueba-1\",\"version\":\"1.1.0\",\"edition\":\"client\",\"estado\":\"verificado\",\"sha256\":\"<64 hex>\"}}"
+```
+Debe responder `{"ok":true,...}`. No guardar códigos de acceso reales en logs
+ni en la documentación.
+
+## Sincronización de cuentas (1.1.3)
+
+El mismo `worker.js` atiende `POST /sync/push`, `POST /sync/pull` y
+`POST /sync/ack`. Los eventos se guardan como archivos JSON en el repositorio
+**privado** `Jhonn1305/marketmax-sync` (un archivo por `event_id`).
+
+Configuración necesaria en el Worker:
+- binding `SYNC_GITHUB_TOKEN` (secret_text): token de GitHub con acceso al repo
+  privado `Jhonn1305/marketmax-sync`.
+- variable opcional `SYNC_REPO`: por defecto `Jhonn1305/marketmax-sync`.
+
+La PC maestra ejecuta `python utils/sync_master.py` (o la tarea programada
+`MarketMax-SyncOutbox`, cada 5 minutos). El script lee los códigos vigentes de
+`%APPDATA%\MarketMax\data\cuentas.json`; `acceso.txt` queda como respaldo.
+No se pegan códigos reales en documentación ni logs.

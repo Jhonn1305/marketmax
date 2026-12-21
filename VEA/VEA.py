@@ -166,7 +166,16 @@ def slim(p):
         "ean": ean,
         "refid": refid,
         "available": best["available"] if best else False,
+        "image_url": _imagen(p),
     }
+
+
+def _imagen(p):
+    for item in p.get("items") or []:
+        for im in item.get("images") or []:
+            if isinstance(im, dict) and isinstance(im.get("imageUrl"), str) and im["imageUrl"].startswith("http"):
+                return im["imageUrl"]
+    return None
 
 
 def _paginas(fqs, total):

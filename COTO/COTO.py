@@ -209,7 +209,24 @@ def slim(hit):
         "discount": texto,
         "available": disponible,
         "unit_multiplier": _qty(name),
+        "image_url": _imagen(data),
     }
+
+
+def _imagen(data):
+    for key in ("images", "media", "multimedia"):
+        lista = data.get(key) or []
+        if not isinstance(lista, list):
+            lista = [lista]
+        for x in lista:
+            if isinstance(x, str) and x.startswith("http"):
+                return x
+            if isinstance(x, dict):
+                for k in ("imageUrl", "url", "src", "path"):
+                    v = x.get(k)
+                    if isinstance(v, str) and v.startswith("http"):
+                        return v
+    return None
 
 
 def _traer_paginas(rutas, hilos=MAX_WORKERS):

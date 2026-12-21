@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketMax</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b3bab;color:#fff;font-family:"Segoe UI",system-ui,sans-serif}
+  body{background:
+    radial-gradient(520px 520px at 104% 112%,rgba(255,255,255,.14) 0 58%,transparent 58.5%),
+    linear-gradient(135deg,#0b3bab 0%,#184ac7 60%,#0f35a5 100%)}
+  .splash{height:100vh;padding:32px 42px 26px;display:flex;flex-direction:column;position:relative}
+  .top{display:flex;align-items:center;gap:13px;-webkit-app-region:drag}
+  .logo{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 22px rgba(0,15,70,.28);display:block}
+  .brand{font-size:22px;font-weight:850;letter-spacing:-.025em}
+  .brand small{font-size:10px;font-weight:700;letter-spacing:.13em;color:#c6d8ff;display:block;margin-top:3px}
+  .badge{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;vertical-align:middle}
+  .badge.dev{background:#ffd23f;color:#152958}
+  .badge:empty{display:none}
+  .close{margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:21px;line-height:1;width:34px;height:34px;border-radius:50%;cursor:pointer;-webkit-app-region:no-drag}
+  .close:hover{background:rgba(255,255,255,.24)}
+  .main{margin-top:50px;flex:1}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;color:#bcd0ff;margin-bottom:10px}
+  .game-line{font-size:36px;line-height:1.08;font-weight:850;letter-spacing:-.035em;min-height:80px;max-width:670px;transition:opacity .25s;animation:rise .5s ease-out}
+  .game-line.swap{opacity:.25}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .message-row{display:flex;align-items:center;gap:9px;margin-top:25px;font-size:14px;color:#dce8ff}
+  .message-row .dot{width:8px;height:8px;border-radius:50%;background:#ffd23f;flex:0 0 auto}
+  .message-row #label{font-weight:600}
+  .message-row #percent{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;color:#fff}
+  .bar{height:12px;border-radius:999px;background:rgba(0,0,15,.26);overflow:hidden;margin-top:10px;box-shadow:inset 0 1px 3px rgba(0,0,20,.16)}
+  .bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd23f,#8bdf49);transition:width .35s ease;box-shadow:0 0 18px rgba(255,210,63,.3)}
+  .tips{margin-top:25px;border-top:1px solid rgba(255,255,255,.17);padding-top:15px;display:flex;gap:10px;align-items:flex-start;max-width:680px;min-height:28px}
+  .tip-label{flex:0 0 auto;font-size:10px;font-weight:850;letter-spacing:.14em;color:#ffd23f;padding-top:2px}
+  #tip{font-size:13px;line-height:1.45;color:#e0eaff;transition:opacity .25s}
+  #tip.swap{opacity:.3}
+  footer{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aec5f4;letter-spacing:.02em;padding-top:14px}
+  .error #game-line{color:#ffe3a0}
+  .error .bar-fill{background:#ffb29d}
+  .error #label{color:#ffe3a0}
+  @media(prefers-reduced-motion:reduce){.game-line,#tip,.bar-fill{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="splash">
+  <header class="top">
+    <img class="logo" src="icon.png" alt="">
+    <div><div class="brand">MarketMax<span id="editionBadge" class="badge"></span></div><small>PRECIOS COMPARADOS</small></div>
+    <button class="close" type="button" aria-label="Cerrar" onclick="window.close()">×</button>
+  </header>
+  <main class="main">
+    <div class="eyebrow">NIVEL 1 · GÓNDOLA</div>
+    <div class="game-line" id="gameLine">Cargando tu próxima compra inteligente…</div>
+    <div class="message-row"><span class="dot"></span><span id="label">Iniciando MarketMax…</span><span id="percent">0%</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill" id="fill"></div></div>
+    <div class="tips"><span class="tip-label">CONSEJO</span><span id="tip">Mirá el precio por unidad: a veces el paquete más grande no es el más barato.</span></div>
+  </main>
+  <footer><span>Tus precios. Tus reglas.</span><span>La comparación arranca en segundos</span></footer>
+</div>
+<script>
+(function () {
+  var lines = [
+    'Cargando tu próxima compra inteligente…',
+    'Comparando góndolas. Sin moverte del sillón.',
+    'Buscando ofertas escondidas entre pasillos…',
+    'Nivel 1: encontrar el precio más bajo.',
+    'Preparando el carrito ganador…'
+  ];
+  var tips = [
+    'Mirá el precio por unidad: a veces el paquete más grande no es el más barato.',
+    'Los precios pueden cambiar por sucursal. Revisá tu localidad antes de comprar.',
+    'Un favorito guardado es una compra más rápida mañana.',
+    'Si una oferta parece demasiado buena, compará contra el precio de ayer.',
+    'Un dato: el mismo producto puede estar más barato en un súper que no esperabas.',
+    'Consejo: revisá tu carrito antes de pagar. Los impuestos y envíos suman.',
+    'Los precios de la góndola online pueden no incluir promociones con tarjeta.'
+  ];
+  var li = 0, ti = 0;
+  var lineEl = document.getElementById('gameLine');
+  var tipEl = document.getElementById('tip');
+  var labelEl = document.getElementById('label');
+  var pctEl = document.getElementById('percent');
+  var fill = document.getElementById('fill');
+  var badge = document.getElementById('editionBadge');
+  var params = new URLSearchParams(location.search);
+  if (params.get('edition') === 'developer') { badge.textContent = 'Developer'; badge.classList.add('dev'); }
+  function rotate(el, arr, next, fade) {
+    setTimeout(function () {
+      el.classList.add('swap');
+      setTimeout(function () {
+        el.textContent = arr[next % arr.length];
+        el.classList.remove('swap');
+        rotate(el, arr, next + 1, fade);
+      }, 260);
+    }, fade);
+  }
+  rotate(lineEl, lines, 1, 3400);
+  rotate(tipEl, tips, 1, 3000);
+  function setProgress(d) {
+    var p = Math.max(0, Math.min(100, Number(d.percent) || 0));
+    pctEl.textContent = p + '%';
+    fill.style.width = p + '%';
+    document.querySelector('.bar').setAttribute('aria-valuenow', String(p));
+    if (d.label) labelEl.textContent = d.label;
+  }
+  window.marketmaxDesktop.onProgress(setProgress);
+  window.marketmaxDesktop.onError(function (msg) {
+    document.body.classList.add('error');
+    lineEl.textContent = 'No pude entrar a la góndola.';
+    labelEl.textContent = msg || 'No se pudo iniciar MarketMax.';
+    pctEl.textContent = '—';
+  });
+})();
+</script>
+</body>
+</html>

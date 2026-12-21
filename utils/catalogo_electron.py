@@ -1,0 +1,326 @@
+"""Catálogo incremental y liviano para las ediciones Electron.
+
+El paquete histórico (`marketmax-paquete.zip`) sigue existiendo para la PC de
+mamá y los clientes viejos. Este módulo produce, además, artefactos nuevos:
+
+  marketmax-catalogo.zip           snapshot sin historial, para Electron
+  historial-0..9.json.gz           fragmentos de historial bajo demanda
+  catalogo-delta-AAAA-MM-DD.json.gz solo productos/precios que cambiaron
+  catalogo-manifiesto.json         hashes, tamaños, versión y enlaces lógicos
+
+Todo se publica en el mismo Release diario. Ningún archivo lleva perfiles,
+accesos, sesiones ni contraseñas.
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import json
+import re
+import shutil
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+REPO = "Jhonn1305/marketmax"
+VENTANAS = (1, 7, 15, 30, 60, 90)
+
+
+def _compact(obj) -> bytes:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def _sha(buf: bytes) -> str:
+    return hashlib.sha256(buf).hexdigest()
+
+
+def _fecha_menos(fecha: str, dias: int) -> str:
+    try:
+        d = date.fromisoformat(str(fecha)[:10])
+        return date.fromordinal(d.toordinal() - dias).isoformat()
+    except Exception:
+        return str(fecha)[:10]
+
+
+def _caidas(producto: dict, historial_ean: dict | None, fecha: str) -> dict:
+    """Resumen por ventana: cuánto bajó hoy contra el máximo reciente."""
+    if not historial_ean:
+        return {}
+    actual = producto.get("menor")
+    if actual is None or not isinstance(actual, (int, float)) or actual <= 0:
+        return {}
+    out = {}
+    for dias in VENTANAS:
+        desde = _fecha_menos(fecha, max(0, dias - 1))
+        maximo = 0.0
+        for f, por_super in historial_ean.items():
+            if str(f) < desde:
+                continue
+            for v in (por_super or {}).values():
+                try:
+                    precio = float(v.get("price") if isinstance(v, dict) else v)
+                except Exception:
+                    continue
+                if precio > maximo:
+                    maximo = precio
+        if maximo > actual:
+            out[str(dias)] = round(1 - actual / maximo, 6)
+        else:
+            out[str(dias)] = 0
+    return out
+
+
+def construir_snapshot(datos: dict, version_extra: dict | None = None) -> tuple[dict, dict, dict]:
+    """Devuelve (datos_livianos, version_json, fragmentos_por_digito)."""
+    fecha = datos.get("fecha_datos") or ""
+    historial = datos.get("historial") or {}
+    productos = []
+    for p in datos.get("productos") or []:
+        q = dict(p)
+        q["caidas"] = _caidas(q, historial.get(str(q.get("ean"))), fecha)
+        q["caida"] = q["caidas"].get("30", 0)
+        q["image_url"] = q.get("image_url") or None
+        productos.append(q)
+
+    shards = {str(i): {} for i in range(10)}
+    for ean, h in historial.items():
+        d = str(ean)[0]
+        if d not in shards:
+            d = "0"
+        shards[d][str(ean)] = h
+
+    # Lista blanca de metadatos públicos: nunca perfiles, accesos ni sesiones.
+    meta = {
+        "version": 2,
+        "schema": 2,
+        "generado": datos.get("generado"),
+        "fecha_datos": fecha,
+        "desde_historial": datos.get("desde_historial"),
+        "supers": datos.get("supers") or [],
+        "actualizacion": datos.get("actualizacion") or {},
+        "localidades": datos.get("localidades") or [],
+        "sucursales": datos.get("sucursales") or {},
+        "perfil_preferido": None,
+    }
+    material = {"productos": productos, "precios": datos.get("precios") or {}, "meta": meta}
+    version = fecha + "-" + _sha(_compact(material))[:10]
+    livianos = dict(meta)
+    livianos.update({
+        "catalogo_version": version,
+        "productos": productos,
+        "precios": datos.get("precios") or {},
+    })
+    ver = dict(version_extra or {})
+    ver.update({
+        "fecha_datos": fecha,
+        "generado": datos.get("generado"),
+        "productos": len(productos),
+        "desde_historial": datos.get("desde_historial"),
+        "catalogo_version": version,
+        "schema": 2,
+    })
+    return livianos, ver, {k: v for k, v in shards.items()}
+
+
+def crear_delta(previo: dict, actual: dict, from_version: str, to_version: str,
+                version_por_ean: dict | None = None) -> dict:
+    """Delta E2: por cada EAN tocado manda el producto y su mapa de precios completo."""
+    prod_prev = {str(p.get("ean")): p for p in previo.get("productos") or []}
+    prod_cur = {str(p.get("ean")): p for p in actual.get("productos") or []}
+    pre_prev = previo.get("precios") or {}
+    pre_cur = actual.get("precios") or {}
+    cambios = {}
+    for ean, p in prod_cur.items():
+        if prod_prev.get(ean) != p or pre_prev.get(ean) != pre_cur.get(ean):
+            cambios[ean] = {"product": p, "precios": pre_cur.get(ean) or {}}
+    remove = [ean for ean in prod_prev if ean not in prod_cur]
+    meta = {k: v for k, v in actual.items() if k not in ("productos", "precios", "historial")}
+    return {
+        "schema": 2,
+        "from_version": from_version,
+        "to_version": to_version,
+        "generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "set": cambios,
+        "remove": remove,
+        "meta": meta,
+    }
+
+
+def _zip_bytes(datos: dict, version: dict) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr("datos.json", _compact(datos))
+        z.writestr("version.json", json.dumps(version, ensure_ascii=False, indent=1).encode("utf-8"))
+    return out.getvalue()
+
+
+def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = None,
+                       previo: dict | None = None, previo_manifest: dict | None = None) -> dict:
+    """Escribe snapshot, historial, delta (si hay previo) y manifiesto en out_dir."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    liviano, version, shards = construir_snapshot(datos, version_extra)
+    to_version = version["catalogo_version"]
+    snap_bytes = _zip_bytes(liviano, version)
+    snap_name = "marketmax-catalogo.zip"
+    (out_dir / snap_name).write_bytes(snap_bytes)
+    snapshot = {"name": snap_name, "sha256": _sha(snap_bytes), "bytes": len(snap_bytes)}
+
+    hist_assets = {}
+    for digito, h in shards.items():
+        nombre = f"historial-{digito}.json.gz"
+        crudo = gzip.compress(_compact({"schema": 1, "shard": int(digito), "historial": h}), compresslevel=9, mtime=0)
+        (out_dir / nombre).write_bytes(crudo)
+        hist_assets[digito] = {"name": nombre, "sha256": _sha(crudo), "bytes": len(crudo)}
+
+    delta = None
+    if previo is not None:
+        from_version = str((previo_manifest or {}).get("to_version") or previo.get("catalogo_version") or "")
+        if from_version and from_version != to_version:
+            d = crear_delta(previo, liviano, from_version, to_version)
+            crudo_delta = gzip.compress(_compact(d), compresslevel=9, mtime=0)
+            nombre = f"catalogo-delta-{str(liviano.get('fecha_datos') or 'hoy')}.json.gz"
+            (out_dir / nombre).write_bytes(crudo_delta)
+            delta = {
+                "name": nombre, "sha256": _sha(crudo_delta), "bytes": len(crudo_delta),
+                "from_version": from_version, "to_version": to_version,
+                "operaciones": len(d["set"]) + len(d["remove"]),
+            }
+
+    manifest = {
+        "schema": 2,
+        "to_version": to_version,
+        "from_version": (delta or {}).get("from_version"),
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "min_app_version": "1.1.0",
+        "snapshot": snapshot,
+        "delta": delta,
+        "historial": {"schema": 1, "shards": 10, "layout": "first-digit", "assets": hist_assets},
+    }
+    (out_dir / "catalogo-manifiesto.json").write_bytes(json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8"))
+    return manifest
+
+
+def _token() -> str | None:
+    import os
+    for var in ("GITHUB_TOKEN", "GH_TOKEN"):
+        val = os.environ.get(var)
+        if val:
+            return val.strip()
+    return None
+
+
+def _github(metodo: str, ruta: str, token: str, datos=None, binario=None, tipo=None):
+    url = f"https://api.github.com/repos/{REPO}{ruta}"
+    cab = {"Accept": "application/vnd.github+json", "User-Agent": "MarketMax-build",
+           "Authorization": f"Bearer {token}"}
+    if binario is None:
+        cuerpo = _compact(datos) if datos is not None else None
+        if cuerpo is not None:
+            cab["Content-Type"] = "application/json"
+    else:
+        cuerpo = binario
+        cab["Content-Type"] = tipo or "application/octet-stream"
+    req = urllib.request.Request(url, data=cuerpo, method=metodo, headers=cab)
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            txt = r.read().decode("utf-8", "replace")
+            return r.status, (json.loads(txt) if txt.strip() else {})
+    except urllib.error.HTTPError as e:
+        return e.code, {"error": e.read().decode("utf-8", "replace")[:300]}
+
+
+def _bajar(url: str, token: str | None) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "MarketMax-build"})
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=240) as r:
+        return r.read()
+
+
+def traer_anterior(tag_actual: str, token: str | None) -> tuple[dict | None, dict | None]:
+    """Descarga el snapshot/manifiesto del Release publicado anterior."""
+    if not token:
+        return None, None
+    st, releases = _github("GET", "/releases?per_page=8", token)
+    if st != 200 or not isinstance(releases, list):
+        return None, None
+    for rel in releases:
+        if rel.get("tag_name") == tag_actual or rel.get("draft") or rel.get("prerelease"):
+            continue
+        assets = {a.get("name"): a for a in rel.get("assets") or []}
+        man_a = assets.get("catalogo-manifiesto.json")
+        if not man_a:
+            continue
+        try:
+            man = json.loads(_bajar(man_a["browser_download_url"], token).decode("utf-8"))
+            snap = assets.get(man["snapshot"]["name"])
+            if not snap:
+                continue
+            buf = _bajar(snap["browser_download_url"], token)
+            with zipfile.ZipFile(io.BytesIO(buf)) as z:
+                datos = json.loads(z.read("datos.json").decode("utf-8"))
+            return datos, man
+        except Exception:
+            continue
+    return None, None
+
+
+def publicar_artefactos(out_dir: Path, manifest: dict, tag: str, token: str | None) -> bool:
+    if not token:
+        print("[catalogo] sin token: artefactos quedan solo en disco")
+        return False
+    st, rel = _github("GET", f"/releases/tags/{tag}", token)
+    if st != 200:
+        print(f"[catalogo] no encontre el Release {tag}: HTTP {st}")
+        return False
+    release_id = rel.get("id")
+    nombres = []
+    if manifest.get("delta"):
+        nombres.append(manifest["delta"]["name"])
+    nombres += [v["name"] for v in manifest.get("historial", {}).get("assets", {}).values()]
+    nombres.append(manifest["snapshot"]["name"])
+    nombres.append("catalogo-manifiesto.json")
+    # El manifiesto va último: si una carga falla, los clientes no ven una versión rota.
+    existentes = {a.get("name") for a in rel.get("assets") or []}
+    for nombre in nombres:
+        if nombre in existentes:
+            aid = next(a["id"] for a in rel["assets"] if a.get("name") == nombre)
+            _github("DELETE", f"/releases/assets/{aid}", token)
+        archivo = Path(out_dir) / nombre
+        if not archivo.exists():
+            print(f"[catalogo] falta {archivo}")
+            return False
+        req = urllib.request.Request(
+            f"https://uploads.github.com/repos/{REPO}/releases/{release_id}/assets?name={nombre}",
+            data=archivo.read_bytes(), method="POST",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                     "Content-Type": "application/octet-stream", "User-Agent": "MarketMax-build"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                if r.status not in (200, 201):
+                    print(f"[catalogo] {nombre}: HTTP {r.status}")
+                    return False
+        except Exception as e:
+            print(f"[catalogo] error subiendo {nombre}: {type(e).__name__}: {e}")
+            return False
+        print(f"  [catalogo] {nombre} ({archivo.stat().st_size / 1024:.0f} KB)")
+    return True
+
+
+def publicar_en_release(datos: dict, version: dict, tag: str, out_dir: Path, token: str | None) -> dict:
+    """Genera artefactos, intenta delta contra el Release anterior y publica."""
+    previo = prev_man = None
+    if token:
+        previo, prev_man = traer_anterior(tag, token)
+    manifest = generar_artefactos(datos, out_dir, version, previo, prev_man)
+    print(f"[catalogo] versión {manifest['to_version']} · snapshot {manifest['snapshot']['bytes'] / 1024:.0f} KB"
+          + (f" · delta {manifest['delta']['operaciones']} cambios" if manifest.get("delta") else " · sin delta inicial"))
+    if token:
+        if not publicar_artefactos(out_dir, manifest, tag, token):
+            raise RuntimeError("no se pudieron publicar los artefactos Electron")
+    return manifest

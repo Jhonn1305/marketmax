@@ -176,7 +176,16 @@ def slim(prod):
         "available": disp,
         "unit_multiplier": 1,
         "link": prod.get("link"),
+        "image_url": _imagen(prod),
     }
+
+
+def _imagen(prod):
+    for item in prod.get("items") or []:
+        for im in item.get("images") or []:
+            if isinstance(im, dict) and isinstance(im.get("imageUrl"), str) and im["imageUrl"].startswith("http"):
+                return im["imageUrl"]
+    return None
 
 
 # Cortes de precio para partir categorias grandes. Medido el 9/12 en Frutas y
@@ -326,5 +335,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
 

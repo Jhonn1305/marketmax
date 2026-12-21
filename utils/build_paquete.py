@@ -30,6 +30,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from catalogo_electron import publicar_en_release
 
 BASE = Path(__file__).resolve().parent.parent
 DB = BASE / "db" / "marketmax.db"
@@ -114,6 +115,38 @@ def armar_datos(con):
         GROUP BY p.ean
     """)]
     print(f"  productos: {len(productos):,}")
+
+    # --- imágenes remotas (solo URL; nunca se bajan al paquete) ---
+    # Los scrapers pueden dejar `image_url` en su JSONL. Si todavía no lo
+    # hacen, el catálogo simplemente no trae imagen y la tarjeta usa su emoji.
+    imagenes = {}
+    for ruta in (
+        BASE / "VEA" / "vea_catalogo_v4.jsonl",
+        BASE / "COTO" / "coto_catalogo_v1.jsonl",
+        BASE / "JUMBO" / "jumbo_catalogo_v1.jsonl",
+        BASE / "CARREFOUR" / "carrefour_catalogo_v1.jsonl",
+        BASE / "ATOMO" / "atomo_catalogo_v1.jsonl",
+    ):
+        try:
+            with ruta.open("r", encoding="utf-8", errors="replace") as fh:
+                for linea in fh:
+                    try:
+                        d = json.loads(linea)
+                    except Exception:
+                        continue
+                    ean = str(d.get("ean") or "")
+                    img = d.get("image_url") or d.get("image") or d.get("imageUrl") or d.get("imagen") or d.get("foto")
+                    if not img and isinstance(d.get("images"), list) and d["images"]:
+                        primera = d["images"][0]
+                        img = primera.get("imageUrl") if isinstance(primera, dict) else primera
+                    if ean and isinstance(img, str) and img.startswith(("http://", "https://")):
+                        imagenes.setdefault(ean, img)
+        except OSError:
+            pass
+    if imagenes:
+        for p in productos:
+            p["image_url"] = imagenes.get(str(p["ean"]))
+        print(f"  imágenes remotas: {len(imagenes):,} URLs")
 
     # --- precios por super ---
     precios = {}
@@ -471,11 +504,19 @@ def main():
     finally:
         con.close()
     version = escribir_zip(datos)
+    tag = f"datos-{version['fecha_datos']}"
+    manifest = None
     if a.publicar:
         # El codigo de salida importa: actualizar.bat lo usa para avisar.
         # `False` como codigo de salida NO funciona (bool es subclass de int y
         # False vale 0): la falla se reportaba como exito. Se usa 1 explicito.
         if not publicar(version):
+            return 1
+        try:
+            manifest = publicar_en_release(
+                datos, version, tag, DIST / "catalogo-electron", _token())
+        except Exception as e:
+            print(f"[ERROR] catálogo incremental: {type(e).__name__}: {e}")
             return 1
         # Qué versión quedó publicada, escrito A MANO (no con print): el paso
         # "4. Paquete de datos" de Actions quedó en verde dos veces publicando
@@ -490,7 +531,14 @@ def main():
             "productos": len(datos.get("productos") or []),
             "supers": [s["id"] for s in datos.get("supers") or []],
             "bytes": ZIP.stat().st_size,
+            "catalogo_version": (manifest or {}).get("to_version"),
         }, ensure_ascii=False, indent=1), encoding="utf-8")
+    else:
+        try:
+            manifest = publicar_en_release(
+                datos, version, tag, DIST / "catalogo-electron", None)
+        except Exception as e:
+            print(f"[ERROR] catálogo incremental: {type(e).__name__}: {e}")
     return 0
 
 

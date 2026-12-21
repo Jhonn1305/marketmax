@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarketMax Developer · Herramientas</title>
+<style>
+  :root{--blue:#0b3bab;--navy:#102566;--green:#4fae13;--ink:#172b52;--line:#e0e9f7;--bg:#f7f9fd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;padding:28px}
+  h1{font-size:26px;letter-spacing:-.03em;margin:0 0 4px}
+  p.sub{margin:0 0 20px;color:#6f7f9d;font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px rgba(16,37,102,.06);display:flex;flex-direction:column;gap:8px}
+  .card h2{margin:0;font-size:17px;letter-spacing:-.015em}
+  .card p{margin:0;color:#6c7d9a;font-size:13px;line-height:1.45;flex:1}
+  .btn{border:0;border-radius:10px;padding:10px 13px;font-weight:750;font-size:13px;cursor:pointer;background:var(--blue);color:#fff;align-self:flex-start}
+  .btn:hover{background:#082e8a}
+  .btn.light{background:#eef4ff;color:#1d469a}
+  .btn.light:hover{background:#e2edff}
+  .btn.green{background:var(--green)}
+  .note{margin-top:18px;padding:12px 14px;border-radius:12px;background:#eef4ff;border:1px solid #d8e6ff;color:#39558e;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>MarketMax Developer</h1>
+<p class="sub">Monitor, revisión de datos y herramientas de diagnóstico. Esta edición no se distribuye como app cliente.</p>
+<div class="grid">
+  <section class="card">
+    <h2>Monitor de precios</h2>
+    <p>Visor del estado del monitor, intervalo entre consultas y cambios detectados. Es la copia empaquetada de la herramienta original.</p>
+    <button class="btn" onclick="window.marketmaxDesktop.openTool('monitor')">Abrir monitor</button>
+  </section>
+  <section class="card">
+    <h2>Revisar productos</h2>
+    <p>Revisor estático de productos con stock y precio por supermercado, generado desde la base el 02/12.</p>
+    <button class="btn" onclick="window.marketmaxDesktop.openTool('revisar')">Abrir revisor</button>
+  </section>
+  <section class="card">
+    <h2>Revisar productos inválidos</h2>
+    <p>Revisor de productos en cuarentena (42.076 marcados al 14/12) para decidir si ocultar o publicar.</p>
+    <button class="btn" onclick="window.marketmaxDesktop.openTool('invalidos')">Abrir inválidos</button>
+  </section>
+  <section class="card">
+    <h2>Herramientas de desarrollo</h2>
+    <p>DevTools de la ventana principal, recarga forzada y acceso a la carpeta de datos local.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn light" onclick="window.marketmaxDesktop.openTool('devtools')">DevTools</button>
+      <button class="btn light" onclick="window.marketmaxDesktop.openDataFolder()">Carpeta de datos</button>
+    </div>
+  </section>
+</div>
+<div class="note">La app cliente no incluye este panel ni el acceso a DevTools. Las herramientas de revisión son HTML autocontenidos; el monitor corresponde a la última copia empaquetada.</div>
+</body>
+</html>

@@ -239,6 +239,180 @@ async function procesarAlertas(request, env) {
   return json({ ok: true, usuario: codigo.usuario, alertas: alertas.length });
 }
 
+// Confirmaciones del autoactualizador portable. Se guardan en un archivo
+// aparte, también con el hash del código de acceso (nunca el código).
+async function procesarConfirmacion(request, env) {
+  let cuerpo;
+  try { cuerpo = await request.json(); }
+  catch (e) { return json({ ok: false, error: "Cuerpo no es JSON" }, 400); }
+  const codigo = partirCodigo(cuerpo && cuerpo.codigo);
+  if (!codigo) return json({ ok: false, error: "Falta o es invalido el codigo de acceso" }, 400);
+  const errorCodigo = await validarCodigo(codigo, env);
+  if (errorCodigo) return errorCodigo;
+  const ev = cuerpo.evento && typeof cuerpo.evento === "object" ? cuerpo.evento : null;
+  if (!ev) return json({ ok: false, error: "Falta el evento" }, 400);
+  const estados = ["pendiente", "descargando", "verificado", "instalado", "fallo"];
+  if (!estados.includes(ev.estado)) return json({ ok: false, error: "Estado desconocido" }, 400);
+  if (!/^\d+\.\d+\.\d+$/.test(String(ev.version || ""))) return json({ ok: false, error: "Version invalida" }, 400);
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  const archivo = "actualizaciones_confirmadas.json";
+  const actual = await leerArchivo(env, repo, archivo);
+  const datos = leerJson(actual.texto, { usuarios: {}, actualizado: null });
+  datos.usuarios = datos.usuarios || {};
+  const previo = datos.usuarios[codigo.usuario] || { eventos: [] };
+  const evento = {
+    event_id: String(ev.event_id || "").slice(0, 80),
+    version: String(ev.version).slice(0, 30),
+    edition: ev.edition === "developer" ? "developer" : "client",
+    estado: ev.estado,
+    sha256: /^[a-f0-9]{64}$/i.test(String(ev.sha256 || "")) ? String(ev.sha256).toLowerCase() : null,
+    ts: String(ev.ts || new Date().toISOString()).slice(0, 40),
+    device_id: String(ev.device_id || "").slice(0, 80) || null,
+    recibido: new Date().toISOString(),
+  };
+  let eventos = Array.isArray(previo.eventos) ? previo.eventos : [];
+  eventos = eventos.filter((x) => !evento.event_id || x.event_id !== evento.event_id);
+  eventos.push(evento);
+  if (eventos.length > 60) eventos = eventos.slice(-60);
+  datos.usuarios[codigo.usuario] = { actualizado: evento.recibido, eventos };
+  datos.actualizado = evento.recibido;
+  await escribirArchivo(env, repo, archivo, JSON.stringify(datos, null, 2),
+    actual.sha, `Actualizacion confirmada: ${codigo.usuario} ${evento.version}`);
+  return json({ ok: true, recibido: evento.recibido });
+}
+
+// ---------- buzón de sincronización en un repo GitHub privado ----------
+// El Worker no aplica los datos de cuenta: guarda un archivo por evento en
+// `Jhonn1305/marketmax-sync` (privado) hasta que la PC maestra los retira con
+// /sync/pull y los confirma con /sync/ack.
+const SYNC_REPO_DEFAULT = "Jhonn1305/marketmax-sync";
+
+function syncRepo(env) { return String(env.SYNC_REPO || SYNC_REPO_DEFAULT).trim(); }
+function syncToken(env) { return env.SYNC_GITHUB_TOKEN || env.GITHUB_TOKEN; }
+function syncPath(usuario, eventId) {
+  return "sync/" + encodeURIComponent(usuario) + "/" + encodeURIComponent(eventId) + ".json";
+}
+
+async function leerSync(env, repo, archivo) {
+  const r = await fetch(`https://api.github.com/repos/${repo}/contents/${archivo}`, {
+    headers: cabecerasGithub(syncToken(env)),
+  });
+  if (r.status === 404) return { texto: null, sha: null };
+  if (!r.ok) throw new Error(`GitHub GET ${r.status}`);
+  const d = await r.json();
+  const bin = atob(d.content.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return { texto: new TextDecoder().decode(bytes), sha: d.sha };
+}
+
+async function escribirSync(env, repo, archivo, texto, mensaje) {
+  const url = `https://api.github.com/repos/${repo}/contents/${archivo}`;
+  const b64 = btoa(unescape(encodeURIComponent(texto)));
+  const r = await fetch(url, {
+    method: "PUT",
+    headers: { ...cabecerasGithub(syncToken(env)), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: mensaje, content: b64 }),
+  });
+  // 422/409: el archivo ya existe (event_id idempotente). No se pisa.
+  if (r.ok || r.status === 422 || r.status === 409) return true;
+  return false;
+}
+
+async function borrarSync(env, repo, archivo) {
+  const actual = await leerSync(env, repo, archivo);
+  if (!actual.sha) return true;
+  const url = `https://api.github.com/repos/${repo}/contents/${archivo}`;
+  const r = await fetch(url, {
+    method: "DELETE",
+    headers: { ...cabecerasGithub(syncToken(env)), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "sync: evento confirmado", sha: actual.sha }),
+  });
+  return r.ok || r.status === 404;
+}
+
+async function validarSync(request, env) {
+  if (!syncToken(env)) return { error: json({ ok: false, error: "Sync no configurado: falta token de GitHub" }, 503) };
+  let cuerpo;
+  try { cuerpo = await request.json(); }
+  catch (e) { return { error: json({ ok: false, error: "Cuerpo no es JSON" }, 400) }; }
+  const codigo = partirCodigo(cuerpo && cuerpo.codigo);
+  if (!codigo) return { error: json({ ok: false, error: "Falta o es invalido el codigo de acceso" }, 400) };
+  const errorCodigo = await validarCodigo(codigo, env);
+  if (errorCodigo) return { error: errorCodigo };
+  return { cuerpo, usuario: codigo.usuario };
+}
+
+async function procesarSyncPush(request, env) {
+  const v = await validarSync(request, env);
+  if (v.error) return v.error;
+  const eventos = Array.isArray(v.cuerpo.events) ? v.cuerpo.events : null;
+  if (!eventos) return json({ ok: false, error: "Falta events" }, 400);
+  if (eventos.length > 200) return json({ ok: false, error: "Maximo 200 eventos por lote" }, 413);
+  const repo = syncRepo(env);
+  const aceptados = [];
+  for (const ev of eventos) {
+    if (!ev || typeof ev !== "object") continue;
+    const id = String(ev.event_id || "");
+    const entidad = String(ev.entity_id || "");
+    if (!/^[A-Za-z0-9_-]{1,90}$/.test(id) || !entidad || entidad.length > 120) continue;
+    const payload = JSON.stringify({
+      event_id: id,
+      device_id: String(ev.device_id || "").slice(0, 90),
+      account_id: v.usuario,
+      kind: String(ev.kind || "state").slice(0, 30),
+      entity_id: entidad,
+      op: ev.op === "delete" ? "delete" : "put",
+      payload: ev.payload && typeof ev.payload === "object" ? ev.payload : { key: entidad, value: null },
+      client_ts: String(ev.client_ts || new Date().toISOString()).slice(0, 40),
+      base_hash: String(ev.base_hash || "").slice(0, 80),
+      state_hash: String(ev.state_hash || "").slice(0, 80),
+      received_at: new Date().toISOString(),
+    });
+    if (payload.length > 131072) continue;
+    const bien = await escribirSync(env, repo, syncPath(v.usuario, id), payload,
+      `sync: evento ${v.usuario} ${id.slice(0, 20)}`);
+    if (bien) aceptados.push(id);
+  }
+  return json({ ok: true, aceptados });
+}
+
+async function procesarSyncPull(request, env) {
+  const v = await validarSync(request, env);
+  if (v.error) return v.error;
+  const limite = Math.max(1, Math.min(200, parseInt(v.cuerpo.limite || "200", 10) || 200));
+  const repo = syncRepo(env);
+  const dir = "sync/" + encodeURIComponent(v.usuario);
+  const r = await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`, {
+    headers: cabecerasGithub(syncToken(env)),
+  });
+  if (r.status === 404) return json({ ok: true, events: [], cursor: null, list_complete: true });
+  if (!r.ok) return json({ ok: false, error: `GitHub list ${r.status}` }, 502);
+  const archivos = await r.json();
+  const events = [];
+  for (const archivo of (Array.isArray(archivos) ? archivos : []).slice(0, limite)) {
+    if (!archivo || archivo.type !== "file" || !String(archivo.name).endsWith(".json")) continue;
+    try {
+      const actual = await leerSync(env, repo, archivo.path);
+      if (actual.texto) events.push(JSON.parse(actual.texto));
+    } catch (e) { /* ignorar basura */ }
+  }
+  return json({ ok: true, events, cursor: null, list_complete: events.length < limite });
+}
+
+async function procesarSyncAck(request, env) {
+  const v = await validarSync(request, env);
+  if (v.error) return v.error;
+  const repo = syncRepo(env);
+  const ids = Array.isArray(v.cuerpo.ids) ? v.cuerpo.ids : [];
+  let borrados = 0;
+  for (const id0 of ids) {
+    const id = String(id0 || "");
+    if (!/^[A-Za-z0-9_-]{1,90}$/.test(id)) continue;
+    if (await borrarSync(env, repo, syncPath(v.usuario, id))) borrados++;
+  }
+  return json({ ok: true, borrados });
+}
+
 async function leerAlertas(url, env) {
   const usuario = (url.searchParams.get("usuario") || "").toLowerCase();
   const repo = (env.REPO || REPO_DEFAULT).trim();
@@ -341,6 +515,18 @@ export default {
       }
       if (url.pathname === "/alertas" && request.method === "GET") {
         return await leerAlertas(url, env);
+      }
+      if (url.pathname === "/actualizaciones/confirmar" && request.method === "POST") {
+        return await procesarConfirmacion(request, env);
+      }
+      if (url.pathname === "/sync/push" && request.method === "POST") {
+        return await procesarSyncPush(request, env);
+      }
+      if (url.pathname === "/sync/pull" && request.method === "POST") {
+        return await procesarSyncPull(request, env);
+      }
+      if (url.pathname === "/sync/ack" && request.method === "POST") {
+        return await procesarSyncAck(request, env);
       }
       if (url.pathname === "/probar" && request.method === "POST") {
         return await probarTelegram(request, env);

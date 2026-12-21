@@ -37,6 +37,9 @@ for i, b in enumerate(bloques, 1):
 # Funciones llamadas desde onclick/onchange/onsubmit y declaradas.
 declaradas = set(re.findall(r"function\s+(\w+)\s*\(", txt))
 declaradas |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?\(", txt))
+# Funciones que la página publica explícitamente para los onclick generados
+# por JavaScript (por ejemplo mmCardAdd y mmToggleVista).
+declaradas |= set(re.findall(r"window\.(\w+)\s*=\s*(?:async\s*)?function\s*\(", txt))
 llamadas = set(re.findall(r'on(?:click|change|input|submit)="\s*(\w+)\(', txt))
 # Las que se usan dentro de plantillas (onclick="...${...}...") no se detectan
 # aca; se listan solo las que de verdad faltan.

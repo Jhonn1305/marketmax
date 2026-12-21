@@ -275,6 +275,9 @@
     var cat = params.get('cat');
     var vista = params.get('vista') || 'diff';
     var mindif = parseInt(params.get('mindif') || '0', 10);
+    var soloSuper = params.get('solo_super') || '';
+    var dias = parseInt(params.get('dias') || '30', 10);
+    var mincaida = parseFloat(params.get('mincaida') || '0');
     var limite = parseInt(params.get('limit') || '50', 10);
     var offset = parseInt(params.get('offset') || '0', 10);
 
@@ -351,8 +354,20 @@
       } else if (vista === 'excl') {
         lista = lista.filter(function (p) { return p.n_supers === 1; });
       } else if (vista === 'caida') {
-        lista = lista.filter(function (p) { return caidaDe(p.ean) > 0; });
-        lista.sort(function (a, b) { return caidaDe(b.ean) - caidaDe(a.ean); });
+        lista = lista.filter(function (p) {
+          var c = caidaDeProducto(p, dias);
+          return c > 0 && c * 100 >= mincaida;
+        });
+        lista.sort(function (a, b) { return caidaDeProducto(b, dias) - caidaDeProducto(a, dias); });
+      }
+      // Tienda elegida para "Solo en este supermercado". Se aplica antes del
+      // recorte para que el total y la paginación correspondan a esa tienda.
+      if (vista === 'excl' && soloSuper) {
+        lista = lista.filter(function (p) {
+          var pr = DATOS.precios[p.ean] || {};
+          return p.n_supers === 1 && pr[soloSuper] &&
+            pr[soloSuper].available && pr[soloSuper].price > 0;
+        });
       }
     }
 
@@ -431,6 +446,9 @@
         dif: difDe(p),
         n_supers: p.n_supers, quarantine: p.quarantine,
         quarantine_reason: p.quarantine_reason,
+        caida: caidaDeProducto(p, dias),
+        caidas: p.caidas || null,
+        image_url: p.image_url || p.image || p.imageUrl || null,
       };
     });
     return { total: total, rows: rows, offset: offset, limit: limite };
@@ -687,6 +705,10 @@
   // solo al abrir el grafico).
   function historialDe(ean) {
     var h = DATOS.historial && DATOS.historial[ean];
+    return historialAFormato(h);
+  }
+
+  function historialAFormato(h) {
     if (!h) return [];
     var fechas = Object.keys(h).sort();
     var salida = [];
@@ -717,7 +739,7 @@
   }
 
   function caidaDe(ean) {
-    var h = DATOS.historial[ean];
+    var h = DATOS.historial && DATOS.historial[ean];
     if (!h) return 0;
     var fechas = Object.keys(h).sort();
     if (fechas.length < 2) return 0;
@@ -730,6 +752,19 @@
       }
     }
     return max > 0 && ultimo > 0 && ultimo < max ? 1 - ultimo / max : 0;
+  }
+
+  // El catálogo de Electron ya no trae `historial` completo. El generador
+  // deja un resumen por producto (`caidas` por ventana y `caida` de 30 días).
+  // Si el paquete es viejo, sigue funcionando con el historial embebido.
+  function caidaDeProducto(p, dias) {
+    if (!p) return 0;
+    if (p.caidas && typeof p.caidas === 'object') {
+      var v = p.caidas[String(dias)];
+      if (v != null) return Number(v) || 0;
+    }
+    if (p.caida != null) return Number(p.caida) || 0;
+    return caidaDe(p.ean);
   }
 
   // ----------------------------------------------------------- watchlist
@@ -901,6 +936,14 @@
       var e3 = ruta === '/api/history'
         ? params.get('ean')
         : decodeURIComponent(ruta.slice('/api/history/'.length));
+      // Modo Electron liviano: el historial no viaja en el snapshot. Se pide
+      // el fragmento por EAN al proceso principal, que lo cachea por tienda.
+      if (!DATOS.historial && window.marketmaxDesktop &&
+          typeof window.marketmaxDesktop.historial === 'function') {
+        return window.marketmaxDesktop.historial(String(e3 || '')).then(function (h) {
+          return json(historialAFormato(h));
+        }).catch(function () { return json([]); });
+      }
       return json(historialDe(e3));
     }
     // --- links a la ficha de cada super (boton "Ver mas") ---
@@ -1034,10 +1077,11 @@
 
     // --- lo que avisaria hoy: misma regla que el servidor ---
     if (ruta === '/api/alertas/pendientes') {
-      var fechas = Object.keys(DATOS.historial);
+      var historialAlertas = DATOS.historial || {};
+      var fechas = Object.keys(historialAlertas);
       var items = [];
       alertas().forEach(function (ean) {
-        var h = DATOS.historial[ean];
+        var h = historialAlertas[ean];
         var precios = DATOS.precios[ean];
         if (!precios) return;
         var mejor = null;

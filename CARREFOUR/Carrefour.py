@@ -428,7 +428,29 @@ def slim(p):
         "_um": _idioma(p.get("items")),
         "unit_multiplier": 1,
         "link": p.get("link"),
+        "image_url": _imagen(p),
     }
+
+
+def _imagen(p):
+    """URL remota si la API de la tienda la publica. No baja el archivo."""
+    for key in ("images", "medias", "media"):
+        lista = p.get(key) or []
+        if not isinstance(lista, list):
+            lista = [lista]
+        for x in lista:
+            if isinstance(x, str) and x.startswith("http"):
+                return x
+            if isinstance(x, dict):
+                for k in ("imageUrl", "url", "src", "path"):
+                    v = x.get(k)
+                    if isinstance(v, str) and v.startswith("http"):
+                        return v
+    for item in p.get("items") or []:
+        for im in item.get("images") or []:
+            if isinstance(im, dict) and isinstance(im.get("imageUrl"), str) and im["imageUrl"].startswith("http"):
+                return im["imageUrl"]
+    return None
 
 
 def _idioma(items):

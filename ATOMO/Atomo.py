@@ -138,6 +138,12 @@ def parsear_article(a):
     idp = re.search(r'data-id-product="(\d+)"', a)
     nom = re.search(r'class="h3 product-title"[^>]*><a[^>]*>([^<]+)</a>', a)
     pr = re.search(r'<span class="price"[^>]*>([^<]+)</span>', a)
+    img = re.search(r'<img[^>]+(?:data-src|src)="([^"]+)"', a)
+    image_url = img.group(1).replace("&amp;", "&") if img else None
+    if isinstance(image_url, str) and image_url.startswith("//"):
+        image_url = "https:" + image_url
+    if isinstance(image_url, str) and not image_url.startswith("http"):
+        image_url = None
 
     # STOCK. Tres estados, y el orden importa:
     #   data-stock="12"  -> hay 12
@@ -172,6 +178,7 @@ def parsear_article(a):
         "stock": stock,
         "unit_multiplier": 1,          # se vende por unidad, no por kg
         "link": url_utilizable(link),
+        "image_url": image_url,
     }
 
 
