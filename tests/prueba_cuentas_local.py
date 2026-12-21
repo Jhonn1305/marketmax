@@ -171,7 +171,7 @@ def login(pagina, usuario, clave, bien=True):
     pagina.click("#auth-form button[type=submit]")
     if bien:
         pagina.wait_for_function(
-            "u => currentUser().toLowerCase() === u.toLowerCase()",
+            "u => typeof currentUser === 'function' && currentUser().toLowerCase() === u.toLowerCase()",
             arg=usuario, timeout=10000)
         esperar(pagina, "() => typeof watchlistCache !== 'undefined'")
         pagina.wait_for_timeout(250)
