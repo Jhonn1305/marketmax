@@ -1,0 +1,20 @@
+{
+  "usuarios": {
+    "raderlycampos": {
+      "actualizado": "2026-12-21T11:46:29.370Z",
+      "eventos": [
+        {
+          "event_id": "verificacion-publicacion-1.1.1",
+          "version": "1.1.1",
+          "edition": "client",
+          "estado": "verificado",
+          "sha256": "5d2619e73949ae7e8dc02e1462ab51c9d08816ca69e8756b59f53662aeabf4c1",
+          "ts": "2026-12-21T11:46:29.370Z",
+          "device_id": null,
+          "recibido": "2026-12-21T11:46:29.370Z"
+        }
+      ]
+    }
+  },
+  "actualizado": "2026-12-21T11:46:29.370Z"
+}
