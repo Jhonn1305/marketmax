@@ -890,6 +890,36 @@
         body: JSON.stringify({ actual: cuerpo.actual || '', nueva: cuerpo.nueva || '' }),
       });
     }
+    // Historial y links salen del catálogo público, igual que /api/products.
+    // El invitado puede verlos; no son datos de una cuenta.
+    // `{date, prices: {super: {price, available}}}`, ordenado por fecha. Aca se
+    // devolvia el objeto `{fecha: {super: precio}}` tal cual viene en
+    // `datos.json`, y la pagina hace `[...currentHistoryData]`: con un objeto
+    // tira "currentHistoryData is not iterable" y el grafico queda en blanco
+    // aunque la ruta conteste 200. La forma tiene que ser la del servidor.
+    if (ruta === '/api/history' || ruta.indexOf('/api/history/') === 0) {
+      var e3 = ruta === '/api/history'
+        ? params.get('ean')
+        : decodeURIComponent(ruta.slice('/api/history/'.length));
+      return json(historialDe(e3));
+    }
+    // --- links a la ficha de cada super (boton "Ver mas") ---
+    // Tambien faltaba: la pagina pide `/api/product_links/<ean>` para el boton
+    // que abre el producto en el super. El paquete YA trae el link de cada
+    // precio, asi que se arma desde ahi.
+    if (ruta.indexOf('/api/product_links/') === 0) {
+      var e5 = decodeURIComponent(ruta.slice('/api/product_links/'.length));
+      var pp = DATOS.precios[e5] || {};
+      var salidaLinks = {};
+      for (var sid5 in pp) {
+        salidaLinks[sid5] = {
+          link: pp[sid5].link || null,
+          price: pp[sid5].price == null ? null : pp[sid5].price,
+          available: pp[sid5].available,
+        };
+      }
+      return json(salidaLinks);
+    }
     // Todo lo que sigue lee o modifica datos de una cuenta. Sin sesión válida
     // no se contesta ninguna colección privada.
     if (!ESTADO) return json({ error: 'Ingresá para continuar' }, 401);
@@ -1051,36 +1081,6 @@
     // Se aceptan las dos formas.
     //
     // OJO CON LA FORMA: el servidor devuelve un ARRAY de
-    // `{date, prices: {super: {price, available}}}`, ordenado por fecha. Aca se
-    // devolvia el objeto `{fecha: {super: precio}}` tal cual viene en
-    // `datos.json`, y la pagina hace `[...currentHistoryData]`: con un objeto
-    // tira "currentHistoryData is not iterable" y el grafico queda en blanco
-    // aunque la ruta conteste 200. La forma tiene que ser la del servidor.
-    if (ruta === '/api/history' || ruta.indexOf('/api/history/') === 0) {
-      var e3 = ruta === '/api/history'
-        ? params.get('ean')
-        : decodeURIComponent(ruta.slice('/api/history/'.length));
-      return json(historialDe(e3));
-    }
-
-    // --- links a la ficha de cada super (boton "Ver mas") ---
-    // Tambien faltaba: la pagina pide `/api/product_links/<ean>` para el boton
-    // que abre el producto en el super. El paquete YA trae el link de cada
-    // precio, asi que se arma desde ahi.
-    if (ruta.indexOf('/api/product_links/') === 0) {
-      var e5 = decodeURIComponent(ruta.slice('/api/product_links/'.length));
-      var pp = DATOS.precios[e5] || {};
-      var salidaLinks = {};
-      for (var sid5 in pp) {
-        salidaLinks[sid5] = {
-          link: pp[sid5].link || null,
-          price: pp[sid5].price == null ? null : pp[sid5].price,
-          available: pp[sid5].available,
-        };
-      }
-      return json(salidaLinks);
-    }
-
     // --- carrito: calcular en la propia página (sección 59) ---
     //
     // ANTES esto contestaba 503 "necesita el servidor", así que en la PC de mamá

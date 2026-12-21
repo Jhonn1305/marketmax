@@ -1170,12 +1170,16 @@ body > .filters > .watchlist-btn:hover{filter:brightness(.97)}
 .mm-card-price{font-size:25px;line-height:1;letter-spacing:-.04em;font-weight:850;color:#0f243d;font-variant-numeric:tabular-nums}
 .mm-card-save{font-size:11px;color:var(--mm-green);font-weight:750;margin-bottom:2px}
 .mm-card-avail{font-size:11px;color:#8494a8;margin-top:6px}
-.mm-card-footer{padding:13px 16px 16px;display:flex;gap:7px}
-.mm-add{flex:1;height:42px;border:0;border-radius:999px;background:var(--mm-green);color:#fff;font-size:13px;font-weight:750;cursor:pointer;transition:background .12s}
+.mm-card-footer{padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.mm-card-links{display:flex;gap:7px}
+.mm-add{width:100%;height:42px;border:0;border-radius:999px;background:var(--mm-green);color:#fff;font-size:13px;font-weight:750;cursor:pointer;transition:background .12s}
 .mm-add:hover{background:var(--mm-green-dark)}
 .mm-add.en-carrito{background:var(--mm-navy)}
-.mm-detail{height:42px;border:1px solid var(--mm-line);border-radius:999px;background:#fff;color:#425b77;font-size:12px;font-weight:650;padding:0 13px;cursor:pointer;white-space:nowrap}
+.mm-detail,.mm-shop-link{flex:1;height:36px;border:1px solid var(--mm-line);border-radius:999px;background:#fff;color:#425b77;font-size:12px;font-weight:650;padding:0 9px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .mm-detail:hover{border-color:#bfd4ed;color:var(--mm-blue)}
+.mm-shop-link{border-color:#c9dbf0;background:#f7fbff;color:var(--mm-blue);font-weight:750}
+.mm-shop-link:hover{background:#eaf4ff;border-color:#a9c9ed}
+.mm-shop-off{color:#94a3b6;background:#f7f9fc;cursor:default}
 .mm-cards-empty{grid-column:1/-1;text-align:center;background:#fff;border:1px dashed #cfdce9;border-radius:18px;padding:45px 20px;color:#7b8da1}
 
 /* Tabla y vistas existentes */
@@ -1213,7 +1217,7 @@ dialog::backdrop{background:rgba(7,24,43,.54);backdrop-filter:blur(3px)}
   .mm-card-media{height:126px}.mm-card-emoji{font-size:48px}
   .mm-card-body{padding:12px 12px 0}.mm-card-name{font-size:13px;min-height:35px}
   .mm-card-price{font-size:21px}.mm-card-footer{padding:10px 12px 12px}
-  .mm-add{font-size:12px}.mm-detail{padding:0 10px;font-size:11px}
+  .mm-add{font-size:12px}.mm-detail,.mm-shop-link{padding:0 7px;font-size:11px}
   body > .filters #cat{max-width:170px}
   #panel-comparar > .barra-vista{overflow-x:auto}
 }
@@ -1225,7 +1229,8 @@ dialog::backdrop{background:rgba(7,24,43,.54);backdrop-filter:blur(3px)}
   .mm-card-actions{right:7px;top:7px}.mm-card-actions .star,.mm-card-actions .campana{width:29px;height:29px;font-size:15px}
   .mm-card-body{padding:10px 10px 0}.mm-card-name{font-size:12px;min-height:32px}
   .mm-card-price{font-size:19px}.mm-card-save{font-size:10px}
-  .mm-card-footer{padding:9px 10px 11px;gap:5px}.mm-detail{display:none}
+  .mm-card-footer{padding:9px 10px 11px;gap:6px}.mm-card-links{gap:5px}
+  .mm-detail,.mm-shop-link{height:32px;padding:0 4px;font-size:10.5px}
   .mm-hero h2{font-size:29px}
   .mm-card-toolbar h3{font-size:19px}
 }
@@ -3441,10 +3446,12 @@ async function openDetails(ean, name) {
 
   // El historial NO guarda los links (solo precios), asi que se piden aparte.
   // Antes se leian de ahi, quedaban vacios y el clic recargaba MarketMax.
-  const [historial, linksPorSuper] = await Promise.all([
+  let [historial, linksPorSuper] = await Promise.all([
     fetch(`/api/history/${ean}`).then(r => r.json()).catch(() => []),
     fetch(`/api/product_links/${encodeURIComponent(ean)}`).then(r => r.json()).catch(() => ({})),
   ]);
+  if (!Array.isArray(historial)) historial = [];
+  if (!linksPorSuper || typeof linksPorSuper !== 'object' || linksPorSuper.error) linksPorSuper = {};
   currentHistoryData = historial;
 
   // Precios manuales de este producto (para el switch "Precio manual en el
@@ -6605,12 +6612,21 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     try { cat = (r.cats || [])[0] && (r.cats[0][0] || ''); } catch (e) {}
     var badge = descuento
       ? '<span class="mm-card-badge" title="Oferta publicada">' + mmEsc(descuento) + '</span>'
-      : (dif > 0 ? '<span class="mm-card-badge blue" title="Diferencia con el segundo mejor precio">-' + dif + '% vs. 2º</span>' : '');
+      : (dif > 0 ? '<span class="mm-card-badge blue" title="Diferencia con el segundo mejor precio">-' + dif + '% más barato</span>' : '');
     var store = sid
       ? '<span class="mm-store-pill"><i class="mm-store-dot ' + mmEsc(sid) + '"></i>' + mmEsc(mmStore(sid)) + '</span>'
       : '<span class="mm-store-pill">Sin stock</span>';
     var oferta = descuento ? '<span class="mm-offer-chip">' + mmEsc(typeof etqNormalizada === 'function' ? etqNormalizada(descuento) : descuento) + '</span>' : '';
-    var ahorro = dif > 0 ? '<span class="mm-card-save">Mejor precio · -' + dif + '%</span>' : '';
+    var ahorro = dif > 0 ? '<span class="mm-card-save">-' + dif + '% más barato</span>' : '';
+    var shopUrl = '';
+    if (sid && pd.link && /^https?:\/\//i.test(String(pd.link))) shopUrl = String(pd.link);
+    if (!shopUrl) {
+      var conLink = conStock.map(function (k) { return precios[k]; }).find(function (p) {
+        return p && p.link && /^https?:\/\//i.test(String(p.link));
+      });
+      if (conLink) shopUrl = String(conLink.link);
+    }
+    var shopLabel = mmStore(sid || '');
     var nSup = conStock.length;
     var avail = nSup ? '<div class="mm-card-avail">Con stock en ' + nSup + ' supermercado' + (nSup > 1 ? 's' : '') + '</div>'
       : '<div class="mm-card-avail">Consultá disponibilidad en la vista completa</div>';
@@ -6632,7 +6648,12 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       '</div>' +
       '<div class="mm-card-footer">' +
         '<button class="mm-add btn-add ' + (enCarrito ? 'en-carrito' : '') + '" data-ean="' + ean + '" ' + (bloqueado ? 'disabled' : '') + ' onclick="mmCardAdd(\'' + ean + '\')">' + (enCarrito ? '✓ En carrito' : '+ Agregar') + '</button>' +
-        '<button class="mm-detail" onclick="mmCardDetalle(\'' + ean + '\')">Ver más</button>' +
+        '<div class="mm-card-links">' +
+          '<button class="mm-detail" onclick="mmCardDetalle(\'' + ean + '\')">Ver más</button>' +
+          (shopUrl
+            ? '<a class="mm-shop-link" href="' + mmEsc(shopUrl) + '" target="_blank" rel="noopener noreferrer" title="Abrir la página del producto en ' + mmEsc(shopLabel) + '">Ver tienda ↗</a>'
+            : '<span class="mm-shop-link mm-shop-off" title="Sin link de tienda para este producto">Sin tienda</span>') +
+        '</div>' +
       '</div>' +
     '</article>';
   }
