@@ -1,4 +1,3 @@
-{"id": "798cce0a-0426-42b7-be3b-b7e9006f4139", "name": "CUPON MESA $15.000", "tipo": "otra"}
 {"id": "4fc4f673-d2cc-410a-94a7-4415cae21d20", "name": "PROMO-Mi CRF 37%-mfl-1-37-Dto de 37% Doble Precio", "tipo": "otra"}
 {"id": "f47877d0-144c-43fc-8812-f99d76129ddf", "name": "PROMO-Mi CRF-mfl-1-56-Dto de 56% Doble Precio", "tipo": "otra"}
 {"id": "9f7b8579-20b2-4937-89ed-45f1fefb21b6", "name": "PROMO-Mi CRF-mfl-1-37-Dto de 37% Doble Precio", "tipo": "otra"}
@@ -67,7 +66,6 @@
 {"id": "320ebe36-cead-4930-ba93-0d04efb16ecf", "name": "PROMO-2x1Combinable Crf-Reg-2-100-OI", "tipo": "2x1"}
 {"id": "43e45e6e-ef1c-43ee-8b3d-d31e16f0cae0", "name": "PROMO-Exclusivo online 45% Off -Reg-1-45-18/12 al 27/12", "tipo": "online"}
 {"id": "aa22b60f-5bab-4a16-b3c7-5e44e6955316", "name": "PROMO-Exclusivo online 55% Off -Reg-1-55-18/12 al 28/12", "tipo": "online"}
-{"id": "d8bce10c-5bd7-4424-bcd1-113b480a9d00", "name": "PROMO-Exclusivo online 20% Off -Reg-1-20-18/12 al 20/12", "tipo": "online"}
 {"id": "dd80594e-2a35-433e-a204-87af2ba6f7ef", "name": "PROMO-Exclusivo online 2do al 50% Iguales-Reg-2-5014/12 al 31/12", "tipo": "2do"}
 {"id": "2a4aad15-896b-4d08-96d4-3813c3b6cbb3", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "a155c490-bdaa-4a7f-9bd4-2af527e98603", "name": "PROMO-15% Off Mi Crf Max 24 unidades -Reg-1-15-Black18 al 27.12", "tipo": "otra"}
@@ -427,7 +425,6 @@
 {"id": "3d381939-5ea1-44f8-bbfb-0dc71d9063d4", "name": "CUPONERA ELECTRO 15% TECNOLOGÍA", "tipo": "otra"}
 {"id": "e8644112-0558-4cc7-9a30-1d20a94a603e", "name": "PROMO-2do al 80% Combinable-Reg-2-80-FdsTextil", "tipo": "2do"}
 {"id": "7d02f7c6-6e9b-460f-88bd-23f87461c473", "name": "PROMO-2x1 Combinable-Reg-2-100-FdsOjotas", "tipo": "2x1"}
-{"id": "2f23aae2-8394-4d7b-909d-3b5d65d6050b", "name": "PROMO-35% Off-Reg-1-35-FdsPepitos", "tipo": "otra"}
 {"id": "cbec023b-e2e3-4282-90b6-bec9e946e09b", "name": "APP CUPÓN Budines Trimak y Don Miguel 60%", "tipo": "otra"}
 {"id": "6fc61f8d-1378-4840-b112-e45a354239eb", "name": "APP CUPÓN Cerealitas 2ndo al 70%", "tipo": "otra"}
 {"id": "2a5346e4-cb2e-4851-865f-961d99fcdef7", "name": "APP CUPÓN Coca Cola y Sprite 2.25L 2ndo al 70%", "tipo": "otra"}
@@ -477,7 +474,6 @@
 {"id": "8967634e-0a91-4de7-aec1-d27bd8331b12", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-14/12 al 25/12", "tipo": "online"}
 {"id": "857a7827-f594-4109-a0cb-20369f69d8ea", "name": "PROMO-Exclusivo online 50% Off -Reg-1-50-18/12 al 27/12", "tipo": "online"}
 {"id": "d63b6722-f11c-4ea3-bac2-ae573b3bd0a1", "name": "BONO FIN DE AÑO", "tipo": "otra"}
-{"id": "f6e303e3-9ddc-4209-96ca-a40c49bf5e96", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
 {"id": "bbc665d7-fa75-4abe-9f7c-de9614376536", "name": "PROMO-20% Off -Reg-1-20-Black", "tipo": "otra"}
 {"id": "2bce7f1b-7349-48eb-80ff-edbdacb8c2fe", "name": "PROMO-2do al 50% Combinable-Reg-2-50-BlackFraganciasVelas", "tipo": "2do"}
 {"id": "e03d6058-977e-4c20-bee7-c77bbe7f4abc", "name": "PROMO-3x2 Combinable-Reg-3-100-BlackRopaInteriorMedias", "tipo": "3x2"}
@@ -491,6 +487,20 @@
 {"id": "d7373908-6ce9-4981-b35c-0f5499147627", "name": "RR GD CUPON 20%", "tipo": "otra"}
 {"id": "08d6ce0c-60c8-4f83-bd3e-c4535b0a9ca1", "name": "RR GD CUPON 15%.", "tipo": "otra"}
 {"id": "f37b212d-9065-4e46-82bb-b40caacadf5e", "name": "CUPON 10% BONDA", "tipo": "otra"}
+{"id": "4d138c0c-85c1-4ac5-8db9-5efa5a14889f", "name": "APP CUPÓN SEG Limpiadores Multiuso Carrefour 40%", "tipo": "otra"}
+{"id": "9ccac671-db8c-4992-bdb8-feacf2bc1533", "name": "APP CUPÓN SEG EcoPlantet 2x1", "tipo": "2x1"}
+{"id": "bfabbd90-c6e6-4587-9a11-595c61575494", "name": "APP CUPÓN SEG Pañuelos descartables 2x1", "tipo": "2x1"}
+{"id": "2b717b6f-895c-4139-8787-e68acd8f6a8c", "name": "APP CUPÓN SEG Galletitas Les Tablettes 35%", "tipo": "otra"}
+{"id": "97c6985c-f14d-4c69-88f8-154423a551e9", "name": "APP CUPÓN SEG Papel higienico y rollos de cocina Carrefour 25%", "tipo": "otra"}
+{"id": "39932ab2-c1d2-4e10-99a7-bdee21c5d471", "name": "APP CUPÓN SEG Yerba Amanda 35%", "tipo": "otra"}
+{"id": "af64578d-7fe0-4a94-9866-7b3c4fe24c06", "name": "APP CUPÓN SEG Vainillas y Pepas Carrefour 35%", "tipo": "otra"}
+{"id": "ea171d28-151a-434f-bab2-2872653f9109", "name": "APP CUPÓN SEG Traviatas Rex, Porteñitas y Kesitas 2x1", "tipo": "2x1"}
+{"id": "f5ebd7c8-c7d5-4a11-bbc5-9098a1f3e445", "name": "APP CUPÓN SEG Gaseosas consumo personal 40%", "tipo": "otra"}
+{"id": "20d8c120-3cdd-4703-b037-73ad02a614e3", "name": "APP CUPÓN SEG Red Bull 35%", "tipo": "otra"}
+{"id": "90e4c784-92a5-4545-9274-3d2244e86f57", "name": "APP CUPÓN SEG 9 de oro 40% Jovenes", "tipo": "otra"}
+{"id": "d36b007b-bbbe-47d8-9396-7b2f4e13c14e", "name": "APP CUPÓN SEG 9 de oro 40% Senior", "tipo": "otra"}
+{"id": "cf756d3e-e782-4263-bb6c-e5f1a4356d6a", "name": "APP CUPÓN SEG Inalpa 35%", "tipo": "otra"}
+{"id": "c82b3339-2ef3-46d2-8bb9-6ef7c3891c5b", "name": "APP CUPÓN SEG Fideos Favorita 35%", "tipo": "otra"}
 {"id": "27b9dc5c-ccce-41e6-aa40-6cb8f6b81f57", "name": "Descuento Empleados", "tipo": "otra"}
 {"id": "6f6e6317-f28f-4132-b935-03e8dde3d779", "name": "Tarjeta Carrefour 20% Off Martes", "tipo": "medio_pago"}
 {"id": "3acef56b-adba-4a17-82a5-95a2382305bb", "name": "Cuenta Digital Carrefour 10% Off", "tipo": "otra"}
@@ -514,6 +524,7 @@
 {"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-14/12 al 25/12", "tipo": "online"}
 {"id": "e11429ec-4e04-4179-a403-7c16561d3eed", "name": "PROMO-3x2 Mi Crf Max 12 unidades Combinable MISTER POPS-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "d4b9c06a-0338-47e5-a165-a3c85e1d3c2d", "name": "PROMO-3x2 Mi Crf Max 48 unidades Combinable MIRINDA-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
+{"id": "798cce0a-0426-42b7-be3b-b7e9006f4139", "name": "CUPON MESA $15.000", "tipo": "otra"}
 {"id": "2e1b3fcc-9027-43ce-9a70-cae8284925d8", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 12 Combinable 10 al 17.12 AGUILA", "tipo": "medio_pago"}
 {"id": "d8c94b19-e6b4-44fd-aaac-34727458358b", "name": "APP CUPÓN Grolsch, Warsteiner, Imperial, Amstel 2ndo al 80%", "tipo": "otra"}
 {"id": "bcd78eca-4919-4233-b776-f66e60add3f9", "name": "25% Off Tarjeta Carrefour o Cuenta digital Max 8 10 al 17.12", "tipo": "medio_pago"}
@@ -1282,6 +1293,7 @@
 {"id": "3ebc2495-3481-45b9-bd5b-9d6fc959e710", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 10 al 17.12 SERENITO", "tipo": "medio_pago"}
 {"id": "6ae268eb-b6df-419c-9d80-4342c374c63e", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 BENEDICTINO", "tipo": "medio_pago"}
 {"id": "b5720b8e-0ee6-40f3-b921-fb9933e792bb", "name": "35% Off Tarjeta Carrefour o Cuenta digital Max 12 18 al 24/11", "tipo": "medio_pago"}
+{"id": "d8bce10c-5bd7-4424-bcd1-113b480a9d00", "name": "PROMO-Exclusivo online 20% Off -Reg-1-20-18/12 al 20/12", "tipo": "online"}
 {"id": "9f1388b6-f995-4b85-be34-d435f7155556", "name": "APP CUPÓN Pringles 35%", "tipo": "otra"}
 {"id": "3c6faccc-5a39-4cb8-b7e2-1650d0740bbf", "name": "APP CUPÓN Tapas y pastas no rellenas La Salteña 25%", "tipo": "otra"}
 {"id": "8ff5b23b-5c65-4449-8d7a-74aa10ae1e7d", "name": "CUPÓN 20% CUMPLEAÑOS OCTUBRE", "tipo": "otra"}
@@ -1747,20 +1759,6 @@
 {"id": "ea381f61-0890-4908-93ef-3fe82d26572b", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 MOGUL", "tipo": "medio_pago"}
 {"id": "b1f40e0a-59d5-4958-b79c-fa2a072c123c", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 MORIXE", "tipo": "medio_pago"}
 {"id": "96a0613e-4d8d-42b2-97ac-387087dcdb50", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 NESCAFE", "tipo": "medio_pago"}
-{"id": "7a46a65f-94b5-4604-a44d-9f27fab48751", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 ARCOR", "tipo": "medio_pago"}
-{"id": "757ef4a1-81c7-4483-8f14-0fe4abd83e94", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 CACHAMATE", "tipo": "medio_pago"}
-{"id": "feab948b-92a8-41c5-87eb-b1ae6257b5b4", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 CAMPANITA", "tipo": "medio_pago"}
-{"id": "cb26a5d0-4d1b-4f46-970f-3645cb7d8fce", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 CHAMIGO", "tipo": "medio_pago"}
-{"id": "7018e02f-91ea-4086-b84f-823f6c3f0768", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 CHEETOS", "tipo": "medio_pago"}
-{"id": "16f31f2a-d7a5-4fee-b8a2-7d64c041c51c", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 CIF", "tipo": "medio_pago"}
-{"id": "13f7cfc2-7e8f-4f63-9f71-aa8531a15e78", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 COFLER", "tipo": "medio_pago"}
-{"id": "788d3b61-1ae6-4d3a-94c6-05ebfc655911", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 COTIDIAN", "tipo": "medio_pago"}
-{"id": "cf4c0cba-75d5-4e0e-8eb9-18290a6e90ae", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 FAVORITA", "tipo": "medio_pago"}
-{"id": "13a3456c-d489-4e04-9bf0-24b2f8524017", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 FU BAO", "tipo": "medio_pago"}
-{"id": "7d8f4869-1f62-4c69-ba29-b10bcec46302", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 GALLO SNACKS", "tipo": "medio_pago"}
-{"id": "f920b962-45df-46e5-be51-987650a63579", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 KESITAS", "tipo": "medio_pago"}
-{"id": "e8d8df62-928f-48f9-9ee5-755df3529e49", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 HIGIENOL", "tipo": "medio_pago"}
-{"id": "2b3d5f5a-6677-48b6-9529-bf3ecff5fbd9", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LA CAMPAGNOLA", "tipo": "medio_pago"}
 {"id": "0fe6cd73-7787-4266-8727-0b76b68c39f3", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LADYSOFT", "tipo": "medio_pago"}
 {"id": "cfe46f3e-bbcb-43f3-8eab-a90d7bf15703", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LAYS", "tipo": "medio_pago"}
 {"id": "74cc3356-86f7-4cf5-840a-e30ce8930110", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 MAMA COCINA", "tipo": "medio_pago"}
@@ -1957,12 +1955,14 @@
 {"id": "b4c544d6-d7ed-4f94-ab45-c7934343c74b", "name": "CUPONERA ELECTRO 10% en PAE", "tipo": "otra"}
 {"id": "7f1b3b41-ab77-4d33-91c8-7038e1aab80e", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-26/11 al 6/12", "tipo": "online"}
 {"id": "34ba91c8-5ee3-44b4-b8e6-ecf34f06ad1f", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-26/11 al 6/12", "tipo": "3x2"}
+{"id": "2f23aae2-8394-4d7b-909d-3b5d65d6050b", "name": "PROMO-35% Off-Reg-1-35-FdsPepitos", "tipo": "otra"}
 {"id": "3948a729-ed88-48ad-933d-1b787d4adbf1", "name": "PROMO-Exclusivo online 15% Off -Reg-1-15-25/11 al 30/11", "tipo": "online"}
 {"id": "528cca87-3194-4746-a61c-7ec5f2974162", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
 {"id": "010f4fa8-76e0-4f1f-bba8-0869bbe370b2", "name": "PROMO-2do al 70% Combinable Crf-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "7e4c79ee-9800-40b3-b7c4-1e71740febf1", "name": "PROMO-20% Off -Reg-1-20-FdsBazar", "tipo": "otra"}
 {"id": "8d40db4a-1e27-4811-ac07-2eea9b6ed8b7", "name": "PROMO-30% Off -Reg-1-30-FdsBazar", "tipo": "otra"}
 {"id": "094496d9-8e9b-4662-b23e-d2e9bf496b87", "name": "PROMO-35% Off -Reg-1-35-Gigante25 al 1.12", "tipo": "otra"}
+{"id": "f6e303e3-9ddc-4209-96ca-a40c49bf5e96", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
 {"id": "ec257489-05a8-4f8c-861b-004216643710", "name": "APP CUPÓN Yerbas seleccionadas -Verde Flor, La Merced, Cachamate, Mañanita y Union- 35%", "tipo": "otra"}
 {"id": "faf70436-053c-4fb0-8afe-30580151ebcc", "name": "PROMO-20% Off Mi Crf Max 12 unidades -Reg-1-20-Black2 al 9.12", "tipo": "otra"}
 {"id": "619fcdf6-f3c4-457e-9093-1a4be268e3dc", "name": "PROMO-20% Off Mi Crf Max 24 unidades -Reg-1-20-Black2 al 9.12", "tipo": "otra"}
