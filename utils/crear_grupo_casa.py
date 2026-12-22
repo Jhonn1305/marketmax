@@ -12,7 +12,7 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 
 
 def main():

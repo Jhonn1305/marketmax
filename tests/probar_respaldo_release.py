@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\cliente")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\cliente")
 import marketmax  # noqa: E402
 
 fallas = 0

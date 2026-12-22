@@ -7,8 +7,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX")
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\scripts")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\scripts")
 
 MENDOZA = timezone(timedelta(hours=-3))
 OK = FAIL = 0
@@ -118,7 +118,7 @@ va.MARCADOR.unlink()
 
 print("\n=== no usar os.kill en Windows ===")
 import io
-src = io.open(r"D:\Escritorio\MARKETMAX\scripts\ventana_atomo.py",
+src = io.open(r"D:\Escritorio\Workstation\MARKETMAX\scripts\ventana_atomo.py",
               encoding="utf-8").read()
 # Se miran las lineas de CODIGO, no los comentarios: el propio archivo menciona
 # os.kill en un comentario explicando justamente por que no se usa.

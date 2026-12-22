@@ -7,7 +7,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\utils")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\utils")
 import importar_historial as ih  # noqa: E402
 
 fallas = 0

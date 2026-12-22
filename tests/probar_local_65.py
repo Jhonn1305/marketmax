@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-H = Path(r"D:\Escritorio\MARKETMAX\dist\paquete\MarketMax.html")
+H = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\paquete\MarketMax.html")
 fallas = 0
 
 

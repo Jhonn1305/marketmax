@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-CFG = json.loads(Path(r"D:\Escritorio\MARKETMAX\config.json").read_text(encoding="utf-8"))
+CFG = json.loads(Path(r"D:\Escritorio\Workstation\MARKETMAX\config.json").read_text(encoding="utf-8"))
 SC = CFG.get("vea_salesChannel", "34")
 REG = CFG.get("vea_regionId", "")
 SEG = CFG.get("vea_segment_cookie", "")
@@ -58,7 +58,7 @@ def de_search(pid):
 
 
 # Muestra: los 3 fideos + productos random del JSONL
-WR = Path(r"D:\Escritorio\MARKETMAX\VEA\vea_catalogo_v4.jsonl")
+WR = Path(r"D:\Escritorio\Workstation\MARKETMAX\VEA\vea_catalogo_v4.jsonl")
 todos = []
 with open(WR, encoding="utf-8") as f:
     for line in f:

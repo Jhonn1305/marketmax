@@ -11,8 +11,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ZIP = Path(r"D:\Escritorio\MARKETMAX\dist\marketmax-paquete.zip")
-TMP = Path(r"D:\Escritorio\MARKETMAX\tests\_paquete_local")
+ZIP = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\marketmax-paquete.zip")
+TMP = Path(r"D:\Escritorio\Workstation\MARKETMAX\tests\_paquete_local")
 PUERTO = 8099
 
 if TMP.exists():
@@ -105,7 +105,7 @@ try:
         with pg.expect_download(timeout=15000) as info:
             pg.click("text=💾 Respaldo")
         dl = info.value
-        destino = Path(r"D:\Escritorio\MARKETMAX\tests\descargas") / dl.suggested_filename
+        destino = Path(r"D:\Escritorio\Workstation\MARKETMAX\tests\descargas") / dl.suggested_filename
         destino.parent.mkdir(parents=True, exist_ok=True)
         dl.save_as(destino)
         chequear("bajó el archivo", destino.exists(), destino.name)

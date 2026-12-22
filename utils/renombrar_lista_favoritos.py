@@ -12,7 +12,7 @@ import argparse
 import sqlite3
 import sys
 
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 VIEJA, NUEVA = "General", "Favoritos"
 
 

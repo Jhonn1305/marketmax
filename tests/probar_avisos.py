@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 BASE = "http://127.0.0.1:3000"
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 PY = r"D:\Python\python.exe"
-PROY = r"D:\Escritorio\MARKETMAX"
+PROY = r"D:\Escritorio\Workstation\MARKETMAX"
 USER = f"prueba_avisos_{int(time.time())}"
 
 OK = FAIL = 0

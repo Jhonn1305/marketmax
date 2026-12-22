@@ -43,6 +43,8 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[20-Resolucion-bitacora-1.2.0]] — resolución de los 10 puntos en 1.2.0, pruebas y consolidación de carpetas del Escritorio.
 - [[21-Arreglos-1.2.1]] — botón de sesión «Cerrar sesión», autocompletado por encima de categorías y nombres legibles.
 - [[22-Fotos-catalogo-completo]] — COTO, Átomo y VEA completan fotos: 51.853/51.853 productos y 70.430/70.430 ofertas disponibles.
+- [[23-Mudanza-Workstation-y-limpieza]] — ruta nueva, Git, tarea programada y poda automática de EXE viejos.
+- [[24-Escalabilidad-talones-de-Aquiles-y-Android]] — límites, riesgos, propuestas cloud y plan de Android.
 
 ## Regla de mantenimiento
 

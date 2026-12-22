@@ -5,8 +5,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-H = Path(r"D:\Escritorio\MARKETMAX\dist\paquete\MarketMax.html")
-CON = sqlite3.connect(r"file:D:\Escritorio\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
+H = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\paquete\MarketMax.html")
+CON = sqlite3.connect(r"file:D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
 fallas = 0
 
 

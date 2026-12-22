@@ -11,7 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 PY = sys.executable
 REPO = "Jhonn1305/marketmax"
 

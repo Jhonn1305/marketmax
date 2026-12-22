@@ -36,7 +36,7 @@ for r in rows[:5]:
     print("   ", r.get("ean"), {k: round(v) for k, v in p.items()}, "dif=", r.get("dif"))
 
 print("\n=== el paquete (lo que ve mamá) ===")
-html = Path(r"D:\Escritorio\MARKETMAX\dist\paquete\MarketMax.html").read_text(
+html = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\paquete\MarketMax.html").read_text(
     encoding="utf-8", errors="replace")
 import re  # noqa: E402
 

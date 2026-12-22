@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-CFG = json.loads(Path(r"D:\Escritorio\MARKETMAX\config.json").read_text(encoding="utf-8"))
+CFG = json.loads(Path(r"D:\Escritorio\Workstation\MARKETMAX\config.json").read_text(encoding="utf-8"))
 SC = CFG.get("vea_salesChannel", "34")
 REG = CFG.get("vea_regionId", "")
 SEG = CFG.get("vea_segment_cookie", "")

@@ -4,7 +4,7 @@ import http.client
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(r"D:\Escritorio\MARKETMAX\ATOMO")))
+sys.path.insert(0, str(Path(r"D:\Escritorio\Workstation\MARKETMAX\ATOMO")))
 from Atomo import precio_ar, parsear_article, articles_de, paginas_de  # noqa
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"

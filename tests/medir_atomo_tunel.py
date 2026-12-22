@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(r"D:\Escritorio\MARKETMAX")))
+sys.path.insert(0, str(Path(r"D:\Escritorio\Workstation\MARKETMAX")))
 from utils.http_proxy_tunel import SesionTunel, hay_tunel  # noqa: E402
 
 BASE = "/atomo-ecommerce"

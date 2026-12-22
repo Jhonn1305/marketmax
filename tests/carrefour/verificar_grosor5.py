@@ -45,10 +45,10 @@ async def main():
         caja = await pg.evaluate("""() => { const h=document.querySelector('#metrics-head').getBoundingClientRect();
             const b=document.querySelector('#metrics-body').getBoundingClientRect();
             return {x: h.left, y: h.top-2, width: Math.min(1100, h.width), height: Math.min(320, b.bottom-h.top+4)};}""")
-        await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\carrefour\8_grosor5.png", clip=caja)
+        await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\carrefour\8_grosor5.png", clip=caja)
         await pg.evaluate("() => { const m=document.querySelector('#modal-details, .modal'); if(m) m.style.display='none'; }")
         await pg.wait_for_timeout(300)
-        await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\carrefour\8_leyenda5.png",
+        await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\carrefour\8_leyenda5.png",
                             clip={"x":0,"y":255,"width":900,"height":70})
         print("\nerrores:", len(errs), errs[:5])
         await b.close()

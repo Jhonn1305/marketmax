@@ -4,7 +4,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\utils")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\utils")
 import cola_atomo as ca
 
 OK = FAIL = 0
@@ -68,7 +68,7 @@ print("\n=== regla 4: cuanto es la espera ===")
 chequear("son 3 horas", ca.ESPERA_TRAS_BLOQUEO_H == 3, str(ca.ESPERA_TRAS_BLOQUEO_H))
 
 print("\n=== regla 5: lock de concurrencia ===")
-ruta = Path(r"D:\Escritorio\MARKETMAX\logs\_lock_prueba.json")
+ruta = Path(r"D:\Escritorio\Workstation\MARKETMAX\logs\_lock_prueba.json")
 try:
     ruta.unlink()
 except OSError:

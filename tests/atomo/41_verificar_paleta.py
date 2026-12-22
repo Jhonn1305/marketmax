@@ -47,7 +47,7 @@ async def main():
             if x: print(" ", x)
 
         print("\nerrores:", len(errs), errs[:3])
-        await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\atomo\41_paleta.png")
+        await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\atomo\41_paleta.png")
         await b.close()
 
 asyncio.run(main())

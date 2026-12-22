@@ -4,7 +4,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-HTML = Path(r"D:\Escritorio\MARKETMAX\dist\paquete\MarketMax.html")
+HTML = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\paquete\MarketMax.html")
 
 with sync_playwright() as pw:
     br = pw.chromium.launch()

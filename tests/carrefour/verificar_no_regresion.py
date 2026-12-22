@@ -36,7 +36,7 @@ async def main():
         n = await pg.evaluate("() => document.querySelectorAll('tr.fila-super').length")
         print("filas en pantalla:", n)
         print("errores:", len(errs), errs[:5])
-        await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\carrefour\7_pagina_completa.png")
+        await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\carrefour\7_pagina_completa.png")
         await b.close()
 
 asyncio.run(main())

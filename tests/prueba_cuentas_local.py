@@ -18,7 +18,7 @@ CLIENTE = RAIZ / "cliente" / "marketmax.py"
 EXE = RAIZ / "dist" / "MarketMax.exe"
 PUBLICO = RAIZ / "dist" / "marketmax-paquete.zip"
 if not PUBLICO.exists():
-    PUBLICO = Path(r"D:\Escritorio\MARKETMAX\dist\marketmax-paquete.zip")
+    PUBLICO = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\marketmax-paquete.zip")
 BASE = RAIZ.parent / "marketmax-prueba-ejecucion"
 CARPETA = BASE / "paquete"
 MOVIDA = BASE / "paquete-movido"

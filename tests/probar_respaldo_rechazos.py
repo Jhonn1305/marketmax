@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:3000"
-D = Path(r"D:\Escritorio\MARKETMAX\tests\descargas")
+D = Path(r"D:\Escritorio\Workstation\MARKETMAX\tests\descargas")
 D.mkdir(parents=True, exist_ok=True)
 
 casos = {

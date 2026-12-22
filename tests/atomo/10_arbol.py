@@ -22,5 +22,5 @@ d0 = [i for i in items if i["depth"] == 0]
 print(f"\nCATEGORIAS RAIZ ({len(d0)}):")
 for i in d0: print(f"  {i['id']:>4} {i['slug']}")
 
-json.dump(items, open(r"D:\Escritorio\MARKETMAX\_atomo_menu.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump(items, open(r"D:\Escritorio\Workstation\MARKETMAX\_atomo_menu.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
 print("\nguardado _atomo_menu.json")

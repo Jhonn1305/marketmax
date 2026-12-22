@@ -16,7 +16,7 @@ H = {
     "Accept-Language": "es-AR,es;q=0.9",
 }
 
-CFG = json.loads(Path(r"D:\Escritorio\MARKETMAX\config.json").read_text(encoding="utf-8"))
+CFG = json.loads(Path(r"D:\Escritorio\Workstation\MARKETMAX\config.json").read_text(encoding="utf-8"))
 SEG = CFG.get("vea_segment_cookie", "")
 if SEG:
     H["Cookie"] = f"vtex_segment={SEG}"

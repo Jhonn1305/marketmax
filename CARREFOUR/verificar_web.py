@@ -148,7 +148,7 @@ if __name__ == "__main__":
     import json
     from pathlib import Path
 
-    ruta = Path(r"D:\Escritorio\MARKETMAX\CARREFOUR\carrefour_catalogo_v1.jsonl")
+    ruta = Path(r"D:\Escritorio\Workstation\MARKETMAX\CARREFOUR\carrefour_catalogo_v1.jsonl")
     filas = []
     for ln in open(ruta, encoding="utf-8"):
         d = json.loads(ln)

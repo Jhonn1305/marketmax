@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:3000"
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 USER = f"prueba_manual_{int(time.time())}"
 OTRO = USER + "_otro"
 

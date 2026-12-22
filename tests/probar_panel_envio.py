@@ -3,7 +3,7 @@ import sqlite3
 
 from playwright.sync_api import sync_playwright
 
-CON = sqlite3.connect(r"file:D:\Escritorio\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
+CON = sqlite3.connect(r"file:D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
 BASE = "http://127.0.0.1:3000"
 fallas = 0
 

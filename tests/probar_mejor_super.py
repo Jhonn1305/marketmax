@@ -4,7 +4,7 @@ import sqlite3
 import urllib.request
 
 BASE = "http://127.0.0.1:3000"
-CON = sqlite3.connect(r"file:D:\Escritorio\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
+CON = sqlite3.connect(r"file:D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db?mode=ro", uri=True)
 fallas = 0
 
 

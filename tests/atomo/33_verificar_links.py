@@ -1,6 +1,6 @@
 ﻿import json, http.client, time
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
-f = r"D:\Escritorio\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
+f = r"D:\Escritorio\Workstation\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
 prods = [json.loads(l) for l in open(f, encoding="utf-8")]
 
 con_escape = [p for p in prods if "%" in p["link"]]

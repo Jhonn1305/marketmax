@@ -3,7 +3,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-H = Path(r"D:\Escritorio\MARKETMAX\monitor\monitor.html")
+H = Path(r"D:\Escritorio\Workstation\MARKETMAX\monitor\monitor.html")
 fallas = 0
 
 

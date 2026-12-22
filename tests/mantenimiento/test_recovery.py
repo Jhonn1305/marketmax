@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 JSONL = BASE / "VEA" / "vea_catalogo_v4.jsonl"
 BACKUP = BASE / "VEA" / "vea_catalogo_v4.jsonl.recovery_test"
 DB = BASE / "db" / "marketmax.db"

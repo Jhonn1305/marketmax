@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 fallas = 0
 
 

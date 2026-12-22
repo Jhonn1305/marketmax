@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 PAQUETE = BASE / "dist" / "paquete"
 ZIP = BASE / "dist" / "marketmax-paquete.zip"
 PUERTO = 3000

@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 PY = r"D:\Python\python.exe"
 
 ETAPAS = [

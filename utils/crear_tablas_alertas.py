@@ -16,7 +16,7 @@ Idempotente: se puede correr las veces que sea.
 import sqlite3
 import sys
 
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 
 SQL = """
 CREATE TABLE IF NOT EXISTS notificaciones (

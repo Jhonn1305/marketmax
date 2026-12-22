@@ -23,7 +23,7 @@ async def main():
             print(f"  '{x['letra']}': caja {x['caja']} letra {x['texto']} -> sobra {luzX:.1f}x{luzY:.1f} px")
         if info:
             x0 = min(i["x"] for i in info); y0 = min(i["y"] for i in info)
-            await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\carrefour\8_leyenda_zoom.png",
+            await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\carrefour\8_leyenda_zoom.png",
                                 clip={"x": max(0,x0-30), "y": max(0,y0-10), "width": 560, "height": 40})
             print("captura ok")
         await b.close()

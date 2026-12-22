@@ -10,7 +10,7 @@ import sqlite3
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 
 
 def nombre_de_atomo(link):

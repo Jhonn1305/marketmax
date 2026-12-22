@@ -7,7 +7,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:3000"
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 USER = f"prueba_tabs_{int(time.time())}"
 
 OK = FAIL = 0

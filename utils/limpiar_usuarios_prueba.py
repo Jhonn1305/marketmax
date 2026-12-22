@@ -5,7 +5,7 @@ grupo_, prueba_, diag_, g_, h_. Nunca toca usuarios reales.
 """
 import sqlite3
 
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 PREFIJOS = ("grupo_", "prueba_", "diag_", "g_", "h_", "x_", "verif_", "medir_")
 
 con = sqlite3.connect(DB)

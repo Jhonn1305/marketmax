@@ -9,7 +9,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-H = Path(r"D:\Escritorio\MARKETMAX\dist\paquete\MarketMax.html")
+H = Path(r"D:\Escritorio\Workstation\MARKETMAX\dist\paquete\MarketMax.html")
 fallas = 0
 
 
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     d = _json.loads(m.group(2))
     d["alertas_worker_url"] = "https://worker.example/alertas"
     html2 = html[:m.start(2)] + _json.dumps(d, ensure_ascii=False, separators=(",", ":")) + html[m.end(2):]
-    tmp = Path(r"D:\Escritorio\MARKETMAX\tests\_mm_worker.html")
+    tmp = Path(r"D:\Escritorio\Workstation\MARKETMAX\tests\_mm_worker.html")
     tmp.write_text(html2, encoding="utf-8")
 
     ctx = br.new_context(viewport={"width": 1400, "height": 900})

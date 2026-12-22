@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-HTML = Path(r"D:\Escritorio\MARKETMAX\app\public\index.html")
+HTML = Path(r"D:\Escritorio\Workstation\MARKETMAX\app\public\index.html")
 NODE = r"D:\NodeJS\node.exe"
 
 txt = HTML.read_text(encoding="utf-8")

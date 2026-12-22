@@ -6,6 +6,16 @@ La documentación activa está en la bóveda Obsidian:
 
 > **[docs/Obsidian-MarketMax/00-Inicio.md](docs/Obsidian-MarketMax/00-Inicio.md)**
 
+## Estado operativo (22/12/2026)
+
+- **Carpeta activa:** `D:\Escritorio\Workstation\MARKETMAX`. Accesos directos en `D:\Escritorio\Workstation`.
+- **App:** Electron 1.2.1; solo se conservan `dist/electron/MarketMax-1.2.1-portable.exe` y `MarketMax-Developer-1.2.1-portable.exe`.
+- **Publicar app + limpiar EXE viejos:** `python utils/publicar_app.py` (ubica el Release de app por `app-update.json`, verifica hashes, sube y poda).
+- **Auditar limpieza:** `python utils/limpiar_exes_viejos.py --dry-run`.
+- **Catálogo con fotos:** Release `datos-2026-12-22-fotos2`, versión `2026-12-22-213d9f1877`, 51.853/51.853 productos con foto.
+- **Infraestructura, límites y plan Android:** [nota 24](docs/Obsidian-MarketMax/24-Escalabilidad-talones-de-Aquiles-y-Android.md).
+- **Mudanza y limpieza:** [nota 23](docs/Obsidian-MarketMax/23-Mudanza-Workstation-y-limpieza.md).
+
 ## Cómo usarlo
 
 - **App local:** `dist/paquete-juanserra/MarketMax.exe`.

@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 DB_REAL = BASE / "db" / "marketmax.db"
 DB_TMP = BASE / "db" / "_prueba_load.db"
 PY = r"D:\Python\python.exe"

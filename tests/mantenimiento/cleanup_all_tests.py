@@ -1,6 +1,6 @@
 import sqlite3
 
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
 con = sqlite3.connect(DB)
 for name in ("pruebatunel", "testkoyeb", "mama"):
     ids = [r[0] for r in con.execute("SELECT id FROM users WHERE username = ?", (name,))]

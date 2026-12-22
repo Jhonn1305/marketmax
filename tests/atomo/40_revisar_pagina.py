@@ -41,7 +41,7 @@ async def main():
         }""")
         print("primera fila atomo:", info)
 
-        await pg.screenshot(path=r"D:\Escritorio\MARKETMAX\tests\atomo\40_pagina.png")
+        await pg.screenshot(path=r"D:\Escritorio\Workstation\MARKETMAX\tests\atomo\40_pagina.png")
         await b.close()
 
 asyncio.run(main())

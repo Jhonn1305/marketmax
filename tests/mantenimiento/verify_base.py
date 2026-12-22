@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-ROOT = Path(r"D:\Escritorio\MARKETMAX")
+ROOT = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 REGION_ID = CFG.get("vea_regionId", "")
 SC = CFG.get("vea_salesChannel", "1")

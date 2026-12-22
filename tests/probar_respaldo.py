@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 BASE = "http://127.0.0.1:3000"
 USER = f"prueba_respaldo_{int(time.time())}"
 PASS = "probando123"
-DESCARGAS = Path(r"D:\Escritorio\MARKETMAX\tests\descargas")
+DESCARGAS = Path(r"D:\Escritorio\Workstation\MARKETMAX\tests\descargas")
 DESCARGAS.mkdir(parents=True, exist_ok=True)
 
 OK = FAIL = 0
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     # EAN reales de la base: con EAN inventados el nombre queda null y la
     # prueba "guarda el nombre" falla por datos, no por codigo.
     import sqlite3 as _sq
-    _c = _sq.connect(r"D:\Escritorio\MARKETMAX\db\marketmax.db")
+    _c = _sq.connect(r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db")
     REALES = [r[0] for r in _c.execute(
         "SELECT ean FROM products WHERE name IS NOT NULL AND brand IS NOT NULL LIMIT 2")]
     _c.close()
@@ -192,9 +192,9 @@ with sync_playwright() as pw:
     nav.close()
 
 # Borrar la cuenta de prueba
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\app")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\app")
 import sqlite3
-con = sqlite3.connect(r"D:\Escritorio\MARKETMAX\db\marketmax.db")
+con = sqlite3.connect(r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db")
 uid = con.execute("SELECT id FROM users WHERE username = ?", (USER,)).fetchone()
 if uid:
     con.execute("DELETE FROM watchlist WHERE user_id = ?", (uid[0],))

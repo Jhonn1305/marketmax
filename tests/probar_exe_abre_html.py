@@ -1,7 +1,7 @@
 """Prueba del .exe: abre el MarketMax.html y NO usa ningún puerto."""
 import sys
 
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX\cliente")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX\cliente")
 import marketmax  # noqa: E402
 
 fallas = 0
@@ -36,7 +36,7 @@ check("el adaptador está embebido", "modo-local.js embebido" in h)
 check("JSON sigue siendo válido", True)
 # La regla tiene que coincidir con armar_paquete.py: si no, el .exe armaría un
 # .html distinto del que se verifica.
-sys.path.insert(0, r"D:\Escritorio\MARKETMAX")
+sys.path.insert(0, r"D:\Escritorio\Workstation\MARKETMAX")
 import armar_paquete  # noqa: E402
 
 datos2 = b'{"x":"<b>\\u2028</b>"}'

@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-BASE = Path(r"D:\Escritorio\MARKETMAX")
+BASE = Path(r"D:\Escritorio\Workstation\MARKETMAX")
 sys.path.insert(0, str(BASE / "utils"))
 import cadena  # noqa: E402
 

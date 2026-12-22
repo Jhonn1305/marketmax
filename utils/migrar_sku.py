@@ -9,8 +9,8 @@ import sqlite3
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
-DB = r"D:\Escritorio\MARKETMAX\db\marketmax.db"
-JSONL = r"D:\Escritorio\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
+DB = r"D:\Escritorio\Workstation\MARKETMAX\db\marketmax.db"
+JSONL = r"D:\Escritorio\Workstation\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
 
 con = sqlite3.connect(DB)
 cur = con.cursor()

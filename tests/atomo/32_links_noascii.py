@@ -1,5 +1,5 @@
 ﻿import json, re
-f = r"D:\Escritorio\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
+f = r"D:\Escritorio\Workstation\MARKETMAX\ATOMO\atomo_catalogo_v1.jsonl"
 prods = [json.loads(l) for l in open(f, encoding="utf-8")]
 
 no_ascii = [p for p in prods if any(ord(ch) > 127 for ch in p["link"])]
