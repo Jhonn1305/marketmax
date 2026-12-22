@@ -214,6 +214,13 @@ def slim(hit):
 
 
 def _imagen(data):
+    # Constructor entrega la foto real en campos escalares. Antes solo se
+    # miraban images/media/multimedia y se perdian todas las fotos de COTO.
+    for key in ("product_large_image_url", "image_url", "product_medium_image_url",
+                "product_small_image_url", "image", "imageUrl", "product_image_url"):
+        v = data.get(key)
+        if isinstance(v, str) and v.startswith("http"):
+            return v
     for key in ("images", "media", "multimedia"):
         lista = data.get(key) or []
         if not isinstance(lista, list):

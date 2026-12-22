@@ -42,6 +42,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[19-Bitacora-pendientes-1.1.4]] — pendientes pedidos tras 1.1.4: paginación, dropdown de exclusivos, fila de categorías, hero, modo oscuro, modales y más.
 - [[20-Resolucion-bitacora-1.2.0]] — resolución de los 10 puntos en 1.2.0, pruebas y consolidación de carpetas del Escritorio.
 - [[21-Arreglos-1.2.1]] — botón de sesión «Cerrar sesión», autocompletado por encima de categorías y nombres legibles.
+- [[22-Fotos-catalogo-completo]] — COTO, Átomo y VEA completan fotos: 51.853/51.853 productos y 70.430/70.430 ofertas disponibles.
 
 ## Regla de mantenimiento
 

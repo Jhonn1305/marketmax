@@ -138,11 +138,19 @@ def parsear_article(a):
     idp = re.search(r'data-id-product="(\d+)"', a)
     nom = re.search(r'class="h3 product-title"[^>]*><a[^>]*>([^<]+)</a>', a)
     pr = re.search(r'<span class="price"[^>]*>([^<]+)</span>', a)
-    img = re.search(r'<img[^>]+(?:data-src|src)="([^"]+)"', a)
+    # PrestaShop deja el src real en data-full-size-image-url y usa espacios
+    # alrededor del '='. El regex viejo solo aceptaba data-src="..." y terminaba
+    # agarrando un logo/default de un <img> posterior (foto equivocada).
+    img = re.search(r'<img[^>]+data-full-size-image-url\s*=\s*"([^"]+)"', a, re.I)
+    if not img:
+        img = re.search(r'<img[^>]+(?:data-src|src)\s*=\s*"([^"]+)"', a, re.I)
     image_url = img.group(1).replace("&amp;", "&") if img else None
     if isinstance(image_url, str) and image_url.startswith("//"):
         image_url = "https:" + image_url
     if isinstance(image_url, str) and not image_url.startswith("http"):
+        image_url = None
+    if isinstance(image_url, str) and any(x in image_url.lower() for x in (
+            "default-home", "/modules/productlabel/", "/img/logo", "/img/pixel", "no-image")):
         image_url = None
 
     # STOCK. Tres estados, y el orden importa:

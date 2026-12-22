@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -160,6 +161,31 @@ def armar_datos(con):
             "discount": r["discount"],
         }
     print(f"  precios: {sum(len(v) for v in precios.values()):,} filas")
+
+    # Dos fotos de VEA que su JSONL no trae (el scraper las busca por EAN/RefId).
+    fotos_extra = {
+        "23220395001": "https://jumboargentina.vteximg.com.br/arquivos/ids/825624/Mix-De-Pimientos-Y-Cebolla-1-39165.jpg?v=638538141659400000",
+        "33110748010": "https://jumboargentina.vteximg.com.br/arquivos/ids/761331/Galletas-De-Miel-X-1-Kg-1-14491.jpg?v=638053545997500000",
+    }
+    # COTO publica la foto en su CDN con el record_id del link del producto.
+    # El JSONL de COTO puede faltar o estar viejo; el link si viaja en precios.
+    for p in productos:
+        if p.get("image_url"):
+            continue
+        ean = str(p["ean"])
+        if fotos_extra.get(ean):
+            p["image_url"] = fotos_extra[ean]
+            continue
+        for oferta in (precios.get(ean) or {}).values():
+            link = oferta.get("link") if isinstance(oferta, dict) else None
+            m = re.search(r"/R-(\d+)-", str(link or ""))
+            if m:
+                rid = m.group(1)
+                p["image_url"] = (
+                    f"https://static.cotodigital3.com.ar/sitios/fotos/large/"
+                    f"{rid[:6]}00/{rid}.jpg"
+                )
+                break
 
     # --- historial recortado ---
     desde = con.execute(

@@ -57,6 +57,7 @@ Ambas pruebas pasaron el 21/12 después del barrido. Ver
 - Paquete vigente: `2026-12-20`, `app_version` `3a036ff9ddd5ed94`, 51.986 productos.
 - COTO tiene su servicio de compras suspendido por un aviso de seguridad; no hay prueba de relación con MarketMax. No enviar más tráfico a COTO sin aclaración.
 - **Electron 1.2.1** está compilado en dos portables: `dist/electron/MarketMax-1.2.1-portable.exe` (cliente) y `dist/electron/MarketMax-Developer-1.2.1-portable.exe` (Developer). Ver [arreglos 1.2.1](docs/Obsidian-MarketMax/21-Arreglos-1.2.1.md). Accesos directos en `D:\Escritorio`.
+- **Catálogo con fotos completo (22/12/2026):** Release `datos-2026-12-22-fotos2`, `2026-12-22-213d9f1877`; 51.853/51.853 productos con foto. Ver [nota 22](docs/Obsidian-MarketMax/22-Fotos-catalogo-completo.md).
 - Pendientes de UI pedidos tras 1.1.4 (paginación, dropdown de exclusivos, fila de categorías, hero, slider, modo oscuro, modal): [bitácora 19](docs/Obsidian-MarketMax/19-Bitacora-pendientes-1.1.4.md).
 - **Publicado en `datos-2026-12-21`**: EXE 1.1.3, `app-update.json`, catálogo con imágenes `2026-12-21-d236b6c7b2`, delta e historial. Worker con sync y repo privado `Jhonn1305/marketmax-sync`; agente maestro programado cada 5 minutos. Ver [diseño de datos portables](docs/Obsidian-MarketMax/15-Datos-portables-y-sincronizacion.md).
 - Android/Play Store solo está documentado; no hay proyecto Android. El flujo Telegram → página tampoco está implementado.
