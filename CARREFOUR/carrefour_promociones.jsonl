@@ -261,7 +261,6 @@
 {"id": "4f3048c5-c56a-4463-8710-e01df0c6750f", "name": "APP CUPÓN SEG Hamburguesas y salchichas Carrefour 35%", "tipo": "otra"}
 {"id": "691d4361-0e33-4db2-bff1-079bf1b8751b", "name": "PROMO-2do al 70% Mi Crf Max 48 unidades Combinable TEMPLE-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "c46d7f2c-8945-4409-afaf-efd10b5bd490", "name": "PROMO-25% Off -Reg-1-25-Black", "tipo": "otra"}
-{"id": "4ce0647b-9cac-4a12-aec2-6f7e6fb3ac3a", "name": "PROMO-40% Off -Reg-1-40-OIFresita", "tipo": "otra"}
 {"id": "9c1c1d38-137b-4924-a230-4666af017b81", "name": "PROMO-2do al 70% Mi Crf Max 8 unidades Combinable DANICA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "12b430d3-f5ea-49d1-b055-2414bd73f262", "name": "PROMO-2do al 70% Mi Crf Max 8 unidades Combinable DELICIAS DE LA NONA-Reg-2-70-Black18 al 27.12", "tipo": "2do"}
 {"id": "2e3b5bcf-ba11-48d9-9f8a-36f8474ba028", "name": "PROMO-2do al 80% Combinable Pionono-Reg-2-80-Black18 al 27.12", "tipo": "2do"}
@@ -540,6 +539,13 @@
 {"id": "8b1f17e3-54cd-48cc-803e-3620ef99ac44", "name": "APP CUPÓN SEG Sandia, melon, cereza y piña 30%", "tipo": "otra"}
 {"id": "f75806f8-f991-4864-9476-2f4b055c00f7", "name": "PROMO-2x1 Iguales-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
 {"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-14/12 al 25/12", "tipo": "online"}
+{"id": "f145cc34-480c-465a-bec5-58fa0986f038", "name": "PROMO-10% Off-Reg-1-10-OI", "tipo": "otra"}
+{"id": "dd7ad4d6-520f-4fd7-9d11-5449b513a3b1", "name": "PROMO-20% Off -Reg-1-20-OI", "tipo": "otra"}
+{"id": "4ad95ea4-303a-49a1-92b6-f382e4ce38ad", "name": "Envio Gratis - Bidcom - Marketplace", "tipo": "otra"}
+{"id": "adb08a88-7e9a-40eb-8aca-6d1c5147b6e6", "name": "PROMO-2do al 80% Max 8 unidades Combinable MC CAIN-Reg-2-80-Black", "tipo": "2do"}
+{"id": "4ce0647b-9cac-4a12-aec2-6f7e6fb3ac3a", "name": "PROMO-40% Off -Reg-1-40-OI", "tipo": "otra"}
+{"id": "500aaf80-ce06-42d6-bd98-26e0b555b313", "name": "PROMO-3x2 Iguales-Reg-3-100-OI", "tipo": "3x2"}
+{"id": "e862428b-907d-4c31-b635-7feba943b174", "name": "BONO FIN DE AÑO", "tipo": "otra"}
 {"id": "e11429ec-4e04-4179-a403-7c16561d3eed", "name": "PROMO-3x2 Mi Crf Max 12 unidades Combinable MISTER POPS-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "d4b9c06a-0338-47e5-a165-a3c85e1d3c2d", "name": "PROMO-3x2 Mi Crf Max 48 unidades Combinable MIRINDA-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "798cce0a-0426-42b7-be3b-b7e9006f4139", "name": "CUPON MESA $15.000", "tipo": "otra"}
@@ -704,7 +710,6 @@
 {"id": "701ca89f-fd37-48b1-97a4-e129e18d74bf", "name": "PROMO-2do al 50% Max 8 unidades Combinable LUCCHETTI-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "d64463c3-a4e6-417a-b2c2-9e158143314a", "name": "PROMO-2do al 50% Max 8 unidades Combinable LA PAULINA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "31f40cf6-1341-42c7-b581-315c0b73dbe5", "name": "PROMO-2do al 50% Max 8 unidades Combinable MELBA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
-{"id": "adb08a88-7e9a-40eb-8aca-6d1c5147b6e6", "name": "PROMO-2do al 50% Max 8 unidades Combinable MC CAIN-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "426282d5-0d9c-4502-9d8e-8ba665cd8aa8", "name": "PROMO-2do al 50% Max 8 unidades Combinable TONADITA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "b404cca3-2af7-44a2-b581-3f4d9262381f", "name": "PROMO-2do al 50% Max 8 unidades Combinable PEPITOS-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "3743e840-0d34-49ff-bde0-11ecdaafa8ad", "name": "PROMO-2do al 50% Max 8 unidades Combinable REXONA-Reg-2-50-As12 al 17.11", "tipo": "2do"}
@@ -754,7 +759,6 @@
 {"id": "bd7be4c4-9b8a-4dc3-bae4-eaab0fb05f7e", "name": "PROMO-2do al 70% Max 24 unidades Combinable Espumantes-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "f54313ce-cd3a-482a-b6b4-3b797b9a3957", "name": "CUPONERA ELECTRO 15% DE DTO EN SOUNDBARS Y PARLANTES.", "tipo": "otra"}
 {"id": "c888c205-95e0-4337-bc0f-f541df74cfa7", "name": "CUPONERA ELECTRO 15% ACCESORIOS DE INFORMÁTICA Y GAMING.", "tipo": "otra"}
-{"id": "f145cc34-480c-465a-bec5-58fa0986f038", "name": "PROMO-10% Off-Reg-1-10-AhorroBaterias", "tipo": "otra"}
 {"id": "24c62e37-070a-4de7-ad1e-eb2bfbf43282", "name": "PROMO-2do al 50% Combinable-Reg-2-50-OI", "tipo": "2do"}
 {"id": "72c8f9e2-0122-43fa-8b65-1439be344415", "name": "PROMO-30% Off -Reg-1-30-AhorroBazar", "tipo": "otra"}
 {"id": "646245a9-0bdb-4a25-a201-4ed1734ea8f9", "name": "PROMO-10% Off-Reg-1-10-AhorroBicicletas", "tipo": "otra"}
@@ -785,7 +789,6 @@
 {"id": "4c2dead9-5751-4db1-a913-92f1c6a138cd", "name": "PROMO-2do al 50% combinable-Reg-2-50-BlackSemillas", "tipo": "2do"}
 {"id": "c5ac96dd-705b-474a-b83b-0f90f5a31c51", "name": "PROMO-3x2 Combinable-Reg-3-100-AhorroRopainteriorMedias", "tipo": "3x2"}
 {"id": "766d3597-00eb-4d40-a29e-d1fefbe79e8c", "name": "PROMO-20% Off -Reg-1-20-Of Int 02/12 AL 09/12", "tipo": "otra"}
-{"id": "dd7ad4d6-520f-4fd7-9d11-5449b513a3b1", "name": "PROMO-20% Off -Reg-1-20-AhorroBazar", "tipo": "otra"}
 {"id": "6416674e-b2ef-457b-9275-51f837af261c", "name": "PROMO-20% Off Mi Crf Max 24 unidades 1-Reg-1-20-Ahorro18 al 24/11", "tipo": "otra"}
 {"id": "1ad68283-ad28-4fbd-9716-716cf939f3a6", "name": "PROMO-20% Off Mi Crf Max 48 unidades 1-Reg-1-20-Ahorro18 al 24/11", "tipo": "otra"}
 {"id": "68ad7b9d-8ebe-434f-a44f-e3eb0e1b2672", "name": "PROMO-20% Off Mi Crf -Reg-1-20-Ahorro18 al 24/11", "tipo": "otra"}
@@ -1876,7 +1879,6 @@
 {"id": "9d75bc60-2d72-40e3-9340-70b31771183e", "name": "PROMO-2do al 50% Combinable-Reg-2-50-AsBanderitaTexas", "tipo": "2do"}
 {"id": "45265a03-da39-4d51-a602-8c55675c1c8b", "name": "PROMO-2do al 70% Combinable-Reg-2-70-AsAlmohadas", "tipo": "2do"}
 {"id": "80bbd4c6-5c17-4559-84f5-6b0def2e9a5d", "name": "PROMO-2x1 Max 24 unidades Combinable-Reg-2-100-AsVajilla", "tipo": "2x1"}
-{"id": "500aaf80-ce06-42d6-bd98-26e0b555b313", "name": "PROMO-3x2 Max 12 unidades Combinable-Reg-3-100-AsPets class", "tipo": "3x2"}
 {"id": "81f51bf8-f0ba-469a-a91e-da74413f16cd", "name": "PROMO-Adicional 20% Off en 1 pago-Reg-1-0-AsElectro", "tipo": "otra"}
 {"id": "50189b44-1301-4f28-a23b-43a4897bc38f", "name": "PROMO-2x1 Max 8 unidades Combinable DOVE-Reg-2-100-Black30 al 11/11", "tipo": "2x1"}
 {"id": "83342efc-04dd-4601-a337-c0d343f41ac2", "name": "PROMO-2do al 70% Max 8 unidades Combinable DOVE-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
@@ -2483,3 +2485,6 @@
 {"id": "83f69476-2124-4028-bc74-ac832f5ca822", "name": "PROMO-2do al 50% Max 8 unidades Combinable HIGIENOL-Reg-2-50-As29 al 7.1", "tipo": "2do"}
 {"id": "4b06f447-2b69-40dd-b301-6be7541b627f", "name": "PROMO-2do al 50% Max 8 unidades Combinable HOGARENAS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
 {"id": "57b75565-3df8-455a-a1dc-bec90465402d", "name": "PROMO-2do al 50% Max 8 unidades Combinable ILV-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "769f17ac-ed99-4d45-bfe8-de7b98f95782", "name": "CUPON $10000 ENTREGA INMEDIATA", "tipo": "otra"}
+{"id": "8e19ab66-a483-41ab-9590-9ed34c8c06a4", "name": "CUPON 15% SUPER", "tipo": "otra"}
+{"id": "eedfd1cb-399b-4ea8-910f-98e612e2aede", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
