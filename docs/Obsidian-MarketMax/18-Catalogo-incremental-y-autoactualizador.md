@@ -6,6 +6,14 @@
 
 > **Actualización posterior del 21/12:** se publicaron EXE **1.1.3**, `app-update.json` 1.1.3, el catálogo con imágenes `2026-12-21-d236b6c7b2` (3,46 MB) y un delta de 1,92 MB con 17.059 cambios. El Worker ahora tiene `/sync/push`, `/sync/pull`, `/sync/ack` y el secreto `SYNC_GITHUB_TOKEN`; el buzón vive en el repo privado `Jhonn1305/marketmax-sync`. Prueba real: evento creado por el cliente 1.1.3 → Worker → `sync_master.py` → `sync_state` en `db/marketmax.db` → ack; la cola local quedó en 0.
 
+> **1.1.4 (21/12):** cambio tabla/tarjetas sin red (0 requests; ~0,2–0,3 s medido en la prueba). Tarjetas y filas de tabla llevan el color de la tienda ganadora de la leyenda (borde superior/barra lateral, tinte y pill). VEA usa exactamente letras `#ff0100` y fondo `#fff800` en tabla, botón Abrir de Ver más y cabecera VEA de Ver más. Sombras más marcadas en tarjetas, tablas, encabezado, filtros, categorías y pestañas.
+
+> **1.1.5 (21/12):** solo cambia el subtítulo de «Solo en este supermercado» a «No aparece en otra tienda.». El resto de pedidos posteriores a 1.1.4 quedó como pendiente en [[19-Bitacora-pendientes-1.1.4]].
+
+> **1.1.6 (21/12):** corrige el cierre. El `beforeunload` de la página bloqueaba la X cuando había productos en el carrito (el carrito ya se autoguarda). Ahora Electron ignora ese bloqueo y el cierre de ventana hace cleanup explícito con `app.exit(0)`. Se agregó botón **Salir** en la cinta superior (cliente y Developer).
+
+> **1.2.0 (22/12):** resuelve los 10 puntos de [[19-Bitacora-pendientes-1.1.4]] y consolida las carpetas del Escritorio. Ver [[20-Resolucion-bitacora-1.2.0]].
+
 **1.1.2** mejora la búsqueda de actualizaciones: revisa los últimos Releases y elige el manifiesto firmado más nuevo, en vez de depender de que el Release diario de datos tenga copiado `app-update.json`. Sirve para que un Release de datos nuevo no deje ciego al actualizador.
 
 ## Entregables 1.1.0
@@ -18,6 +26,12 @@
 | Developer 1.1.2 | `dist/electron/MarketMax-Developer-1.1.2-portable.exe` | 121.099.272 | `59543372475d354ffdcf14a1e3b2d98e7f8f6791980c6f8ee12b97ff5d0a203b` |
 | Cliente 1.1.3 | `dist/electron/MarketMax-1.1.3-portable.exe` | 119.177.790 | `c44ecedcd69a498cc1f7d4d1a35415aa51170a99777d1f8a3cefb19ad631cf16` |
 | Developer 1.1.3 | `dist/electron/MarketMax-Developer-1.1.3-portable.exe` | 121.099.195 | `2d1e6f8badfb059e8c3fa15cb962d11650cb8b71879514f651c8beb04c5a780c` |
+| Cliente 1.1.4 | `dist/electron/MarketMax-1.1.4-portable.exe` | 119.177.195 | `08e9c79dc429bf5481fe15195fadad5a4391292c76890882d391f334b88ed13c` |
+| Developer 1.1.4 | `dist/electron/MarketMax-Developer-1.1.4-portable.exe` | 121.098.225 | `ec109724b6c66ddace73dcb2f3e7aa344db1ada6934573a3d0d3f63ccebe0b98` |
+| Cliente 1.1.5 | `dist/electron/MarketMax-1.1.5-portable.exe` | 119.178.491 | `8bd148ac0c3e056a98b2d4e144074bc857c39ff0a26ce2cc8af8190819f78abf` |
+| Developer 1.1.5 | `dist/electron/MarketMax-Developer-1.1.5-portable.exe` | 121.097.958 | `a882c71024481e48f60ff029b00677db00ba6c03f6648b5d5f0438b01fd109a7` |
+| Cliente 1.1.6 | `dist/electron/MarketMax-1.1.6-portable.exe` | 119.177.133 | `307899f19bcc6d7cf261021ef0219ef44546993cd8fbde808c07a6450bb8b035` |
+| Developer 1.1.6 | `dist/electron/MarketMax-Developer-1.1.6-portable.exe` | 121.101.335 | `02231bffbdb5775e4ce27316c9b5f7d6b1b476ce8fa5fa40c79968c89c7424c3` |
 
 Los accesos directos `MarketMax.lnk` y `MarketMax Developer.lnk` apuntan a estos EXE. Siguen sin firma Authenticode (SmartScreen puede advertir).
 
@@ -109,7 +123,7 @@ Prueba real: evento del cliente 1.1.3 llegó al Worker, fue aplicado por `sync_m
 - Outbox: 2 cambios encolados, coalescencia del mismo campo y confirmación por ID.
 - Cliente 1.1.0 empaquetado sin red: abre, muestra 3 secciones, APIs de preload presentes, login modal visible, 0 errores de página.
 
-Capturas: ![[electron-1.1.0-claro.png]] · ![[electron-1.1.0-oscuro.png]] · ![[electron-1.1.0-carrito.png]] · ![[electron-1.1.0-movil.png]] · ![[electron-1.1.0-empaquetado.png]] · ![[electron-1.1.1-tabla.png]]
+Capturas: ![[electron-1.1.0-claro.png]] · ![[electron-1.1.0-oscuro.png]] · ![[electron-1.1.0-carrito.png]] · ![[electron-1.1.0-movil.png]] · ![[electron-1.1.0-empaquetado.png]] · ![[electron-1.1.1-tabla.png]] · ![[electron-1.1.4-tarjetas.png]]
 
 Las capturas claras/OSCURAS con fotos usan URLs sintéticas de prueba para validar la carga; no son el catálogo real.
 

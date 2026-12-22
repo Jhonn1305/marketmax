@@ -48,6 +48,7 @@ let appUpdateEnCurso = false;
 let backendBase = null;
 let backendError = null;
 let backendWaiters = [];
+let saliendo = false;
 
 // Caché HTTP de Chromium acotada (las imágenes remotas la usan).
 app.commandLine.appendSwitch('disk-cache-size', String(256 * 1024 * 1024));
@@ -92,6 +93,23 @@ function initOutbox() {
   if (outbox) return outbox;
   try { outbox = new Outbox(OUTBOX_DIR); } catch (e) { console.warn('Outbox no disponible:', e.message); }
   return outbox;
+}
+
+/**
+ * Cierre explícito de la app: corta el backend y el servidor local antes de
+ * salir. Se usa desde la X (vía close), desde el botón Salir y como red de
+ * seguridad para no dejar procesos hijos colgados.
+ */
+function salirForzado() {
+  if (saliendo) return;
+  saliendo = true;
+  app.isQuitting = true;
+  try { stopBackend(); } catch (_) {}
+  try { if (localServer) { localServer.close(); localServer = null; } } catch (_) {}
+  try { releaseLock(); } catch (_) {}
+  try { if (splash && !splash.isDestroyed()) splash.destroy(); } catch (_) {}
+  try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy(); } catch (_) {}
+  try { app.exit(0); } catch (_) {}
 }
 
 let outboxEnvio = false;
@@ -962,6 +980,11 @@ async function createMainWindow(localUrl) {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   installMainWindowGuards(mainWindow, localUrl);
+  mainWindow.on('close', (event) => {
+    if (app.isQuitting || saliendo) return;
+    event.preventDefault();
+    salirForzado();
+  });
   mainWindow.on('closed', () => { mainWindow = null; });
   await new Promise((resolve, reject) => {
     mainWindow.once('ready-to-show', resolve);
@@ -1088,6 +1111,7 @@ if (!gotLock) {
     ipcMain.handle('mm-historial', async (_event, ean) => {
       try { return await historialDeEan(String(ean || '')); } catch (_) { return {}; }
     });
+    ipcMain.on('mm-exit-app', () => salirForzado());
     try {
       session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
         callback(permission === 'clipboard-sanitized-write');

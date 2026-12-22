@@ -1515,6 +1515,7 @@ body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td.price .etq-
   --mm-ink: #172a42;
   --mm-muted: #7486a1;
   --mm-border: #e1eaf7;
+  --mm-shadow: 0 9px 26px rgba(14, 38, 92, .11), 0 2px 7px rgba(14, 38, 92, .06);
 }
 
 html[data-mm-tema="oscuro"] {
@@ -1534,7 +1535,7 @@ html[data-mm-tema="oscuro"] {
   --mm-surface: #111e33;
   --mm-surface-2: #0d182a;
   --mm-surface-3: #172b48;
-  --mm-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  --mm-shadow: 0 12px 34px rgba(0, 0, 0, .42), 0 2px 8px rgba(0, 0, 0, .25);
 }
 
 html[data-mm-tema="claro"] {
@@ -1542,6 +1543,73 @@ html[data-mm-tema="claro"] {
 }
 
 body { transition: background-color .2s ease, color .2s ease; }
+body > .health-widget { box-shadow: 0 6px 22px rgba(13, 38, 90, .13) !important; }
+body > .filters { box-shadow: 0 8px 22px rgba(18, 42, 96, .11) !important; }
+.mm-cat-chip { box-shadow: 0 4px 12px rgba(20, 45, 80, .09) !important; }
+.tabs-principales .tab-principal { box-shadow: 0 4px 12px rgba(20, 45, 80, .08) !important; }
+html[data-mm-tema="oscuro"] body > .health-widget { box-shadow: 0 8px 26px rgba(0, 0, 0, .42) !important; }
+html[data-mm-tema="oscuro"] body > .filters { box-shadow: 0 8px 24px rgba(0, 0, 0, .32) !important; }
+html[data-mm-tema="oscuro"] .mm-cat-chip,
+html[data-mm-tema="oscuro"] .tabs-principales .tab-principal { box-shadow: 0 4px 12px rgba(0, 0, 0, .28) !important; }
+
+/* La sombra del hero queda detrás de los controles de búsqueda/categorías. */
+body .mm-hero { z-index: 1 !important; }
+body > .filters { z-index: 45 !important; }
+body > .filters #cat { display: none !important; }
+
+/* Categorías: cinta con scroll a la izquierda, selector y Gestionar fijos a la derecha. */
+.mm-cat-row {
+  position: relative; z-index: 40; display: flex; align-items: center; gap: 10px;
+  margin: 0 auto 12px; max-width: 1320px; min-width: 0;
+}
+.mm-cat-scroller { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+.mm-cat-row .mm-cat-strip { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; max-width: none; overflow: visible; padding: 2px 2px 4px; }
+.mm-cat-row .mm-cat-chip { flex: 0 0 auto; }
+.mm-cat-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.mm-cat-picker-wrap { position: relative; }
+.mm-cat-picker {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 215px; height: 40px;
+  padding: 0 13px; border: 1px solid var(--mm-border); border-radius: 999px;
+  background: var(--mm-surface); color: var(--mm-ink); font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(20, 45, 80, .08);
+}
+.mm-cat-picker-label { overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+.mm-cat-picker:hover { border-color: color-mix(in srgb, var(--mm-blue) 45%, var(--mm-border)); color: var(--mm-blue); }
+.mm-cat-picker.activa { background: var(--mm-navy); border-color: var(--mm-navy); color: #fff; }
+.mm-cat-picker-arrow { font-size: 11px; line-height: 1; transition: transform .15s ease; }
+.mm-cat-picker.abierto .mm-cat-picker-arrow { transform: rotate(180deg); }
+.mm-cat-menu {
+  position: absolute; top: calc(100% + 7px); right: 0; z-index: 250;
+  width: min(330px, calc(100vw - 30px)); max-height: 360px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; border: 1px solid var(--mm-border); border-radius: 15px;
+  background: var(--mm-card); color: var(--mm-ink); box-shadow: 0 16px 36px rgba(10, 28, 62, .22);
+}
+.mm-cat-menu[hidden] { display: none !important; }
+.mm-cat-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+  padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--mm-ink);
+  text-align: left; font-size: 12.5px; font-weight: 650; cursor: pointer;
+}
+.mm-cat-option:hover { background: var(--mm-surface-3); }
+.mm-cat-option.active { background: var(--mm-surface-3); color: var(--mm-blue); }
+.mm-cat-option small { color: var(--mm-muted); font-size: 10.5px; font-weight: 600; }
+#mm-gestionar-btn {
+  height: 40px !important; padding: 0 14px !important; border: 1px solid var(--mm-border) !important;
+  border-radius: 999px !important; background: var(--mm-surface) !important; color: var(--mm-ink) !important;
+  font-size: 12px !important; font-weight: 700 !important; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(20, 45, 80, .08) !important;
+}
+#mm-gestionar-btn:hover { border-color: color-mix(in srgb, var(--mm-blue) 45%, var(--mm-border)) !important; color: var(--mm-blue) !important; }
+html[data-mm-tema="oscuro"] .mm-cat-picker,
+html[data-mm-tema="oscuro"] #mm-gestionar-btn { background: #14243d !important; border-color: #2a405f !important; color: #deebff !important; }
+html[data-mm-tema="oscuro"] .mm-cat-picker.activa { background: #315e9e !important; border-color: #315e9e !important; color: #fff !important; }
+@media (max-width: 620px) {
+  .mm-cat-row { gap: 6px; }
+  .mm-cat-picker { height: 36px; max-width: 150px; padding: 0 9px; font-size: 11px; }
+  .mm-cat-picker-label { max-width: 115px; }
+  #mm-gestionar-btn { height: 36px !important; padding: 0 9px !important; font-size: 11px !important; }
+  .mm-cat-row .mm-cat-chip { padding: 8px 11px; font-size: 12px; }
+}
 
 /* Interruptor claro/oscuro, a la izquierda de Región. */
 #mm-tema-btn {
@@ -1587,6 +1655,31 @@ body { transition: background-color .2s ease, color .2s ease; }
 
 #mm-tema-btn[aria-checked="true"] .mm-tema-track { background: #5a8de5; }
 #mm-tema-btn[aria-checked="true"] .mm-tema-track::after { transform: translateX(12px); }
+
+/* Botón de salida dentro de la cinta superior. */
+#mm-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #dce6f5 !important;
+  border-radius: 999px !important;
+  background: #f5f8fe !important;
+  color: #29467a !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#mm-exit-btn:hover { background: #eaf2ff !important; }
+#mm-exit-btn span[aria-hidden="true"] { font-size: 15px; line-height: 1; }
+html[data-mm-tema="oscuro"] #mm-exit-btn {
+  background: #14243c !important;
+  border-color: #2a405f !important;
+  color: #deebff !important;
+}
+html[data-mm-tema="oscuro"] #mm-exit-btn:hover { background: #1b3150 !important; }
 
 /* Las cuatro pestañas viejas se reemplazan por secciones. Los controles
    originales quedan en el DOM para no romper los umbrales que usan. */
@@ -1642,7 +1735,7 @@ body:not(.mm-vista-tabla) #panel-comparar > table { display: none; }
   font-size: 12px;
   font-weight: 700;
   line-height: 1.15;
-  box-shadow: 0 3px 9px rgba(20, 45, 80, .045);
+  box-shadow: 0 4px 12px rgba(20, 45, 80, .10);
   cursor: pointer;
   user-select: none;
   transition: border-color .12s, background-color .12s, transform .12s;
@@ -1706,6 +1799,7 @@ body.mm-vista-tabla #mm-cards.mm-secciones {
 .mm-seccion {
   position: relative;
   min-width: 0;
+  scroll-margin-top: 92px;
   padding: 17px 17px 13px;
   border: 1px solid var(--mm-border);
   border-radius: 22px;
@@ -1789,11 +1883,15 @@ body.mm-vista-tabla #mm-cards.mm-secciones {
 .mm-seccion .mm-card {
   background: var(--mm-card);
   border-color: var(--mm-border);
-  box-shadow: 0 5px 16px rgba(18, 42, 96, .055);
+  border-top: 4px solid var(--mm-store, #6b7c93);
+  box-shadow: 0 7px 20px rgba(18, 42, 96, .12), 0 2px 6px rgba(18, 42, 96, .06);
+}
+.mm-seccion .mm-card:hover {
+  box-shadow: 0 14px 32px rgba(18, 42, 96, .18), 0 3px 8px rgba(18, 42, 96, .08);
 }
 
 .mm-seccion .mm-card-media {
-  background: linear-gradient(135deg, var(--mm-surface-3), color-mix(in srgb, var(--mm-surface-3) 45%, var(--mm-green) 10%));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mm-store, #6b7c93) 16%, var(--mm-surface-3)), var(--mm-surface-3));
   border-bottom-color: var(--mm-border);
 }
 .mm-seccion .mm-card-badge { z-index: 4; }
@@ -1803,7 +1901,11 @@ body.mm-vista-tabla #mm-cards.mm-secciones {
 .mm-seccion .mm-card-price { color: var(--mm-ink); }
 .mm-seccion .mm-card-brand,
 .mm-seccion .mm-card-avail { color: var(--mm-muted); }
-.mm-seccion .mm-card-meta .mm-store-pill { background: var(--mm-surface-3); color: var(--mm-ink); }
+.mm-seccion .mm-card-meta .mm-store-pill {
+  background: color-mix(in srgb, var(--mm-store, #6b7c93) 14%, var(--mm-surface));
+  color: var(--mm-ink);
+}
+.mm-seccion .mm-store-dot { background: var(--mm-store, #6b7c93) !important; }
 .mm-seccion .mm-card-price-row { border-top-color: var(--mm-border); }
 .mm-seccion .mm-detail,
 .mm-seccion .mm-shop-link,
@@ -1846,6 +1948,35 @@ body.mm-vista-tabla #mm-cards.mm-secciones {
 }
 
 .mm-ver-todo:hover { text-decoration: underline; }
+
+.mm-seccion-paginador {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mm-page-btn {
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgba(18, 42, 96, .08);
+}
+
+.mm-page-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--mm-blue) 45%, var(--mm-border));
+  color: var(--mm-blue);
+}
+
+.mm-page-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.mm-page-info { color: var(--mm-muted); font-size: 11.5px; font-weight: 650; white-space: nowrap; }
 
 /* Imagen remota: se carga solo al acercarse a la pantalla. El emoji queda
    debajo como respaldo si la tienda no publica imagen o falla el CDN. */
@@ -1995,22 +2126,31 @@ details.mm-more-actions[open] > summary::after { content: "▴"; }
   text-shadow: none !important;
 }
 
-/* Enlace de VEA: amarillo suave y azul, sin texto rojo con contorno. */
+/* Enlace de VEA: letras #ff0100 sobre fondo #fff800. */
 tr.fila-vea .super-link,
 .link-super.link-vea {
-  background: #fff3c4 !important;
-  color: #1d4296 !important;
-  border-color: #e7c95e !important;
+  background: #fff800 !important;
+  color: #ff0100 !important;
+  border-color: #ff0100 !important;
   text-shadow: none !important;
-  box-shadow: none !important;
 }
+tr.fila-vea .super-link { box-shadow: none !important; }
+.link-super.link-vea { border: 0 !important; box-shadow: inset 0 0 0 2px #ff0100 !important; }
 
 tr.fila-vea .super-link .txt-link,
-.link-super.link-vea .txt-link { color: #1d4296 !important; text-shadow: none !important; }
+.link-super.link-vea .txt-link { color: #ff0100 !important; text-shadow: none !important; }
 tr.fila-vea .super-link .flecha-link,
-.link-super.link-vea .flecha-link { color: #1a63c6 !important; }
+.link-super.link-vea .flecha-link { color: #ff0100 !important; }
 tr.fila-vea .super-link:hover,
-.link-super.link-vea:hover { background: #ffe79a !important; color: #102e73 !important; }
+.link-super.link-vea:hover { background: #fff800 !important; color: #ff0100 !important; filter: brightness(.96); }
+
+/* La tabla usa el color de la tienda ganadora, igual que la leyenda. */
+body.mm-vista-tabla #panel-comparar > table tbody td {
+  box-shadow: 0 3px 12px rgba(16, 44, 100, .10) !important;
+}
+body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td:first-child {
+  box-shadow: inset 5px 0 0 var(--mm-store, #6b7c93), 0 3px 12px rgba(16, 44, 100, .10) !important;
+}
 
 /* Carrito con la misma paleta y radios que el resto. */
 #cart-panel {
@@ -2196,6 +2336,14 @@ html[data-mm-tema="oscuro"] .mm-preview-row.best .mm-preview-store,
 html[data-mm-tema="oscuro"] .mm-preview-row.best .mm-preview-price { color: #78d494 !important; }
 html[data-mm-tema="oscuro"] .mm-preview-saving { color: #78d494 !important; }
 html[data-mm-tema="oscuro"] .mm-preview-cta { color: #8eb8ff !important; }
+html[data-mm-tema="oscuro"] .mm-preview-top { color: #a8bad6 !important; }
+html[data-mm-tema="oscuro"] .mm-preview-top strong { color: #8eb8ff !important; }
+html[data-mm-tema="oscuro"] .mm-preview-store { color: #dce8fb !important; }
+html[data-mm-tema="oscuro"] .mm-preview-row.best .mm-preview-store { color: #78d494 !important; }
+html[data-mm-tema="oscuro"] .mm-hero-search-btn { background: #2f7a35 !important; color: #fff !important; }
+html[data-mm-tema="oscuro"] .mm-hero-search-btn:hover { background: #286b2e !important; }
+html[data-mm-tema="oscuro"] .mm-results-kicker { color: #8eb8ff !important; }
+html[data-mm-tema="oscuro"] .mm-card-toolbar h3 { color: #e8effc !important; }
 
 html[data-mm-tema="oscuro"] body > .filters {
   background: #111f35 !important;
@@ -2233,8 +2381,11 @@ html[data-mm-tema="oscuro"] #panel-comparar > .barra-supers .watchlist-btn {
   color: #dbe8fc !important;
 }
 html[data-mm-tema="oscuro"] #panel-comparar > .barra-supers .watchlist-btn.active { background: #3f73d8 !important; border-color: #3f73d8 !important; color: #fff !important; }
-html[data-mm-tema="oscuro"] .mm-seccion .mm-card { background: #111f35; }
-html[data-mm-tema="oscuro"] .mm-seccion .mm-card:hover { box-shadow: 0 14px 30px rgba(0, 0, 0, .3); }
+html[data-mm-tema="oscuro"] .mm-seccion .mm-card {
+  background: #111f35;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .38), 0 2px 6px rgba(0, 0, 0, .22);
+}
+html[data-mm-tema="oscuro"] .mm-seccion .mm-card:hover { box-shadow: 0 16px 34px rgba(0, 0, 0, .48); }
 html[data-mm-tema="oscuro"] .mm-seccion-icono { background: #1a2e4c; }
 html[data-mm-tema="oscuro"] .mm-seccion .mm-card-badge.blue { background: #1d3559; color: #9cc2ff; }
 html[data-mm-tema="oscuro"] .mm-seccion .mm-offer-chip { background: #1a3b2c; color: #96ddb1; }
@@ -2301,10 +2452,13 @@ html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody td
   background: #111f35 !important;
   color: #dce8fb !important;
   border-bottom-color: #233650 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .2) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .32) !important;
 }
 html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr:hover td { background: #152741 !important; }
-html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td { background: #111f35 !important; box-shadow: 0 2px 10px rgba(0, 0, 0, .2) !important; }
+html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td { background: #111f35 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .32) !important; }
+html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td:first-child {
+  box-shadow: inset 5px 0 0 var(--mm-store, #6b7c93), 0 4px 14px rgba(0, 0, 0, .32) !important;
+}
 html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td.col-producto strong { color: #e3edfc !important; }
 html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td.col-producto small { color: #91a8c8 !important; }
 html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td.price,
@@ -2324,6 +2478,7 @@ html[data-mm-tema="oscuro"] #paginador { color: #9eb3d0; }
 }
 
 @media (max-width: 620px) {
+  #mm-exit-btn { display: none !important; }
   #mm-tema-btn { padding: 0 8px !important; }
   #mm-tema-btn .mm-tema-label { display: none; }
   .mm-seccion { padding: 13px 11px 10px; border-radius: 18px; }
@@ -2389,6 +2544,119 @@ html[data-mm-tema="oscuro"] #mm-desktop-toast { background: #1b3152; border-colo
 
 @media (max-width: 620px) {
   #mm-desktop-toast { right: 12px; bottom: 12px; left: 12px; max-width: none; }
+}
+
+/* Controles: Diferencia mínima con slider y ayuda de fecha. */
+.mm-dif-control { gap: 8px !important; }
+.mm-dif-control input[type="range"] {
+  width: clamp(90px, 12vw, 170px);
+  accent-color: var(--mm-blue);
+  cursor: pointer;
+}
+.mm-dif-control output {
+  min-width: 34px;
+  color: var(--mm-blue);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-fecha-hint {
+  margin-top: 5px;
+  color: var(--mm-muted) !important;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* Los modales hacen su propio scroll; el fondo no se mueve con Gestionar abierto. */
+dialog { max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; }
+#manual-modal { max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; }
+html.mm-modal-open,
+html.mm-modal-open body { overflow: hidden !important; }
+
+/* Modo oscuro: colores de texto dinámicos (carrito, tablas y modales). */
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#333"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#555"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#222"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#333"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#555"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#444"] { color: #dce8fb !important; }
+
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#666"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#888"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#999"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#666"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#888"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#999"],
+html[data-mm-tema="oscuro"] dialog label[style*="color:#666"] { color: #a8bdd9 !important; }
+
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#0a6630"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#0a6630"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#1e9e4a"] { color: #7bd696 !important; }
+
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#8a6d00"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#8a6d00"] { color: #ffd166 !important; }
+
+html[data-mm-tema="oscuro"] #cart-panel [style*="color:#a00"],
+html[data-mm-tema="oscuro"] dialog [style*="color:#a00"] { color: #ff9c9c !important; }
+
+html[data-mm-tema="oscuro"] #cart-panel [style*="background:#eaf7ee"],
+html[data-mm-tema="oscuro"] dialog [style*="background:#eaf7ee"] {
+  background: #123423 !important;
+  border-color: #2b5d40 !important;
+}
+html[data-mm-tema="oscuro"] #cart-panel [style*="background:#fffbe6"],
+html[data-mm-tema="oscuro"] dialog [style*="background:#fffbe6"] { background: #3a3216 !important; border-color: #6a5921 !important; }
+html[data-mm-tema="oscuro"] #cart-panel [style*="background:#eee"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="background: #eee"] { background: #293a55 !important; }
+html[data-mm-tema="oscuro"] #cart-panel [style*="border-top:1px solid #ddd"],
+html[data-mm-tema="oscuro"] #cart-panel [style*="border-top: 1px solid #ddd"] { border-top-color: #2c4160 !important; }
+html[data-mm-tema="oscuro"] #cart-panel table,
+html[data-mm-tema="oscuro"] #cart-panel table th,
+html[data-mm-tema="oscuro"] #cart-panel table td { color: var(--mm-ink) !important; }
+
+/* La regla histórica `table{background:#fff}` dejaba tablas blancas con texto
+   claro en modo oscuro, sobre todo en la pestaña Detalle del carrito. */
+html[data-mm-tema="oscuro"] table { background: transparent !important; color: var(--mm-ink); box-shadow: none; }
+html[data-mm-tema="oscuro"] .metrics-table { background: #0e1b2e !important; color: var(--mm-ink) !important; }
+html[data-mm-tema="oscuro"] #cart-panel .btn-submit { color: #061a0f !important; }
+html[data-mm-tema="oscuro"] .cart-fab { background: #2f7a35 !important; color: #fff !important; }
+html[data-mm-tema="oscuro"] #cart-fab { background: #2f7a35 !important; color: #fff !important; }
+
+html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table thead th,
+html[data-mm-tema="oscuro"] body.mm-vista-tabla #panel-comparar > table thead th.price {
+  background: #172b48 !important;
+  color: #b8cdee !important;
+}
+html[data-mm-tema="oscuro"] .metrics-table td,
+html[data-mm-tema="oscuro"] .metrics-table td:first-child { color: #dce9fc !important; border-color: #2a405f !important; }
+html[data-mm-tema="oscuro"] .metrics-table th:first-child { color: #dce9fc !important; }
+
+/* Botones de tienda en tabla y encabezados de Ver más: variantes legibles en oscuro. */
+html[data-mm-tema="oscuro"] tr.fila-coto .super-link,
+html[data-mm-tema="oscuro"] .link-super.link-coto {
+  background: #3a1d23 !important; color: #ffd4d4 !important;
+  border-color: #e02424 !important; text-shadow: none !important;
+}
+html[data-mm-tema="oscuro"] tr.fila-coto .super-link .txt-link,
+html[data-mm-tema="oscuro"] tr.fila-coto .super-link .flecha-link { color: #ffd4d4 !important; text-shadow: none !important; }
+html[data-mm-tema="oscuro"] tr.fila-jumbo .super-link,
+html[data-mm-tema="oscuro"] .link-super.link-jumbo {
+  background: #11291c !important; color: #c4f2d2 !important;
+  border-color: #0d5c2b !important; text-shadow: none !important;
+}
+html[data-mm-tema="oscuro"] tr.fila-jumbo .super-link .txt-link,
+html[data-mm-tema="oscuro"] tr.fila-jumbo .super-link .flecha-link { color: #c4f2d2 !important; text-shadow: none !important; }
+html[data-mm-tema="oscuro"] .link-super.link-coto { box-shadow: inset 0 0 0 2px #e02424 !important; }
+html[data-mm-tema="oscuro"] .link-super.link-jumbo { box-shadow: inset 0 0 0 2px #0d5c2b !important; }
+html[data-mm-tema="oscuro"] .mm-metric-th.mm-metric-coto { background: #3a1d23 !important; }
+html[data-mm-tema="oscuro"] .mm-metric-pill.mm-metric-pill-coto {
+  background: #3a1d23 !important; color: #ffd4d4 !important; text-shadow: none !important;
+}
+html[data-mm-tema="oscuro"] .mm-metric-th.mm-metric-jumbo { background: #11291c !important; }
+html[data-mm-tema="oscuro"] .mm-metric-pill.mm-metric-pill-jumbo {
+  background: #11291c !important; color: #c4f2d2 !important; text-shadow: none !important;
 }
 
 </style>
@@ -2838,6 +3106,7 @@ html[data-mm-tema="oscuro"] #mm-desktop-toast { background: #1b3152; border-colo
           Fecha del precio (opcional):
           <input type="date" id="manual-fecha" style="width:100%;margin-top:3px">
         </label>
+        <div class="manual-fecha-hint">Si lo dejas vacío se ingresará como precio de hoy.</div>
         <div id="manual-precios-catalogo" class="manual-precios-catalogo" hidden>
           <div style="font-size:12px; color:#666; margin-bottom:4px">
             …o usá un precio que ya trae el catálogo:
@@ -3218,6 +3487,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 window.addEventListener('beforeunload', (ev) => {
+  // En Electron el cierre lo maneja la ventana. El carrito ya se guarda en
+  // cada cambio; bloquear beforeunload impedía cerrar la app con la X.
+  if (window.marketmaxDesktop) return;
   if (carrito && carrito.length) {
     ev.preventDefault();
     ev.returnValue = '';
@@ -4647,8 +4919,8 @@ async function openDetails(ean, name) {
     // El rojo va oscuro (#a51212): el rojo vivo sobre amarillo da 2.9:1
     // y el texto chico no se lee. Asi sube a ~5.4:1.
     // CON cinta VERDE de 3px, como COTO y Jumbo (era el pedido original).
-    vea:       { fondo: '#ffe680', texto: '#a51212', borde: '#3f9a48',
-                 cinta: '#3f9a48', grosorCinta: '3px' },
+    vea:       { fondo: '#fff800', texto: '#ff0100', borde: '#fff800',
+                 cinta: null, grosorCinta: '0' },
     coto:      { fondo: '#ffffff', texto: '#ffffff', borde: '#e02424',
                  cinta: '#e02424', grosorCinta: '3px' },
     jumbo:     { fondo: '#ffffff', texto: '#ffffff', borde: '#0d5c2b',
@@ -4697,18 +4969,18 @@ async function openDetails(ean, name) {
       // `line-height` = alto del span para que el texto quede centrado.
       const altoTh = 34.5, marco = parseFloat(e.grosorCinta);
       const altoSpan = altoTh - 2 * marco;
-      return `<th style="background:${e.cinta};text-align:center;padding:${marco}px;`
+      return `<th class="mm-metric-th mm-metric-${esc(sid)}" style="background:${e.cinta};text-align:center;padding:${marco}px;`
         + `height:${altoTh}px;max-height:${altoTh}px;box-sizing:border-box">`
-        + `<span style="display:block;box-sizing:border-box;height:${altoSpan}px;`
+        + `<span class="mm-metric-pill mm-metric-pill-${esc(sid)}" style="display:block;box-sizing:border-box;height:${altoSpan}px;`
         + `padding:0 10px;border-radius:2px;line-height:${altoSpan}px;`
         + `background:${e.fondo};color:${e.texto};`
         + `text-shadow:${trazo}">${nombre}</span></th>`;
     }
     // Carrefour: mismo alto que los otros tres para que la fila no se estire.
     const CA = 34.5, BORDE = 2;
-    return `<th style="background:${e.fondo};text-align:center;`
+    return `<th class="mm-metric-th mm-metric-${esc(sid)}" style="background:${e.fondo};text-align:center;`
       + `padding:${BORDE}px;height:${CA}px;max-height:${CA}px;box-sizing:border-box">`
-      + `<span style="display:block;box-sizing:border-box;height:${CA - 2 * BORDE}px;`
+      + `<span class="mm-metric-pill mm-metric-pill-${esc(sid)}" style="display:block;box-sizing:border-box;height:${CA - 2 * BORDE}px;`
       + `padding:0 10px;border-radius:2px;line-height:${CA - 2 * BORDE}px;`
       + `background:${e.fondo};color:${e.texto};box-shadow:${cajaFina(e.borde)};`
       + `text-shadow:${trazo}">${nombre}</span></th>`;
@@ -5774,6 +6046,10 @@ async function loadProducts(reiniciar) {
     const isAlert = alertasCache.includes(r.ean);
     const tr = document.createElement('tr');
     tr.className = `fila-super fila-${colorFila}`;
+    if (typeof window.mmColorTienda === 'function') {
+      const _colorTienda = window.mmColorTienda(colorFila);
+      if (_colorTienda) tr.style.setProperty('--mm-store', _colorTienda);
+    }
     tr.innerHTML = `
       <td class="text-center col-favorito"><span class="star ${isFav ? 'active' : ''}" data-estrella="${esc(r.ean)}" onclick="toggleWatchlist('${esc(r.ean)}')">${isFav ? '★' : '☆'}</span><span class="campana ${isAlert ? 'on' : ''}" data-campana="${esc(r.ean)}" onclick="toggleCampana('${esc(r.ean)}')" title="${isAlert ? 'Dejar de avisarme cuando haya oferta' : 'Avisarme cuando haya oferta o baja de precio'}">${isAlert ? '🔔' : '🔕'}</span></td>
       <td class="col-producto"><strong>${safeName}</strong> ${badgeSepa(r.ean)}<br><small>- ${esc(r.brand)}</small><br><small class="ean-marca">EAN ${esc(r.ean)}${alertaNom}</small>${nombreAlt ? '<br><small class="nombre-alt">' + nombreAlt + '</small>' : ''}</td>
@@ -7956,6 +8232,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   }
 
   function mmSetCategoria(nombre) {
+    if (typeof window.__mmSetCategoriaNueva === 'function') return window.__mmSetCategoriaNueva(nombre);
     var sel = document.getElementById('cat');
     if (!sel) return;
     if (nombre && !Array.prototype.some.call(sel.options, function (o) { return o.value === nombre; })) {
@@ -7970,6 +8247,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   window.mmSetCategoria = mmSetCategoria;
 
   function mmRefreshCats() {
+    if (typeof window.__mmRefreshCatsNueva === 'function') return window.__mmRefreshCatsNueva();
     var cont = document.getElementById('mm-cat-strip');
     if (!cont) return;
     fetch('/api/categories').then(function (r) { return r.ok ? r.json() : []; }).then(function (cats) {
@@ -8157,6 +8435,13 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     imgActive: 0,
     imgMax: 4,
     limits: { preview: 12 },
+    sectionsStale: false,
+    pages: { diff: 0, caida: 0, excl: 0 },
+    sectionReq: { diff: 0, caida: 0, excl: 0 },
+    singleMode: false,
+    singleBuckets: null,
+    scrollToSection: null,
+    cats: [],
     controls: {
       mindif: 0,
       dias: 30,
@@ -8200,12 +8485,22 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     return s || { id: sid, nombre: nombreTienda(sid), color: fallback[sid] || '#5b7fb0' };
   }
 
+  window.mmColorTienda = function (sid) {
+    if (!sid || sid === 'empate') return '';
+    var c = tiendaInfo(sid).color || '';
+    return /^#[0-9a-f]{3,8}$/i.test(c) ? c : '';
+  };
+
   function colorContraste(hex) {
     var h = String(hex || '').replace('#', '');
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     if (!/^[0-9a-f]{6}$/i.test(h)) return '#fff';
     var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#172a42' : '#fff';
+    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var lum = 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    var contraBlanco = 1.05 / (lum + 0.05);
+    var contraOscuro = (lum + 0.05) / 0.05;
+    return contraOscuro >= contraBlanco ? '#172a42' : '#fff';
   }
 
   function iconoProducto(r) {
@@ -8381,7 +8676,8 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var links = shopUrl
       ? '<a class="mm-shop-link" href="' + esc(shopUrl) + '" target="_blank" rel="noopener noreferrer">Ir a ' + esc(shopLabel) + ' ↗</a>'
       : '<span class="mm-shop-link mm-shop-off">Sin tienda</span>';
-    return '<article class="mm-card" data-card-ean="' + esc(ean) + '">' +
+    var colorTienda = esc(window.mmColorTienda(sid) || '#6b7c93');
+    return '<article class="mm-card" data-card-ean="' + esc(ean) + '" style="--mm-store:' + colorTienda + '">' +
       '<div class="mm-card-media">' + badge +
         '<div class="mm-card-actions">' +
           '<button type="button" class="star ' + (esFav ? 'active' : '') + '" data-estrella="' + esc(ean) + '" title="Favorito" aria-label="Favorito" onclick="toggleWatchlist(\'' + esc(ean) + '\')">' + (esFav ? '★' : '☆') + '</button>' +
@@ -8412,10 +8708,18 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     }).join('') + '</select>';
   }
 
+  function normalizarExcl() {
+    var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
+    if (!lista.length) return;
+    if (!MMD.controls.exclSuper || !lista.some(function (s) { return s.id === MMD.controls.exclSuper; })) {
+      MMD.controls.exclSuper = lista[0].id;
+    }
+  }
+
   function controlTienda() {
     var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
-    var opciones = [['', 'Todas las tiendas']].concat(lista.map(function (s) { return [s.id, s.nombre]; }));
-    if (!MMD.controls.exclSuper && lista.length) MMD.controls.exclSuper = lista[0].id;
+    normalizarExcl();
+    var opciones = lista.map(function (s) { return [s.id, s.nombre]; });
     return selector(opciones, MMD.controls.exclSuper, 'data-mm-ctl="exclSuper" aria-label="Tienda para productos exclusivos"');
   }
 
@@ -8423,20 +8727,23 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var c = MMD.controls;
     if (key === 'diff') {
       return '<div class="mm-seccion-icono" aria-hidden="true">💸</div><div><h3>Más barato que en otro lado</h3><span class="mm-seccion-sub">El mismo producto cuesta menos que en las otras tiendas.</span></div>' +
-        '<div class="mm-seccion-controles"><label>Diferencia mínima ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [15, '15%'], [20, '20%'], [30, '30%']], c.mindif, 'data-mm-ctl="mindif" aria-label="Diferencia mínima"') + '</label></div>';
+        '<div class="mm-seccion-controles"><label class="mm-dif-control">Diferencia mínima <input type="range" min="0" max="90" step="5" value="' + Number(c.mindif || 0) + '" data-mm-ctl="mindif" aria-label="Diferencia mínima"> <output id="mm-mindif-out">' + Number(c.mindif || 0) + '%</output></label></div>';
     }
     if (key === 'caida') {
       return '<div class="mm-seccion-icono" aria-hidden="true">📉</div><div><h3>Cayó el precio</h3><span class="mm-seccion-sub">Productos que hoy están por debajo de su precio habitual.</span></div>' +
         '<div class="mm-seccion-controles"><label>Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
         '<label>Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-ctl="mincaida" aria-label="Caída mínima"') + '</label></div>';
     }
-    return '<div class="mm-seccion-icono" aria-hidden="true">🏷️</div><div><h3>Solo en este supermercado</h3><span class="mm-seccion-sub">No aparece en otra tienda de las que estás comparando.</span></div>' +
+    return '<div class="mm-seccion-icono" aria-hidden="true">🏷️</div><div><h3>Solo en este supermercado</h3><span class="mm-seccion-sub">No aparece en otra tienda.</span></div>' +
       '<div class="mm-seccion-controles"><label>Tienda ' + controlTienda() + '</label></div>';
   }
 
   function renderSeccion(key, data) {
     var rows = (data && data.rows) || [];
     var total = data && data.total != null ? data.total : rows.length;
+    var limite = MMD.limits.preview;
+    var page = MMD.pages[key] || 0;
+    var totalPaginas = Math.max(1, Math.ceil(total / limite));
     rows.forEach(function (r) { if (r && r.ean) MMD.rows[String(r.ean)] = r; });
     var vacio = key === 'excl' && MMD.controls.exclSuper
       ? 'No hay productos exclusivos en ' + esc(nombreTienda(MMD.controls.exclSuper)) + ' con estos filtros.'
@@ -8444,8 +8751,16 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var grids = rows.length
       ? '<div class="mm-seccion-grid">' + rows.map(function (r) { return tarjeta(r, key); }).join('') + '</div>'
       : '<div class="mm-seccion-empty">' + vacio + '</div>';
-    var pie = '<div class="mm-seccion-pie"><span>' + (rows.length ? ('Mostrando ' + rows.length + ' de ' + total.toLocaleString('es-AR') + ' productos') : 'Sin resultados') + '</span>' +
-      '<button type="button" class="mm-ver-todo" data-mm-ver="' + key + '">Ver en tabla →</button></div>';
+    var desde = rows.length ? (page * limite + 1) : 0;
+    var hasta = rows.length ? (page * limite + rows.length) : 0;
+    var pager = totalPaginas > 1
+      ? '<div class="mm-seccion-paginador" aria-label="Paginación de la sección">' +
+        '<button type="button" class="mm-page-btn" data-mm-page="prev" data-mm-seccion="' + key + '"' + (page <= 0 ? ' disabled' : '') + '>‹ Anterior</button>' +
+        '<span class="mm-page-info">Página ' + (page + 1) + ' de ' + totalPaginas + '</span>' +
+        '<button type="button" class="mm-page-btn" data-mm-page="next" data-mm-seccion="' + key + '"' + (page >= totalPaginas - 1 ? ' disabled' : '') + '>Siguiente ›</button>' +
+        '</div>'
+      : '<span class="mm-seccion-pie-vacio"></span>';
+    var pie = '<div class="mm-seccion-pie"><span>' + (rows.length ? ('Mostrando ' + desde + '–' + hasta + ' de ' + total.toLocaleString('es-AR')) : 'Sin resultados') + '</span>' + pager + '</div>';
     return '<section class="mm-seccion" data-mm-seccion="' + key + '">' +
       '<div class="mm-seccion-cabecera">' + cabeceraSeccion(key) + '</div>' + grids + pie + '</section>';
   }
@@ -8453,7 +8768,6 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   function filtrosBase() {
     var p = new URLSearchParams();
     p.set('limit', String(MMD.limits.preview));
-    p.set('offset', '0');
     if (typeof supersDeLaConsulta === 'function') p.set('supers', supersDeLaConsulta());
     else {
       var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
@@ -8475,13 +8789,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   async function cargarSecciones() {
     var cont = document.getElementById('mm-cards');
     if (!cont) return;
+    normalizarExcl();
     var token = ++MMD.token;
-    if (esTabla()) return;
+    if (esTabla()) { MMD.sectionsStale = true; return; }
     cont.classList.add('mm-secciones');
     var q = (document.getElementById('q') || {}).value || '';
     var fijo = (typeof eansFijo !== 'undefined' && eansFijo) ? eansFijo : null;
     var soloFav = (typeof showWatchlistOnly !== 'undefined' && showWatchlistOnly);
     var unico = !!(String(q).trim() || fijo || soloFav);
+    MMD.singleMode = unico;
     var base = MMD.lastData || { rows: [], total: 0 };
     var data = {};
 
@@ -8498,14 +8814,18 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
         if (pctCaida(r) >= MMD.controls.mincaida && pctCaida(r) > 0) caida.push(r);
         if (ofs.length === 1 && (!MMD.controls.exclSuper || ofs[0].sid === MMD.controls.exclSuper)) excl.push(r);
       });
-      data.diff = { rows: diff.slice(0, MMD.limits.preview), total: diff.length };
-      data.caida = { rows: caida.slice(0, MMD.limits.preview), total: caida.length };
-      data.excl = { rows: excl.slice(0, MMD.limits.preview), total: excl.length };
+      MMD.singleBuckets = { diff: diff, caida: caida, excl: excl };
+      ['diff', 'caida', 'excl'].forEach(function (key) {
+        var page = MMD.pages[key] || 0;
+        var todos = MMD.singleBuckets[key];
+        data[key] = { rows: todos.slice(page * MMD.limits.preview, (page + 1) * MMD.limits.preview), total: todos.length };
+      });
     } else {
+      MMD.singleBuckets = null;
       var reqs = [
-        ['diff', urlProductos('diff', { mindif: MMD.controls.mindif })],
-        ['caida', urlProductos('caida', { dias: MMD.controls.dias, mincaida: MMD.controls.mincaida })],
-        ['excl', urlProductos('excl', { solo_super: MMD.controls.exclSuper || '' })]
+        ['diff', urlProductos('diff', { mindif: MMD.controls.mindif, offset: (MMD.pages.diff || 0) * MMD.limits.preview })],
+        ['caida', urlProductos('caida', { dias: MMD.controls.dias, mincaida: MMD.controls.mincaida, offset: (MMD.pages.caida || 0) * MMD.limits.preview })],
+        ['excl', urlProductos('excl', { solo_super: MMD.controls.exclSuper || '', offset: (MMD.pages.excl || 0) * MMD.limits.preview })]
       ];
       var res = await Promise.all(reqs.map(function (x) {
         return fetch(x[1]).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -8522,7 +8842,47 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       (data[key] && data[key].rows || []).forEach(function (r) { if (r && r.ean) MMD.rows[String(r.ean)] = r; });
     });
     cont.innerHTML = ['diff', 'caida', 'excl'].map(function (key) { return renderSeccion(key, data[key] || { rows: [], total: 0 }); }).join('');
+    MMD.sectionsStale = false;
     observarImagenes(cont);
+    if (MMD.scrollToSection) {
+      var sec = cont.querySelector('.mm-seccion[data-mm-seccion="' + MMD.scrollToSection + '"]');
+      MMD.scrollToSection = null;
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  async function cargarPaginaSeccion(key) {
+    if (MMD.singleMode) {
+      MMD.scrollToSection = key;
+      return cargarSecciones();
+    }
+    var cont = document.getElementById('mm-cards');
+    if (!cont || esTabla()) return;
+    var page = MMD.pages[key] || 0;
+    var req = ++MMD.sectionReq[key];
+    var extra = { offset: page * MMD.limits.preview };
+    if (key === 'diff') extra.mindif = MMD.controls.mindif;
+    else if (key === 'caida') { extra.dias = MMD.controls.dias; extra.mincaida = MMD.controls.mincaida; }
+    else extra.solo_super = MMD.controls.exclSuper || '';
+    var data = null;
+    try {
+      var r = await fetch(urlProductos(key, extra));
+      data = r.ok ? await r.json() : null;
+    } catch (_) { data = null; }
+    if (req !== MMD.sectionReq[key] || esTabla()) return;
+    data = data || { rows: [], total: 0 };
+    MMD.byId[key] = data;
+    (data.rows || []).forEach(function (row) { if (row && row.ean) MMD.rows[String(row.ean)] = row; });
+    var vieja = cont.querySelector('.mm-seccion[data-mm-seccion="' + key + '"]');
+    if (!vieja) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = renderSeccion(key, data);
+    var nueva = tmp.firstElementChild;
+    if (!nueva) return;
+    vieja.replaceWith(nueva);
+    observarImagenes(nueva);
+    MMD.scrollToSection = null;
+    nueva.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function actualizarContadorTiendas() {
@@ -8565,6 +8925,12 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       '</label>';
     }).join('');
     cont.innerHTML = '<span class="mm-leyenda-title">Supermercados a tener en cuenta:</span><div class="mm-tiendas" role="group" aria-label="Tiendas para comparar">' + chips + '</div>';
+    var antesExcl = MMD.controls.exclSuper;
+    normalizarExcl();
+    if (antesExcl !== MMD.controls.exclSuper && document.querySelector('.mm-seccion')) {
+      MMD.pages.excl = 0;
+      setTimeout(cargarSecciones, 0);
+    }
     actualizarContadorTiendas();
   }
 
@@ -8608,6 +8974,205 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       else header.appendChild(btn);
     }
     aplicarTema(tema, false);
+  }
+
+  /* ---------- Categorías: cinta con scroll y selector fijo a la derecha ---------- */
+  function iconoCat(nombre) {
+    var s = String(nombre || '').toLowerCase();
+    if (/todas|^$/.test(s)) return '✨';
+    if (/almac[eé]n|panader|gallet|desayuno|almacen/.test(s)) return '🍞';
+    if (/bebida|jugo|gaseosa|agua|cerveza|vino/.test(s)) return '🥤';
+    if (/perfum|higiene|cuidado personal/.test(s)) return '🧴';
+    if (/limpieza|lavandina|detergente/.test(s)) return '🧽';
+    if (/fresco|fruta|verdura|carn|pescado|pollo/.test(s)) return '🥬';
+    if (/l[aá]cte|queso|fiambre|huevo|desayuno/.test(s)) return '🥛';
+    if (/congelad|helad/.test(s)) return '🧊';
+    if (/indumentaria|calzado|textil|ropa|hogar/.test(s)) return '👕';
+    if (/electro|tecnolog|celular|comput|audio/.test(s)) return '🔌';
+    if (/tiempo libre|juguete|deporte|aire libre/.test(s)) return '🛒';
+    if (/mascota/.test(s)) return '🐾';
+    return '🛒';
+  }
+
+  function catActual() {
+    return (document.getElementById('cat') || {}).value || '';
+  }
+
+  function cerrarMenuCats() {
+    var menu = document.getElementById('mm-cat-menu');
+    var btn = document.getElementById('mm-cat-picker');
+    if (menu) menu.hidden = true;
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('abierto'); }
+  }
+
+  function renderMenuCats() {
+    var menu = document.getElementById('mm-cat-menu');
+    if (!menu) return;
+    var actual = catActual();
+    menu.innerHTML = '<button type="button" class="mm-cat-option ' + (!actual ? 'active' : '') + '" role="option" data-cat="">Todas las categorías</button>' +
+      (MMD.cats || []).map(function (par) {
+        var n = par[0] || '';
+        return '<button type="button" class="mm-cat-option ' + (actual === n ? 'active' : '') + '" role="option" data-cat="' + esc(n) + '"><span>' + esc(n) + '</span><small>' + Number(par[1] || 0).toLocaleString('es-AR') + '</small></button>';
+      }).join('');
+  }
+
+  function actualizarPickerCats() {
+    var actual = catActual();
+    var btn = document.getElementById('mm-cat-picker');
+    if (btn) {
+      var label = btn.querySelector('.mm-cat-picker-label');
+      if (label) label.textContent = actual || 'Todas las categorías';
+      btn.classList.toggle('activa', !!actual);
+      btn.title = actual ? ('Categoría: ' + actual) : 'Elegir categoría';
+      btn.setAttribute('aria-label', actual ? ('Categoría ' + actual) : 'Todas las categorías');
+    }
+    renderMenuCats();
+  }
+
+  function chipsDe(cont) {
+    return Array.prototype.slice.call(cont.querySelectorAll('.mm-cat-chip'));
+  }
+
+  function chipDeCategoria(cont, nombre) {
+    return chipsDe(cont).filter(function (b) { return (b.getAttribute('data-cat') || '') === nombre; })[0];
+  }
+
+  function sincronizarChipsCategoria(nombre) {
+    var cont = document.getElementById('mm-cat-strip');
+    if (!cont) return;
+    cont.querySelectorAll('.mm-cat-chip-extra').forEach(function (b) { b.remove(); });
+    chipsDe(cont).forEach(function (b) { b.classList.toggle('active', (b.getAttribute('data-cat') || '') === nombre); });
+    if (nombre && !chipDeCategoria(cont, nombre)) {
+      var extra = document.createElement('button');
+      extra.type = 'button';
+      extra.className = 'mm-cat-chip active mm-cat-chip-extra';
+      extra.setAttribute('data-cat', nombre);
+      extra.innerHTML = '<i>' + iconoCat(nombre) + '</i>' + esc(nombre);
+      extra.addEventListener('click', function () { window.mmSetCategoria(nombre); });
+      var todas = chipDeCategoria(cont, '');
+      if (todas) todas.insertAdjacentElement('afterend', extra); else cont.insertBefore(extra, cont.firstChild);
+    }
+    var activo = cont.querySelector('.mm-cat-chip.active');
+    if (activo && activo.scrollIntoView) {
+      try { activo.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    }
+  }
+
+  function mmSetCategoriaNueva(nombre) {
+    var sel = document.getElementById('cat');
+    if (!sel) return;
+    nombre = nombre || '';
+    if (nombre && !Array.prototype.some.call(sel.options, function (o) { return o.value === nombre; })) {
+      var o = document.createElement('option'); o.value = nombre; o.textContent = nombre; sel.appendChild(o);
+    }
+    sel.value = nombre;
+    if (typeof actualizarBotonHome === 'function') actualizarBotonHome();
+    actualizarPickerCats();
+    sincronizarChipsCategoria(nombre);
+    if (typeof loadProducts === 'function') loadProducts(true);
+  }
+
+  function mmRefreshCatsNueva() {
+    if (!document.getElementById('mm-cat-picker')) return Promise.resolve();
+    return fetch('/api/categories').then(function (r) { return r.ok ? r.json() : []; }).then(function (cats) {
+      MMD.cats = Array.isArray(cats) ? cats : [];
+      var cont = document.getElementById('mm-cat-strip');
+      var actual = catActual();
+      var top = MMD.cats.slice(0, 12);
+      if (cont) {
+        cont.innerHTML = '<button type="button" class="mm-cat-chip ' + (!actual ? 'active' : '') + '" data-cat="" onclick="mmSetCategoria(\'\')"><i>✨</i>Todas</button>' +
+          top.map(function (par) {
+            var n = par[0] || '';
+            return '<button type="button" class="mm-cat-chip ' + (actual === n ? 'active' : '') + '" data-cat="' + esc(n) + '" onclick="mmSetCategoria(this.getAttribute(\'data-cat\'))"><i>' + iconoCat(n) + '</i>' + esc(n) + '</button>';
+          }).join('');
+        sincronizarChipsCategoria(actual);
+      }
+      actualizarPickerCats();
+    }).catch(function () {});
+  }
+
+  function initCategoriasUI() {
+    var filters = document.querySelector('body > .filters');
+    if (!filters) return;
+    var strip = document.getElementById('mm-cat-strip');
+    if (!strip) {
+      strip = document.createElement('nav');
+      strip.id = 'mm-cat-strip'; strip.className = 'mm-cat-strip'; strip.setAttribute('aria-label', 'Categorías');
+    }
+    var row = document.getElementById('mm-cat-row');
+    if (!row) {
+      row = document.createElement('div'); row.id = 'mm-cat-row'; row.className = 'mm-cat-row';
+      var scroller = document.createElement('div'); scroller.className = 'mm-cat-scroller';
+      scroller.appendChild(strip);
+      var actions = document.createElement('div'); actions.className = 'mm-cat-actions';
+      var pickerWrap = document.createElement('div'); pickerWrap.className = 'mm-cat-picker-wrap';
+      pickerWrap.innerHTML = '<button type="button" id="mm-cat-picker" class="mm-cat-picker" aria-haspopup="listbox" aria-expanded="false"><span class="mm-cat-picker-label">Todas las categorías</span><span class="mm-cat-picker-arrow" aria-hidden="true">▾</span></button><div id="mm-cat-menu" class="mm-cat-menu" role="listbox" hidden></div>';
+      actions.appendChild(pickerWrap);
+      var gestionar = Array.prototype.slice.call(filters.querySelectorAll('button')).filter(function (b) { return /Gestionar/i.test(b.textContent || ''); })[0];
+      if (gestionar) { gestionar.id = 'mm-gestionar-btn'; actions.appendChild(gestionar); }
+      row.appendChild(scroller); row.appendChild(actions);
+      filters.parentNode.insertBefore(row, filters.nextSibling);
+    }
+    var catSel = document.getElementById('cat');
+    if (catSel) { catSel.style.display = 'none'; catSel.setAttribute('aria-hidden', 'true'); catSel.tabIndex = -1; }
+    var picker = document.getElementById('mm-cat-picker');
+    var menu = document.getElementById('mm-cat-menu');
+    if (picker && !picker.__mmCatsListo) {
+      picker.__mmCatsListo = true;
+      picker.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!menu) return;
+        var abrir = menu.hidden;
+        menu.hidden = !abrir;
+        picker.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        picker.classList.toggle('abierto', abrir);
+        if (abrir) renderMenuCats();
+      });
+      if (menu) menu.addEventListener('click', function (e) {
+        var opt = e.target.closest ? e.target.closest('.mm-cat-option') : null;
+        if (!opt) return;
+        mmSetCategoriaNueva(opt.getAttribute('data-cat') || '');
+        cerrarMenuCats();
+      });
+      document.addEventListener('click', function (e) {
+        var wrap = e.target.closest ? e.target.closest('.mm-cat-picker-wrap') : null;
+        if (!wrap) cerrarMenuCats();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarMenuCats(); });
+    }
+    actualizarPickerCats();
+  }
+
+  function initBotonSalida() {
+    var header = document.getElementById('health-widget');
+    if (!header || document.getElementById('mm-exit-btn')) return;
+    var b = document.createElement('button');
+    b.id = 'mm-exit-btn';
+    b.type = 'button';
+    b.title = 'Cerrar MarketMax';
+    b.setAttribute('aria-label', 'Cerrar MarketMax');
+    b.innerHTML = '<span aria-hidden="true">⏻</span><span class="mm-exit-label">Salir</span>';
+    b.addEventListener('click', function () {
+      if (window.marketmaxDesktop && typeof window.marketmaxDesktop.exitApp === 'function') {
+        window.marketmaxDesktop.exitApp();
+      } else {
+        window.close();
+      }
+    });
+    header.appendChild(b);
+  }
+
+  function initScrollModal() {
+    var modal = document.getElementById('manual-modal');
+    if (!modal) return;
+    var sincronizar = function () {
+      document.documentElement.classList.toggle('mm-modal-open', !!modal.open);
+    };
+    if (window.MutationObserver) {
+      new MutationObserver(sincronizar).observe(modal, { attributes: true, attributeFilter: ['open'] });
+    }
+    modal.addEventListener('close', sincronizar);
+    sincronizar();
   }
 
   /* ---------- Barra de acciones secundarias del inventario ---------- */
@@ -8663,8 +9228,23 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (cards && !cards.__mmMejorasClick) {
       cards.__mmMejorasClick = true;
       cards.addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('[data-mm-ver]') : null;
-        if (b) window.mmVerSeccion(b.getAttribute('data-mm-ver'));
+        var b = e.target.closest ? e.target.closest('[data-mm-page]') : null;
+        if (!b) return;
+        var key = b.getAttribute('data-mm-seccion');
+        var dir = b.getAttribute('data-mm-page');
+        var total = (MMD.byId[key] && MMD.byId[key].total) || 0;
+        var totalPaginas = Math.max(1, Math.ceil(total / MMD.limits.preview));
+        var page = MMD.pages[key] || 0;
+        page = Math.max(0, Math.min(totalPaginas - 1, page + (dir === 'next' ? 1 : -1)));
+        if (page === (MMD.pages[key] || 0)) return;
+        MMD.pages[key] = page;
+        cargarPaginaSeccion(key);
+      });
+      cards.addEventListener('input', function (e) {
+        var rango = e.target.closest ? e.target.closest('[data-mm-ctl="mindif"]') : null;
+        if (!rango) return;
+        var salida = document.getElementById('mm-mindif-out');
+        if (salida) salida.textContent = rango.value + '%';
       });
       cards.addEventListener('change', function (e) {
         var sel = e.target.closest ? e.target.closest('[data-mm-ctl]') : null;
@@ -8680,6 +9260,8 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
           var lab = document.getElementById(oculto + '-val');
           if (lab) lab.textContent = val + '%';
         }
+        MMD.pages = { diff: 0, caida: 0, excl: 0 };
+        MMD.scrollToSection = null;
         cargarSecciones();
       });
     }
@@ -8710,6 +9292,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       var es = localStorage.getItem('mm_ctl_exclSuper');
       if (es != null) MMD.controls.exclSuper = es;
     } catch (e) {}
+    normalizarExcl();
     var mdEl = document.getElementById('mindif'); if (mdEl) mdEl.value = String(MMD.controls.mindif);
     var mdLab = document.getElementById('mindif-val'); if (mdLab) mdLab.textContent = MMD.controls.mindif + '%';
     var dEl = document.getElementById('dias'); if (dEl) dEl.value = String(MMD.controls.dias);
@@ -8757,6 +9340,14 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   function init() {
     cargarControles();
     initTema();
+    initCategoriasUI();
+    window.__mmSetCategoriaNueva = mmSetCategoriaNueva;
+    window.__mmRefreshCatsNueva = mmRefreshCatsNueva;
+    window.mmSetCategoria = mmSetCategoriaNueva;
+    window.mmRefreshCats = mmRefreshCatsNueva;
+    mmRefreshCatsNueva();
+    initScrollModal();
+    initBotonSalida();
     compactarInventario();
     initEventos();
     initAvisosEscritorio();
@@ -8769,7 +9360,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       window.__mmToggleMejoras = true;
       window.mmToggleVista = function () {
         var res = viejoToggle.apply(this, arguments);
-        if (!esTabla()) cargarSecciones();
+        if (!esTabla() && (MMD.sectionsStale || !document.querySelector('.mm-seccion'))) cargarSecciones();
         return res;
       };
     }
@@ -8783,9 +9374,11 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   var anterior = window.mmRenderCards;
   window.mmRenderCards = function (data) {
     MMD.lastData = data || { rows: [], total: 0 };
+    MMD.pages = { diff: 0, caida: 0, excl: 0 };
     if (typeof anterior === 'function') {
       try { anterior.apply(this, arguments); } catch (e) {}
     }
+    if (esTabla()) { MMD.sectionsStale = true; return; }
     return cargarSecciones();
   };
 

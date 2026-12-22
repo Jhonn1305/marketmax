@@ -37,7 +37,7 @@ COTO: no se desactivaron monitor ni workflow. La recomendación de seguridad es 
 ## Rutas de trabajo
 
 - App vigente: `dist/paquete-juanserra/MarketMax.exe`.
-- Carpeta activa del usuario al 21/12: `D:\Escritorio\Carpeta-MarketMax-2026-12-20\`.
+- **Consolidado 22/12:** la copia activa quedó en `dist/paquete-juanserra/`; se borraron las carpetas de prueba y la carpeta legacy del Escritorio. Respaldo chico en `respaldos/carpetas-consolidadas-2026-12-22/`. Ver [[20-Resolucion-bitacora-1.2.0]].
 - Restablecer contraseña: `dist/Restablecer-contrasena-juanserra.cmd`.
 - Logs locales actuales que quedaron: `logs/ultima_corrida.json`, `logs/paquete_publicado.json`, `logs/ultimo_paquete.zip` (caché del sincronizador). El resto se movió a cuarentena.
 - Monitor: `monitor/estado.json`, `precios_base.json`, `cambios.jsonl`, `monitor.html` y `seguimiento-2026-12-*.log`.

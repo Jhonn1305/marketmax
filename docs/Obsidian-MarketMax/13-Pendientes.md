@@ -27,9 +27,12 @@
 - **Hecho 21/12 (1.1.1):** fix de la vista tabla: las secciones de tarjetas se ocultan al activarla; verificado en cliente empaquetado (26 filas visibles, paginador activo, 0 errores).
 - **Hecho 21/12 (1.1.2):** el autoactualizador busca el manifiesto firmado en los últimos Releases, no solo en el último, para sobrevivir a Releases diarios de datos sin `app-update.json`. Publicado en `datos-2026-12-21`.
 - **Hecho 21/12 (1.1.3):** outbox del cliente → Worker → repo privado `Jhonn1305/marketmax-sync` → `utils/sync_master.py` → SQLite → ack. Tarea `MarketMax-SyncOutbox` cada 5 minutos. Búsqueda de actualizaciones paginada hasta 500 Releases.
+- **Hecho 21/12 (1.1.4):** cambio tabla/tarjetas sin requests (0,2–0,3 s medidos), color de tienda en tarjetas y filas de tabla, VEA `#ff0100` sobre `#fff800` en tabla/Abrir/cabecera de Ver más, y sombras más marcadas.
+- **Hecho 21/12 (1.1.6):** cierre con la X corregido (ya no lo bloquea el `beforeunload` del carrito); botón Salir agregado en la cinta superior; cleanup explícito del backend y del servidor local.
 - **Hecho 21/12 (1.1.3):** publicados EXE 1.1.3, `app-update.json`, catálogo con imágenes reales `2026-12-21-d236b6c7b2`, delta de 17.059 cambios y los 10 fragmentos de historial.
 - **Hecho 21/12:** generador y cambios de build commiteados/pusheados a `master`. El próximo Release diario ya puede publicar catálogo incremental.
 - **Pendiente (imágenes):** VEA y Jumbo cubren 17.059 productos (32,9 %). Carrefour, COTO y Átomo siguen sin URLs de imagen.
+- **Hecho 22/12 (1.2.0):** resueltos los 10 puntos de [[19-Bitacora-pendientes-1.1.4]]: paginación, dropdown de exclusivos, fila de categorías, hero, slider, modo oscuro, scroll modal y ayuda de fecha. Ver [[20-Resolucion-bitacora-1.2.0]].
 - La versión de la app Electron será independiente de `app_version`/`fecha_datos` del catálogo.
 
 ## Android / Play Store

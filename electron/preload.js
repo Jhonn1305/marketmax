@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('marketmaxDesktop', {
   openDeveloperPanel: function () { ipcRenderer.send('mm-open-developer-panel'); },
   openTool: function (name) { ipcRenderer.send('mm-open-tool', name); },
   openDataFolder: function () { ipcRenderer.send('mm-open-data-folder'); },
+  exitApp: function () { ipcRenderer.send('mm-exit-app'); },
   historial: function (ean) { return ipcRenderer.invoke('mm-historial', String(ean || '')); },
   onDatosActualizados: function (callback) {
     if (typeof callback !== 'function') return;

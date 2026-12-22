@@ -7,7 +7,7 @@
 - El invitado ve y compara el catálogo, pero no recibe colecciones privadas ni guarda compras.
 - El servidor atiende solo en `127.0.0.1`. La página usa el adaptador local en el paquete sin servidor.
 - El cambio de contraseña está en **Gestionar → Configuración**.
-- Si se perdió la contraseña, `dist/Restablecer-contrasena-juanserra.cmd` abre una página local para fijar una nueva. Al 21/12 apunta primero a `D:\Escritorio\Carpeta-MarketMax-2026-12-20`; si no existe, a la carpeta 2026-12-17 y por último a `dist/paquete-juanserra`.
+- Si se perdió la contraseña, `dist/Restablecer-contrasena-juanserra.cmd` abre una página local para fijar una nueva. La carpeta activa consolidada es `dist/paquete-juanserra`; las carpetas viejas del Escritorio se borraron el 22/12.
 
 ### Regla de actualización
 
