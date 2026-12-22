@@ -288,7 +288,6 @@
 {"id": "d5b8a46b-fb31-405f-bb6d-ce22d9ba1b3a", "name": "PROMO-2do al 80% Mi Crf Max 8 unidades Combinable GOOD MARK-Reg-2-80-Black18 al 27.12", "tipo": "2do"}
 {"id": "f2880770-dc1f-48cc-95eb-ee9cd3aebc25", "name": "PROMO-2do al 80% Mi Crf Max 8 unidades Combinable GREEN LIFE-Reg-2-80-Black18 al 27.12", "tipo": "2do"}
 {"id": "8757c825-3993-4220-b7a7-da3a8b650143", "name": "PROMO-2do al 80% Mi Crf Max 8 unidades Combinable UNION GANADERA-Reg-2-80-Black18 al 27.12", "tipo": "2do"}
-{"id": "f75806f8-f991-4864-9476-2f4b055c00f7", "name": "PROMO-2x1 Iguales-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
 {"id": "cf65601f-21e0-4e89-84a2-26b623f59f80", "name": "PROMO-2x1 Max 8 unidades Combinable ISSUE-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
 {"id": "640efe85-45d8-45cb-ba2b-4c8943823ba4", "name": "PROMO-2x1 Max 12 unidades Combinable M&M-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
 {"id": "512a5de6-30cb-43a4-baf4-71aa034fa99e", "name": "PROMO-2x1 Max 12 unidades Combinable NESTLE-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
@@ -413,11 +412,9 @@
 {"id": "c96d3e0c-dd4e-4b90-9599-d6cc3c5c8d58", "name": "PROMO-30% Off -Reg-1-30-Black", "tipo": "otra"}
 {"id": "09c74176-2c10-4b74-998a-730c06894a3b", "name": "PROMO-30% Off -Reg-1-30-Black bzr", "tipo": "otra"}
 {"id": "d956f253-ab7f-489a-9368-25071614ca82", "name": "APP CUPÓN Aceites de oliva Morixe, La Toscana, Cañuelas y Cocinero 35%", "tipo": "otra"}
-{"id": "aef8c799-141d-405a-afd0-c478ee2cdea6", "name": "PROMO-20% Off -Reg-1-20-FdsPft", "tipo": "otra"}
 {"id": "2439f0ca-94c3-437c-ba80-766badc54f6d", "name": "APP CUPÓN Arroz Gallo y Luchetti 35%", "tipo": "otra"}
 {"id": "92e18cba-ffcf-4bf5-bd35-ae5bdec404f2", "name": "CUPONERA ELECTRO 15% HOGAR", "tipo": "otra"}
 {"id": "3d381939-5ea1-44f8-bbfb-0dc71d9063d4", "name": "CUPONERA ELECTRO 15% TECNOLOGÍA", "tipo": "otra"}
-{"id": "e8644112-0558-4cc7-9a30-1d20a94a603e", "name": "PROMO-2do al 80% Combinable-Reg-2-80-FdsTextil", "tipo": "2do"}
 {"id": "cbec023b-e2e3-4282-90b6-bec9e946e09b", "name": "APP CUPÓN Budines Trimak y Don Miguel 60%", "tipo": "otra"}
 {"id": "6fc61f8d-1378-4840-b112-e45a354239eb", "name": "APP CUPÓN Cerealitas 2ndo al 70%", "tipo": "otra"}
 {"id": "2a5346e4-cb2e-4851-865f-961d99fcdef7", "name": "APP CUPÓN Coca Cola y Sprite 2.25L 2ndo al 70%", "tipo": "otra"}
@@ -539,6 +536,9 @@
 {"id": "b4bd88a2-8e26-472c-a72b-3e558280059a", "name": "APP CUPÓN SEG Smams, Schar, Abucel y Santa Maria 40%", "tipo": "otra"}
 {"id": "e496c8da-a0a2-4498-b4fe-cf677bbd5944", "name": "APP CUPÓN SEG Papas Pringles 40%", "tipo": "otra"}
 {"id": "b81ef2c1-b3d1-44a9-9c34-75e8c45efea0", "name": "PROMO-2do al 50% Combinable Crf-Reg-2-50-Black18 al 27.12", "tipo": "2do"}
+{"id": "cab0c479-5603-4f73-835d-e1c06c122acb", "name": "APP CUPÓN SEG Palta 2x1", "tipo": "2x1"}
+{"id": "8b1f17e3-54cd-48cc-803e-3620ef99ac44", "name": "APP CUPÓN SEG Sandia, melon, cereza y piña 30%", "tipo": "otra"}
+{"id": "f75806f8-f991-4864-9476-2f4b055c00f7", "name": "PROMO-2x1 Iguales-Reg-2-100-Black18 al 27.12", "tipo": "2x1"}
 {"id": "70ce2b43-a57d-4e31-9563-d15177f9f006", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-14/12 al 25/12", "tipo": "online"}
 {"id": "e11429ec-4e04-4179-a403-7c16561d3eed", "name": "PROMO-3x2 Mi Crf Max 12 unidades Combinable MISTER POPS-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
 {"id": "d4b9c06a-0338-47e5-a165-a3c85e1d3c2d", "name": "PROMO-3x2 Mi Crf Max 48 unidades Combinable MIRINDA-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
@@ -600,19 +600,16 @@
 {"id": "75ee0832-6824-4271-a6a0-e806d679be75", "name": "PROMO-3x2 Max 12 unidades Combinable-Reg-3-100-GiganteAbsorsol", "tipo": "3x2"}
 {"id": "1b17160e-2b89-4193-9234-ed92a7192ea6", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-9/11 al 30/11", "tipo": "online"}
 {"id": "ae56fad8-37a6-4182-bfa0-9cf825c34a6a", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-26/11 al 6/12", "tipo": "2x1"}
-{"id": "e5aad417-85dd-4d24-8469-bab53ec59730", "name": "PROMO-Exclusivo online 2x1 Iguales-Reg-2-100-Loreal26 al 31/10", "tipo": "2x1"}
 {"id": "7e0ce419-b73b-4e3d-97e8-60fab7140a9c", "name": "PROMO-Exclusivo online 4x3 Iguales-Reg-4-100-2/11 al 9/11", "tipo": "online"}
 {"id": "96a6a5ac-8dd6-4b1c-96db-1fe11e66953b", "name": "PROMO-25% Off -Reg-1-25-GiganteBazar", "tipo": "otra"}
 {"id": "b4fd9ab1-1443-4a14-89df-06b5b4caf292", "name": "PROMO-2do al 70% Max 24 unidades Combinable-Reg-2-70-GigantePlatos", "tipo": "2do"}
 {"id": "764793c0-f45c-49b8-a3da-4dd1aeaaa212", "name": "PROMO-30% Off -Reg-1-30-BazarGigante", "tipo": "otra"}
 {"id": "0f2f4b79-9700-4993-bd90-aafb5a6e1953", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "a9c0e0ec-044e-43e2-8f07-a213d50599b2", "name": "PROMO-Descuento Exclusivo online -Reg-1-8-Electro", "tipo": "online"}
-{"id": "39015006-5a2e-49fc-aba8-b9b36ecb9e14", "name": "CUPONERA ELECTRO 10% EN LINEA BLANCA", "tipo": "otra"}
 {"id": "9c7d9a38-8a05-44f2-9407-5eea231f790c", "name": "CUPON 15% SUPER CYBER", "tipo": "otra"}
 {"id": "d7ff7505-1bf3-43d4-b366-bb7948b81a1d", "name": "RR GD CUPON 15%", "tipo": "otra"}
 {"id": "79c109b1-7696-456c-9593-22c38c1b5fd4", "name": "APP CUPÓN SEG Jugos refrigerados Carrefour 2x1", "tipo": "2x1"}
 {"id": "4089fcc2-0174-4804-a020-e750c95b3ffc", "name": "CUPON $5000 EXCLUSIVO APP", "tipo": "otra"}
-{"id": "4be5a7ff-47cd-499d-bac4-e96d0c003cea", "name": "APP CUPÓN PRUEBA Queso La paulina", "tipo": "otra"}
 {"id": "5c42aaec-8127-40f6-9319-05818888bc81", "name": "APP CUPÓN Atun la Campagnola 35%", "tipo": "otra"}
 {"id": "a3c1e243-e34c-4f20-b561-211cab857b35", "name": "APP CUPÓN Queso cremoso y port salut classic 20%", "tipo": "otra"}
 {"id": "114b9704-6a41-4f7c-a12d-ab1f7be6772b", "name": "APP CUPÓN Feteados Tonadita 2ndo al 50%", "tipo": "otra"}
@@ -646,8 +643,6 @@
 {"id": "8c32be0c-e14b-4825-ad2f-663b79490378", "name": "APP CUPÓN SEG Don Satur 35%", "tipo": "otra"}
 {"id": "aed25f0d-c33e-497c-b2b7-1b123cbebdfb", "name": "APP CUPÓN SEG Red Bull 35%", "tipo": "otra"}
 {"id": "81fa253f-6081-49b4-a009-8245a777784b", "name": "CUPON 25% ENTREGA INMEDIATA", "tipo": "otra"}
-{"id": "3bcbba35-4890-41cc-8196-750f5826706e", "name": "PROMO-30% Off -Reg-1-30-automotor", "tipo": "otra"}
-{"id": "87d8e3ee-cc47-4395-b633-727a6ac9de54", "name": "PROMO-35% Off Max 12 unidades -Reg-1-35-Mascotas", "tipo": "otra"}
 {"id": "795a2b77-4e90-4054-9cb4-bec72a720a84", "name": "PROMO-25% Off -Reg-1-25-Temporada", "tipo": "otra"}
 {"id": "421938e1-25ba-4905-9a72-a50096a4dd4d", "name": "PROMO-20% Off en 1 pago -Reg-1-20- Bicicletas", "tipo": "otra"}
 {"id": "0ad56e7f-7db9-491a-a0e5-5b1fc72ef6c8", "name": "PROMO-2do al 50% Max 24 unidades Combinable VILLA DEL SUR-Reg-2-50-As12 al 17.11", "tipo": "2do"}
@@ -1125,12 +1120,10 @@
 {"id": "447a8ab6-5609-4e15-876e-5360c29b59f6", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-0-AhorroConsolas", "tipo": "otra"}
 {"id": "5c71e39c-05a1-41a2-9b03-b8b3d9f74e06", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-30/10 al 10/11", "tipo": "online"}
 {"id": "8b5d8eab-7ff1-4103-aae4-8aa9cb474a4d", "name": "PROMO-Exclusivo online 40% Off -Reg-1-40-Takis", "tipo": "online"}
-{"id": "74a54f00-c0d9-4e06-8953-03b232c923f1", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "5086c6a7-d0c2-4203-ab9c-a9b462e3c939", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "314507f6-9bfe-49ea-8ab4-94dd3dbfea7b", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "52de4e7e-c75d-43a4-9b9d-26d66b8a21ce", "name": "RR GD CUPON 30%", "tipo": "otra"}
 {"id": "703aef1a-3612-47d8-8feb-0e9d487709ee", "name": "RR GD CUPON 20%", "tipo": "otra"}
-{"id": "8a838913-e8a4-4fd6-ac89-a7c951183a6f", "name": "BENEFICIO 20% CLUB LA NACIÓN", "tipo": "otra"}
 {"id": "c5bc5018-0b7e-4faa-99c1-e7f96588550f", "name": "PROMO-2do al 50% Max 12 unidades Combinable TERRABUSI-Reg-2-50-As12 al 17.11", "tipo": "2do"}
 {"id": "2ad92a08-2615-40e4-a8ec-c9f91860ee8e", "name": "PROMO-Exclusivo online 25% Off -Reg-1-25-5/11 al 8/11", "tipo": "online"}
 {"id": "073b796a-763a-419f-936b-ef8e36044003", "name": "PROMO-Exclusivo online 2do al 80% Iguales-Reg-2-80-3/11 al 4/11", "tipo": "2do"}
@@ -1139,7 +1132,6 @@
 {"id": "fd8e4fc0-bc63-4841-a50c-da7023fee5d8", "name": "PROMO-20% Off Mi Crf -Reg-1-20-Black30 al 11/11", "tipo": "otra"}
 {"id": "fd7358b6-a4e5-4199-a435-1f8f64b1747c", "name": "PROMO-2do al 50% Max 8 unidades Combinable GANCIA-Reg-2-50-Black30 al 11/11", "tipo": "2do"}
 {"id": "2cb2538b-a16b-4119-b1a5-995e7ef465a5", "name": "PROMO-2do al 70% Combinable Crf Papas Classic-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
-{"id": "fca26661-d6ef-4247-a6bb-07b08d6b9ac0", "name": "CUPON 20% CLUB LA NACIÓN", "tipo": "otra"}
 {"id": "a081fb70-c1cf-4718-b340-3ba3e8663539", "name": "PROMO-2do al 70% Combinable Crf Isotonica Classic-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "12b5ca2b-0f44-42a5-9d67-06e997339689", "name": "PROMO-2do al 70% Max 12 unidades Combinable COFLER-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "8c5abcc3-acac-40f3-9bef-1167dde5e935", "name": "PROMO-2do al 70% Max 24 unidades Combinable LA SERENISIMA-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
@@ -1177,7 +1169,6 @@
 {"id": "010a28e0-ae30-4f9e-8a29-3f96f6b905b7", "name": "RR GD CUPON 20%", "tipo": "otra"}
 {"id": "0ae9aa98-574f-479c-8806-53eb0b02a1fb", "name": "RR GD CUPON $5000", "tipo": "otra"}
 {"id": "1960703d-881e-421c-8865-764e383d2096", "name": "RR GD CUPON $6000", "tipo": "otra"}
-{"id": "a4fd4f29-6009-48a5-b062-ed3d62d18113", "name": "RR GD CUPON 15%", "tipo": "otra"}
 {"id": "0579bc8d-0e07-4372-9dc3-c95b529aba24", "name": "APP CUPÓN SEG Galletita surtido Variedad Terrabusi 2ndo al 80%", "tipo": "otra"}
 {"id": "125b3926-29b5-4d2d-a4f9-d80b8c2840ac", "name": "APP CUPÓN Pastas frescas Rina Matarazzo 25%", "tipo": "otra"}
 {"id": "af83b7e3-631e-4ce0-a234-0fe43ecee50f", "name": "APP CUPÓN SEG Vinos y espumantes sin alcohol 50%", "tipo": "otra"}
@@ -1222,7 +1213,6 @@
 {"id": "5d949204-69a8-4d51-8e3b-b9485bb75590", "name": "PROMO-2do al 70% Max 8 unidades Combinable AERO-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "8867dae4-5069-440f-a829-5cd5ebba50c8", "name": "PROMO-25% Off -Reg-1-25-Contigo", "tipo": "otra"}
 {"id": "7efafb38-bf1c-4c8d-a56e-18ea4eb0912a", "name": "PROMO-Adicional 10% Off en 1 pago -Reg-1-0-BlackCyber", "tipo": "otra"}
-{"id": "37a1f561-1903-47e8-a47b-148d59c7a2fd", "name": "CUPON $5000 ENTREGA INMEDIATA", "tipo": "otra"}
 {"id": "c3201b8a-56ba-4998-82c6-4bd205ff1aac", "name": "PROMO-70% Off -Reg-1-70-Interna", "tipo": "otra"}
 {"id": "f85273f8-b3af-4089-ad1e-51e6cb799988", "name": "PROMO-2do al 50% Max 12 unidades Combinable DON PANCHO-Reg-2-50-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "9bf0c689-2ee8-4150-89db-8b2008db2ff3", "name": "PROMO-2do al 50% Max 24 unidades Combinable CEPITA -Reg-2-50-Black30 al 11/11", "tipo": "2do"}
@@ -1293,7 +1283,6 @@
 {"id": "444b554a-fdb0-4e14-9627-6cf8b373e170", "name": "PROMO-2do al 70% Max 8 unidades Combinable CHOCOLINAS-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "9ae567c2-64d7-4674-87a1-3e5b078769e7", "name": "PROMO-30% Off Mi Crf -Reg-1-30-Gigante10 al 17.12", "tipo": "otra"}
 {"id": "422bb74f-3592-4574-90aa-3a0bc2ce4976", "name": "PROMO-2do al 70% Mi Crf Max 8 unidades Combinable NUTELLA-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
-{"id": "2f438ec5-9e95-4052-8108-e025cac78b3b", "name": "PROMO-35% Off -Reg-1-35-Halloween", "tipo": "otra"}
 {"id": "c7b788be-a199-430b-b2a5-12e3390127e0", "name": "PROMO-2do al 70% Mi Crf Max 8 unidades Combinable MATARAZZO-Reg-2-70-Black30 al 11/11", "tipo": "2do"}
 {"id": "e1d4183c-e2b1-443d-95b8-20e11c8aad56", "name": "PROMO-2do al 70% Max 8 unidades Combinable NESTLE-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "7c7f8951-3c5e-4c19-b6e2-587206170bca", "name": "PROMO-35% Off Max 24 unidades -Reg-1-35-Black30 al 11/11", "tipo": "otra"}
@@ -1307,14 +1296,12 @@
 {"id": "2376c957-e74f-4e11-b40b-311c951bad1a", "name": "CUPON CH $5.000", "tipo": "otra"}
 {"id": "4181ee94-f7bd-4a79-bab0-6d58b6b3e544", "name": "CUPON CH $6.000", "tipo": "otra"}
 {"id": "f24cc95e-c997-4001-a68e-91c56bbb4c70", "name": "CUPON CH $10.000", "tipo": "otra"}
-{"id": "10b51b0a-ec94-4cd6-a6b8-0889e7ddd6ab", "name": "PROMO-25% Off -Reg-1-25-Halloween", "tipo": "otra"}
 {"id": "3ebc2495-3481-45b9-bd5b-9d6fc959e710", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 10 al 17.12 SERENITO", "tipo": "medio_pago"}
 {"id": "6ae268eb-b6df-419c-9d80-4342c374c63e", "name": "2do al 70% Tarjeta Carrefour o Cuenta digital Max 24 Combinable 30 al 11/11 BENEDICTINO", "tipo": "medio_pago"}
 {"id": "b5720b8e-0ee6-40f3-b921-fb9933e792bb", "name": "35% Off Tarjeta Carrefour o Cuenta digital Max 12 18 al 24/11", "tipo": "medio_pago"}
 {"id": "d8bce10c-5bd7-4424-bcd1-113b480a9d00", "name": "PROMO-Exclusivo online 20% Off -Reg-1-20-18/12 al 20/12", "tipo": "online"}
 {"id": "9f1388b6-f995-4b85-be34-d435f7155556", "name": "APP CUPÓN Pringles 35%", "tipo": "otra"}
 {"id": "3c6faccc-5a39-4cb8-b7e2-1650d0740bbf", "name": "APP CUPÓN Tapas y pastas no rellenas La Salteña 25%", "tipo": "otra"}
-{"id": "8ff5b23b-5c65-4449-8d7a-74aa10ae1e7d", "name": "CUPÓN 20% CUMPLEAÑOS OCTUBRE", "tipo": "otra"}
 {"id": "f895b4d9-166a-46d6-a6c7-daf627d6e742", "name": "PROMO-25% Off Max 8 unidades -Reg-1-25-Black30 al 11/11", "tipo": "otra"}
 {"id": "0fcd0f49-154d-4ad8-ae4e-ffd1336196ea", "name": "PROMO-2do al 70% Max 12 unidades Combinable MOGUL-Reg-2-70-Gigante10 al 17.12", "tipo": "2do"}
 {"id": "cccafcd4-f826-4144-a43d-402af11ba3ae", "name": "PROMO-35% Off Mi Crf Max 8 unidades -Reg-1-35-Gigante10 al 17.12", "tipo": "otra"}
@@ -1777,63 +1764,7 @@
 {"id": "ea381f61-0890-4908-93ef-3fe82d26572b", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 MOGUL", "tipo": "medio_pago"}
 {"id": "b1f40e0a-59d5-4958-b79c-fa2a072c123c", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 MORIXE", "tipo": "medio_pago"}
 {"id": "96a0613e-4d8d-42b2-97ac-387087dcdb50", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 10 al 17.12 NESCAFE", "tipo": "medio_pago"}
-{"id": "0fe6cd73-7787-4266-8727-0b76b68c39f3", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LADYSOFT", "tipo": "medio_pago"}
-{"id": "cfe46f3e-bbcb-43f3-8eab-a90d7bf15703", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LAYS", "tipo": "medio_pago"}
-{"id": "74cc3356-86f7-4cf5-840a-e30ce8930110", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 MAMA COCINA", "tipo": "medio_pago"}
-{"id": "1a499c4e-fb59-435d-9367-da99494a5321", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 MENOYO", "tipo": "medio_pago"}
-{"id": "49b85c84-8549-4ba4-bdef-2be2efebcb74", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 NESCAFE", "tipo": "medio_pago"}
-{"id": "3f09c781-01a4-4ce1-bee2-396b1abd391e", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 NESQUIK", "tipo": "medio_pago"}
-{"id": "55cb56da-119b-4615-afef-3d1bbfd1dd40", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 OREO", "tipo": "medio_pago"}
-{"id": "883b4958-33e1-43fe-8aed-c2b9336107ac", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 PIETRO", "tipo": "medio_pago"}
-{"id": "14567b78-47a8-4fa2-ad95-f1f8d0d7248a", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 PLUSBELLE", "tipo": "medio_pago"}
-{"id": "e5d90ed1-2c05-474b-b974-4388f001cb82", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 REX", "tipo": "medio_pago"}
-{"id": "2a7e5183-10e2-40df-9172-139d2c170658", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 REXONA", "tipo": "medio_pago"}
-{"id": "f7dd23ca-220b-4b25-b3a1-2a533842b61a", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 SALADIX", "tipo": "medio_pago"}
-{"id": "fa5fb7c1-8d3f-49b4-b878-e7858636c3d0", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 SUSSEX", "tipo": "medio_pago"}
-{"id": "22d802a5-e791-4aaf-a682-1da0a24c27fc", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 TODDY", "tipo": "medio_pago"}
-{"id": "1d196cc3-da26-44fe-8d0f-a4a5d2067e2c", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 TRIX", "tipo": "medio_pago"}
-{"id": "de10ed6b-1f0c-42c1-a451-71b0fecb56d4", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 VITA CEREAL", "tipo": "medio_pago"}
-{"id": "29e3af90-3bb4-475a-ae9a-e9292d46ba8f", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 12 Combinable 23 al 29.10 FLYNN PAFF", "tipo": "medio_pago"}
-{"id": "7c878af3-c678-426a-bd76-34d0b37dbca2", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 12 Combinable 23 al 29.10 MANTECOL", "tipo": "medio_pago"}
-{"id": "d56aeda4-aeac-4ab4-9e34-f28988551c9c", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 12 Combinable 23 al 29.10 NUCREM", "tipo": "medio_pago"}
-{"id": "2517f3d8-8767-44d2-a736-73728084fdc2", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 12 Combinable 23 al 29.10 PALITOS DE LA SELVA", "tipo": "medio_pago"}
-{"id": "5c4b8d74-431f-4e18-8964-6edc70f18624", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 12 Iguales 23 al 29.10", "tipo": "medio_pago"}
-{"id": "a3765f4f-60cc-416f-8dbf-5e5d27c60842", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 ALWAYS", "tipo": "medio_pago"}
-{"id": "454ef073-e24b-4ed1-82a4-7a5594049d9d", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 FULL MANI", "tipo": "medio_pago"}
-{"id": "57c8b928-cf60-41bc-a4a0-b5534a1750f6", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 MANTECOL", "tipo": "medio_pago"}
-{"id": "f439d6d2-0f68-4740-ab15-062994d4b548", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 LA TOSCANA", "tipo": "medio_pago"}
-{"id": "990b7aa5-b3db-4813-b191-60b6c824cc18", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 NUCREM", "tipo": "medio_pago"}
-{"id": "162f3a7d-f151-4715-a228-2c2363536458", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 SKIP", "tipo": "medio_pago"}
-{"id": "d6193b8f-c06b-4232-aa13-c4bf9f0a1347", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 TOSTITOS", "tipo": "medio_pago"}
-{"id": "26dd8d1b-f446-4ecc-b5ab-4d8e7b94db54", "name": "2x1 Tarjeta Carrefour o Cuenta digital Max 8 Iguales 23 al 29.10", "tipo": "medio_pago"}
-{"id": "d103b488-d5fd-40c2-8f1b-f4b720399476", "name": "PROMO-25% Off Max 8 unidades -Reg-1-25-Aniv4 23 al 29.10", "tipo": "otra"}
-{"id": "763700f3-06c8-465f-9607-83b7dd17058e", "name": "PROMO-2do al 70% Max 8 unidades Combinable PANTENE-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
-{"id": "c11307ec-33ba-460c-8614-459fedb267e4", "name": "PROMO-2do al 70% Max 8 unidades Combinable SEDAL-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
-{"id": "4fe0f413-74fa-47b7-a376-386b61fcfe17", "name": "PROMO-2do al 80% Max 8 unidades Combinable ELVIVE-Reg-2-80-Aniv4 23 al 29.10", "tipo": "2do"}
-{"id": "7283ff69-d4df-494d-9368-86ce6e613451", "name": "PROMO-35% Off Max 8 unidades -Reg-1-35-Aniv4 23 al 29.10", "tipo": "otra"}
-{"id": "c919cfec-75b0-4959-90f8-6f1838bf80b3", "name": "PROMO-4x2 Max 72 unidades Combinable Jugos en polvo-Reg-4-200-Aniv4 23 al 29.10", "tipo": "4x2"}
-{"id": "c7df4a25-c28d-4a32-b3a6-26cc7c03ec61", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 PANTENE", "tipo": "medio_pago"}
-{"id": "eaa4a8cf-6557-4502-be5e-a08426c117c6", "name": "2do al 80% Tarjeta Carrefour o Cuenta digital Max 8 Combinable 23 al 29.10 SEDAL", "tipo": "medio_pago"}
-{"id": "76f7b78c-7b87-49a0-b7c3-d2d76160e108", "name": "PROMO-10% Off -Reg-1-10-Aniv4 BICICLETAS", "tipo": "otra"}
-{"id": "66f07654-ce12-4311-982f-2642b43eb362", "name": "PROMO-25% Off Max 12 unidades -Reg-1-25-Aniv4 - Mascotas", "tipo": "otra"}
-{"id": "94e3a9b1-d8aa-44c6-b90e-b4cba5966d17", "name": "PROMO-2do al 50% Combinable-Reg-2-50-Aniv4 Adelbras", "tipo": "2do"}
-{"id": "384d9e60-f150-4e4f-9391-925bc05b5290", "name": "PROMO-2do al 50% Combinable-Reg-2-50-Aniv4 Akai", "tipo": "2do"}
-{"id": "83502d7f-5023-4815-a795-185031975f7a", "name": "PROMO-2do al 50% Combinable-Reg-2-50-Aniv4 Revigal", "tipo": "2do"}
-{"id": "1a0282e3-cf1c-4567-b1cc-41a358dc2595", "name": "PROMO-2do al 50% Max 12 unidades Combinable-Reg-2-50-Aniv4 Felix", "tipo": "2do"}
-{"id": "a9d26524-ccdd-4391-bccb-79eb6d5ec945", "name": "PROMO-2do al 50% Max 12 unidades Combinable-Reg-2-50-Aniv4 Petsclass", "tipo": "2do"}
-{"id": "50b59d25-7edf-461d-ba54-575a9cf282c8", "name": "PROMO-2do al 50% Max 12 unidades Combinable-Reg-2-50-Aniv4 Wondercat", "tipo": "2do"}
-{"id": "bf6f128c-1c72-46b9-bb85-0f5156d6d0a9", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 AsurinAstan", "tipo": "2do"}
-{"id": "619e0d1b-d777-45bd-9b99-1e394a6b38c7", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 BanderitaTexas", "tipo": "2do"}
-{"id": "218e70f5-6b2f-4bec-a392-5828fb9c8b5f", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 Crf", "tipo": "2do"}
-{"id": "5be5fad2-4646-4c58-8c4c-80f311939cf5", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 Separata", "tipo": "2do"}
-{"id": "87bb91d8-b5e7-4b0d-bfb0-27b0e0b3de92", "name": "PROMO-2do al 70% -Reg-2-70-Aniv4 -almohadas", "tipo": "2do"}
 {"id": "8fae4a56-a981-4700-aaab-3b1e5ae41ed9", "name": "PROMO-3x2 Mi Crf Iguales-Reg-3-100-Gigante10 al 17.12", "tipo": "3x2"}
-{"id": "76eed18f-a058-4886-adde-d1b5d5c67831", "name": "PROMO-4x3 Max 12 unidades Combinable-Reg-4-100-Aniv4 Felix", "tipo": "otra"}
-{"id": "55529b72-d476-4ec9-8ce0-4052fa06ec2f", "name": "PROMO-4x3 Max 12 unidades Combinable-Reg-4-100-Aniv4 Kingfood", "tipo": "otra"}
-{"id": "40090e0f-155b-4fce-9ce2-bdd3e596219f", "name": "PROMO-4x3 Max 24 unidades Combinable-Reg-4-100-Aniv4 FELIX", "tipo": "otra"}
-{"id": "8a0cedde-8714-4f61-9c37-177b02931806", "name": "PROMO-4x3 Max 24 unidades Combinable-Reg-4-100-Aniv4 GOLOCAN", "tipo": "otra"}
-{"id": "f975938c-2b56-4428-a84f-862f78daf048", "name": "PROMO-4x3 Max 24 unidades Combinable-Reg-4-100-Aniv4 Kingfood", "tipo": "otra"}
-{"id": "6a363dc3-bebc-4115-9e4b-15021ba64765", "name": "PROMO-Adicional 20% Off en 1 pago -Reg-1-0-Aniv4", "tipo": "otra"}
 {"id": "d22845e4-08f8-4614-b0a5-6427c8c4d207", "name": "APP CUPÓN Protector Solar Cococa Beah 40%", "tipo": "otra"}
 {"id": "1fc2f2b2-9c13-4e02-a73a-928eacd76ffd", "name": "APP CUPÓN Raid 35%", "tipo": "otra"}
 {"id": "f8ffc26d-cd88-45e8-a843-1cd0240c8b59", "name": "APP CUPÓN SEG Tapas para tartas y empanadas Carrefour 30%", "tipo": "otra"}
@@ -1842,25 +1773,12 @@
 {"id": "2666728c-c495-4e55-a1bc-a9d6ec16138c", "name": "APP CUPÓN SEG Yerba mate nobleza gaucha 40%", "tipo": "otra"}
 {"id": "88a2b3e4-b7e5-4e3a-9d2d-0a7dfc844952", "name": "APP CUPÓN SEG Mermeladas LC Artesanal 40%", "tipo": "otra"}
 {"id": "e88e0b77-11f1-47cb-b1ed-6a10d86cc3ee", "name": "APP CUPÓN Galletitas Les Tablettes 30%", "tipo": "otra"}
-{"id": "8df84132-594a-4389-a6df-2a2d45df1015", "name": "PROMO-10% Off con Cuenta digital -Reg-1-0-Aniv4Electro", "tipo": "otra"}
-{"id": "42553ee0-1322-4658-8b05-c382c775cdc7", "name": "PROMO-20% Off Tarjeta Carrefour o Cuenta digital -Reg-1-20-Aniv4Bazar", "tipo": "medio_pago"}
-{"id": "f5807b46-4b93-40f2-8721-babc50f8d824", "name": "PROMO-2do al 70% Combinable-Reg-2-70-Aniv4Fragancias", "tipo": "2do"}
-{"id": "c25ad3f3-628e-40d7-a902-dee33d0d53cc", "name": "Fragancias 2do al 80% Tarjeta Carrefour o Cuenta digital", "tipo": "medio_pago"}
 {"id": "d04fb1f6-8d9c-483f-bb7a-0e207d8e1f38", "name": "APP CUPÓN SEG Pure de tomates y latas de tomate Arcor 35%", "tipo": "otra"}
-{"id": "0c395ed7-eaa6-4645-9ff8-b0ac05c4baa5", "name": "PROMO-2do al 70% Combinable-Reg-2-70-Aniv4Vajilladescartable", "tipo": "2do"}
-{"id": "8e333af9-996f-4611-99a3-c75e6350f591", "name": "Vajilla descartable 2do al 80% Tarjeta Carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "ff8da115-057c-45e3-b8a7-8285f079a520", "name": "APP CUPÓN Yerba mate nobleza gaucha 35%", "tipo": "otra"}
 {"id": "b3f2530d-a86c-4507-9628-31deee5bc9ec", "name": "APP CUPÓN Gaseosas Consumo personal 35%", "tipo": "otra"}
-{"id": "8ef58fb4-3ce9-4df9-a1dc-9f83dabf1a30", "name": "PROMO-30% Off -Reg-1-30-Aniv4Bazar", "tipo": "otra"}
 {"id": "0fe82491-ef02-420e-9434-9253b28f23af", "name": "APP CUPÓN SEG Ruca Malen 40%", "tipo": "otra"}
-{"id": "2257cfd5-5ea3-4862-b57c-b8361ab4d520", "name": "PROMO-3x2 Combinable-Reg-3-100-Aniv4RopaInteriorMedias", "tipo": "3x2"}
-{"id": "4ce842bf-363e-46ac-b0e5-db3598bf15ae", "name": "PROMO-3x2 Max 24 unidades Combinable-Reg-3-100-Aniv4VasosyCopas", "tipo": "3x2"}
-{"id": "5ca1f77a-3dcb-4553-be39-aec08a850616", "name": "Vasos y Copas 2x1 Tarjeta Carrefour o cuenta digital", "tipo": "medio_pago"}
 {"id": "bebbbf18-c9b2-4ee3-b66e-d58595d85934", "name": "APP CUPÓN SEG Traviatas clásicas 40%", "tipo": "otra"}
 {"id": "c1ac6ae4-7dc6-4c5b-b510-a397e4e07444", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
-{"id": "7aab5e54-a920-4969-b6b9-493379ae0632", "name": "PROMO-2do al 70% Max 48 unidades Combinable STELLA ARTOIS-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
-{"id": "b16af7ee-b2ef-478e-87e3-dddbcee64c2a", "name": "PROMO-2do al 70% Max 8 unidades Combinable CIF-Reg-2-70-Aniv4 23 al 29.10", "tipo": "2do"}
-{"id": "b29e997b-94c1-4ac0-b13a-33abd79bee5d", "name": "PROMO-2do al 50% Max 8 unidades Combinable NESCAFE-Reg-2-50-Aniv4 23 al 29.10", "tipo": "2do"}
 {"id": "f1673fbf-d4d6-49f4-9e7b-0b4465aa5a98", "name": "PROMO-15% Off -Reg-1-15-As12 al 17.11", "tipo": "otra"}
 {"id": "20a41b82-7239-4a92-986d-2a8d3dc03e71", "name": "PROMO-20% Off Mi Crf Max 48 unidades -Reg-1-20-As12 al 17.11", "tipo": "otra"}
 {"id": "ab6fc951-4f1b-4f26-8179-1c6454825077", "name": "PROMO-20% Off Mi Crf Max 48 unidades -Reg-1-20-Gigante10 al 17.12", "tipo": "otra"}
@@ -1973,6 +1891,8 @@
 {"id": "b4c544d6-d7ed-4f94-ab45-c7934343c74b", "name": "CUPONERA ELECTRO 10% en PAE", "tipo": "otra"}
 {"id": "7f1b3b41-ab77-4d33-91c8-7038e1aab80e", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-26/11 al 6/12", "tipo": "online"}
 {"id": "34ba91c8-5ee3-44b4-b8e6-ecf34f06ad1f", "name": "PROMO-Exclusivo online 3x2 Iguales-Reg-3-100-26/11 al 6/12", "tipo": "3x2"}
+{"id": "aef8c799-141d-405a-afd0-c478ee2cdea6", "name": "PROMO-20% Off -Reg-1-20-FdsPft", "tipo": "otra"}
+{"id": "e8644112-0558-4cc7-9a30-1d20a94a603e", "name": "PROMO-2do al 80% Combinable-Reg-2-80-FdsTextil", "tipo": "2do"}
 {"id": "2f23aae2-8394-4d7b-909d-3b5d65d6050b", "name": "PROMO-35% Off-Reg-1-35-FdsPepitos", "tipo": "otra"}
 {"id": "3948a729-ed88-48ad-933d-1b787d4adbf1", "name": "PROMO-Exclusivo online 15% Off -Reg-1-15-25/11 al 30/11", "tipo": "online"}
 {"id": "528cca87-3194-4746-a61c-7ec5f2974162", "name": "PROMO-Exclusivo online 35% Off -Reg-1-35-25/11 al 30/11", "tipo": "online"}
@@ -2524,3 +2444,42 @@
 {"id": "c7c90734-e595-480e-8c97-0d1c130a3d86", "name": "PROMO-2do al 50% Max 24 unidades Combinable BENEDICTINO-Reg-2-50-As29 al 7.1", "tipo": "2do"}
 {"id": "83075003-2111-4196-9abb-115bc8312d72", "name": "PROMO-2do al 50% Max 24 unidades Combinable BONAQUA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
 {"id": "56b9739d-1928-4e5e-8c2a-74df5a043c81", "name": "PROMO-2do al 50% Max 24 unidades Combinable CEPITA -Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "71e2bc67-3df5-45c6-83c0-c9dee1eac786", "name": "PROMO-2do al 50% Max 24 unidades Combinable CITRIC-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "e6325759-df91-49f7-815f-bf39dc647fbb", "name": "PROMO-2do al 50% Max 24 unidades Combinable ECO DE LOS ANDES-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "aeff11c8-0554-433a-a73a-5fe7aab4968a", "name": "PROMO-2do al 50% Max 24 unidades Combinable GLACIAR-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "3407306c-230c-40c2-a410-312f4c717733", "name": "PROMO-2do al 50% Max 24 unidades Combinable NESTLE-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "1ede7eca-e912-4b7d-b2f2-652e6e9e911c", "name": "PROMO-2do al 50% Max 24 unidades Combinable PURA FRUTTA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "57ce00f5-7e5d-4282-a97c-80c15d873d61", "name": "PROMO-2do al 50% Max 24 unidades Combinable SMART WATER-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "1f7dfb5f-2320-4f9f-9f35-c4cc54a90a10", "name": "PROMO-2do al 50% Max 24 unidades Combinable SPEED-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "935fe257-f972-4783-8f7a-00dad06be919", "name": "PROMO-2do al 50% Max 24 unidades Combinable TREGAR-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "d848af5c-cf43-4a89-a53e-b48f9f986d69", "name": "PROMO-2do al 50% Max 24 unidades Combinable VILLAVICENCIO-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "3234476f-1c5e-429d-a875-dc821739873f", "name": "PROMO-2do al 50% Max 48 unidades Combinable ANDES-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "b99b2f9d-6943-4910-9ba5-8ae85b4da450", "name": "PROMO-2do al 50% Max 48 unidades Combinable BRAHMA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "87d89a4b-c142-4123-88f5-644e27dcc40e", "name": "PROMO-2do al 50% Max 48 unidades Combinable COCA COLA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "dd4c9be9-41df-4dfa-8795-90fc1dd1f583", "name": "PROMO-2do al 50% Max 48 unidades Combinable CORONA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "7639fead-9d11-4dcf-96a7-06dda373e2af", "name": "PROMO-2do al 50% Max 48 unidades Combinable QUILMES-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "14234118-1c68-49a2-8ab7-eaf67d0d9baf", "name": "PROMO-2do al 50% Max 48 unidades Combinable STELLA ARTOIS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "b40cc375-b843-45b7-a14d-a585c69be010", "name": "PROMO-2do al 50% Max 8 unidades Combinable 9 DE ORO-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "23ea030e-157b-4da3-9083-07ef62b322df", "name": "PROMO-2do al 50% Max 8 unidades Combinable BAGLEY-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "47497a52-610a-4ab0-a56a-d6ee157aa980", "name": "PROMO-2do al 50% Max 8 unidades Combinable BIMBO-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "4b7912d0-6f3c-4c4e-927e-9afb0a8d020c", "name": "PROMO-2do al 50% Max 8 unidades Combinable CARREFOUR-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "089d0264-cca6-4dcc-865f-eb50dcbf53e8", "name": "PROMO-2do al 50% Max 8 unidades Combinable CASALTA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "70b876f2-9870-44cf-ba49-907e1b480667", "name": "PROMO-2do al 50% Max 8 unidades Combinable CELOSAS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "c243a67b-7461-45f8-8723-f3f6d9f40699", "name": "PROMO-2do al 50% Max 8 unidades Combinable CEREAL MIX-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "a1c43d1f-3292-4167-a2fe-055047447313", "name": "PROMO-2do al 50% Max 8 unidades Combinable CEREALITAS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "eba63934-a5ae-4a10-8eb9-c60585b39601", "name": "PROMO-2do al 50% Max 8 unidades Combinable CITRIC-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "02061303-2f7c-4a33-a605-4297c4c74fcf", "name": "PROMO-2do al 50% Max 8 unidades Combinable CLUB SOCIAL-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "c0011a75-7ec0-4728-87fd-cec5e21c5d42", "name": "PROMO-2do al 50% Max 8 unidades Combinable COLGATE-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "56b5b4d8-7ee0-4463-80f8-71a245577d04", "name": "PROMO-2do al 50% Max 8 unidades Combinable COQUITAS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "04e75e0f-4500-403e-b934-669d5de926f4", "name": "PROMO-2do al 50% Max 8 unidades Combinable DONCELLA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "bb90affb-7135-4e7f-9c00-83cba8e72dd3", "name": "PROMO-2do al 50% Max 8 unidades Combinable DUQUESA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "eb4c49e9-71a1-4ac3-91ef-f36269a53ae5", "name": "PROMO-2do al 50% Max 8 unidades Combinable ECOVITA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "1f56a07f-597f-4127-803e-f87ed3fc5388", "name": "PROMO-2do al 50% Max 8 unidades Combinable ELEGANTE-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "18eae4b9-73b9-4b40-92f0-254ef8986c3e", "name": "PROMO-2do al 50% Max 8 unidades Combinable ELITE-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "fd8dda8f-6347-451e-93df-a2367d672327", "name": "PROMO-2do al 50% Max 8 unidades Combinable FARGO-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "5759ef14-e779-4d3f-a074-12657caa2eef", "name": "PROMO-2do al 50% Max 8 unidades Combinable FELPITA-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "5fe12a40-2cac-4779-87a2-bac5a8365089", "name": "PROMO-2do al 50% Max 8 unidades Combinable GEORGALOS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "c98e8769-342e-4dbc-a95f-d0c9c795dc26", "name": "PROMO-2do al 50% Max 8 unidades Combinable GRANIX-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "83f69476-2124-4028-bc74-ac832f5ca822", "name": "PROMO-2do al 50% Max 8 unidades Combinable HIGIENOL-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "4b06f447-2b69-40dd-b301-6be7541b627f", "name": "PROMO-2do al 50% Max 8 unidades Combinable HOGARENAS-Reg-2-50-As29 al 7.1", "tipo": "2do"}
+{"id": "57b75565-3df8-455a-a1dc-bec90465402d", "name": "PROMO-2do al 50% Max 8 unidades Combinable ILV-Reg-2-50-As29 al 7.1", "tipo": "2do"}
