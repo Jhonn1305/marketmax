@@ -16,7 +16,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - La **base local** (`db/marketmax.db`) es anterior al último Release: leer [[03-Datos-y-scrapers]] antes de usarla como fuente de verdad.
 - **COTO** avisó el 20/12 que suspendía preventivamente sus compras online por actividades inusuales. No hay prueba de que MarketMax fuera la causa. Ver [[03-Datos-y-scrapers#Incidente de COTO]].
 - Se limpió una clave pública de Google Maps de una captura de Carrefour en el historial de Git. Ver [[08-Seguridad-y-privacidad]].
-- **Electron 1.2.0** está compilado en dos portables (cliente y Developer). Resuelve los 10 pendientes de [[19-Bitacora-pendientes-1.1.4]] y consolida las carpetas del Escritorio. Ver [[20-Resolucion-bitacora-1.2.0]].
+- **Electron 1.2.1** está compilado en dos portables (cliente y Developer). Resuelve los 10 pendientes de [[19-Bitacora-pendientes-1.1.4]], consolida las carpetas del Escritorio y corrige sesión/autocompletado. Ver [[20-Resolucion-bitacora-1.2.0]] y [[21-Arreglos-1.2.1]].
 - Telegram puede recibir mensajes de vuelta; todavía no hay implementación. Ver [[06-Telegram-Bot-ida-y-vuelta]].
 
 ## Mapa del vault
@@ -41,6 +41,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[18-Catalogo-incremental-y-autoactualizador]] — 1.1.0: deltas, historial bajo demanda, imágenes, tema, autoactualizador y outbox local.
 - [[19-Bitacora-pendientes-1.1.4]] — pendientes pedidos tras 1.1.4: paginación, dropdown de exclusivos, fila de categorías, hero, modo oscuro, modales y más.
 - [[20-Resolucion-bitacora-1.2.0]] — resolución de los 10 puntos en 1.2.0, pruebas y consolidación de carpetas del Escritorio.
+- [[21-Arreglos-1.2.1]] — botón de sesión «Cerrar sesión», autocompletado por encima de categorías y nombres legibles.
 
 ## Regla de mantenimiento
 

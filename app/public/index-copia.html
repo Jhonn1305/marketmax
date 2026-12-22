@@ -1553,7 +1553,9 @@ html[data-mm-tema="oscuro"] .mm-cat-chip,
 html[data-mm-tema="oscuro"] .tabs-principales .tab-principal { box-shadow: 0 4px 12px rgba(0, 0, 0, .28) !important; }
 
 /* La sombra del hero queda detrás de los controles de búsqueda/categorías. */
-body .mm-hero { z-index: 1 !important; }
+body .mm-hero { z-index: auto !important; }
+body .mm-hero-copy { z-index: auto !important; }
+body .mm-hero-search { z-index: 60 !important; }
 body > .filters { z-index: 45 !important; }
 body > .filters #cat { display: none !important; }
 
@@ -2659,6 +2661,29 @@ html[data-mm-tema="oscuro"] .mm-metric-pill.mm-metric-pill-jumbo {
   background: #11291c !important; color: #c4f2d2 !important; text-shadow: none !important;
 }
 
+/* Autocompletado: siempre por encima de la cinta de categorías y legible en ambos temas. */
+body .sugerencias {
+  background: var(--mm-card) !important;
+  border-color: var(--mm-border) !important;
+  color: var(--mm-ink) !important;
+  box-shadow: var(--mm-shadow) !important;
+}
+body .sug-item { border-bottom-color: var(--mm-border) !important; }
+body .sug-item.sel { background: var(--mm-surface-3) !important; }
+body .sug-item .sug-nombre { color: var(--mm-ink) !important; }
+body .sug-item .sug-nombre b { color: var(--mm-blue) !important; }
+body .sug-item .sug-marca,
+body .sug-item .sug-ean,
+body .sug-vacio,
+body .sug-titulo,
+body .sug-ayuda { color: var(--mm-muted) !important; }
+body .sug-item .sug-precio { color: var(--mm-ink) !important; }
+body .sug-ayuda,
+body .sug-titulo { background: var(--mm-surface-2) !important; border-color: var(--mm-border) !important; }
+
+#auth-btn { line-height: 1.08; white-space: normal; }
+#auth-btn br { line-height: 1; }
+
 </style>
 </head>
 <body>
@@ -3567,11 +3592,11 @@ function renderAuth() {
   }
 
   if (currentUser()) {
-    btn.textContent = '👤 ' + currentUser() + ' · Salir';
+    btn.innerHTML = '👤 ' + esc(currentUser()) + ' -<br>Cerrar sesión';
     btn.onclick = logout;
     if (bar) bar.style.display = 'none';
   } else {
-    btn.textContent = '👤 Ingresar';
+    btn.innerHTML = '👤 Ingresar';
     btn.onclick = () => openAuth('');
     // La barra sólo aparece si YA eligió navegar sin cuenta.
     if (bar) bar.style.display = esInvitado() ? 'flex' : 'none';

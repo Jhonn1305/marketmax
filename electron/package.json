@@ -1,7 +1,7 @@
 {
   "name": "marketmax-electron",
   "productName": "MarketMax",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "MarketMax: comparador de precios de supermercados argentinos",
   "main": "main.js",
   "private": true,
