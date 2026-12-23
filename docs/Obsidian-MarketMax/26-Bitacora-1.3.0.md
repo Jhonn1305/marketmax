@@ -13,7 +13,7 @@
 7. **Cuentas en portable:** `MarketMax.exe` local tiene `/api/local/register`; el adaptador ya no rechaza «Crear cuenta». La cuenta nueva recibe estado vacío (favoritos, listas, carrito, etc.). Validaciones: usuario de 3–32 caracteres, letras/números/punto/guion/guion bajo; clave de 6+.
 8. **Crear/renombrar/mover listas:** se reemplazó `prompt()` —que Electron no soporta— por un diálogo propio (`#mm-prompt-modal`). «+ Nueva» y renombrar ya funcionan en portable.
 9. **Filtros en vista lista:** se agregó un dropdown con **Más barato que en otro lado / Cayó el precio / Solo en este supermercado** y un título grande con el filtro activo. Al elegir una categoría sin resultados, prueba automáticamente los otros dos filtros y se queda con el primero que tenga productos. El filtro manual del usuario no se pisa.
-10. **Caídas por tienda:** se recalcularon `caidas` y `caidas_por_super` para las ventanas 1/7/15/30/60/90 días. Cada tienda se compara contra su propio máximo; el resultado de «Entre todos» es la mayor caída entre tiendas. Se agregó el dropdown «Mayor caída de: Entre todos los supermercados / VEA / COTO / Jumbo / Carrefour / Átomo». El servidor y el modo local aceptan `caida_super`.
+10. **Caídas por tienda:** se recalcularon `caidas` y `caidas_por_super` para las ventanas 1/7/15/30/60/90 días. Cada tienda se compara contra su propio máximo; el resultado de «Todos» es la mayor caída entre tiendas. Se agregó el dropdown «Mayor caída de: Todos / VEA / COTO / Jumbo / Carrefour / Átomo». El servidor y el modo local aceptan `caida_super`.
 11. **Backend recompilado:** `dist/MarketMax.exe` y `dist/paquete-juanserra/MarketMax.exe` incluyen el registro local. El paquete Electron fue reconstruido con ese backend.
 
 ## Publicación

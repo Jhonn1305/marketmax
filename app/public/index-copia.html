@@ -8830,7 +8830,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
 
   function controlCaidaSuper() {
     var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
-    var opciones = [['', 'Entre todos los supermercados']].concat(lista.map(function (s) { return [s.id, s.nombre]; }));
+    var opciones = [['', 'Todos']].concat(lista.map(function (s) { return [s.id, s.nombre]; }));
     if (MMD.controls.caidaSuper && !lista.some(function (s) { return s.id === MMD.controls.caidaSuper; })) {
       MMD.controls.caidaSuper = '';
     }
@@ -9496,7 +9496,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   window.__mmAsegurarSuperCaida = asegurarSuperCaida;
 
   function opcionesCaida(lista, actual) {
-    return '<option value="">Entre todos los supermercados</option>' +
+    return '<option value="">Todos</option>' +
       lista.map(function (s) {
         return '<option value="' + esc(s.id) + '"' + (String(actual || '') === String(s.id) ? ' selected' : '') + '>' + esc(s.nombre) + '</option>';
       }).join('');

@@ -47,6 +47,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[24-Escalabilidad-talones-de-Aquiles-y-Android]] — límites, riesgos, propuestas cloud y plan de Android.
 - [[25-Carrito-orden-y-envio-a-tiendas]] — cómo se arma el carrito actual y diseño de exportar/orden armada/envío a tiendas.
 - [[26-Bitacora-1.3.0]] — título con dato curioso, capas, búsqueda/datos, registro, listas, filtro de tabla, caídas por tienda y autoactualización.
+- [[27-Cuentas-centrales-1.3.1]] — etiqueta «Todos», alta central de cuentas en Worker/SQLite y estado de autenticación Authenticode.
 
 ## Regla de mantenimiento
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -69,6 +70,47 @@ def worker_url() -> str:
     except OSError:
         pass
     return ""
+
+
+ROSTER_URL = "https://raw.githubusercontent.com/Jhonn1305/marketmax/master/usuarios_alertas.json"
+
+
+def hashes_remotos() -> dict[str, str]:
+    try:
+        req = urllib.request.Request(ROSTER_URL, headers={"User-Agent": "MarketMaxMaster/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return {str(k).lower(): str(v) for k, v in (d.get("usuarios") or {}).items()
+                if isinstance(v, str) and len(v) == 64}
+    except Exception:
+        return {}
+
+
+def asegurar_usuario(con: sqlite3.Connection, username: str, access_hash=None):
+    """Crea en SQLite la cuenta local nueva que ya existe en el padrón remoto."""
+    username = str(username or "").strip().lower()
+    if not re.fullmatch(r"[a-z0-9._]{3,32}", username):
+        return None
+    uid = user_id(con, username)
+    if uid is not None:
+        if access_hash:
+            try:
+                fila = con.execute("SELECT access_hash FROM users WHERE id=?", (uid,)).fetchone()
+                if fila and not fila[0]:
+                    con.execute("UPDATE users SET access_hash=? WHERE id=?", (access_hash, uid))
+                    con.commit()
+            except sqlite3.Error:
+                pass
+        return uid
+    try:
+        con.execute(
+            "INSERT INTO users(username, password_hash, created_at, access_hash) VALUES (?,?,?,?)",
+            (username, "!cuenta-local", ahora(), access_hash),
+        )
+        con.commit()
+    except sqlite3.Error:
+        pass
+    return user_id(con, username)
 
 
 def post_json(url: str, cuerpo: dict) -> tuple[int, dict]:
@@ -204,8 +246,45 @@ def una_pasada() -> int:
     con = sqlite3.connect(str(DB), timeout=30)
     try:
         asegurar_tablas(con)
+        # El padrón remoto de hashes es la lista de cuentas canónicas. Las
+        # cuentas creadas en otros portables aparecen acá y se crean en SQLite.
+        hashes = hashes_remotos()
+        for u, h in hashes.items():
+            asegurar_usuario(con, u, h)
+        con.commit()
+        maestro_usuario = "juanserra" if "juanserra" in codigos else next(iter(codigos))
+        maestro_codigo = codigos[maestro_usuario]
+        st, d = post_json(base + "/sync/pull", {
+            "codigo": maestro_codigo, "limite": 200, "todas": True})
+        if st == 200 and d.get("ok") and d.get("todas") is True:
+            eventos = d.get("events") or []
+            ack_items = []
+            aplicados = espejados = 0
+            for ev in eventos:
+                username = str(ev.get("account_id") or ev.get("usuario") or "").strip().lower()
+                if not username:
+                    continue
+                asegurar_usuario(con, username, hashes.get(username))
+                ok, esp = aplicar(con, username, ev)
+                if ok:
+                    aplicados += 1
+                    if esp:
+                        espejados += 1
+                    ack_items.append({"usuario": username, "id": ev.get("event_id")})
+            con.commit()
+            ack_ok = True
+            if ack_items:
+                sta, da = post_json(base + "/sync/ack", {
+                    "codigo": maestro_codigo, "todas": True, "items": ack_items})
+                ack_ok = sta == 200 and bool(da.get("ok"))
+                if not ack_ok:
+                    print(f"[sync] ack maestro HTTP {sta} {str(da.get('error', ''))[:120]}")
+            print(f"[sync] maestro: {aplicados} eventos aplicados, "
+                  f"{espejados} espejados, {len(ack_items) if ack_ok else 0} confirmados")
+            return 0
         total_aplicados = total_espejados = total_ack = 0
         for username, codigo in sorted(codigos.items()):
+            asegurar_usuario(con, username, hashes.get(username))
             st, d = post_json(base + "/sync/pull", {"codigo": codigo, "limite": 200})
             if st != 200 or not d.get("ok"):
                 print(f"[sync] {username}: pull HTTP {st} {str(d.get('error', ''))[:120]}")

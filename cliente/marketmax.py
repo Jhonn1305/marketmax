@@ -114,6 +114,26 @@ def _buscar_usuario(accounts, pedido):
     return None
 
 
+def _registrar_remoto(usuario, codigo):
+    """Avisa al Worker el hash del codigo de acceso de una cuenta local."""
+    try:
+        cfg = dict(cargar_cuentas().get("config") or {})
+        base = str(cfg.get("worker_url") or "").strip().rstrip("/")
+        if not base or not codigo:
+            return False
+        req = urllib.request.Request(
+            base + "/cuentas/registrar",
+            data=json.dumps({"usuario": usuario, "codigo": codigo}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Accept": "application/json",
+                     "User-Agent": "MarketMax"},
+            method="POST")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            datos = json.loads(r.read().decode("utf-8"))
+        return bool(isinstance(datos, dict) and datos.get("ok"))
+    except (OSError, ValueError, urllib.error.URLError, TimeoutError):
+        return False
+
+
 def login(usuario, password):
     with BLOQUEO:
         datos = cargar_cuentas()
@@ -121,6 +141,19 @@ def login(usuario, password):
         cuenta = datos["accounts"].get(nombre) if nombre else None
         if not cuenta or not verificar_clave(nombre, str(password or ""), cuenta):
             return None
+        cfg = datos.setdefault("config", {})
+        accesos = cfg.setdefault("accesos", {})
+        codigo = accesos.get(nombre)
+        if not codigo:
+            codigo = nombre + "-" + secrets.token_urlsafe(32)
+            accesos[nombre] = codigo
+            cuenta["remoto_pendiente"] = True
+        if cuenta.get("remoto_pendiente"):
+            if _registrar_remoto(nombre, codigo):
+                cuenta.pop("remoto_pendiente", None)
+            else:
+                cuenta["remoto_pendiente"] = True
+            guardar_cuentas(datos)
         token = secrets.token_urlsafe(32)
         datos["sessions"][_digest_token(token)] = {
             "usuario": nombre, "expira": time.time() + 30 * 24 * 3600}
@@ -135,8 +168,8 @@ def registrar(usuario, password):
     clave = str(password or "")
     if len(nombre) < 3 or len(nombre) > 32:
         return 400, {"error": "El usuario debe tener entre 3 y 32 caracteres"}
-    if not re.fullmatch(r"[a-z0-9._-]+", nombre):
-        return 400, {"error": "Solo letras, números, punto, guion y guion bajo"}
+    if not re.fullmatch(r"[a-z0-9._]+", nombre):
+        return 400, {"error": "Solo letras, números, punto y guion bajo"}
     if len(clave) < 6:
         return 400, {"error": "La contraseña debe tener al menos 6 caracteres"}
     if len(clave) > 200:
@@ -152,6 +185,9 @@ def registrar(usuario, password):
             "compras": [], "bandeja": [], "listas_vacias": [], "inv_super": {},
             "carrito": [],
         }
+        config = datos.setdefault("config", {})
+        config.setdefault("accesos", {})[nombre] = nombre + "-" + secrets.token_urlsafe(32)
+        cuenta["remoto_pendiente"] = True
         datos["accounts"][nombre] = cuenta
         guardar_cuentas(datos)
     sesion = login(nombre, clave)
@@ -186,7 +222,24 @@ def leer_estado(token):
     if not nombre:
         return None
     with BLOQUEO:
-        return json.loads(json.dumps(cargar_cuentas()["accounts"][nombre].get("estado", {})))
+        datos = cargar_cuentas()
+        cuenta = datos["accounts"][nombre]
+        cfg = datos.setdefault("config", {})
+        accesos = cfg.setdefault("accesos", {})
+        codigo = accesos.get(nombre)
+        cambio = False
+        if not codigo:
+            codigo = nombre + "-" + secrets.token_urlsafe(32)
+            accesos[nombre] = codigo
+            cuenta["remoto_pendiente"] = True
+            cambio = True
+        if cuenta.get("remoto_pendiente"):
+            if _registrar_remoto(nombre, codigo):
+                cuenta.pop("remoto_pendiente", None)
+            cambio = True
+        if cambio:
+            guardar_cuentas(datos)
+        return json.loads(json.dumps(cuenta.get("estado", {})))
 
 
 def guardar_estado(token, estado):

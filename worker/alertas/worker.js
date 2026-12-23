@@ -184,6 +184,50 @@ async function validarCodigo(codigo, env) {
   return null;
 }
 
+// Alta de una cuenta creada en un portable. El código nunca se guarda:
+// solo su sha256 en usuarios_alertas.json. Es idempotente con el mismo código.
+async function registrarCuenta(request, env) {
+  let cuerpo;
+  try { cuerpo = await request.json(); }
+  catch (e) { return json({ ok: false, error: "Cuerpo no es JSON" }, 400); }
+  const usuario = String((cuerpo && cuerpo.usuario) || "").trim().toLowerCase();
+  if (!/^[a-z0-9._]{3,32}$/.test(usuario)) {
+    return json({ ok: false, error: "Usuario invalido (3 a 32 letras, numeros, punto o guion bajo)" }, 400);
+  }
+  const codigo = partirCodigo(cuerpo && cuerpo.codigo);
+  if (!codigo || codigo.usuario !== usuario || codigo.secreto.length < 16) {
+    return json({ ok: false, error: "Codigo de acceso invalido para el usuario" }, 400);
+  }
+  const hash = await sha256Hex(codigo.secreto);
+  const repo = (env.REPO || REPO_DEFAULT).trim();
+  for (let intento = 0; intento < 2; intento++) {
+    const actual = await leerArchivo(env, repo, "usuarios_alertas.json");
+    const datos = leerJson(actual.texto, { usuarios: {} });
+    datos.usuarios = datos.usuarios || {};
+    const previo = datos.usuarios[usuario];
+    if (previo) {
+      if (String(previo).toLowerCase() === hash) return json({ ok: true, usuario, ya_existia: true });
+      return json({ ok: false, error: "Ese usuario ya esta registrado en otra PC" }, 409);
+    }
+    datos.usuarios[usuario] = hash;
+    if (!datos.nota) datos.nota = "sha256 de cada codigo de acceso; el Worker lo lee de aca";
+    try {
+      await escribirArchivo(env, repo, "usuarios_alertas.json",
+        JSON.stringify(datos, null, 1) + "\n", actual.sha, `Alta de cuenta ${usuario}`);
+      return json({ ok: true, usuario });
+    } catch (e) {
+      if (!String(e.message).includes("409") || intento) throw e;
+    }
+  }
+  return json({ ok: false, error: "No se pudo guardar el alta" }, 500);
+}
+
+function usuarioMaestro(usuario, env) {
+  const lista = String(env.SYNC_MASTER_USERS || "juanserra").split(",")
+    .map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return lista.includes(String(usuario || "").toLowerCase());
+}
+
 async function procesarAlertas(request, env) {
   let cuerpo;
   try {
@@ -381,6 +425,36 @@ async function procesarSyncPull(request, env) {
   if (v.error) return v.error;
   const limite = Math.max(1, Math.min(200, parseInt(v.cuerpo.limite || "200", 10) || 200));
   const repo = syncRepo(env);
+  const todas = v.cuerpo.todas === true && usuarioMaestro(v.usuario, env);
+  if (todas) {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/sync`, {
+      headers: cabecerasGithub(syncToken(env)),
+    });
+    if (r.status === 404) return json({ ok: true, events: [], cursor: null, list_complete: true, todas: true });
+    if (!r.ok) return json({ ok: false, error: `GitHub list ${r.status}` }, 502);
+    const dirs = await r.json();
+    const events = [];
+    for (const dir of (Array.isArray(dirs) ? dirs : [])) {
+      if (!dir || dir.type !== "dir" || events.length >= limite) continue;
+      const rr = await fetch(`https://api.github.com/repos/${repo}/contents/${dir.path}`, {
+        headers: cabecerasGithub(syncToken(env)),
+      });
+      if (!rr.ok) continue;
+      const archivos = await rr.json();
+      for (const archivo of (Array.isArray(archivos) ? archivos : [])) {
+        if (events.length >= limite) break;
+        if (!archivo || archivo.type !== "file" || !String(archivo.name).endsWith(".json")) continue;
+        try {
+          const actual = await leerSync(env, repo, archivo.path);
+          if (!actual.texto) continue;
+          const ev = JSON.parse(actual.texto);
+          ev.account_id = ev.account_id || decodeURIComponent(dir.name);
+          events.push(ev);
+        } catch (e) { /* ignorar basura */ }
+      }
+    }
+    return json({ ok: true, events, cursor: null, list_complete: events.length < limite, todas: true });
+  }
   const dir = "sync/" + encodeURIComponent(v.usuario);
   const r = await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`, {
     headers: cabecerasGithub(syncToken(env)),
@@ -403,6 +477,19 @@ async function procesarSyncAck(request, env) {
   const v = await validarSync(request, env);
   if (v.error) return v.error;
   const repo = syncRepo(env);
+  const todas = v.cuerpo.todas === true && usuarioMaestro(v.usuario, env);
+  if (todas) {
+    const items = Array.isArray(v.cuerpo.items) ? v.cuerpo.items : [];
+    let borrados = 0;
+    for (const it of items) {
+      if (!it) continue;
+      const usuario = String(it.usuario || it.account_id || "").toLowerCase();
+      const id = String(it.id || it.event_id || "");
+      if (!/^[a-z0-9._-]{1,90}$/.test(usuario) || !/^[A-Za-z0-9_-]{1,90}$/.test(id)) continue;
+      if (await borrarSync(env, repo, syncPath(usuario, id))) borrados++;
+    }
+    return json({ ok: true, borrados, todas: true });
+  }
   const ids = Array.isArray(v.cuerpo.ids) ? v.cuerpo.ids : [];
   let borrados = 0;
   for (const id0 of ids) {
@@ -509,6 +596,9 @@ export default {
     try {
       if (url.pathname === "/salud" && request.method === "GET") {
         return json({ ok: true, salud: "MarketMax alertas" });
+      }
+      if (url.pathname === "/cuentas/registrar" && request.method === "POST") {
+        return await registrarCuenta(request, env);
       }
       if (url.pathname === "/alertas" && request.method === "POST") {
         return await procesarAlertas(request, env);
