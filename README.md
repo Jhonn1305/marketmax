@@ -9,12 +9,13 @@ La documentación activa está en la bóveda Obsidian:
 ## Estado operativo (actualizado 1.3.0)
 
 - **Carpeta activa:** `D:\Escritorio\Workstation\MARKETMAX`. Accesos directos en `D:\Escritorio\Workstation`.
-- **App:** Electron 1.3.1; solo se conservan `dist/electron/MarketMax-1.3.1-portable.exe` y `MarketMax-Developer-1.3.1-portable.exe`.
+- **App:** Electron 1.3.2; solo se conservan `dist/electron/MarketMax-1.3.2-portable.exe` y `MarketMax-Developer-1.3.2-portable.exe`.
 - **Publicar app + limpiar EXE viejos:** `python utils/publicar_app.py` (ubica el Release de app por `app-update.json`, verifica hashes, sube y poda).
 - **Auditar limpieza:** `python utils/limpiar_exes_viejos.py --dry-run`.
 - **Catálogo con fotos y caídas por tienda:** Release `datos-2026-12-22-fotos2-caidas`, versión `2026-12-22-d9ee9e7063`, 51.853/51.853 productos con foto.
 - **Bitácora 1.3.0:** [nota 26](docs/Obsidian-MarketMax/26-Bitacora-1.3.0.md).
 - **Cuentas centrales 1.3.1:** [nota 27](docs/Obsidian-MarketMax/27-Cuentas-centrales-1.3.1.md).
+- **Carrito y tiendas 1.3.2:** [nota 28](docs/Obsidian-MarketMax/28-Carrito-y-tiendas-1.3.2.md).
 - **Carrito y envío a tiendas:** [nota 25](docs/Obsidian-MarketMax/25-Carrito-orden-y-envio-a-tiendas.md).
 - **Infraestructura, límites y plan Android:** [nota 24](docs/Obsidian-MarketMax/24-Escalabilidad-talones-de-Aquiles-y-Android.md).
 - **Mudanza y limpieza:** [nota 23](docs/Obsidian-MarketMax/23-Mudanza-Workstation-y-limpieza.md).

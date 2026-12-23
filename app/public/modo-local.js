@@ -315,8 +315,31 @@
     var dias = parseInt(params.get('dias') || '30', 10);
     var mincaida = parseFloat(params.get('mincaida') || '0');
     var caidaSuper = params.get('caida_super') || '';
+    var supersParam = params.get('supers') || '';
+    var activos = supersParam ? supersParam.split(',').filter(Boolean) : null;
     var limite = parseInt(params.get('limit') || '50', 10);
     var offset = parseInt(params.get('offset') || '0', 10);
+    if (caidaSuper && activos && activos.indexOf(caidaSuper) === -1) caidaSuper = '';
+    var cacheActiva = {};
+
+    // Precios y ganador calculados SOLO con los supermercados tildados.
+    function metricaActiva(p) {
+      var clave = String(p.ean);
+      if (cacheActiva[clave]) return cacheActiva[clave];
+      var todos = DATOS.precios[clave] || {};
+      var precios = {}, n = 0, menor = Infinity, mayor = 0;
+      var ids = activos || Object.keys(todos);
+      for (var mi = 0; mi < ids.length; mi++) {
+        var sid = ids[mi], v = todos[sid];
+        if (!v || !v.available || !(v.price > 0)) continue;
+        precios[sid] = v; n++;
+        if (v.price < menor) menor = v.price;
+        if (v.price > mayor) mayor = v.price;
+      }
+      var out = { precios: precios, n: n, menor: n ? menor : null, mayor: mayor };
+      cacheActiva[clave] = out;
+      return out;
+    }
 
     var lista;
     if (eans) {
@@ -368,6 +391,14 @@
       });
     }
 
+    // Un super destildado no participa de ninguna comparacion ni listado.
+    // Los productos inventados (sin precio de catalogo) se conservan.
+    if (activos) {
+      lista = lista.filter(function (p) {
+        return metricaActiva(p).n > 0 || !DATOS.precios[p.ean];
+      });
+    }
+
     // La vista se aplica SOLO si no hay ni busqueda ni eans fijados. Si no,
     // escribir "leche" devolveria los 9.489 comparables de siempre y no lo que
     // la persona busco.
@@ -382,28 +413,32 @@
     if (!q && !eans) {
       if (vista === 'diff') {
         lista = lista.filter(function (p) {
-          return p.n_supers >= 2 && p.mayor > 0 && p.mayor > p.menor &&
-            (1 - p.menor / p.mayor) * 100 >= mindif;
+          var m = metricaActiva(p);
+          return m.n >= 2 && m.mayor > 0 && m.mayor > m.menor &&
+            (1 - m.menor / m.mayor) * 100 >= mindif;
         });
-        lista.sort(function (a, b) { return difDe(b) - difDe(a); });
+        lista.sort(function (a, b) {
+          var ma = metricaActiva(a), mb = metricaActiva(b);
+          return (1 - mb.menor / mb.mayor) - (1 - ma.menor / ma.mayor);
+        });
       } else if (vista === 'tie') {
-        lista = lista.filter(function (p) { return p.n_supers >= 2 && p.menor === p.mayor; });
+        lista = lista.filter(function (p) { var m = metricaActiva(p); return m.n >= 2 && m.menor === m.mayor; });
       } else if (vista === 'excl') {
-        lista = lista.filter(function (p) { return p.n_supers === 1; });
+        lista = lista.filter(function (p) { return metricaActiva(p).n === 1; });
       } else if (vista === 'caida') {
         lista = lista.filter(function (p) {
-          var c = caidaDeProducto(p, dias, caidaSuper);
+          var c = caidaDeProducto(p, dias, caidaSuper, activos);
           return c > 0 && c * 100 >= mincaida;
         });
-        lista.sort(function (a, b) { return caidaDeProducto(b, dias, caidaSuper) - caidaDeProducto(a, dias, caidaSuper); });
+        lista.sort(function (a, b) { return caidaDeProducto(b, dias, caidaSuper, activos) - caidaDeProducto(a, dias, caidaSuper, activos); });
       }
       // Tienda elegida para "Solo en este supermercado". Se aplica antes del
       // recorte para que el total y la paginación correspondan a esa tienda.
       if (vista === 'excl' && soloSuper) {
         lista = lista.filter(function (p) {
-          var pr = DATOS.precios[p.ean] || {};
-          return p.n_supers === 1 && pr[soloSuper] &&
-            pr[soloSuper].available && pr[soloSuper].price > 0;
+          var m = metricaActiva(p);
+          return m.n === 1 && m.precios[soloSuper] &&
+            m.precios[soloSuper].available && m.precios[soloSuper].price > 0;
         });
       }
     }
@@ -445,7 +480,8 @@
       // precio del super que ya trae; si es inventado, con su unico precio
       // manual y un `winner` que no compara contra nada: difference 0, color
       // neutro y Diferencia "-").
-      var precios = Object.assign({}, DATOS.precios[p.ean] || {});
+      var met = metricaActiva(p);
+      var precios = Object.assign({}, met.precios);
       var paraComparar = Object.assign({}, precios);
       var mios = porEan[p.ean] || [];
       for (var k2 = 0; k2 < mios.length; k2++) {
@@ -476,14 +512,14 @@
       }
       return {
         ean: p.ean, name: p.name, brand: p.brand, cats: p.cats,
-        price: p.menor, prices: precios, winner: win,
+        price: met.menor != null ? met.menor : p.menor, prices: precios, winner: win,
         // `dif` es el campo que el servidor devuelve y el que la tabla usa
         // para la columna DIFERENCIA. Faltaba: la tabla no tenia de donde
         // sacarla y la columna quedaba vacia en todas las filas.
-        dif: difDe(p),
-        n_supers: p.n_supers, quarantine: p.quarantine,
+        dif: met.n > 1 && met.mayor > met.menor ? 1 - met.menor / met.mayor : 0,
+        n_supers: met.n, quarantine: p.quarantine,
         quarantine_reason: p.quarantine_reason,
-        caida: caidaDeProducto(p, dias, caidaSuper),
+        caida: caidaDeProducto(p, dias, caidaSuper, activos),
         caidas: p.caidas || null,
         image_url: p.image_url || p.image || p.imageUrl || null,
       };
@@ -794,8 +830,26 @@
   // El catálogo de Electron ya no trae `historial` completo. El generador
   // deja un resumen por producto (`caidas` por ventana y `caida` de 30 días).
   // Si el paquete es viejo, sigue funcionando con el historial embebido.
-function caidaDeProducto(p, dias, superId) {
+function caidaDeProducto(p, dias, superId, activos) {
   if (!p) return 0;
+  if (superId) {
+    if (Array.isArray(activos) && activos.length && activos.indexOf(superId) === -1) {
+      superId = '';
+    } else {
+      var solo = p.caidas_por_super && p.caidas_por_super[String(dias)];
+      return solo ? (Number(solo[superId]) || 0) : 0;
+    }
+  }
+  if (Array.isArray(activos) && activos.length) {
+    var mapa = p.caidas_por_super && p.caidas_por_super[String(dias)];
+    if (!mapa) return 0;
+    var mayor = 0;
+    for (var ai = 0; ai < activos.length; ai++) {
+      var v = Number(mapa[activos[ai]]) || 0;
+      if (v > mayor) mayor = v;
+    }
+    return mayor;
+  }
   if (superId) {
     var porSuper = p.caidas_por_super && p.caidas_por_super[String(dias)];
     return porSuper ? (Number(porSuper[superId]) || 0) : 0;
