@@ -46,32 +46,61 @@ def _fecha_menos(fecha: str, dias: int) -> str:
         return str(fecha)[:10]
 
 
-def _caidas(producto: dict, historial_ean: dict | None, fecha: str) -> dict:
-    """Resumen por ventana: cuánto bajó hoy contra el máximo reciente."""
+def _caidas(producto: dict, historial_ean: dict | None, fecha: str,
+            precios_ean: dict | None = None) -> tuple[dict, dict]:
+    """Caída de hoy, por ventana y por super: mismo super contra su máximo.
+
+    Devuelve (mayor_caida_por_ventana, caida_por_super_por_ventana). La vista
+    histórica ya no compara el precio mínimo de una cadena contra el máximo de
+    otra: cada super se compara consigo mismo.
+    """
     if not historial_ean:
-        return {}
-    actual = producto.get("menor")
-    if actual is None or not isinstance(actual, (int, float)) or actual <= 0:
-        return {}
+        return {}, {}
+    actuales = {}
+    for sid, v in (precios_ean or {}).items():
+        try:
+            if isinstance(v, dict):
+                if v.get("available") in (0, False):
+                    continue
+                precio = v.get("price")
+            else:
+                precio = v
+            precio = float(precio)
+            if precio > 0:
+                actuales[sid] = precio
+        except (TypeError, ValueError):
+            continue
+    if not actuales:
+        return {}, {}
     out = {}
+    por_super = {}
     for dias in VENTANAS:
-        desde = _fecha_menos(fecha, max(0, dias - 1))
-        maximo = 0.0
-        for f, por_super in historial_ean.items():
-            if str(f) < desde:
+        # Mismo criterio que el servidor: 1 día es hoy contra ayer; el resto,
+        # contra lo visto en los últimos N días (incluido hoy).
+        if dias <= 1:
+            desde = _fecha_menos(fecha, 1)
+            hasta = desde
+        else:
+            desde = _fecha_menos(fecha, dias)
+            hasta = fecha
+        maximos = {}
+        for f, por_sid in historial_ean.items():
+            if str(f) < desde or str(f) > hasta:
                 continue
-            for v in (por_super or {}).values():
+            for sid, v in (por_sid or {}).items():
                 try:
                     precio = float(v.get("price") if isinstance(v, dict) else v)
                 except Exception:
                     continue
-                if precio > maximo:
-                    maximo = precio
-        if maximo > actual:
-            out[str(dias)] = round(1 - actual / maximo, 6)
-        else:
-            out[str(dias)] = 0
-    return out
+                if precio > maximos.get(sid, 0.0):
+                    maximos[sid] = precio
+        drops = {}
+        for sid, actual in actuales.items():
+            maximo = maximos.get(sid, 0.0)
+            drops[sid] = round(1 - actual / maximo, 6) if maximo > actual else 0
+        out[str(dias)] = max(drops.values()) if drops else 0
+        por_super[str(dias)] = drops
+    return out, por_super
 
 
 def construir_snapshot(datos: dict, version_extra: dict | None = None) -> tuple[dict, dict, dict]:
@@ -79,9 +108,15 @@ def construir_snapshot(datos: dict, version_extra: dict | None = None) -> tuple[
     fecha = datos.get("fecha_datos") or ""
     historial = datos.get("historial") or {}
     productos = []
+    precios = datos.get("precios") or {}
     for p in datos.get("productos") or []:
         q = dict(p)
-        q["caidas"] = _caidas(q, historial.get(str(q.get("ean"))), fecha)
+        caidas, caidas_por_super = _caidas(
+            q, historial.get(str(q.get("ean"))), fecha,
+            precios.get(str(q.get("ean"))) or {},
+        )
+        q["caidas"] = caidas
+        q["caidas_por_super"] = caidas_por_super
         q["caida"] = q["caidas"].get("30", 0)
         q["image_url"] = q.get("image_url") or None
         productos.append(q)
@@ -106,13 +141,13 @@ def construir_snapshot(datos: dict, version_extra: dict | None = None) -> tuple[
         "sucursales": datos.get("sucursales") or {},
         "perfil_preferido": None,
     }
-    material = {"productos": productos, "precios": datos.get("precios") or {}, "meta": meta}
+    material = {"productos": productos, "precios": precios, "meta": meta}
     version = fecha + "-" + _sha(_compact(material))[:10]
     livianos = dict(meta)
     livianos.update({
         "catalogo_version": version,
         "productos": productos,
-        "precios": datos.get("precios") or {},
+        "precios": precios,
     })
     ver = dict(version_extra or {})
     ver.update({

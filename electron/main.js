@@ -25,6 +25,31 @@ const APP_NAME = IS_DEV ? 'MarketMax Developer' : 'MarketMax';
 const PREFERRED_PORT = IS_DEV ? 56211 : 56201;
 const IS_OFFLINE = process.env.MM_OFFLINE === '1';
 
+// Cada apertura muestra una versión y un dato útil distinto en la barra de la ventana.
+const DATOS_CURIOSOS = [
+  'El precio por unidad suele revelar qué envase conviene más.',
+  'Los packs familiares no siempre son más baratos por kilo.',
+  'Un producto exclusivo de una tienda no siempre es más caro.',
+  'El historial de precios distingue una oferta real de un descuento permanente.',
+  'La fecha del precio te dice si el dato de esa tienda es de hoy.',
+  'Comparar antes de comprar no requiere cambiar de supermercado.',
+  'Los productos de almacén suelen variar menos que los frescos.',
+  'Si una tienda no está tildada, queda fuera de la comparación.',
+  'Guardar una compra te permite ver cuánto ahorraste después.',
+  'Un mismo producto puede tener distinto precio según la sucursal.',
+  'Cargar la lista antes de salir ayuda a comparar con calma.',
+  'Los precios pueden cambiar durante el día; mirá la fecha más reciente.',
+  'Cayó el precio compara cada tienda contra su propio máximo reciente.',
+  'Diferencia mínima filtra ofertas por cuánto más baratas son en otro lado.',
+  'Solo en este supermercado muestra productos que no aparecen en otra tienda.',
+  'Tres vistas, una sola compra: precio, caída y exclusividad.',
+];
+
+function tituloVentana() {
+  const dato = DATOS_CURIOSOS[Math.floor(Math.random() * DATOS_CURIOSOS.length)];
+  return `${APP_NAME} (${pkg.version}) · ${dato}`;
+}
+
 const DATA_DIR = path.join(appDataRoot, 'data');
 const CACHE_DIR = path.join(appDataRoot, 'cache');
 const HISTORY_DIR = path.join(CACHE_DIR, 'historial');
@@ -49,6 +74,13 @@ let backendBase = null;
 let backendError = null;
 let backendWaiters = [];
 let saliendo = false;
+let pendingDataNotify = null;
+
+function notificarDatosActualizados(payload) {
+  const wc = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null;
+  if (wc && !wc.isLoading()) { wc.send('mm-data-updated', payload); pendingDataNotify = null; }
+  else pendingDataNotify = payload;
+}
 
 // Caché HTTP de Chromium acotada (las imágenes remotas la usan).
 app.commandLine.appendSwitch('disk-cache-size', String(256 * 1024 * 1024));
@@ -553,7 +585,10 @@ async function maybeUpdateData() {
   let info = null;
   try { info = await fetchLatestRelease(false); }
   catch (e) {
-    if (fs.existsSync(dataFile)) { sendProgress(85, 'No hay conexión: siguen los últimos precios guardados'); return false; }
+    if (fs.existsSync(dataFile)) {
+      sendProgress(85, 'No hay conexión: siguen los últimos precios guardados');
+      throw new Error('No pude consultar el catálogo nuevo: ' + e.message);
+    }
     throw new Error('No pude descargar los precios y no hay una copia guardada. ' + e.message);
   }
   const state = readJson(stateFile, null);
@@ -603,7 +638,8 @@ async function maybeUpdateData() {
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, nuevaVersion, { bytes: buf.length }));
           try { fs.unlinkSync(tmpDelta); } catch (_) {}
           sendProgress(88, 'Cambios de hoy aplicados');
-          if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mm-data-updated', { version: manifest.to_version, delta: true });
+          historyCache = Object.create(null); legacyHistoryCache = null;
+          notificarDatosActualizados({ version: manifest.to_version, delta: true });
           return true;
         } catch (e) {
           try { fs.unlinkSync(tmpDelta); } catch (_) {}
@@ -639,7 +675,8 @@ async function maybeUpdateData() {
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, version, { bytes: buf.length }));
           try { fs.unlinkSync(temp); } catch (_) {}
           sendProgress(88, 'Precios actualizados');
-          if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mm-data-updated', { version: manifest.to_version, delta: false });
+          historyCache = Object.create(null); legacyHistoryCache = null;
+          notificarDatosActualizados({ version: manifest.to_version, delta: false });
           return true;
         } catch (e) {
           try { fs.unlinkSync(temp); } catch (_) {}
@@ -687,8 +724,27 @@ async function maybeUpdateData() {
   });
   try { fs.unlinkSync(temp); } catch (_) {}
   sendProgress(86, 'Precios actualizados');
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('mm-data-updated', { version: info.tag, delta: false });
+  notificarDatosActualizados({ version: info.tag, delta: false });
   return true;
+}
+
+let actualizandoDatos = false;
+async function actualizarDatosConReintento() {
+  if (actualizandoDatos) return false;
+  actualizandoDatos = true;
+  try {
+    const cambio = await maybeUpdateData();
+    if (cambio) sendOutboxStatus();
+    setTimeout(precargarHistorial, 1200);
+    return cambio;
+  } catch (e) {
+    console.warn('Actualización de datos falló:', e.message);
+    const t = setTimeout(() => { actualizarDatosConReintento(); }, 120000);
+    if (t.unref) t.unref();
+    return false;
+  } finally {
+    actualizandoDatos = false;
+  }
 }
 
 /** Historial bajo demanda: descarga solo el fragmento de la primera cifra del EAN. */
@@ -708,7 +764,8 @@ async function historialDeEan(ean) {
   const archivo = path.join(HISTORY_DIR, 'shard-' + digit + '.json.gz');
   let stat = null;
   try { stat = fs.statSync(archivo); } catch (_) {}
-  const viejo = stat && Date.now() - stat.mtimeMs > 24 * 3600 * 1000;
+const control = state.checkedAt ? Date.parse(state.checkedAt) : 0;
+const viejo = stat && ((control && stat.mtimeMs < control) || Date.now() - stat.mtimeMs > 24 * 3600 * 1000);
   if (stat && !viejo) {
     try {
       const d = parseJsonBuffer(zlib.gunzipSync(fs.readFileSync(archivo)), 'historial');
@@ -743,6 +800,15 @@ async function historialDeEan(ean) {
     } catch (_) {}
   }
   return {};
+}
+
+async function precargarHistorial() {
+  const state = readJson(path.join(CACHE_DIR, 'state.json'), {});
+  if (!state || state.legacy || !state.history || !state.history.assets) return;
+  for (let d = 0; d <= 9; d++) {
+    if (!state.history.assets[String(d)]) continue;
+    try { await historialDeEan(String(d) + '000000000000'); } catch (_) {}
+  }
 }
 
 /* ---------------- Confirmaciones de actualización al Worker ---------------- */
@@ -986,13 +1052,34 @@ async function createMainWindow(localUrl) {
     salirForzado();
   });
   mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.webContents.on('did-finish-load', () => {
+    if (pendingDataNotify) {
+      const payload = pendingDataNotify; pendingDataNotify = null;
+      mainWindow.webContents.send('mm-data-updated', payload);
+    }
+  });
   await new Promise((resolve, reject) => {
     mainWindow.once('ready-to-show', resolve);
     mainWindow.webContents.once('did-fail-load', (_e, code, desc) => reject(new Error('No pude cargar la página local: ' + code + ' ' + desc)));
     sendProgress(94, 'Conectando tu cuenta...');
-    mainWindow.loadURL(localUrl).catch(reject);
+  mainWindow.loadURL(localUrl).catch(reject);
+});
+{
+  const titulo = tituloVentana();
+  mainWindow.setTitle(titulo);
+  mainWindow.webContents.executeJavaScript('document.title = ' + JSON.stringify(titulo)).catch(() => {});
+  mainWindow.webContents.on('page-title-updated', (event) => {
+    event.preventDefault();
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setTitle(titulo);
   });
-  if (splash && !splash.isDestroyed()) splash.destroy();
+  mainWindow.webContents.on('did-finish-load', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.executeJavaScript('document.title = ' + JSON.stringify(titulo)).catch(() => {});
+      mainWindow.setTitle(titulo);
+    }
+  });
+}
+if (splash && !splash.isDestroyed()) splash.destroy();
   mainWindow.show();
   if (IS_DEV) {
     injectDeveloperButton();
@@ -1088,12 +1175,9 @@ async function bootstrap() {
   setTimeout(() => { programarOutbox(2500); }, 2500);
   const colaSync = setInterval(() => { flushOutbox().catch(() => {}); }, 120000);
   if (colaSync.unref) colaSync.unref();
-  maybeUpdateData().then((cambio) => {
-    if (!cambio) return;
-    sendOutboxStatus();
-  }).catch((e) => {
-    console.warn('Actualización de datos falló:', e.message);
-  });
+actualizarDatosConReintento();
+const refrescoDatos = setInterval(() => { actualizarDatosConReintento(); }, 15 * 60 * 1000);
+if (refrescoDatos.unref) refrescoDatos.unref();
   let chequeoUpd = null;
   setTimeout(() => { chequeoUpd = setInterval(() => { checkAppUpdate().catch(() => {}); }, 6 * 3600 * 1000); if (chequeoUpd.unref) chequeoUpd.unref(); checkAppUpdate().catch(() => {}); }, 5000);
 }

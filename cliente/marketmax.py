@@ -129,6 +129,37 @@ def login(usuario, password):
                 "local": True, "modo": "local"}
 
 
+def registrar(usuario, password):
+    """Crea una cuenta local nueva, con el mismo estado vacio que las demas."""
+    nombre = str(usuario or "").strip().lower()
+    clave = str(password or "")
+    if len(nombre) < 3 or len(nombre) > 32:
+        return 400, {"error": "El usuario debe tener entre 3 y 32 caracteres"}
+    if not re.fullmatch(r"[a-z0-9._-]+", nombre):
+        return 400, {"error": "Solo letras, números, punto, guion y guion bajo"}
+    if len(clave) < 6:
+        return 400, {"error": "La contraseña debe tener al menos 6 caracteres"}
+    if len(clave) > 200:
+        return 400, {"error": "La contraseña es demasiado larga"}
+    with BLOQUEO:
+        datos = cargar_cuentas()
+        if _buscar_usuario(datos["accounts"], nombre):
+            return 409, {"error": "Ese usuario ya existe"}
+        cuenta = nueva_clave(clave, nombre)
+        cuenta["estado"] = {
+            "favoritos": [], "alertas": [], "manuales": [], "locales": [],
+            "config": {"en_rankings": True, "en_comparaciones": True, "ocultos": False},
+            "compras": [], "bandeja": [], "listas_vacias": [], "inv_super": {},
+            "carrito": [],
+        }
+        datos["accounts"][nombre] = cuenta
+        guardar_cuentas(datos)
+    sesion = login(nombre, clave)
+    if sesion is None:
+        return 500, {"error": "No se pudo iniciar la sesión nueva"}
+    return 200, sesion
+
+
 def usuario_de_token(token):
     if not token:
         return None
@@ -589,6 +620,11 @@ class Manejador(BaseHTTPRequestHandler):
                 self._enviar(401, {"error": "Usuario o contraseña incorrectos"})
             else:
                 self._enviar(200, sesion)
+            return
+        if ruta == "/api/local/register":
+            cuerpo = self._cuerpo()
+            status, datos = registrar(cuerpo.get("username"), cuerpo.get("password"))
+            self._enviar(status, datos)
             return
         if ruta == "/api/local/logout":
             cerrar_sesion(self._token())

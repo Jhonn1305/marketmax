@@ -185,6 +185,22 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
+  // Distancia de edicion chica, solo para tolerar una letra cambiada en busquedas sin resultados.
+  function distanciaEdicion(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (var k = 1; k <= b.length; k++) {
+        var costo = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + costo);
+      }
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[b.length];
+  }
+
   function buscar(q) {
     var limpia = sinTildes(q).trim();
     if (!limpia) return null;
@@ -215,6 +231,26 @@
       out.push({ p: p, puntos: puntos });
     }
     out.sort(function (a, b) { return b.puntos - a.puntos; });
+    // Si no hubo coincidencia exacta, tolerar un error de tipeo (p.ej. ramazzoti).
+    if (!out.length) {
+      for (var fi = 0; fi < DATOS.productos.length; fi++) {
+        var fp = DATOS.productos[fi];
+        var palabras = sinTildes((fp.name || '') + ' ' + (fp.brand || '')).split(/[^a-z0-9]+/).filter(Boolean);
+        var fok = true;
+        for (var fj = 0; fj < partes.length; fj++) {
+          var ft = partes[fj];
+          if (ft.length < 4) { fok = false; break; }
+          var fmax = ft.length >= 8 ? 2 : 1;
+          var hit = false;
+          for (var fk = 0; fk < palabras.length; fk++) {
+            if (distanciaEdicion(ft, palabras[fk], fmax) <= fmax) { hit = true; break; }
+          }
+          if (!hit) { fok = false; break; }
+        }
+        if (fok) out.push({ p: fp, puntos: 500 });
+      }
+      out.sort(function (a, b) { return b.puntos - a.puntos; });
+    }
     return out;
   }
 
@@ -278,6 +314,7 @@
     var soloSuper = params.get('solo_super') || '';
     var dias = parseInt(params.get('dias') || '30', 10);
     var mincaida = parseFloat(params.get('mincaida') || '0');
+    var caidaSuper = params.get('caida_super') || '';
     var limite = parseInt(params.get('limit') || '50', 10);
     var offset = parseInt(params.get('offset') || '0', 10);
 
@@ -355,10 +392,10 @@
         lista = lista.filter(function (p) { return p.n_supers === 1; });
       } else if (vista === 'caida') {
         lista = lista.filter(function (p) {
-          var c = caidaDeProducto(p, dias);
+          var c = caidaDeProducto(p, dias, caidaSuper);
           return c > 0 && c * 100 >= mincaida;
         });
-        lista.sort(function (a, b) { return caidaDeProducto(b, dias) - caidaDeProducto(a, dias); });
+        lista.sort(function (a, b) { return caidaDeProducto(b, dias, caidaSuper) - caidaDeProducto(a, dias, caidaSuper); });
       }
       // Tienda elegida para "Solo en este supermercado". Se aplica antes del
       // recorte para que el total y la paginación correspondan a esa tienda.
@@ -446,7 +483,7 @@
         dif: difDe(p),
         n_supers: p.n_supers, quarantine: p.quarantine,
         quarantine_reason: p.quarantine_reason,
-        caida: caidaDeProducto(p, dias),
+        caida: caidaDeProducto(p, dias, caidaSuper),
         caidas: p.caidas || null,
         image_url: p.image_url || p.image || p.imageUrl || null,
       };
@@ -757,9 +794,13 @@
   // El catálogo de Electron ya no trae `historial` completo. El generador
   // deja un resumen por producto (`caidas` por ventana y `caida` de 30 días).
   // Si el paquete es viejo, sigue funcionando con el historial embebido.
-  function caidaDeProducto(p, dias) {
-    if (!p) return 0;
-    if (p.caidas && typeof p.caidas === 'object') {
+function caidaDeProducto(p, dias, superId) {
+  if (!p) return 0;
+  if (superId) {
+    var porSuper = p.caidas_por_super && p.caidas_por_super[String(dias)];
+    return porSuper ? (Number(porSuper[superId]) || 0) : 0;
+  }
+  if (p.caidas && typeof p.caidas === 'object') {
       var v = p.caidas[String(dias)];
       if (v != null) return Number(v) || 0;
     }
@@ -912,11 +953,17 @@
         headers: { 'Authorization': 'Bearer ' + tokenLocal() },
       }).then(function () { return json({ ok: true, local: true }); });
     }
-    if (ruta === '/api/register') return json({
-      error: 'En esta PC no se pueden crear cuentas: el paquete abre con las ' +
-             'cuentas que ya trae adentro.',
-      local: true,
-    }, 409);
+    if (ruta === '/api/register') {
+      return fetchOriginal('/api/local/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: cuerpo.username || '',
+          password: cuerpo.password || '',
+          recordar: cuerpo.recordar === true,
+        }),
+      });
+    }
     if (ruta === '/api/password' && metodo === 'POST') {
       return fetchOriginal('/api/local/password', {
         method: 'POST',

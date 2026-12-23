@@ -2365,6 +2365,7 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   // 'excl' : solo stock en el super pedido (req.query.excl)
   const vista = req.query.vista || 'diff';
   const excl = (req.query.excl || '').trim();
+  const caidaSuper = String(req.query.caida_super || '').trim();
 
   // Placeholders de los supers tildados, para todas las consultas de abajo.
   const phSup = supersPedidos.length
@@ -2426,7 +2427,11 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
     const dias = Math.max(1, Math.min(365, parseInt(req.query.dias) || 30));
     params.diasAtras = dias;
     params.hoy = new Date().toISOString().slice(0, 10);
-    const filtroSupHist = phSup ? `AND ph.store_id IN (${phSup})` : '';
+    if (caidaSuper) params.caidaSuper = caidaSuper;
+    const filtroSupHistCaida = caidaSuper
+      ? `AND ph.store_id = @caidaSuper`
+      : (phSup ? `AND ph.store_id IN (${phSup})` : '');
+    const filtroCaidaActual = caidaSuper ? `AND spc.store_id = @caidaSuper` : '';
     // De donde a donde se busca el MAXIMO.
     //
     // El rango de `dias` es "hace cuantos dias atras miro". Con `-30 days` a
@@ -2460,11 +2465,11 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
         FROM price_history ph
         WHERE ph.available = 1
           AND ph.date >= ${desde}
-          AND ph.date <= ${hasta} ${filtroSupHist}
+          AND ph.date <= ${hasta} ${filtroSupHistCaida}
         GROUP BY ph.ean, ph.store_id
       ) hg ON hg.h_ean = p.ean
       JOIN store_prices spc ON spc.ean = p.ean AND spc.store_id = hg.h_store
-        AND spc.available = 1 AND spc.price IS NOT NULL AND spc.price > 0`;
+        AND spc.available = 1 AND spc.price IS NOT NULL AND spc.price > 0 ${filtroCaidaActual}`;
     caidaExpr = `MAX(CASE WHEN hg.maxp > spc.price
                           THEN 1.0 - (spc.price * 1.0 / hg.maxp) ELSE 0 END)`;
   }

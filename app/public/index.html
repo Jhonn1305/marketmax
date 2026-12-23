@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarketMax · Copia visual</title>
+<title>MarketMax</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
@@ -2684,6 +2684,77 @@ body .sug-titulo { background: var(--mm-surface-2) !important; border-color: var
 #auth-btn { line-height: 1.08; white-space: normal; }
 #auth-btn br { line-height: 1; }
 
+/* La cabecera fija con el logo manda sobre el buscador y su dropdown. */
+body > .health-widget { z-index: 100 !important; }
+
+/* Cinta atrás de «Todas las categorías» y «Gestionar». */
+.mm-cat-actions {
+  padding: 4px;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  box-shadow: 0 5px 16px rgba(18, 42, 96, .10);
+}
+html[data-mm-tema="oscuro"] .mm-cat-actions {
+  background: #0f1d32;
+  border-color: #2a405f;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .3);
+}
+
+.mm-prompt-dialog {
+  width: min(430px, 92vw);
+  max-width: 430px;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  background: var(--mm-card);
+  color: var(--mm-ink);
+}
+.mm-prompt-form { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.mm-prompt-form h3 { margin: 0; font-size: 18px; }
+.mm-prompt-msg { margin: 0; white-space: pre-line; color: var(--mm-muted); font-size: 13px; line-height: 1.45; }
+.mm-prompt-form input { padding: 10px 11px; border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-ink); font: inherit; }
+.mm-prompt-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Filtro de la vista lista: mismo lenguaje que el picker de categorías. */
+body.mm-vista-tabla #panel-comparar > .barra-vista {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  background: var(--mm-surface);
+}
+#panel-comparar > .barra-vista > span:first-child,
+#panel-comparar > .barra-vista .vista-tabs { display: none !important; }
+.mm-vista-picker-wrap { position: relative; }
+#mm-vista-picker { min-width: 210px; }
+.mm-vista-titulo {
+  flex-basis: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--mm-ink);
+  line-height: 1.15;
+}
+.mm-vista-titulo strong { font-size: 22px; letter-spacing: -.02em; }
+.mm-vista-kicker { color: var(--mm-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+#ctl-caida-super select { margin-left: 5px; }
+#panel-comparar > .barra-vista #vista-extra { flex: 1 1 auto; }
+body.mm-vista-tabla #panel-comparar > .barra-vista label,
+body.mm-vista-tabla #panel-comparar > .barra-vista .ctl { color: var(--mm-ink) !important; }
+body.mm-vista-tabla #panel-comparar > .barra-vista select {
+  background: var(--mm-surface-2) !important;
+  color: var(--mm-ink) !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 8px;
+}
+html[data-mm-tema="oscuro"] .mm-vista-titulo strong { color: #f1f6ff !important; }
+
 </style>
 </head>
 <body>
@@ -4247,22 +4318,25 @@ function actualizarCuentaSeleccion() {
 
 async function crearLista() {
   if (!authToken()) { openAuth('Ingresá para crear listas'); return; }
-  const nombre = (prompt('Nombre de la lista nueva:') || '').trim();
-  if (!nombre) return;
-  if (listasPorUsuario.some(l => l.list_name === nombre)) {
+  const nombre = (typeof window.__mmPrompt === 'function'
+    ? await window.__mmPrompt('Nombre de la lista nueva:', '')
+    : prompt('Nombre de la lista nueva:')) || '';
+  const nombreLimpio = nombre.trim();
+  if (!nombreLimpio) return;
+  if (listasPorUsuario.some(l => l.list_name === nombreLimpio)) {
     alert('Ya tenés una lista con ese nombre.');
     return;
   }
   // La lista vacia se guarda en localStorage: la watchlist es por PRODUCTO, asi
   // que una lista sin items no existe en la base. Se persiste sola cuando se le
   // agrega el primer producto.
-  if (!listasCreadasSesion.includes(nombre)) listasCreadasSesion.push(nombre);
+  if (!listasCreadasSesion.includes(nombreLimpio)) listasCreadasSesion.push(nombreLimpio);
   guardarAuxCuenta('listas_vacias', listasCreadasSesion);
   // Se agrega a la lista EN MEMORIA antes de elegirla. dibujarInventario() vuelve
   // a pedir al servidor y, como la nueva no tiene productos, si no estuviera aca
   // la descartaria y volveria a Favoritos.
-  listasPorUsuario.push({ list_name: nombre, total: 0 });
-  listaActual = nombre;
+  listasPorUsuario.push({ list_name: nombreLimpio, total: 0 });
+  listaActual = nombreLimpio;
   await dibujarInventario();
 }
 
@@ -4273,31 +4347,35 @@ async function crearLista() {
 async function renombrarLista(viejo) {
   if (!authToken()) { openAuth('Ingresá para renombrar listas'); return; }
   if (viejo === NOMBRE_FAVORITOS) return;
-  const nuevo = (prompt('Nuevo nombre para la lista "' + viejo + '":', viejo) || '').trim();
-  if (!nuevo || nuevo === viejo) return;
-  if (nuevo === NOMBRE_FAVORITOS) {
+  const nuevo = (typeof window.__mmPrompt === 'function'
+    ? await window.__mmPrompt('Nuevo nombre para la lista "' + viejo + '":', viejo)
+    : prompt('Nuevo nombre para la lista "' + viejo + '":', viejo)) || '';
+  const nuevoLimpio = nuevo.trim();
+  if (!nuevoLimpio) return;
+  if (nuevoLimpio === viejo) return;
+  if (nuevoLimpio === NOMBRE_FAVORITOS) {
     alert('Ese nombre está reservado para Favoritos.');
     return;
   }
-  if (listasPorUsuario.some(l => l.list_name === nuevo && l.list_name !== viejo)) {
-    if (!confirm('Ya tenés una lista "' + nuevo + '".\n¿Mover todos los productos de "' +
+  if (listasPorUsuario.some(l => l.list_name === nuevoLimpio && l.list_name !== viejo)) {
+    if (!confirm('Ya tenés una lista "' + nuevoLimpio + '".\n¿Mover todos los productos de "' +
                  viejo + '" a esa lista?')) return;
   }
   try {
     const res = await fetch('/api/watchlist/renombrar', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ viejo, nuevo }),
+      body: JSON.stringify({ viejo, nuevo: nuevoLimpio }),
     });
     const d = await res.json().catch(() => ({}));
     if (!res.ok || d.error) { alert(d.error || 'No se pudo renombrar la lista.'); return; }
   } catch (e) { alert('No se pudo renombrar: ' + (e.message || e)); return; }
   // Nombre local (lista vacia) y memoria en la pagina.
   const i = listasCreadasSesion.indexOf(viejo);
-  if (i >= 0) listasCreadasSesion[i] = nuevo;
-  if (!listasCreadasSesion.includes(nuevo)) listasCreadasSesion.push(nuevo);
+  if (i >= 0) listasCreadasSesion[i] = nuevoLimpio;
+  if (!listasCreadasSesion.includes(nuevoLimpio)) listasCreadasSesion.push(nuevoLimpio);
   guardarAuxCuenta('listas_vacias', listasCreadasSesion);
-  if (listaActual === viejo) listaActual = nuevo;
+  if (listaActual === viejo) listaActual = nuevoLimpio;
   await dibujarInventario();
   await loadProducts();
 }
@@ -4576,7 +4654,7 @@ async function moverEANsALista(eans, destino, mover) {
   await dibujarInventario();
 }
 
-function pedirListaDestino(queHacer) {
+async function pedirListaDestino(queHacer) {
   if (!seleccion.size) { alert('Elegí al menos un producto.'); return; }
   const destinos = listasPorUsuario.filter(l => l.list_name !== listaActual);
   const nombres = destinos.map(l => l.list_name);
@@ -4584,9 +4662,12 @@ function pedirListaDestino(queHacer) {
     alert('No hay otra lista. Creá una con + Nueva.');
     return;
   }
-  const elegida = (prompt(queHacer + ' a qué lista?\n\n' + nombres.join(', '), nombres[0]) || '').trim();
-  if (!elegida) return;
-  const real = nombres.find(n => n.toLowerCase() === elegida.toLowerCase());
+  const elegida = (typeof window.__mmPrompt === 'function'
+    ? await window.__mmPrompt(queHacer + ' a qué lista?\n\n' + nombres.join(', '), nombres[0])
+    : prompt(queHacer + ' a qué lista?\n\n' + nombres.join(', '), nombres[0])) || '';
+  const elegidaLimpia = elegida.trim();
+  if (!elegidaLimpia) return;
+  const real = nombres.find(n => n.toLowerCase() === elegidaLimpia.toLowerCase());
   if (!real) { alert('No reconozco esa lista.'); return; }
   if (listaActual === '__bandeja__') {
     const items = bandeja.filter(b => seleccion.has(String(b.ean)));
@@ -4894,9 +4975,10 @@ async function openDetails(ean, name) {
 
   // El historial NO guarda los links (solo precios), asi que se piden aparte.
   // Antes se leian de ahi, quedaban vacios y el clic recargaba MarketMax.
-  let [historial, linksPorSuper] = await Promise.all([
+  let [historial, linksPorSuper, manualResp] = await Promise.all([
     fetch(`/api/history/${ean}`).then(r => r.json()).catch(() => []),
     fetch(`/api/product_links/${encodeURIComponent(ean)}`).then(r => r.json()).catch(() => ({})),
+    fetch('/api/manual_product', { headers: authHeaders() }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ]);
   if (!Array.isArray(historial)) historial = [];
   if (!linksPorSuper || typeof linksPorSuper !== 'object' || linksPorSuper.error) linksPorSuper = {};
@@ -4904,14 +4986,7 @@ async function openDetails(ean, name) {
 
   // Precios manuales de este producto (para el switch "Precio manual en el
   // gráfico"). Si no hay, el switch no se muestra.
-  manualesDelEan = [];
-  try {
-    const rm = await fetch('/api/manual_product', { headers: authHeaders() });
-    if (rm.ok) {
-      const lm = (await rm.json()).productos || [];
-      manualesDelEan = lm.filter(p => String(p.ean) === String(ean));
-    }
-  } catch (e) { /* sin manuales */ }
+  manualesDelEan = (manualResp && manualResp.productos || []).filter(p => String(p.ean) === String(ean));
   const sw = document.getElementById('switch-historico-manual');
   if (sw) sw.style.display = manualesDelEan.length ? 'inline-flex' : 'none';
 
@@ -5859,7 +5934,8 @@ async function loadProducts(reiniciar) {
           + `&promos=${modoPromos}`
           + `&vista=${vistaActual}`
           + `&dias=${encodeURIComponent((document.getElementById('dias') || {}).value || '30')}`
-          + `&mincaida=${encodeURIComponent((document.getElementById('mincaida') || {}).value || '0')}`;
+          + `&mincaida=${encodeURIComponent((document.getElementById('mincaida') || {}).value || '0')}`
+          + `&caida_super=${encodeURIComponent((document.getElementById('caida-super') || {}).value || '')}`;
   if (vistaActual === 'diff') {
     const md = document.getElementById('mindif');
     if (md && +md.value > 0) url += `&mindif=${+md.value}`;
@@ -8467,11 +8543,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     singleBuckets: null,
     scrollToSection: null,
     cats: [],
+    fallbackPending: false,
+    fallbackTried: {},
+    fallbackCall: false,
     controls: {
       mindif: 0,
-      dias: 30,
-      mincaida: 0,
-      exclSuper: ''
+    dias: 30,
+    mincaida: 0,
+    exclSuper: '',
+    caidaSuper: ''
     },
     byId: {}
   };
@@ -8748,6 +8828,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     return selector(opciones, MMD.controls.exclSuper, 'data-mm-ctl="exclSuper" aria-label="Tienda para productos exclusivos"');
   }
 
+  function controlCaidaSuper() {
+    var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
+    var opciones = [['', 'Entre todos los supermercados']].concat(lista.map(function (s) { return [s.id, s.nombre]; }));
+    if (MMD.controls.caidaSuper && !lista.some(function (s) { return s.id === MMD.controls.caidaSuper; })) {
+      MMD.controls.caidaSuper = '';
+    }
+    return selector(opciones, MMD.controls.caidaSuper, 'data-mm-ctl="caidaSuper" aria-label="Supermercado para la mayor caída"');
+  }
+
   function cabeceraSeccion(key) {
     var c = MMD.controls;
     if (key === 'diff') {
@@ -8756,7 +8845,8 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     }
     if (key === 'caida') {
       return '<div class="mm-seccion-icono" aria-hidden="true">📉</div><div><h3>Cayó el precio</h3><span class="mm-seccion-sub">Productos que hoy están por debajo de su precio habitual.</span></div>' +
-        '<div class="mm-seccion-controles"><label>Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
+        '<div class="mm-seccion-controles"><label>Mayor caída de ' + controlCaidaSuper() + '</label>' +
+        '<label>Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
         '<label>Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-ctl="mincaida" aria-label="Caída mínima"') + '</label></div>';
     }
     return '<div class="mm-seccion-icono" aria-hidden="true">🏷️</div><div><h3>Solo en este supermercado</h3><span class="mm-seccion-sub">No aparece en otra tienda.</span></div>' +
@@ -8816,7 +8906,10 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (!cont) return;
     normalizarExcl();
     var token = ++MMD.token;
-    if (esTabla()) { MMD.sectionsStale = true; return; }
+    if (esTabla()) {
+      MMD.sectionsStale = true;
+      return;
+    }
     cont.classList.add('mm-secciones');
     var q = (document.getElementById('q') || {}).value || '';
     var fijo = (typeof eansFijo !== 'undefined' && eansFijo) ? eansFijo : null;
@@ -8849,7 +8942,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       MMD.singleBuckets = null;
       var reqs = [
         ['diff', urlProductos('diff', { mindif: MMD.controls.mindif, offset: (MMD.pages.diff || 0) * MMD.limits.preview })],
-        ['caida', urlProductos('caida', { dias: MMD.controls.dias, mincaida: MMD.controls.mincaida, offset: (MMD.pages.caida || 0) * MMD.limits.preview })],
+        ['caida', urlProductos('caida', { dias: MMD.controls.dias, mincaida: MMD.controls.mincaida, caida_super: MMD.controls.caidaSuper || '', offset: (MMD.pages.caida || 0) * MMD.limits.preview })],
         ['excl', urlProductos('excl', { solo_super: MMD.controls.exclSuper || '', offset: (MMD.pages.excl || 0) * MMD.limits.preview })]
       ];
       var res = await Promise.all(reqs.map(function (x) {
@@ -8887,7 +8980,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var req = ++MMD.sectionReq[key];
     var extra = { offset: page * MMD.limits.preview };
     if (key === 'diff') extra.mindif = MMD.controls.mindif;
-    else if (key === 'caida') { extra.dias = MMD.controls.dias; extra.mincaida = MMD.controls.mincaida; }
+    else if (key === 'caida') { extra.dias = MMD.controls.dias; extra.mincaida = MMD.controls.mincaida; extra.caida_super = MMD.controls.caidaSuper || ''; }
     else extra.solo_super = MMD.controls.exclSuper || '';
     var data = null;
     try {
@@ -8957,6 +9050,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       setTimeout(cargarSecciones, 0);
     }
     actualizarContadorTiendas();
+    if (typeof window.__mmPoblarCaidaSuper === 'function') window.__mmPoblarCaidaSuper();
   }
 
   /* ---------- Tema ---------- */
@@ -9002,6 +9096,37 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   }
 
   /* ---------- Categorías: cinta con scroll y selector fijo a la derecha ---------- */
+  function mmPrompt(mensaje, valorInicial) {
+    return new Promise(function (resolve) {
+      var dlg = document.createElement('dialog');
+      dlg.id = 'mm-prompt-modal';
+      dlg.className = 'mm-prompt-dialog';
+      dlg.innerHTML = '<form method="dialog" class="mm-prompt-form">' +
+        '<h3>Lista</h3><p class="mm-prompt-msg"></p>' +
+        '<input id="mm-prompt-input" type="text" autocomplete="off">' +
+        '<div class="mm-prompt-buttons">' +
+        '<button value="ok" type="submit" class="watchlist-btn mm-prompt-ok">Aceptar</button>' +
+        '<button value="cancel" type="submit" class="watchlist-btn">Cancelar</button>' +
+        '</div></form>';
+      dlg.querySelector('.mm-prompt-msg').textContent = mensaje || 'Nombre:';
+      var input = dlg.querySelector('#mm-prompt-input');
+      input.value = valorInicial || '';
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); dlg.returnValue = 'ok'; dlg.close(); }
+      });
+      dlg.addEventListener('close', function () {
+        var ok = dlg.returnValue === 'ok';
+        var valor = ok ? input.value : null;
+        dlg.remove();
+        resolve(valor);
+      });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+      setTimeout(function () { input.focus(); input.select(); }, 0);
+    });
+  }
+  window.__mmPrompt = mmPrompt;
+
   function iconoCat(nombre) {
     var s = String(nombre || '').toLowerCase();
     if (/todas|^$/.test(s)) return '✨';
@@ -9094,6 +9219,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (typeof actualizarBotonHome === 'function') actualizarBotonHome();
     actualizarPickerCats();
     sincronizarChipsCategoria(nombre);
+    if (esTabla()) {
+      MMD.fallbackPending = true;
+      MMD.fallbackTried = {};
+      MMD.fallbackTried[window.vistaActual || 'diff'] = true;
+      if (typeof actualizarTablaUI === 'function') actualizarTablaUI();
+    } else {
+      MMD.fallbackPending = false;
+      MMD.fallbackTried = {};
+    }
     if (typeof loadProducts === 'function') loadProducts(true);
   }
 
@@ -9275,9 +9409,14 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
         var sel = e.target.closest ? e.target.closest('[data-mm-ctl]') : null;
         if (!sel) return;
         var ctl = sel.getAttribute('data-mm-ctl');
-        var val = ctl === 'exclSuper' ? sel.value : Number(sel.value);
+        var val = (ctl === 'exclSuper' || ctl === 'caidaSuper') ? sel.value : Number(sel.value);
         MMD.controls[ctl] = val;
         try { localStorage.setItem('mm_ctl_' + ctl, String(val)); } catch (e2) {}
+        if (ctl === 'caidaSuper') {
+          if (typeof window.__mmAsegurarSuperCaida === 'function') window.__mmAsegurarSuperCaida(val);
+          var cs = document.getElementById('caida-super');
+          if (cs && cs.value !== String(val)) cs.value = String(val);
+        }
         var oculto = { mindif: 'mindif', dias: 'dias', mincaida: 'mincaida' }[ctl];
         if (oculto) {
           var el = document.getElementById(oculto);
@@ -9316,6 +9455,8 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       if (mc != null) MMD.controls.mincaida = Number(mc) || 0;
       var es = localStorage.getItem('mm_ctl_exclSuper');
       if (es != null) MMD.controls.exclSuper = es;
+      var cs = localStorage.getItem('mm_ctl_caidaSuper');
+      if (cs != null) MMD.controls.caidaSuper = cs;
     } catch (e) {}
     normalizarExcl();
     var mdEl = document.getElementById('mindif'); if (mdEl) mdEl.value = String(MMD.controls.mindif);
@@ -9323,6 +9464,182 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var dEl = document.getElementById('dias'); if (dEl) dEl.value = String(MMD.controls.dias);
     var mcEl = document.getElementById('mincaida'); if (mcEl) mcEl.value = String(MMD.controls.mincaida);
     var mcLab = document.getElementById('mincaida-val'); if (mcLab) mcLab.textContent = MMD.controls.mincaida + '%';
+  }
+
+  /* ---------- Vista lista: picker de filtro, fallback y caída por tienda ---------- */
+  var VISTAS_TABLA = [
+    { id: 'diff', label: 'Más barato que en otro lado' },
+    { id: 'caida', label: 'Cayó el precio' },
+    { id: 'excl', label: 'Solo en este supermercado' }
+  ];
+  function etiquetaVista(v) {
+    var hit = VISTAS_TABLA.filter(function (x) { return x.id === v; })[0];
+    return hit ? hit.label : VISTAS_TABLA[0].label;
+  }
+  function asegurarSuperCaida(sid) {
+    if (!sid) return;
+    if (typeof supersCargados === 'undefined' || !supersCargados.length) return;
+    if (!supersCargados.some(function (s) { return s.id === sid; })) return;
+    if (typeof supersActivos !== 'undefined' && Array.isArray(supersActivos) &&
+        supersActivos.indexOf(sid) === -1) {
+      supersActivos.push(sid);
+      try { localStorage.setItem('mm_supers', JSON.stringify(supersActivos)); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll('#leyenda input[type="checkbox"]'), function (cb) {
+        if ((cb.getAttribute('onchange') || '').indexOf("'" + sid + "'") >= 0) {
+          cb.checked = true;
+          var lab = cb.closest ? cb.closest('label') : null;
+          if (lab) lab.classList.remove('apagado');
+        }
+      });
+    }
+  }
+  window.__mmAsegurarSuperCaida = asegurarSuperCaida;
+
+  function opcionesCaida(lista, actual) {
+    return '<option value="">Entre todos los supermercados</option>' +
+      lista.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (String(actual || '') === String(s.id) ? ' selected' : '') + '>' + esc(s.nombre) + '</option>';
+      }).join('');
+  }
+
+  function poblarCaidaSuper() {
+    var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
+    var actual = MMD.controls.caidaSuper || '';
+    if (actual && lista.length && !lista.some(function (s) { return s.id === actual; })) {
+      actual = ''; MMD.controls.caidaSuper = '';
+    }
+    var sel = document.getElementById('caida-super');
+    if (sel) { sel.innerHTML = opcionesCaida(lista, actual); sel.value = actual; }
+    Array.prototype.forEach.call(document.querySelectorAll('#mm-cards [data-mm-ctl="caidaSuper"]'), function (el) {
+      el.innerHTML = opcionesCaida(lista, actual);
+      el.value = actual;
+    });
+  }
+  window.__mmPoblarCaidaSuper = poblarCaidaSuper;
+
+  function armarMenuVista() {
+    var menu = document.getElementById('mm-vista-menu');
+    if (!menu) return;
+    var actual = window.vistaActual || 'diff';
+    menu.innerHTML = VISTAS_TABLA.map(function (v) {
+      return '<button type="button" class="mm-cat-option ' + (v.id === actual ? 'active' : '') +
+        '" role="option" data-mm-vista="' + v.id + '">' + esc(v.label) + '</button>';
+    }).join('');
+  }
+
+  function actualizarTablaUI() {
+    var actual = window.vistaActual || 'diff';
+    var label = etiquetaVista(actual);
+    var btn = document.getElementById('mm-vista-picker');
+    if (btn) {
+      var l = btn.querySelector('.mm-cat-picker-label');
+      if (l) l.textContent = label;
+      btn.title = 'Filtro de la vista lista: ' + label;
+    }
+    var tit = document.getElementById('mm-vista-titulo');
+    if (tit) tit.innerHTML = '<span class="mm-vista-kicker">Mostrando</span><strong>' + esc(label) + '</strong>';
+    armarMenuVista();
+    var ctl = document.getElementById('ctl-caida-super');
+    if (ctl) ctl.style.display = actual === 'caida' ? '' : 'none';
+  }
+
+  function mostrarVacioFinal() {
+    var tb = document.getElementById('rows');
+    if (!tb || !esTabla()) return;
+    var cat = (document.getElementById('cat') || {}).value || '';
+    if (!cat) return;
+    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:#888">No hay productos de <b>' +
+      esc(cat) + '</b> en ninguna de las tres vistas con estos filtros.</td></tr>';
+  }
+
+  function aplicarFallbackVista(data) {
+    if (!MMD.fallbackPending || !esTabla()) return false;
+    var qActual = String((document.getElementById('q') || {}).value || '').trim();
+    if (qActual || (typeof eansFijo !== 'undefined' && eansFijo) ||
+        (typeof showWatchlistOnly !== 'undefined' && showWatchlistOnly)) {
+      MMD.fallbackPending = false; MMD.fallbackTried = {};
+      return false;
+    }
+    if (data && Array.isArray(data.rows) && data.rows.length) {
+      MMD.fallbackPending = false; MMD.fallbackTried = {};
+      return false;
+    }
+    var orden = ['diff', 'caida', 'excl'];
+    var actual = window.vistaActual || 'diff';
+    var i = orden.indexOf(actual); if (i < 0) i = 0;
+    for (var step = 1; step <= 2; step++) {
+      var v = orden[(i + step) % 3];
+      if (MMD.fallbackTried[v]) continue;
+      MMD.fallbackTried[v] = true;
+      MMD.fallbackCall = true;
+      try { if (typeof window.setVista === 'function') window.setVista(v); }
+      finally { MMD.fallbackCall = false; }
+      return true;
+    }
+    MMD.fallbackPending = false;
+    setTimeout(mostrarVacioFinal, 0);
+    return false;
+  }
+
+  function initTablaFiltros() {
+    var barra = document.querySelector('#panel-comparar > .barra-vista');
+    if (!barra) return;
+    if (!document.getElementById('mm-vista-picker')) {
+      var wrap = document.createElement('div');
+      wrap.className = 'mm-vista-picker-wrap';
+      wrap.innerHTML = '<button type="button" id="mm-vista-picker" class="mm-cat-picker" aria-haspopup="listbox" aria-expanded="false"><span class="mm-cat-picker-label">Más barato que en otro lado</span><span class="mm-cat-picker-arrow" aria-hidden="true">▾</span></button><div id="mm-vista-menu" class="mm-cat-menu" role="listbox" hidden></div>';
+      var extra = barra.querySelector('#vista-extra');
+      barra.insertBefore(wrap, extra || null);
+      var tit = document.createElement('div');
+      tit.id = 'mm-vista-titulo'; tit.className = 'mm-vista-titulo';
+      barra.appendChild(tit);
+      var ctl = document.createElement('label');
+      ctl.id = 'ctl-caida-super'; ctl.className = 'ctl'; ctl.style.display = 'none';
+      ctl.innerHTML = 'Mayor caída de <select id="caida-super" aria-label="Supermercado para la mayor caída"></select>';
+      (extra || barra).appendChild(ctl);
+      var btn = document.getElementById('mm-vista-picker');
+      var menu = document.getElementById('mm-vista-menu');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        menu.hidden = !menu.hidden;
+        btn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+        btn.classList.toggle('abierto', !menu.hidden);
+        if (!menu.hidden) armarMenuVista();
+      });
+      menu.addEventListener('click', function (e) {
+        var opt = e.target.closest ? e.target.closest('[data-mm-vista]') : null;
+        if (!opt) return;
+        var v = opt.getAttribute('data-mm-vista');
+        menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('abierto');
+        MMD.fallbackPending = false; MMD.fallbackTried = {};
+        if (v === (window.vistaActual || 'diff')) { actualizarTablaUI(); return; }
+        if (typeof window.setVista === 'function') window.setVista(v);
+      });
+      document.addEventListener('click', function (e) {
+        var w = e.target.closest ? e.target.closest('.mm-vista-picker-wrap') : null;
+        if (!w) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('abierto'); }
+      });
+      var sel = document.getElementById('caida-super');
+      if (sel) sel.addEventListener('change', function () {
+        MMD.controls.caidaSuper = sel.value;
+        try { localStorage.setItem('mm_ctl_caidaSuper', sel.value); } catch (e2) {}
+        asegurarSuperCaida(sel.value);
+        poblarCaidaSuper();
+        if (typeof loadProducts === 'function') loadProducts(true);
+      });
+    }
+    var baseSetVista = window.setVista;
+    if (typeof baseSetVista === 'function' && !window.__mmSetVistaEnvuelto) {
+      window.__mmSetVistaEnvuelto = true;
+      window.setVista = function (v) {
+        if (!MMD.fallbackCall) { MMD.fallbackPending = false; MMD.fallbackTried = {}; }
+        var res = baseSetVista.apply(this, arguments);
+        actualizarTablaUI();
+        return res;
+      };
+    }
+    poblarCaidaSuper();
+    actualizarTablaUI();
   }
 
   function avisoEscritorio(mensaje, accionTexto, accion, duracion) {
@@ -9351,7 +9668,14 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (!api) return;
     if (typeof api.onDatosActualizados === 'function') {
       api.onDatosActualizados(function (d) {
-        avisoEscritorio('Precios nuevos disponibles' + (d && d.version ? ' (' + d.version + ')' : '') + '.', 'Actualizar vista', function () { location.reload(); }, 0);
+        var texto = 'Precios nuevos disponibles' + (d && d.version ? ' (' + d.version + ')' : '') + '.';
+        var temprano = performance.now() < 30000;
+        if (temprano) {
+          avisoEscritorio(texto + ' Actualizando…', null, null, 1200);
+          setTimeout(function () { location.reload(); }, 900);
+        } else {
+          avisoEscritorio(texto, 'Actualizar vista', function () { location.reload(); }, 0);
+        }
       });
     }
     if (typeof api.onActualizacionEstado === 'function') {
@@ -9375,6 +9699,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     initBotonSalida();
     compactarInventario();
     initEventos();
+    initTablaFiltros();
     initAvisosEscritorio();
     window.renderLeyenda = renderLeyendaNueva;
     if (typeof supersCargados !== 'undefined' && supersCargados.length) renderLeyendaNueva();
@@ -9385,6 +9710,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       window.__mmToggleMejoras = true;
       window.mmToggleVista = function () {
         var res = viejoToggle.apply(this, arguments);
+        if (esTabla()) {
+          MMD.fallbackPending = true;
+          MMD.fallbackTried = {};
+          MMD.fallbackTried[window.vistaActual || 'diff'] = true;
+          actualizarTablaUI();
+        } else {
+          MMD.fallbackPending = false;
+          MMD.fallbackTried = {};
+        }
         if (!esTabla() && (MMD.sectionsStale || !document.querySelector('.mm-seccion'))) cargarSecciones();
         return res;
       };
@@ -9403,7 +9737,11 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (typeof anterior === 'function') {
       try { anterior.apply(this, arguments); } catch (e) {}
     }
-    if (esTabla()) { MMD.sectionsStale = true; return; }
+    if (esTabla()) {
+      MMD.sectionsStale = true;
+      aplicarFallbackVista(data);
+      return;
+    }
     return cargarSecciones();
   };
 
