@@ -3,7 +3,6 @@
  "nota": "sha256 de cada codigo de acceso; el Worker lo lee de aca",
  "usuarios": {
   "juanserra": "688eb2cc90aa8224c5d0c522eefaa8986ac1c6887c26f5e43cc31f287552f90f",
-  "raderlycampos": "e3ced9771863d99e9e61e46daf1fe97f1bff1e0981c1eb04fb099ea3877212e2",
-  "pruebaauto996105": "26ff63340c3658232eaad9f5f8b0e23af6f88b2b92805188981cb466e8657826"
+  "raderlycampos": "e3ced9771863d99e9e61e46daf1fe97f1bff1e0981c1eb04fb099ea3877212e2"
  }
 }
