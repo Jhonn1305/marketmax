@@ -1,0 +1,79 @@
+======================================================================
+CADENA 2026-12-24 17:45:51 | 10 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. carga
+  9. informe   (depende de carga)
+  10. visor   (depende de carga)
+
+
+[1/10] VEA_CATALOGO  (VEA/VEA.py)
+        ~18 min restantes despues de esta etapa
+    ==> OK en 94.1s
+
+[2/10] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 14.6s
+
+[3/10] COTO  (COTO/COTO.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 22.4s
+
+[4/10] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 74.9s
+
+[5/10] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 12.8s
+
+[6/10] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 459.0s
+
+[7/10] ATOMO  (ATOMO/Atomo.py)
+        ~6 min restantes despues de esta etapa
+    ==> OK en 66.3s
+
+[8/10] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 8.0s
+
+[9/10] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 0.5s
+
+[10/10] VISOR  (utils/generar_invalidos.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.8s
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          94.1s  (1 intento/s)
+  vea_promos         OK          14.6s  (1 intento/s)
+  coto               OK          22.4s  (1 intento/s)
+  jumbo_catalogo     OK          74.9s  (1 intento/s)
+  jumbo_promos       OK          12.8s  (1 intento/s)
+  carrefour          OK         459.0s  (1 intento/s)
+  atomo              OK          66.3s  (1 intento/s)
+  carga              OK           8.0s  (1 intento/s)
+  informe            OK           0.5s  (1 intento/s)
+  visor              OK           0.8s  (1 intento/s)
+
+TOTAL 753.5s (12.6 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-24
+    datos actuales: 3408 productos, fecha 2026-12-24
+    frescos: SÍ
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+Diagnostico: cadena_20261224_174551.json
