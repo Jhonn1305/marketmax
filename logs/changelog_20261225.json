@@ -1,26 +1,25 @@
 {
- "fecha": "2026-12-25T13:17:43",
- "comparado_con": "2026-12-25T12:32:11",
+ "fecha": "2026-12-25T17:58:15",
+ "comparado_con": "2026-12-25T13:17:43",
  "exito": true,
  "problemas": [],
  "avisos": [],
  "cambios": {
   "vea": {
    "total": 44260,
-   "con_stock": 6488,
-   "con_descuento": 2271,
+   "con_stock": 6475,
+   "con_descuento": 2267,
    "descuentos_vencidos": [
-    "7800155419206"
-   ],
-   "descuentos_nuevos": [
     "7500435229838",
     "7790010002899",
-    "7891024116319"
+    "7796941323836",
+    "7891024116319",
+    "8445291830806"
    ],
-   "nuevos_sin_stock": [
+   "descuentos_nuevos": [
     "7800155419206"
    ],
-   "nuevos_con_stock": [
+   "nuevos_sin_stock": [
     "4006000016719",
     "4006000016726",
     "7500435229838",
@@ -29,13 +28,19 @@
     "7790010002899",
     "7790250097648",
     "7790770602063",
+    "7791290794221",
     "7791293033273",
+    "7796941323836",
     "7891010255237",
-    "7891024116319"
+    "7891024116319",
+    "8445291830806"
    ],
-   "precios_subieron": 18,
-   "precios_bajaron": 3,
-   "precios_iguales": 6454,
+   "nuevos_con_stock": [
+    "7800155419206"
+   ],
+   "precios_subieron": 3,
+   "precios_bajaron": 18,
+   "precios_iguales": 6451,
    "sospechosos": 0,
    "peores": []
   },
@@ -54,42 +59,67 @@
    "peores": []
   },
   "jumbo": {
-   "total": 14992,
-   "con_stock": 14992,
-   "con_descuento": 8045,
-   "descuentos_vencidos": [],
+   "total": 14990,
+   "con_stock": 14990,
+   "con_descuento": 8043,
+   "descuentos_vencidos": [
+    "7796941323836",
+    "7796962991564"
+   ],
    "descuentos_nuevos": [],
-   "nuevos_sin_stock": [],
+   "nuevos_sin_stock": [
+    "7796941323836",
+    "7796962991564"
+   ],
    "nuevos_con_stock": [],
    "precios_subieron": 0,
    "precios_bajaron": 0,
-   "precios_iguales": 14992,
+   "precios_iguales": 14990,
    "sospechosos": 0,
    "peores": []
   },
   "carrefour": {
-   "total": 20044,
-   "con_stock": 6956,
-   "con_descuento": 2691,
+   "total": 20055,
+   "con_stock": 6970,
+   "con_descuento": 2692,
    "descuentos_vencidos": [
-    "5099873017623",
-    "7798008632066"
+    "7791293045962",
+    "7840050009737"
    ],
-   "descuentos_nuevos": [],
+   "descuentos_nuevos": [
+    "7791416066317",
+    "7791720039878",
+    "7798108834131"
+   ],
    "nuevos_sin_stock": [
-    "3617702271804",
-    "5099873017623",
-    "7791130962902",
-    "7798008632066",
-    "7798013733086"
+    "6941607329122",
+    "7791293045962",
+    "7796962008255",
+    "7840050009737"
    ],
    "nuevos_con_stock": [
-    "6941607329122",
-    "8059019109664"
+    "199274256883",
+    "2632867000008",
+    "2920579200008",
+    "3617702083421",
+    "3617702271804",
+    "6901035601030",
+    "7791416066317",
+    "7791720039878",
+    "7792280000605",
+    "7792281164085",
+    "7793253005221",
+    "7798013733086",
+    "7798108834131",
+    "7798318730988",
+    "7798325355525",
+    "7896211859710",
+    "8023277174467",
+    "8720389067563"
    ],
-   "precios_subieron": 271,
-   "precios_bajaron": 180,
-   "precios_iguales": 6503,
+   "precios_subieron": 216,
+   "precios_bajaron": 320,
+   "precios_iguales": 6416,
    "sospechosos": 0,
    "peores": []
   },
@@ -110,8 +140,8 @@
  },
  "totales": {
   "vea": {
-   "con_stock": 6488,
-   "con_descuento": 2271,
+   "con_stock": 6475,
+   "con_descuento": 2267,
    "total": 44260
   },
   "coto": {
@@ -120,14 +150,14 @@
    "total": 90556
   },
   "jumbo": {
-   "con_stock": 14992,
-   "con_descuento": 8045,
-   "total": 14992
+   "con_stock": 14990,
+   "con_descuento": 8043,
+   "total": 14990
   },
   "carrefour": {
-   "con_stock": 6956,
-   "con_descuento": 2691,
-   "total": 20044
+   "con_stock": 6970,
+   "con_descuento": 2692,
+   "total": 20055
   },
   "atomo": {
    "con_stock": 3376,

@@ -1,7 +1,7 @@
 {
  "publicado": true,
  "fecha_datos": "2026-12-25",
- "productos": 51308,
+ "productos": 51318,
  "supers": [
   "vea",
   "coto",
@@ -9,6 +9,6 @@
   "carrefour",
   "atomo"
  ],
- "bytes": 6429870,
- "catalogo_version": "2026-12-25-c82b03d1c0"
+ "bytes": 6430546,
+ "catalogo_version": "2026-12-25-db5a892ac1"
 }
