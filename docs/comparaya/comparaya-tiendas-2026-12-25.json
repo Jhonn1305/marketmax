@@ -1,0 +1,4619 @@
+{
+  "origen": "https://comparaya.net/tiendas",
+  "api": "https://api.comparaya.net/api/stores",
+  "consultado": "2026-12-25T05:03:46-03:00",
+  "pagina_visible": 254,
+  "api_devueltas": 255,
+  "excluidas": [
+    {
+      "id": "8286bf1c-0a39-4a71-9b98-8cefb93ed20b",
+      "name": "Default Store",
+      "slug": "default-migration",
+      "logo": null,
+      "base_url": null,
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    }
+  ],
+  "public_stats": {
+    "success": true,
+    "data": {
+      "total_products": 1402565,
+      "total_stores": 258,
+      "updated_at": "2026-12-25T08:01:53.114Z"
+    }
+  },
+  "campos_api": [
+    "base_url",
+    "id",
+    "logo",
+    "name",
+    "product_count",
+    "ratings",
+    "slug",
+    "ventajas"
+  ],
+  "tiendas": [
+    {
+      "id": "cmuz3h2ug5bnfeil5pta0ml8v",
+      "name": "37 Bytes",
+      "slug": "37-bytes",
+      "logo": null,
+      "base_url": "https://37bytes.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 24,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g84w02o1a9kxh2fkyzml",
+      "name": "Acuario Insumos",
+      "slug": "acuario-insumos",
+      "logo": "/images/logos/acuario-insumos.png",
+      "base_url": "https://insumosacuario.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1846,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmv70ozp41cqdnbl5yg8lxk55",
+      "name": "AliExpress",
+      "slug": "aliexpress",
+      "logo": null,
+      "base_url": "https://es.aliexpress.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdywnl7m2sdtl50aq8jhpm",
+      "name": "Amazfit",
+      "slug": "amazfit",
+      "logo": null,
+      "base_url": "https://amazfit.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 22,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw46w4ca6jzoyzl5kio1z4ax",
+      "name": "Amonpul",
+      "slug": "amonpul",
+      "logo": null,
+      "base_url": "https://amonpul.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1289,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbcqm8uw8dtl51uhb06mu",
+      "name": "Ansilta",
+      "slug": "ansilta",
+      "logo": null,
+      "base_url": "https://ansilta.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 587,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4abmvg76k3yzl5jyep9uy1",
+      "name": "AR-HARD",
+      "slug": "ar-hard",
+      "logo": null,
+      "base_url": "https://ar-hard.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 34,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw43parx6fezyzl5wda6z6h2",
+      "name": "ArmyTech",
+      "slug": "armytech",
+      "logo": null,
+      "base_url": "https://www.armytech.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 474,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4a9z3t71h1yzl5qg4pyxh5",
+      "name": "AuraGamer",
+      "slug": "auragamer",
+      "logo": null,
+      "base_url": "https://auragamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 963,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "40f277e6-ed66-4194-ae7a-9f892d3a7a34",
+      "name": "Authogar",
+      "slug": "authogar",
+      "logo": "/images/logos/authogar.png",
+      "base_url": "https://www.authogar.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4302,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwma8wl7150qdtl5l2aic6zi",
+      "name": "Avellanas Bebés",
+      "slug": "avellanas-bebes",
+      "logo": null,
+      "base_url": "https://www.avellanasbebes.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 81,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcpv6f2ux2dtl5nfxfar8c",
+      "name": "Ayres",
+      "slug": "ayres",
+      "logo": null,
+      "base_url": "https://www.ayres.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 826,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8c1sfv007a5akxj57fz763",
+      "name": "Bangho",
+      "slug": "bangho",
+      "logo": "/images/logos/bangho.png",
+      "base_url": "https://www.bangho.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdf9ak4km6dtl5585vf0rg",
+      "name": "Beauty24",
+      "slug": "beauty24",
+      "logo": null,
+      "base_url": "https://www.beauty24.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2734,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwma9k65184udtl54w11g8cj",
+      "name": "Bebesit",
+      "slug": "bebesit",
+      "logo": null,
+      "base_url": "https://www.bebesit.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 51,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmul43t0azxlmkxp4kvzxhn",
+      "name": "Beings",
+      "slug": "beings",
+      "logo": "/images/logos/beings.png",
+      "base_url": "https://www.beings.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 128,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmado2118kpdtl5fp67bjf6",
+      "name": "Belmo",
+      "slug": "belmo",
+      "logo": null,
+      "base_url": "https://www.belmo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 52,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmtxuc1m9widtl584st42gt",
+      "name": "Bensimon",
+      "slug": "bensimon",
+      "logo": null,
+      "base_url": "https://www.bensimon.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 275,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "929e6e0b-2c8b-415e-aebc-0acf1a7ae2a5",
+      "name": "BGH",
+      "slug": "bgh",
+      "logo": "/images/logos/bgh.png",
+      "base_url": "https://bgh.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 164,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4abjwg75ogyzl5tmt6fc2f",
+      "name": "BitHard",
+      "slug": "bithard",
+      "logo": null,
+      "base_url": "https://bithard.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1040,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw49j7g96pwdyzl5pb1xe3sz",
+      "name": "BLACK",
+      "slug": "black",
+      "logo": null,
+      "base_url": "https://www.black.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6443,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmar8gw1hzgdtl5omomizlq",
+      "name": "Blaisten",
+      "slug": "blaisten",
+      "logo": null,
+      "base_url": "https://www.blaisten.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 800,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmsvhe3li5jdtl5xv0c4nly",
+      "name": "Bonjour Lulu",
+      "slug": "bonjour-lulu",
+      "logo": null,
+      "base_url": "https://www.bonjourlulu.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 709,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmep6f97xs1dtl5orvaer8p",
+      "name": "Bowen",
+      "slug": "bowen",
+      "logo": null,
+      "base_url": "https://bowen.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 400,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4a9sbu7059yzl5lvh3a9z1",
+      "name": "BracaTech",
+      "slug": "bracatech",
+      "logo": null,
+      "base_url": "https://www.bracatech.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1738,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfak878r51dtl57znt4j1j",
+      "name": "Briganti",
+      "slug": "briganti",
+      "logo": null,
+      "base_url": "https://briganti.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3356,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "2cfa3e90-a37e-4c29-9ff9-c40c3430e221",
+      "name": "Bringeri",
+      "slug": "bringeri",
+      "logo": "/images/logos/bringeri.png",
+      "base_url": "https://www.bringeri.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1268,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfnbro9mxsdtl5b24z0q49",
+      "name": "Brooksfield",
+      "slug": "brooksfield",
+      "logo": null,
+      "base_url": "https://www.brooksfieldstore.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 805,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmekrij7w83dtl57oeg84ji",
+      "name": "Bross",
+      "slug": "bross",
+      "logo": null,
+      "base_url": "https://www.bross.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 720,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmauxm51nrndtl5ofkj49z0",
+      "name": "Bulonfer",
+      "slug": "bulonfer",
+      "logo": null,
+      "base_url": "https://www.bulonfer.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8448,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmtkserm4ghdtl50pzxsyc7",
+      "name": "Cachavacha",
+      "slug": "cachavacha",
+      "logo": null,
+      "base_url": "https://cachavacha.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 811,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmeo6zy7wzldtl5estscqt9",
+      "name": "Cardón",
+      "slug": "cardon",
+      "logo": null,
+      "base_url": "https://cardon.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 944,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "7f47dddf-fdac-425a-8069-c6ec9d0d1279",
+      "name": "Carrefour",
+      "slug": "carrefour",
+      "logo": "/images/logos/carrefour.png",
+      "base_url": "https://www.carrefour.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 24530,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8das5t019t48kx67qd4gza",
+      "name": "Casa del Audio",
+      "slug": "casa-del-audio",
+      "logo": "/images/logos/casa-del-audio.png",
+      "base_url": "https://casadelaudio.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1743,
+      "ventajas": {
+        "envio_gratis_pct": 22,
+        "envio_24h_pct": 41,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": 18
+      }
+    },
+    {
+      "id": "cmwjno85211lx3al5id5746f2",
+      "name": "Casa Fight",
+      "slug": "casa-fight",
+      "logo": null,
+      "base_url": "https://www.casafight.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 185,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbuetn2mhmdtl5awd6dyi5",
+      "name": "Catycan",
+      "slug": "catycan",
+      "logo": null,
+      "base_url": "https://www.catycan.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3957,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmb3pf42240dtl59g2soqk9",
+      "name": "Cebra",
+      "slug": "cebra",
+      "logo": null,
+      "base_url": "https://www.cebra.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4020,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxmhb4iamoci",
+      "name": "Cetrogar",
+      "slug": "cetrogar",
+      "logo": "/images/logos/cetrogar.png",
+      "base_url": "https://www.cetrogar.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4606,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq948ug41aw8snkxc76gqujx",
+      "name": "ChangoMás",
+      "slug": "changomas",
+      "logo": "/images/logos/changomas.png",
+      "base_url": "https://www.masonline.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9j9oi00005ml5vry4j2tv",
+      "name": "Cheeky",
+      "slug": "cheeky",
+      "logo": null,
+      "base_url": "https://www.cheeky.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 539,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcnduh2t6sdtl527l0gxp4",
+      "name": "Chelsea",
+      "slug": "chelsea",
+      "logo": null,
+      "base_url": "https://www.chelsea.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1428,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbo4f8vwtdtl57e1x4hdh",
+      "name": "Chicco",
+      "slug": "chicco",
+      "logo": null,
+      "base_url": "https://chicco.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 139,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmu0qsbmbxmdtl5igg1qp2f",
+      "name": "Christener",
+      "slug": "christener",
+      "logo": null,
+      "base_url": "https://christener.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 116,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g42u00tga9kxcqpgrtke",
+      "name": "Click Gaming",
+      "slug": "click-gaming",
+      "logo": "/images/logos/click-gaming.png",
+      "base_url": "https://clickgaming.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1583,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw49k5rx6wvoyzl5pd1153pr",
+      "name": "Compel",
+      "slug": "compel",
+      "logo": null,
+      "base_url": "https://compel.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2784,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8dom450000m3kxgat3dwg4",
+      "name": "Compra Cierta",
+      "slug": "compra-cierta",
+      "logo": "/images/logos/compra-cierta.png",
+      "base_url": "https://www.compracierta.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxptuwotul4i",
+      "name": "CompraGamer",
+      "slug": "compragamer",
+      "logo": "/images/logos/compragamer.png",
+      "base_url": "https://compragamer.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1521,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw3w5mdv0000tdl50t6x3qif",
+      "name": "Compufan",
+      "slug": "compufan",
+      "logo": null,
+      "base_url": "https://www.compufanstore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 689,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw446rtk6iikyzl51qo5u7gb",
+      "name": "CompuGarden",
+      "slug": "compugarden",
+      "logo": null,
+      "base_url": "https://www.compugarden.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 30,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "b5abc40d-3d00-4d31-8708-3ca8a0fef694",
+      "name": "Coppel",
+      "slug": "coppel",
+      "logo": "/images/logos/coppel.png",
+      "base_url": "https://www.coppel.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5195,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcmd5xjy506cl5oea8oozm",
+      "name": "Coto Digital",
+      "slug": "coto",
+      "logo": null,
+      "base_url": "https://www.coto.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1493,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmaonez1f64dtl5d4i0a5n0",
+      "name": "Creciendo",
+      "slug": "creciendo",
+      "logo": null,
+      "base_url": "https://www.creciendo.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1205,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwme346c7p73dtl5bkbcoxxr",
+      "name": "Cristóbal Colón",
+      "slug": "cristobal-colon",
+      "logo": null,
+      "base_url": "https://www.cristobalcolon.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4456,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfb6nj8ueudtl504qycess",
+      "name": "Crocs",
+      "slug": "crocs",
+      "logo": null,
+      "base_url": "https://www.crocs.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 562,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw49k8m56xiiyzl5u87i9hu0",
+      "name": "Crosshair Gaming",
+      "slug": "crosshair-gaming",
+      "logo": null,
+      "base_url": "https://crosshairgaming.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2032,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfph919tzxdtl5qnnbx5af",
+      "name": "Córdoba Notebooks",
+      "slug": "cordoba-notebooks",
+      "logo": null,
+      "base_url": "https://cordobanotebooks.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 51,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdh6c44mlzdtl5lvr9cubc",
+      "name": "Cúspide",
+      "slug": "cuspide",
+      "logo": null,
+      "base_url": "https://cuspide.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 163576,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8dpi7i01b8m3kxva8cvla4",
+      "name": "D'Ricco",
+      "slug": "dricco",
+      "logo": "/images/logos/dricco.png",
+      "base_url": "https://www.dricco.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1134,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcr2fak1g86cl56x2e13yj",
+      "name": "DeMuebles",
+      "slug": "demuebles",
+      "logo": null,
+      "base_url": "https://tienda.demuebles.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 152,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwgq9bsq00000al54xln8gxp",
+      "name": "Devré",
+      "slug": "devre",
+      "logo": "/images/logos/devre.png",
+      "base_url": "https://www.devre.la",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1032,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9owcd00008fl5sa7klg4t",
+      "name": "Dexter",
+      "slug": "dexter",
+      "logo": null,
+      "base_url": "https://www.dexter.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8739,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmv70p8vs1e9enbl5saxjn8q0",
+      "name": "DHgate",
+      "slug": "dhgate",
+      "logo": null,
+      "base_url": "https://www.dhgate.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8305,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq947b5y18xdsnkx8iv317ko",
+      "name": "DIA",
+      "slug": "dia",
+      "logo": "/images/logos/dia.png",
+      "base_url": "https://diaonline.supermercadosdia.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4abn3v76mpyzl5oth2ahj3",
+      "name": "Diamond System",
+      "slug": "diamond-system",
+      "logo": null,
+      "base_url": "https://www.diamondcomputacion.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1486,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmukkru0000lmkxytldypl4",
+      "name": "Dinobyte",
+      "slug": "dinobyte",
+      "logo": "/images/logos/dinobyte.png",
+      "base_url": "https://dinobyte.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2134,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd6otg4fu4dtl5i5q2spso",
+      "name": "Dionisio Díaz",
+      "slug": "dionisio-diaz",
+      "logo": null,
+      "base_url": "https://www.dionisiodiaz.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 234,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxfb6obi1j3u",
+      "name": "Easy",
+      "slug": "easy",
+      "logo": "/images/logos/easy.png",
+      "base_url": "https://www.easy.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 26348,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmb2gh21vrsdtl5rdbexzts",
+      "name": "El Mundo del Juguete",
+      "slug": "el-mundo-del-juguete",
+      "logo": null,
+      "base_url": "https://www.elmundodeljuguete.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6563,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "6e6d7e2c-36f0-4b8e-b6a9-2702c1c2073b",
+      "name": "Electrolux",
+      "slug": "electrolux",
+      "logo": "/images/logos/electrolux.png",
+      "base_url": "https://tienda.electrolux.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 126,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 20,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbwej8wejdtl5btzb9o6s",
+      "name": "Ena Sport",
+      "slug": "ena-sport",
+      "logo": null,
+      "base_url": "https://www.enasport.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 69,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw2ccmac0000uel5rv2t8wrj",
+      "name": "Eneba",
+      "slug": "eneba",
+      "logo": null,
+      "base_url": "https://www.eneba.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 48546,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4aa2mu72h5yzl53ctnhdqw",
+      "name": "Enjoy Computer",
+      "slug": "enjoy-computer",
+      "logo": null,
+      "base_url": "https://enjoycomputer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1982,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmesck47ynldtl5runfdxyz",
+      "name": "Espacio Electrónica",
+      "slug": "espacio-electronica",
+      "logo": null,
+      "base_url": "https://espacioelectronica.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 105,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfow0u9tyudtl5g8qfmuq7",
+      "name": "Estado Gamer",
+      "slug": "estado-gamer",
+      "logo": null,
+      "base_url": "https://estadogamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 50,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmb4aj525mtdtl5byqvnnaa",
+      "name": "Farmacias Central Oeste",
+      "slug": "central-oeste",
+      "logo": null,
+      "base_url": "https://www.centraloeste.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8356,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmat17x1iledtl54wblbv52",
+      "name": "Farmacias del Pueblo",
+      "slug": "farmacias-del-pueblo",
+      "logo": null,
+      "base_url": "https://www.farmaciasdelpueblo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6790,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmank3a19tqdtl5addliypg",
+      "name": "Farmacias Patagónicas",
+      "slug": "farmacias-patagonicas",
+      "logo": null,
+      "base_url": "https://www.farmaciaspatagonicas.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6778,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmgfqkjbu9sdtl5iammzed8",
+      "name": "Farmacias Red",
+      "slug": "farmacias-red",
+      "logo": null,
+      "base_url": "https://www.farmaciasred.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5767,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9gnfg000052l54tdhuhcv",
+      "name": "Farmacias Selma",
+      "slug": "selma",
+      "logo": null,
+      "base_url": "https://selmadigital.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3128,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmaqc051g8zdtl5ptobyxzo",
+      "name": "Farmacias Vilela",
+      "slug": "farmacias-vilela",
+      "logo": null,
+      "base_url": "https://www.farmaciasvilela.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3526,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94aajy1cv2snkxr5zna8s6",
+      "name": "Farmacity",
+      "slug": "farmacity",
+      "logo": "/images/logos/farmacity.svg",
+      "base_url": "https://www.farmacity.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 16268,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94buvd1etssnkxlv4hr4i4",
+      "name": "FarmaOnline",
+      "slug": "farmaonline",
+      "logo": "/images/logos/farmaonline.png",
+      "base_url": "https://www.farmaonline.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8785,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94dh421gs5snkxixo71fz7",
+      "name": "FarmaPlus",
+      "slug": "farmaplus",
+      "logo": "/images/logos/farmaplus.svg",
+      "base_url": "https://www.farmaplus.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5233,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf6ogl8jkvdtl5jf0andl3",
+      "name": "Fila",
+      "slug": "fila",
+      "logo": null,
+      "base_url": "https://tienda.fila.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 266,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "fravega_store_001",
+      "name": "Fravega",
+      "slug": "fravega",
+      "logo": "/images/logos/fravega.png",
+      "base_url": "https://www.fravega.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 234272,
+      "ventajas": {
+        "envio_gratis_pct": 57,
+        "envio_24h_pct": 14,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw46vwa26ijfyzl58shek0gr",
+      "name": "Full H4rd",
+      "slug": "full-h4rd",
+      "logo": null,
+      "base_url": "https://fullh4rd.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 516,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmaiid4198qdtl5mdsfakba",
+      "name": "Fullblanc",
+      "slug": "fullblanc",
+      "logo": null,
+      "base_url": "https://fullblanc.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 397,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmckh6s2qo5dtl5jl54a92w",
+      "name": "Game Center",
+      "slug": "game-center",
+      "logo": null,
+      "base_url": "https://gamecenterok.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3272,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4k6z0te1nzyzl52puv054m",
+      "name": "Gamer Factory",
+      "slug": "gamer-factory",
+      "logo": null,
+      "base_url": "https://www.gamerfactory.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 825,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmadyoy18spdtl57c43a4lq",
+      "name": "Gamersforever",
+      "slug": "gamersforever",
+      "logo": null,
+      "base_url": "https://gamersforever.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 535,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmro5edkgx0dtl51mopv6bz",
+      "name": "GameShop",
+      "slug": "gameshop",
+      "logo": null,
+      "base_url": "https://www.gameshop.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw430hgq60scyzl5kr7lvtsx",
+      "name": "Gaming City",
+      "slug": "gaming-city",
+      "logo": null,
+      "base_url": "https://www.gamingcity.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1414,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw49jz8x6w2vyzl5c9hyhj5q",
+      "name": "Gaming Point",
+      "slug": "gaming-point",
+      "logo": null,
+      "base_url": "https://gamingpoint.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1276,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmehy4y7vp9dtl5m88fxpwb",
+      "name": "Garmin",
+      "slug": "garmin",
+      "logo": null,
+      "base_url": "https://garmin.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 868,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmb6ywg2edrdtl57gxycxxr",
+      "name": "Gepetto",
+      "slug": "gepetto",
+      "logo": null,
+      "base_url": "https://gepetto.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 314,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94kb281o8usnkxypvgpnfn",
+      "name": "Get The Look",
+      "slug": "getthelook",
+      "logo": "/images/logos/getthelook.png",
+      "base_url": "https://www.getthelook.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2203,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g1yo0000a9kxhf3i6pzj",
+      "name": "Gezatek",
+      "slug": "gezatek",
+      "logo": "/images/logos/gezatek.png",
+      "base_url": "https://gezatek.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1087,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmuksxs0494lmkxgz6b1jhy",
+      "name": "GoldenTech Store",
+      "slug": "goldentech",
+      "logo": "/images/logos/goldentech.png",
+      "base_url": "https://www.goldentechstore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1466,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcma4k2t5odtl5oi0m8pdz",
+      "name": "Golocan",
+      "slug": "golocan",
+      "logo": null,
+      "base_url": "https://golocan.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 39,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd9g7u4ghjdtl5tnsvrr4h",
+      "name": "GomeriaYA",
+      "slug": "gomeriaya",
+      "logo": null,
+      "base_url": "https://gomeriaya.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 185,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd8jqo4g27dtl5eqj29cwg",
+      "name": "Gomería Central",
+      "slug": "gomeria-central",
+      "logo": null,
+      "base_url": "https://www.gomeriacentral.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 623,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw46w9ig6l1nyzl54exk6d73",
+      "name": "Gorila Games",
+      "slug": "gorila-games",
+      "logo": null,
+      "base_url": "https://www.gorilagames.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2901,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf5icg8hefdtl5qgaw9ni3",
+      "name": "Grid",
+      "slug": "grid",
+      "logo": null,
+      "base_url": "https://www.grid.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1941,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9rfrq00009ol5boraxsj1",
+      "name": "Grimoldi",
+      "slug": "grimoldi",
+      "logo": null,
+      "base_url": "https://www.grimoldi.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2109,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwma98kd16uwdtl5iiwbq8jl",
+      "name": "Grisino",
+      "slug": "grisino",
+      "logo": null,
+      "base_url": "https://www.grisino.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1603,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmuyv77bd00007ol5s89306hy",
+      "name": "HardCore Computación",
+      "slug": "hardcore",
+      "logo": null,
+      "base_url": "https://hardcorecomputacion.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 721,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4aa9na747myzl5tre6xmct",
+      "name": "Hardloots",
+      "slug": "hardloots",
+      "logo": null,
+      "base_url": "https://hardloots.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 852,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbuql8wa9dtl5b4k2nki5",
+      "name": "Havaianas",
+      "slug": "havaianas",
+      "logo": null,
+      "base_url": "https://havaianas.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 104,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2gcd70567a9kx3bfggc0i",
+      "name": "HF Tecnología",
+      "slug": "hf-tecnologia",
+      "logo": "/images/logos/hf-tecnologia.png",
+      "base_url": "https://www.hftecnologia.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 231,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "02054aff-c2c9-41b2-ad5a-25a50412d09c",
+      "name": "Hiper Libertad",
+      "slug": "hiper-libertad",
+      "logo": "/images/logos/hiper-libertad.svg",
+      "base_url": "https://www.hiperlibertad.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmapovs1fshdtl53fy4i976",
+      "name": "Hipercolchonerías",
+      "slug": "hipercolchonerias",
+      "logo": null,
+      "base_url": "https://hipercolchonerias.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 363,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmawyvn1utkdtl590239e3b",
+      "name": "Hipermaq",
+      "slug": "hipermaq",
+      "logo": null,
+      "base_url": "https://hipermaq.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 637,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmclp6r2sp7dtl5ih2bbnu3",
+      "name": "Hipermascotas",
+      "slug": "hipermascotas",
+      "logo": null,
+      "base_url": "https://www.hipermascotas.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 375,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmrq38ckjgzdtl5qxqtvrm7",
+      "name": "Holy Haus",
+      "slug": "holy-haus",
+      "logo": null,
+      "base_url": "https://holyhaus.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 171,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbls98vmbdtl50g7c6t1v",
+      "name": "Home Collection",
+      "slug": "home-collection",
+      "logo": null,
+      "base_url": "https://www.homecollection.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 391,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw46wk866n9hyzl57fcu8pan",
+      "name": "HydraXtreme",
+      "slug": "hydraxtreme",
+      "logo": null,
+      "base_url": "https://hydraxtreme.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 448,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2ga2h03qza9kxii4e2kdc",
+      "name": "Hyper Gaming",
+      "slug": "hyper-gaming",
+      "logo": "/images/logos/hyper-gaming.svg",
+      "base_url": "https://www.hypergaming.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 658,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw43oouw6aj6yzl5j8i3d0k6",
+      "name": "IgnaTech",
+      "slug": "ignatech",
+      "logo": null,
+      "base_url": "https://ignatech.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 2
+      },
+      "product_count": 6708,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbibc8vcndtl5omlgiwdt",
+      "name": "Infinit",
+      "slug": "infinit",
+      "logo": null,
+      "base_url": "https://infiniteyewear.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 445,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmuz30y2h5836eil53agwpn4g",
+      "name": "Integrados Argentinos",
+      "slug": "integrados-argentinos",
+      "logo": null,
+      "base_url": "https://www.integradosargentinos.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 508,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmevocf7z53dtl5rnvr60od",
+      "name": "iTech Store",
+      "slug": "itech-store",
+      "logo": null,
+      "base_url": "https://itechstore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 71,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbx9h8wgidtl5u1ayn2e6",
+      "name": "Jane Jones",
+      "slug": "jane-jones",
+      "logo": null,
+      "base_url": "https://janejones.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 35,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfdmmx8zgodtl51ivgw55r",
+      "name": "Jugueterías Carrousel",
+      "slug": "carrousel",
+      "logo": null,
+      "base_url": "https://jugueteriascarrousel.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 872,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94hcmb1kodsnkxzo78hham",
+      "name": "Juleriaque",
+      "slug": "juleriaque",
+      "logo": "/images/logos/juleriaque.png",
+      "base_url": "https://www.juleriaque.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3673,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmul4c50b62lmkxuwydszj5",
+      "name": "Katech",
+      "slug": "katech",
+      "logo": "/images/logos/katech.svg",
+      "base_url": "https://katech.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2207,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbvqc8wcldtl5otvai20b",
+      "name": "Keter",
+      "slug": "keter",
+      "logo": null,
+      "base_url": "https://keter.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 62,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9eqx000004fl5dc4i8es4",
+      "name": "Kinderland",
+      "slug": "kinderland",
+      "logo": null,
+      "base_url": "https://www.kinderland.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 8930,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcozmm2u5gdtl55xem105v",
+      "name": "Kosiuko",
+      "slug": "kosiuko",
+      "logo": null,
+      "base_url": "https://www.kosiuko.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 737,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmadfo018cvdtl5ygiwlz8f",
+      "name": "La Espumería",
+      "slug": "la-espumeria",
+      "logo": null,
+      "base_url": "https://www.laespumeria.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 209,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwme4jc37v50dtl51dc6mugc",
+      "name": "La Martina",
+      "slug": "la-martina",
+      "logo": null,
+      "base_url": "https://www.lamartina.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 721,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfdbze8yrrdtl5m00dc5jy",
+      "name": "La Reyna de la Zapatilla",
+      "slug": "la-reyna-de-la-zapatilla",
+      "logo": null,
+      "base_url": "https://www.lareynadelazapatilla.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 878,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmeolkl7xladtl5cg2bok93",
+      "name": "Legacy",
+      "slug": "legacy",
+      "logo": null,
+      "base_url": "https://www.legacy.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 330,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbbfcl2eqmdtl5d8zoynx0",
+      "name": "Lencería Avellaneda",
+      "slug": "lenceria-avellaneda",
+      "logo": null,
+      "base_url": "https://lenceriaavellaneda.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 45,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwgq5gk70000yll5gfrqimlg",
+      "name": "Lenovo",
+      "slug": "lenovo",
+      "logo": "/images/logos/lenovo.png",
+      "base_url": "https://www.lenovo.com/ar/es",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 346,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "a62d59b5-e430-4696-b4a9-8865012d8405",
+      "name": "LG Shop",
+      "slug": "lg-shop",
+      "logo": "/images/logos/lg-shop.png",
+      "base_url": "https://shop.lg.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 62,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmev29y7z36dtl55ecdiom6",
+      "name": "Lider Notebooks",
+      "slug": "lider-notebooks",
+      "logo": null,
+      "base_url": "https://lidernotebooks.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 68,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "d694af97-6d41-496e-89bd-03524574b465",
+      "name": "Liliana",
+      "slug": "liliana",
+      "logo": "/images/logos/liliana.svg",
+      "base_url": "https://liliana.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 168,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw41g8rq5prdyzl5e1mm7luc",
+      "name": "Liontech Gaming",
+      "slug": "liontech",
+      "logo": null,
+      "base_url": "https://www.liontech.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 949,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmalfl519m9dtl536kkk6pf",
+      "name": "Longvie",
+      "slug": "longvie",
+      "logo": null,
+      "base_url": "https://longvie.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 175,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdbg684h1zdtl5dxaj3rav",
+      "name": "Lutz Ferrando",
+      "slug": "lutz-ferrando",
+      "logo": null,
+      "base_url": "https://lutzferrando.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 414,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwgq7jcj0000zml5gp7dx0ce",
+      "name": "Macowens",
+      "slug": "macowens",
+      "logo": "/images/logos/macowens.png",
+      "base_url": "https://www.macowens.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 450,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd0aw14ejfdtl57cv3f44x",
+      "name": "María Lolgi",
+      "slug": "maria-lolgi",
+      "logo": null,
+      "base_url": "https://www.marialolgi.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 513,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94lskl1prusnkxrgwajwv8",
+      "name": "Mateu Sports",
+      "slug": "mateu-sports",
+      "logo": "/images/logos/mateu-sports.png",
+      "base_url": "https://www.mateusports.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2768,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmukua7050klmkxqmreajpn",
+      "name": "Max Tecno",
+      "slug": "max-tecno",
+      "logo": "/images/logos/max-tecno.png",
+      "base_url": "https://www.maxtecno.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5169,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2gdlz061xa9kxgh6ilbm9",
+      "name": "Maximus Gaming",
+      "slug": "maximus",
+      "logo": "/images/logos/maximus.svg",
+      "base_url": "https://www.maximus.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 972,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g77f02bua9kxiim4i34u",
+      "name": "Megasoft",
+      "slug": "megasoft",
+      "logo": "/images/logos/megasoft.webp",
+      "base_url": "https://www.megasoftargentina.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 421,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4adcix77onyzl5tfl1roll",
+      "name": "Megatek",
+      "slug": "megatek",
+      "logo": null,
+      "base_url": "https://www.megatekinformatica.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 156,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxrj25cioy79",
+      "name": "Megatone",
+      "slug": "megatone",
+      "logo": "/images/logos/megatone.png",
+      "base_url": "https://www.megatone.net",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5088,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxnno4nbnoa0",
+      "name": "Mercado Libre",
+      "slug": "mercado-libre",
+      "logo": "/images/logos/mercado-libre.png",
+      "base_url": "https://www.mercadolibre.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 202921,
+      "ventajas": {
+        "envio_gratis_pct": 95,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcqm46k14l6cl5uko7blr1",
+      "name": "Mercado Sitio",
+      "slug": "mercado-sitio",
+      "logo": null,
+      "base_url": "https://mercadositio.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 460,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw446gx06fttyzl5703wbd00",
+      "name": "Mexx",
+      "slug": "mexx",
+      "logo": null,
+      "base_url": "https://www.mexx.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 321,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbavio2ekqdtl5dawesmdj",
+      "name": "Mil Hojas Juegos",
+      "slug": "mil-hojas-juegos",
+      "logo": null,
+      "base_url": "https://milhojasjuegos.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 168,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwma8xem154fdtl5af87tc26",
+      "name": "Mimo",
+      "slug": "mimo",
+      "logo": null,
+      "base_url": "https://www.mimo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2117,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9k0dr000067l5ol9ay2zh",
+      "name": "Mis Pichos",
+      "slug": "mis-pichos",
+      "logo": null,
+      "base_url": "https://mispichos.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2076,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmeoico7x93dtl5ro3gktly",
+      "name": "Mistral",
+      "slug": "mistral",
+      "logo": null,
+      "base_url": "https://www.mistral.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 436,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfjgky9aa6dtl5bonrxzfy",
+      "name": "Moov",
+      "slug": "moov",
+      "logo": null,
+      "base_url": "https://www.moov.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3286,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmb6hnm2cp2dtl58pvpk7yy",
+      "name": "Morph",
+      "slug": "morph",
+      "logo": null,
+      "base_url": "https://morph.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1564,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8c1rqu00005akxq2ckpmqn",
+      "name": "Motorola",
+      "slug": "motorola",
+      "logo": "/images/logos/motorola.png",
+      "base_url": "https://www.motorola.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 299,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4a9o1q6zazyzl5msun3y3k",
+      "name": "MyM Computación",
+      "slug": "mym-computacion",
+      "logo": null,
+      "base_url": "https://www.mymcomputacion.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 970,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbbzzb2es5dtl5gjv4irmg",
+      "name": "Mía Secret",
+      "slug": "mia-secret",
+      "logo": null,
+      "base_url": "https://miasecret.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 327,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxjchl8tvspf",
+      "name": "Naldo",
+      "slug": "naldo",
+      "logo": "/images/logos/naldo.png",
+      "base_url": "https://www.naldo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4364,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbravy2j9zdtl5d66fptau",
+      "name": "Natural Life",
+      "slug": "natural-life",
+      "logo": null,
+      "base_url": "https://www.natural-life.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4185,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw49juvi6urlyzl5jj57ym9w",
+      "name": "Net Gaming",
+      "slug": "net-gaming",
+      "logo": null,
+      "base_url": "https://www.netgaming.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1591,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd0qno4eyhdtl59mq58uml",
+      "name": "Neumater",
+      "slug": "neumater",
+      "logo": null,
+      "base_url": "https://neumater.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1136,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmtcltzlt2rdtl5gfhf3shr",
+      "name": "Neumáticos Rocca",
+      "slug": "neumaticos-rocca",
+      "logo": null,
+      "base_url": "https://neumaticosrocca.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 414,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfk4ko9d1mdtl5uqjnces1",
+      "name": "New Balance",
+      "slug": "new-balance",
+      "logo": null,
+      "base_url": "https://www.newbalance.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 422,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf3b1p84lhdtl5onrxzham",
+      "name": "Newsport",
+      "slug": "newsport",
+      "logo": null,
+      "base_url": "https://www.newsport.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 9481,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfqyn69u13dtl5vkv6n009",
+      "name": "Nextgames",
+      "slug": "nextgames",
+      "logo": null,
+      "base_url": "https://nextgames.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 319,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdzp3c7m3ddtl5e09lu2gd",
+      "name": "Nez Perfumerías",
+      "slug": "nez-perfumerias",
+      "logo": null,
+      "base_url": "https://nezperfumerias.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1113,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcpx4djzy86cl568oeez3f",
+      "name": "Novogar",
+      "slug": "novogar",
+      "logo": null,
+      "base_url": "https://www.novogar.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1535,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g6gz020ha9kx98nod7c4",
+      "name": "Noxie Store",
+      "slug": "noxie-store",
+      "logo": "/images/logos/noxie-store.png",
+      "base_url": "https://noxiestore.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 517,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8dpeiv00v7m3kxt1s2nmet",
+      "name": "Nuevas Hogar",
+      "slug": "nuevas-hogar",
+      "logo": "/images/logos/nuevas-hogar.png",
+      "base_url": "https://www.nuevashogar.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1066,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmtxv9vma49dtl5jmdnspz3",
+      "name": "Old Bridge",
+      "slug": "old-bridge",
+      "logo": null,
+      "base_url": "https://www.oldbridge.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 318,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxqlx8w8uwwv",
+      "name": "OnCity",
+      "slug": "oncity",
+      "logo": "/images/logos/oncity.png",
+      "base_url": "https://oncity.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 50128,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmu8p30a25iiqhkl5g8w2t650",
+      "name": "Open Sports",
+      "slug": "open-sports",
+      "logo": "/images/logos/open-sports.png",
+      "base_url": "https://www.opensports.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmains919k2dtl564zekxqb",
+      "name": "Oster",
+      "slug": "oster",
+      "logo": null,
+      "base_url": "https://www.osterargentina.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 72,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwme1yc57mqwdtl588u3d6cr",
+      "name": "Paco García",
+      "slug": "paco-garcia",
+      "logo": null,
+      "base_url": "https://www.pacogarcia.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3018,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdyjr37lnkdtl51h4pkpvc",
+      "name": "Padel Store",
+      "slug": "padel-store",
+      "logo": null,
+      "base_url": "https://padelstore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 480,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmrfa9lk3aodtl5hrajwr56",
+      "name": "Paraíso Gamer",
+      "slug": "paraiso-gamer",
+      "logo": null,
+      "base_url": "https://paraisogamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 237,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxic63hhzlmn",
+      "name": "Pardo",
+      "slug": "pardo",
+      "logo": "/images/logos/pardo.png",
+      "base_url": "https://www.pardo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 1
+      },
+      "product_count": 4019,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmel1rr7wn2dtl540nq74gm",
+      "name": "Perramus",
+      "slug": "perramus",
+      "logo": null,
+      "base_url": "https://www.perramus.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 597,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbd97d2f31dtl5cclu1oe4",
+      "name": "Peter Pan",
+      "slug": "peter-pan",
+      "logo": null,
+      "base_url": "https://peterpan.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 217,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmch27m2pirdtl5grxwzxfq",
+      "name": "Pets Vélez",
+      "slug": "pets-velez",
+      "logo": null,
+      "base_url": "https://petsvelez.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1912,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94iynh1mdfsnkxgvitpuki",
+      "name": "Pigmento",
+      "slug": "pigmento",
+      "logo": "/images/logos/pigmento.png",
+      "base_url": "https://www.perfumeriaspigmento.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3898,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmadpgm18m1dtl5ic1wbia5",
+      "name": "Planeta Descanso",
+      "slug": "planeta-descanso",
+      "logo": null,
+      "base_url": "https://www.planetadescanso.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 232,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbkk332fp0dtl5m67gzlul",
+      "name": "Polistore (El Poli)",
+      "slug": "polistore",
+      "logo": null,
+      "base_url": "https://polistore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 119,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbk9f92f7fdtl5rwx8ll9o",
+      "name": "Popys",
+      "slug": "popys",
+      "logo": null,
+      "base_url": "https://popys.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1057,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw430l9961qfyzl5e5rp9c2d",
+      "name": "Portal Store",
+      "slug": "portal-tech",
+      "logo": null,
+      "base_url": "https://portalstore.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2353,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcqqgp2vvkdtl50duwydjp",
+      "name": "Portsaid",
+      "slug": "portsaid",
+      "logo": null,
+      "base_url": "https://www.portsaid.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 862,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdy7mz7jlmdtl5dc27d04x",
+      "name": "Prestigio",
+      "slug": "prestigio",
+      "logo": null,
+      "base_url": "https://www.prestigio.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2639,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmg5mewa53zdtl5pv973ncp",
+      "name": "Provincia Compras",
+      "slug": "provincia-compras",
+      "logo": null,
+      "base_url": "https://www.provinciacompras.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 81539,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwgqptm300009ml5ydrtv80n",
+      "name": "Puma",
+      "slug": "puma",
+      "logo": "/images/logos/puma.png",
+      "base_url": "https://ar.puma.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1346,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwjnmkko10mh3al5cmwkmj9i",
+      "name": "Puppis",
+      "slug": "puppis",
+      "logo": null,
+      "base_url": "https://www.puppis.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 2907,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmd9ss24gs6dtl5voyv86f5",
+      "name": "Randers",
+      "slug": "randers",
+      "logo": null,
+      "base_url": "https://www.randers.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 332,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 24,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfb1198tt4dtl5azw30sty",
+      "name": "Reebok",
+      "slug": "reebok",
+      "logo": null,
+      "base_url": "https://reebok.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 653,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmeur9t7ytldtl5x4ne4eju",
+      "name": "Rever Pass",
+      "slug": "rever-pass",
+      "logo": null,
+      "base_url": "https://www.reverpass.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 198,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw446mb96hbsyzl5ci32ryzi",
+      "name": "RM Insumos",
+      "slug": "rm-insumos",
+      "logo": null,
+      "base_url": "https://www.rminsumos.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2g5b201fna9kxq0j8a888",
+      "name": "Rocket Hard",
+      "slug": "rocket-hard",
+      "logo": "/images/logos/rocket-hard.png",
+      "base_url": "https://rockethard.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 957,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq8d95yc000048kxry1wcuv3",
+      "name": "Rodo",
+      "slug": "rodo",
+      "logo": "/images/logos/rodo.png",
+      "base_url": "https://www.rodo.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1633,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmdcrwk4hekdtl5sym8lgsf",
+      "name": "Rouge",
+      "slug": "rouge",
+      "logo": null,
+      "base_url": "https://www.perfumeriasrouge.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4474,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "776189b2-1c63-4faa-9fa4-851664b9c1eb",
+      "name": "Samsung Shop",
+      "slug": "samsung",
+      "logo": "/images/logos/samsung.svg",
+      "base_url": "https://shop.samsung.com/ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 445,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfc6bm8whhdtl5rgdm3il9",
+      "name": "Saucony",
+      "slug": "saucony",
+      "logo": null,
+      "base_url": "https://saucony.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 379,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcs07o2we4dtl55pt90soz",
+      "name": "SBS Librerías",
+      "slug": "sbs",
+      "logo": null,
+      "base_url": "https://www.sbs.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 67605,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmulazh0fpflmkxtq89e48y",
+      "name": "SCP Hardstore",
+      "slug": "scp-hardstore",
+      "logo": "/images/logos/scp-hardstore.webp",
+      "base_url": "https://www.scphardstore.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1855,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94nt031qmnsnkxf7lpl7tw",
+      "name": "Seven Sport",
+      "slug": "seven-sport",
+      "logo": "/images/logos/seven-sport.png",
+      "base_url": "https://www.sevensport.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3711,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmrg6x2k3hvdtl5zg6mjsgi",
+      "name": "SevenGamer",
+      "slug": "sevengamer",
+      "logo": null,
+      "base_url": "https://sevengamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 330,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwgrpmws0000qxl53n1pg7fz",
+      "name": "Shopee",
+      "slug": "shopee",
+      "logo": null,
+      "base_url": "https://shopee.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1847,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmuytrvit0000p1l5mq0aa8xf",
+      "name": "ShopGamer",
+      "slug": "shopgamer",
+      "logo": null,
+      "base_url": "https://www.shopgamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1133,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfe92a90agdtl5wgqm1apc",
+      "name": "Siempre Farmacias",
+      "slug": "siempre-farmacias",
+      "logo": null,
+      "base_url": "https://siemprefarmacias.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 3890,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4abfgx7487yzl5psjs12p4",
+      "name": "SilverHard",
+      "slug": "silverhard",
+      "logo": null,
+      "base_url": "https://www.silverhard.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1733,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmadljh18ivdtl50hx4y40f",
+      "name": "Simmons",
+      "slug": "simmons",
+      "logo": null,
+      "base_url": "https://www.simmons.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 72,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 18,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94f4pd1iqmsnkxnymmadsa",
+      "name": "Simplicity",
+      "slug": "simplicity",
+      "logo": "/images/logos/simplicity.svg",
+      "base_url": "https://www.simplicity.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4479,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbqpv8w0vdtl5ivsbay7v",
+      "name": "Skechers",
+      "slug": "skechers",
+      "logo": null,
+      "base_url": "https://skechers.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 256,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmuz314nd5awfeil5mc0h4060",
+      "name": "Slot One",
+      "slug": "slot-one",
+      "logo": null,
+      "base_url": "https://www.slot-one.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 782,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcmponjzal6cl5amfxnqkt",
+      "name": "Smartlife",
+      "slug": "smartlife",
+      "logo": null,
+      "base_url": "https://www.smartlife.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 204,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "874424b4-5d8b-403a-9a00-25a70c010beb",
+      "name": "Sony Store",
+      "slug": "sony",
+      "logo": "/images/logos/sony.png",
+      "base_url": "https://store.sony.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 359,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2gcoo05dka9kxktd5z8sg",
+      "name": "Space Gamer",
+      "slug": "spacegamer",
+      "logo": "/images/logos/spacegamer.png",
+      "base_url": "https://spacegamer.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 399,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmq94pudy1s3osnkxaobfsmsq",
+      "name": "Sporting",
+      "slug": "sporting",
+      "logo": "/images/logos/sporting.svg",
+      "base_url": "https://www.sporting.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6831,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf4j478c31dtl53jyl6nto",
+      "name": "Sportline",
+      "slug": "sportline",
+      "logo": null,
+      "base_url": "https://www.sportline.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6624,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf2hx47zn6dtl50j75jrhh",
+      "name": "Sportotal",
+      "slug": "sportotal",
+      "logo": null,
+      "base_url": "https://www.sportotal.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 6559,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 9,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmad6bb186bdtl55zu6ldmj",
+      "name": "Springwall",
+      "slug": "springwall",
+      "logo": null,
+      "base_url": "https://springwall.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 236,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwm9z06y0000ahl50zayv5lu",
+      "name": "Stihl",
+      "slug": "stihl",
+      "logo": null,
+      "base_url": "https://www.stihl.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 110,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfng929nn3dtl5ir0qfa9w",
+      "name": "Stock Center",
+      "slug": "stock-center",
+      "logo": null,
+      "base_url": "https://www.stockcenter.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 7738,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmqxkykk1dbdtl563kp0jb5",
+      "name": "Sueño Dorado",
+      "slug": "sueno-dorado",
+      "logo": null,
+      "base_url": "https://suenodorado.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 104,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfgkr396x7dtl5p8cf98dp",
+      "name": "Sweet",
+      "slug": "sweet",
+      "logo": null,
+      "base_url": "https://www.sweet.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 706,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwme3ypl7u0pdtl5er9wrse3",
+      "name": "Tascani",
+      "slug": "tascani",
+      "logo": null,
+      "base_url": "https://www.tascani.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1283,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmazgtx1vnhdtl5yge8oora",
+      "name": "Tatas Home",
+      "slug": "tatas-home",
+      "logo": null,
+      "base_url": "https://www.tatashome.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 143,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmexnir7z9pdtl571zudr6g",
+      "name": "Taverniti",
+      "slug": "taverniti",
+      "logo": null,
+      "base_url": "https://taverniti.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 453,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmeuyfo7yzsdtl5zbh5ylyf",
+      "name": "Tevecompras",
+      "slug": "tevecompras",
+      "logo": null,
+      "base_url": "https://www.tevecompras.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 131,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpmulf5q0in2lmkx0xi4bxir",
+      "name": "The Gamer Shop",
+      "slug": "the-gamer-shop",
+      "logo": "/images/logos/the-gamer-shop.webp",
+      "base_url": "https://www.thegamershop.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 200,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwjno96y11r43al5a4r9tqcs",
+      "name": "Thermos",
+      "slug": "thermos",
+      "logo": null,
+      "base_url": "https://thermos.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 52,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "0deed9a8-b554-4b0e-9adb-82092610fc04",
+      "name": "Tidi",
+      "slug": "tidi",
+      "logo": "/images/logos/tidi.svg",
+      "base_url": "https://www.tidi.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcmvyqjzmt6cl5nqyujmve",
+      "name": "Tienda Claro",
+      "slug": "claro",
+      "logo": null,
+      "base_url": "https://tienda.claro.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 411,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmbnquy2fsqdtl5ew365s7h",
+      "name": "Tienda de Mascotas",
+      "slug": "tienda-de-mascotas",
+      "logo": null,
+      "base_url": "https://www.tiendademascotas.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 4624,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 6,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmxpcqz7uk1b26cl57p2jka76",
+      "name": "Tienda Personal",
+      "slug": "personal",
+      "logo": null,
+      "base_url": "https://www.personal.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 172,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmsijv9yt12zvx0kxjsd903qt",
+      "name": "Tienda Philips",
+      "slug": "philips",
+      "logo": "/images/logos/philips.png",
+      "base_url": "https://www.tienda.philips.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 158,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmnb9rlxle87u7ggwt",
+      "name": "TiendaNewsan",
+      "slug": "tiendanewsan",
+      "logo": "/images/logos/tiendanewsan.png",
+      "base_url": "https://tiendanewsan.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 25,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmepq4v7y4bdtl5np6k3hbs",
+      "name": "Tiendas Landmark",
+      "slug": "tiendas-landmark",
+      "logo": null,
+      "base_url": "https://www.tiendaslandmark.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 869,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfbsgu8w6ddtl5ca52acfc",
+      "name": "Timberland",
+      "slug": "timberland",
+      "logo": null,
+      "base_url": "https://timberland.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 142,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf6lkj8iy2dtl5fgg4bnhk",
+      "name": "Topper",
+      "slug": "topper",
+      "logo": null,
+      "base_url": "https://www.topper.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 932,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmcqjot2vmodtl5jcjc3vt5",
+      "name": "TotalPet",
+      "slug": "totalpet",
+      "logo": null,
+      "base_url": "https://www.totalpet.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 307,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmawbvi1u8ddtl5s2gw46z7",
+      "name": "Tramontina",
+      "slug": "tramontina",
+      "logo": null,
+      "base_url": "https://www.tramontina.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 812,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 12,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmax9iv1vg2dtl5l9atkxzp",
+      "name": "Tromen",
+      "slug": "tromen",
+      "logo": null,
+      "base_url": "https://tromen.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 105,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw46wlvd6nocyzl5f9osoofn",
+      "name": "TryHardware",
+      "slug": "try-hardware",
+      "logo": null,
+      "base_url": "https://try.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 1161,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmrgjdck3t8dtl5mzg5978h",
+      "name": "Ultracomb",
+      "slug": "ultracomb",
+      "logo": null,
+      "base_url": "https://ultracomb.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 86,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmf75sz8k0odtl51ib8bibu",
+      "name": "Under Armour",
+      "slug": "under-armour",
+      "logo": null,
+      "base_url": "https://www.underarmour.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 358,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmff91x937ddtl5fb8nlipn",
+      "name": "Unishop",
+      "slug": "unishop",
+      "logo": null,
+      "base_url": "https://unishop.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 5931,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw4abmgm76fxyzl5igx8cfd7",
+      "name": "VCC-IT Solutions",
+      "slug": "vcc-it",
+      "logo": null,
+      "base_url": "https://vccit.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 174,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmpn2gaxf049ua9kx1i52wd62",
+      "name": "Venex",
+      "slug": "venex",
+      "logo": "/images/logos/venex.png",
+      "base_url": "https://www.venex.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmuz3h2i15bjteil5tgs9yxju",
+      "name": "Vertex Retail",
+      "slug": "vertex-retail",
+      "logo": null,
+      "base_url": "https://www.vrx.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 75,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmfgpcj97indtl5akd5ysi5",
+      "name": "Wanama",
+      "slug": "wanama",
+      "logo": null,
+      "base_url": "https://www.wanama.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 308,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwjnmpf911ge3al5hu5s6cas",
+      "name": "Whirlpool",
+      "slug": "whirlpool",
+      "logo": null,
+      "base_url": "https://www.whirlpool.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 191,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": 3,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmw446hyh6g2qyzl5c39n1n4l",
+      "name": "XT-PC",
+      "slug": "xt-pc",
+      "logo": null,
+      "base_url": "https://www.xt-pc.com.ar",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 0,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    },
+    {
+      "id": "cmwmn5j7nhpy8dtl54neo23k8",
+      "name": "Yenny El Ateneo",
+      "slug": "yenny-el-ateneo",
+      "logo": null,
+      "base_url": "https://yenny-elateneo.com",
+      "ratings": {
+        "average": null,
+        "total_reviews": 0
+      },
+      "product_count": 13093,
+      "ventajas": {
+        "envio_gratis_pct": null,
+        "envio_24h_pct": null,
+        "cuotas_sin_interes": null,
+        "descuento_1pago": null
+      }
+    }
+  ]
+}
