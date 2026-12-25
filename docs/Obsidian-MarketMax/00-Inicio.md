@@ -51,6 +51,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[28-Carrito-y-tiendas-1.3.2]] — carrito con cierre/scroll, tarjetas con drag handle, flag de incorrecto y filtro real de tiendas.
 - [[29-Tiendas-ComparaYa]] — relevamiento de las 254 tiendas visibles; Mendoza queda para después de confirmar el listado.
 - [[30-Regionalidad-tiendas-ComparaYa]] — lista consolidada de 257 tiendas priorizadas por local y envío en Mendoza; revisión manual pendiente.
+- [[31-Capacidad-y-pausas]] — cuánto aguanta la arquitectura actual al sumar tiendas; pausa de Coto y diseño de detección.
 
 ## Regla de mantenimiento
 
