@@ -1,0 +1,259 @@
+﻿rank_tamano,tienda,slug,grupo,prioridad,en_marketmax,tamano_ofertas,origen_tamano,json_mb_est,gz_mb_est,categoria,dominio
+1,Fravega,fravega,P0_LOCAL+ENVIO,0,NO,234272,ComparaYa,120.37,10.72,Tecnología / electrodomésticos,www.fravega.com
+2,Mercado Libre,mercado-libre,P3_SIN_EVIDENCIA,3,NO,202921,ComparaYa,104.26,9.28,"Celular, Notebook, Camara",www.mercadolibre.com.ar
+3,Cúspide,cuspide,P0_LOCAL+ENVIO,0,NO,163576,ComparaYa,84.05,7.48,Libros,cuspide.com
+4,Provincia Compras,provincia-compras,P3_SIN_EVIDENCIA,3,NO,81539,ComparaYa,41.89,3.73,Sin categoría,www.provinciacompras.com.ar
+5,SBS Librerías,sbs,P2_ENVIO_SIN_LOCAL,2,NO,67605,ComparaYa,34.74,3.09,Libros,www.sbs.com.ar
+6,OnCity,oncity,P3_SIN_EVIDENCIA,3,NO,50128,ComparaYa,25.76,2.29,"Auricular, Notebook, Camara",oncity.com.ar
+7,Eneba,eneba,P3_SIN_EVIDENCIA,3,NO,48546,ComparaYa,24.94,2.22,Sin categoría,www.eneba.com
+8,Coto Digital,coto,P0_LOCAL+ENVIO,0,SI,38619,MarketMax actual,19.84,1.77,Supermercado,www.coto.com.ar
+9,Easy,easy,P3_SIN_EVIDENCIA,3,NO,26348,ComparaYa,13.54,1.21,"Calefactor, Disco, Ventilador",www.easy.com.ar
+10,Jumbo,jumbo,P0_LOCAL+ENVIO,0,SI,19395,MarketMax actual,9.97,0.89,Supermercado,www.jumbo.com.ar
+11,Farmacity,farmacity,P3_SIN_EVIDENCIA,3,NO,16268,ComparaYa,8.36,0.74,"Cuidado Personal, Auricular, Mouse",www.farmacity.com
+12,Yenny El Ateneo,yenny-el-ateneo,P3_SIN_EVIDENCIA,3,NO,13093,ComparaYa,6.73,0.6,Sin categoría,yenny-elateneo.com
+13,Newsport,newsport,P2_ENVIO_SIN_LOCAL,2,NO,9481,ComparaYa,4.87,0.43,Deportes,www.newsport.com.ar
+14,Kinderland,kinderland,P2_ENVIO_SIN_LOCAL,2,NO,8930,ComparaYa,4.59,0.41,Juguetería / infantil,www.kinderland.com.ar
+15,FarmaOnline,farmaonline,P2_ENVIO_SIN_LOCAL,2,NO,8785,ComparaYa,4.51,0.4,"Cuidado Personal, Cocina, Impresora",www.farmaonline.com
+16,Dexter,dexter,P0_LOCAL+ENVIO,0,NO,8739,ComparaYa,4.49,0.4,Moda / calzado,www.dexter.com.ar
+17,Bulonfer,bulonfer,P3_SIN_EVIDENCIA,3,NO,8448,ComparaYa,4.34,0.39,Sin categoría,www.bulonfer.com
+18,Farmacias Central Oeste,central-oeste,P2_ENVIO_SIN_LOCAL,2,NO,8356,ComparaYa,4.29,0.38,Farmacia / salud,www.centraloeste.com.ar
+19,Carrefour,carrefour,P0_LOCAL+ENVIO,0,SI,8355,MarketMax actual,4.29,0.38,Supermercado,www.carrefour.com.ar
+20,DHgate,dhgate,P3_SIN_EVIDENCIA,3,NO,8305,ComparaYa,4.27,0.38,Sin categoría,www.dhgate.com
+21,Stock Center,stock-center,P2_ENVIO_SIN_LOCAL,2,NO,7738,ComparaYa,3.98,0.35,Moda / calzado,www.stockcenter.com.ar
+22,Vea,vea,P0_LOCAL+ENVIO,0,SI,7437,MarketMax actual,3.82,0.34,Supermercado,www.vea.com.ar
+23,Sporting,sporting,P2_ENVIO_SIN_LOCAL,2,NO,6831,ComparaYa,3.51,0.31,"Mouse, Camara, Disco",www.sporting.com.ar
+24,Farmacias del Pueblo,farmacias-del-pueblo,P3_SIN_EVIDENCIA,3,NO,6790,ComparaYa,3.49,0.31,Farmacia / salud,www.farmaciasdelpueblo.com.ar
+25,Farmacias Patagónicas,farmacias-patagonicas,P3_SIN_EVIDENCIA,3,NO,6778,ComparaYa,3.48,0.31,Farmacia / salud,www.farmaciaspatagonicas.com
+26,IgnaTech,ignatech,P3_SIN_EVIDENCIA,3,NO,6708,ComparaYa,3.45,0.31,Tecnología / gaming,ignatech.com.ar
+27,Sportline,sportline,P3_SIN_EVIDENCIA,3,NO,6624,ComparaYa,3.4,0.3,Moda / calzado,www.sportline.com.ar
+28,El Mundo del Juguete,el-mundo-del-juguete,P2_ENVIO_SIN_LOCAL,2,NO,6563,ComparaYa,3.37,0.3,Juguetería / infantil,www.elmundodeljuguete.com.ar
+29,Sportotal,sportotal,P3_SIN_EVIDENCIA,3,NO,6559,ComparaYa,3.37,0.3,Deportes,www.sportotal.com.ar
+30,BLACK,black,P3_SIN_EVIDENCIA,3,NO,6443,ComparaYa,3.31,0.29,Sin categoría,www.black.com.ar
+31,Unishop,unishop,P2_ENVIO_SIN_LOCAL,2,NO,5931,ComparaYa,3.05,0.27,Perfumería / cosmética,unishop.com.ar
+32,Farmacias Red,farmacias-red,P2_ENVIO_SIN_LOCAL,2,NO,5767,ComparaYa,2.96,0.26,Farmacia / salud,www.farmaciasred.com.ar
+33,FarmaPlus,farmaplus,P3_SIN_EVIDENCIA,3,NO,5233,ComparaYa,2.69,0.24,"Cuidado Personal, Plancha, Cocina",www.farmaplus.com.ar
+34,Coppel,coppel,P3_SIN_EVIDENCIA,3,NO,5195,ComparaYa,2.67,0.24,"Smart Tv, Calefactor, Cocina",www.coppel.com.ar
+35,Max Tecno,max-tecno,P2_ENVIO_SIN_LOCAL,2,NO,5169,ComparaYa,2.66,0.24,"Memoria Ram, Procesador, Mouse",www.maxtecno.com.ar
+36,Megatone,megatone,P3_SIN_EVIDENCIA,3,NO,5088,ComparaYa,2.61,0.23,"Calefactor, Cocina, Lavarropas",www.megatone.net
+37,Tienda de Mascotas,tienda-de-mascotas,P3_SIN_EVIDENCIA,3,NO,4624,ComparaYa,2.38,0.21,Mascotas,www.tiendademascotas.com.ar
+38,Cetrogar,cetrogar,P3_SIN_EVIDENCIA,3,NO,4606,ComparaYa,2.37,0.21,"Cocina, Heladera, Parlante",www.cetrogar.com.ar
+39,Simplicity,simplicity,P2_ENVIO_SIN_LOCAL,2,NO,4479,ComparaYa,2.3,0.2,"Cuidado Personal, Auricular, Impresora",www.simplicity.com.ar
+40,Rouge,rouge,P0_LOCAL+ENVIO,0,NO,4474,ComparaYa,2.3,0.2,Perfumería / cosmética,www.perfumeriasrouge.com
+41,Cristóbal Colón,cristobal-colon,P0_LOCAL+ENVIO,0,NO,4456,ComparaYa,2.29,0.2,Moda / calzado,www.cristobalcolon.com
+42,Naldo,naldo,P2_ENVIO_SIN_LOCAL,2,NO,4364,ComparaYa,2.24,0.2,"Smartwatch, Calefactor, Auricular",www.naldo.com.ar
+43,Authogar,authogar,P3_SIN_EVIDENCIA,3,NO,4302,ComparaYa,2.21,0.2,"Calefactor, Cocina, Termotanque",www.authogar.com
+44,Natural Life,natural-life,P3_SIN_EVIDENCIA,3,NO,4185,ComparaYa,2.15,0.19,Sin categoría,www.natural-life.com.ar
+45,Cebra,cebra,P3_SIN_EVIDENCIA,3,NO,4020,ComparaYa,2.07,0.18,Juguetería / infantil,www.cebra.com.ar
+46,Pardo,pardo,P2_ENVIO_SIN_LOCAL,2,NO,4019,ComparaYa,2.06,0.18,"Ventilador, Cocina, Lavarropas",www.pardo.com.ar
+47,Catycan,catycan,P3_SIN_EVIDENCIA,3,NO,3957,ComparaYa,2.03,0.18,Sin categoría,www.catycan.com.ar
+48,Pigmento,pigmento,P3_SIN_EVIDENCIA,3,NO,3898,ComparaYa,2.0,0.18,"Cuidado Personal, Plancha, Celular",www.perfumeriaspigmento.com.ar
+49,Siempre Farmacias,siempre-farmacias,P2_ENVIO_SIN_LOCAL,2,NO,3890,ComparaYa,2.0,0.18,Farmacia / salud,siemprefarmacias.com.ar
+50,Seven Sport,seven-sport,P3_SIN_EVIDENCIA,3,NO,3711,ComparaYa,1.91,0.17,Mouse,www.sevensport.com.ar
+51,Juleriaque,juleriaque,P0_LOCAL+ENVIO,0,NO,3673,ComparaYa,1.89,0.17,Perfumería / cosmética,www.juleriaque.com.ar
+52,Átomo,atomo,P0_LOCAL+ENVIO,0,SI,3551,MarketMax actual,1.82,0.16,Supermercado,atomoconviene.com
+53,Farmacias Vilela,farmacias-vilela,P3_SIN_EVIDENCIA,3,NO,3526,ComparaYa,1.81,0.16,Farmacia / salud,www.farmaciasvilela.com.ar
+54,Briganti,briganti,P3_SIN_EVIDENCIA,3,NO,3356,ComparaYa,1.72,0.15,Moda / calzado,briganti.com.ar
+55,Moov,moov,P0_LOCAL+ENVIO,0,NO,3286,ComparaYa,1.69,0.15,Moda / calzado,www.moov.com.ar
+56,Game Center,game-center,P3_SIN_EVIDENCIA,3,NO,3272,ComparaYa,1.68,0.15,Tecnología / gaming,gamecenterok.com
+57,Farmacias Selma,selma,P3_SIN_EVIDENCIA,3,NO,3128,ComparaYa,1.61,0.14,Farmacia / salud,selmadigital.com
+58,Paco García,paco-garcia,P3_SIN_EVIDENCIA,3,NO,3018,ComparaYa,1.55,0.14,Deportes,www.pacogarcia.com.ar
+59,Puppis,puppis,P3_SIN_EVIDENCIA,3,NO,2907,ComparaYa,1.49,0.13,Sin categoría,www.puppis.com.ar
+60,Gorila Games,gorila-games,P3_SIN_EVIDENCIA,3,NO,2901,ComparaYa,1.49,0.13,Tecnología / gaming,www.gorilagames.com
+61,Compel,compel,P3_SIN_EVIDENCIA,3,NO,2784,ComparaYa,1.43,0.13,Tecnología / gaming,compel.com.ar
+62,Mateu Sports,mateu-sports,P2_ENVIO_SIN_LOCAL,2,NO,2768,ComparaYa,1.42,0.13,"Notebook, Mouse, Auricular",www.mateusports.com.ar
+63,Beauty24,beauty24,P0_LOCAL+ENVIO,0,NO,2734,ComparaYa,1.4,0.13,Perfumería / cosmética,www.beauty24.com.ar
+64,Prestigio,prestigio,P3_SIN_EVIDENCIA,3,NO,2639,ComparaYa,1.36,0.12,Hogar / muebles,www.prestigio.com.ar
+65,Portal Store,portal-tech,P2_ENVIO_SIN_LOCAL,2,NO,2353,ComparaYa,1.21,0.11,Tecnología / gaming,portalstore.com.ar
+66,Katech,katech,P2_ENVIO_SIN_LOCAL,2,NO,2207,ComparaYa,1.13,0.1,"Motherboard, Mouse, Memoria Ram",katech.com.ar
+67,Get The Look,getthelook,P3_SIN_EVIDENCIA,3,NO,2203,ComparaYa,1.13,0.1,"Cuidado Personal, Impresora, Celular",www.getthelook.com.ar
+68,Dinobyte,dinobyte,P2_ENVIO_SIN_LOCAL,2,NO,2134,ComparaYa,1.1,0.1,"Disco, Gabinete, Mouse",dinobyte.ar
+69,Mimo,mimo,P3_SIN_EVIDENCIA,3,NO,2117,ComparaYa,1.09,0.1,Moda / calzado,www.mimo.com.ar
+70,Grimoldi,grimoldi,P2_ENVIO_SIN_LOCAL,2,NO,2109,ComparaYa,1.08,0.1,Sin categoría,www.grimoldi.com
+71,Mis Pichos,mis-pichos,P3_SIN_EVIDENCIA,3,NO,2076,ComparaYa,1.07,0.09,Mascotas,mispichos.com
+72,Crosshair Gaming,crosshair-gaming,P2_ENVIO_SIN_LOCAL,2,NO,2032,ComparaYa,1.04,0.09,Tecnología / gaming,crosshairgaming.com.ar
+73,Enjoy Computer,enjoy-computer,P2_ENVIO_SIN_LOCAL,2,NO,1982,ComparaYa,1.02,0.09,Sin categoría,enjoycomputer.com.ar
+74,Grid,grid,P3_SIN_EVIDENCIA,3,NO,1941,ComparaYa,1.0,0.09,Sin categoría,www.grid.com.ar
+75,Pets Vélez,pets-velez,P3_SIN_EVIDENCIA,3,NO,1912,ComparaYa,0.98,0.09,Sin categoría,petsvelez.com
+76,SCP Hardstore,scp-hardstore,P2_ENVIO_SIN_LOCAL,2,NO,1855,ComparaYa,0.95,0.08,"Motherboard, Gabinete, Cooler",www.scphardstore.com
+77,Shopee,shopee,P3_SIN_EVIDENCIA,3,NO,1847,ComparaYa,0.95,0.08,Sin categoría,shopee.com.ar
+78,Acuario Insumos,acuario-insumos,P2_ENVIO_SIN_LOCAL,2,NO,1846,ComparaYa,0.95,0.08,"Notebook, Memoria Ram, Motherboard",insumosacuario.com.ar
+79,Casa del Audio,casa-del-audio,P3_SIN_EVIDENCIA,3,NO,1743,ComparaYa,0.9,0.08,"Calefactor, Cocina, Lavarropas",casadelaudio.com
+80,BracaTech,bracatech,P2_ENVIO_SIN_LOCAL,2,NO,1738,ComparaYa,0.89,0.08,Sin categoría,www.bracatech.com.ar
+81,SilverHard,silverhard,P2_ENVIO_SIN_LOCAL,2,NO,1733,ComparaYa,0.89,0.08,Tecnología / gaming,www.silverhard.com
+82,Rodo,rodo,P2_ENVIO_SIN_LOCAL,2,NO,1633,ComparaYa,0.84,0.07,"Cocina, Calefactor, Heladera",www.rodo.com.ar
+83,Grisino,grisino,P3_SIN_EVIDENCIA,3,NO,1603,ComparaYa,0.82,0.07,Sin categoría,www.grisino.com
+84,Net Gaming,net-gaming,P2_ENVIO_SIN_LOCAL,2,NO,1591,ComparaYa,0.82,0.07,Tecnología / gaming,www.netgaming.ar
+85,Click Gaming,click-gaming,P3_SIN_EVIDENCIA,3,NO,1583,ComparaYa,0.81,0.07,"Memoria Ram, Teclado, Motherboard",clickgaming.com.ar
+86,Morph,morph,P3_SIN_EVIDENCIA,3,NO,1564,ComparaYa,0.8,0.07,Sin categoría,morph.com.ar
+87,Novogar,novogar,P3_SIN_EVIDENCIA,3,NO,1535,ComparaYa,0.79,0.07,Sin categoría,www.novogar.com.ar
+88,CompraGamer,compragamer,P3_SIN_EVIDENCIA,3,NO,1521,ComparaYa,0.78,0.07,"Procesador, Motherboard, Teclado",compragamer.com
+89,Diamond System,diamond-system,P3_SIN_EVIDENCIA,3,NO,1486,ComparaYa,0.76,0.07,Tecnología / gaming,www.diamondcomputacion.com.ar
+90,GoldenTech Store,goldentech,P3_SIN_EVIDENCIA,3,NO,1466,ComparaYa,0.75,0.07,"Mouse, Motherboard, Cooler",www.goldentechstore.com.ar
+91,Chelsea,chelsea,P3_SIN_EVIDENCIA,3,NO,1428,ComparaYa,0.73,0.07,Sin categoría,www.chelsea.com.ar
+92,Gaming City,gaming-city,P0_LOCAL+ENVIO,0,NO,1414,ComparaYa,0.73,0.06,Tecnología / gaming,www.gamingcity.com.ar
+93,Puma,puma,P0_LOCAL+ENVIO,0,NO,1346,ComparaYa,0.69,0.06,Deportes / moda,ar.puma.com
+94,Amonpul,amonpul,P2_ENVIO_SIN_LOCAL,2,NO,1289,ComparaYa,0.66,0.06,Tecnología / gaming,amonpul.com.ar
+95,Tascani,tascani,P3_SIN_EVIDENCIA,3,NO,1283,ComparaYa,0.66,0.06,Moda / calzado,www.tascani.com.ar
+96,Gaming Point,gaming-point,P2_ENVIO_SIN_LOCAL,2,NO,1276,ComparaYa,0.66,0.06,Tecnología / gaming,gamingpoint.com.ar
+97,Bringeri,bringeri,P2_ENVIO_SIN_LOCAL,2,NO,1268,ComparaYa,0.65,0.06,"Calefactor, Termotanque, Auricular",www.bringeri.com.ar
+98,Creciendo,creciendo,P3_SIN_EVIDENCIA,3,NO,1205,ComparaYa,0.62,0.06,Sin categoría,www.creciendo.com
+99,TryHardware,try-hardware,P2_ENVIO_SIN_LOCAL,2,NO,1161,ComparaYa,0.6,0.05,Tecnología / gaming,try.com.ar
+100,Neumater,neumater,P2_ENVIO_SIN_LOCAL,2,NO,1136,ComparaYa,0.58,0.05,Neumáticos / óptica,neumater.com.ar
+101,D'Ricco,dricco,P2_ENVIO_SIN_LOCAL,2,NO,1134,ComparaYa,0.58,0.05,"Ventilador, Calefactor, Heladera",www.dricco.com.ar
+102,ShopGamer,shopgamer,P2_ENVIO_SIN_LOCAL,2,NO,1133,ComparaYa,0.58,0.05,Tecnología / gaming,www.shopgamer.com.ar
+103,Nez Perfumerías,nez-perfumerias,P3_SIN_EVIDENCIA,3,NO,1113,ComparaYa,0.57,0.05,Perfumería / cosmética,nezperfumerias.com.ar
+104,Gezatek,gezatek,P2_ENVIO_SIN_LOCAL,2,NO,1087,ComparaYa,0.56,0.05,"Motherboard, Teclado, Mouse",gezatek.com.ar
+105,Nuevas Hogar,nuevas-hogar,P3_SIN_EVIDENCIA,3,NO,1066,ComparaYa,0.55,0.05,"Calefactor, Ventilador, Auricular",www.nuevashogar.com.ar
+106,Popys,popys,P3_SIN_EVIDENCIA,3,NO,1057,ComparaYa,0.54,0.05,Sin categoría,popys.com.ar
+107,BitHard,bithard,P2_ENVIO_SIN_LOCAL,2,NO,1040,ComparaYa,0.53,0.05,Sin categoría,bithard.com.ar
+108,Devré,devre,P3_SIN_EVIDENCIA,3,NO,1032,ComparaYa,0.53,0.05,Moda / calzado,www.devre.la
+109,Maximus Gaming,maximus,P2_ENVIO_SIN_LOCAL,2,NO,972,ComparaYa,0.5,0.04,"Mouse, Gabinete, Memoria Ram",www.maximus.com.ar
+110,MyM Computación,mym-computacion,P2_ENVIO_SIN_LOCAL,2,NO,970,ComparaYa,0.5,0.04,Tecnología / gaming,www.mymcomputacion.com
+111,AuraGamer,auragamer,P2_ENVIO_SIN_LOCAL,2,NO,963,ComparaYa,0.49,0.04,Tecnología / gaming,auragamer.com.ar
+112,Rocket Hard,rocket-hard,P2_ENVIO_SIN_LOCAL,2,NO,957,ComparaYa,0.49,0.04,"Gabinete, Mouse, Motherboard",rockethard.com.ar
+113,Liontech Gaming,liontech,P1_LOCAL_SIN_ENVIO_CONFIRMADO,1,NO,949,ComparaYa,0.49,0.04,Tecnología / gaming,www.liontech.com.ar
+114,Cardón,cardon,P3_SIN_EVIDENCIA,3,NO,944,ComparaYa,0.49,0.04,Sin categoría,cardon.com.ar
+115,Topper,topper,P2_ENVIO_SIN_LOCAL,2,NO,932,ComparaYa,0.48,0.04,Moda / calzado,www.topper.com.ar
+116,La Reyna de la Zapatilla,la-reyna-de-la-zapatilla,P2_ENVIO_SIN_LOCAL,2,NO,878,ComparaYa,0.45,0.04,Moda / calzado,www.lareynadelazapatilla.com.ar
+117,Jugueterías Carrousel,carrousel,P2_ENVIO_SIN_LOCAL,2,NO,872,ComparaYa,0.45,0.04,Juguetería / infantil,jugueteriascarrousel.com.ar
+118,Tiendas Landmark,tiendas-landmark,P2_ENVIO_SIN_LOCAL,2,NO,869,ComparaYa,0.45,0.04,Hogar / muebles,www.tiendaslandmark.com.ar
+119,Garmin,garmin,P0_LOCAL+ENVIO,0,NO,868,ComparaYa,0.45,0.04,Tecnología / wearables,garmin.com.ar
+120,Portsaid,portsaid,P0_LOCAL+ENVIO,0,NO,862,ComparaYa,0.44,0.04,Moda / calzado,www.portsaid.com.ar
+121,Hardloots,hardloots,P2_ENVIO_SIN_LOCAL,2,NO,852,ComparaYa,0.44,0.04,Tecnología / gaming,hardloots.com.ar
+122,Ayres,ayres,P3_SIN_EVIDENCIA,3,NO,826,ComparaYa,0.42,0.04,Sin categoría,www.ayres.com.ar
+123,Gamer Factory,gamer-factory,P3_SIN_EVIDENCIA,3,NO,825,ComparaYa,0.42,0.04,Tecnología / gaming,www.gamerfactory.com.ar
+124,Tramontina,tramontina,P2_ENVIO_SIN_LOCAL,2,NO,812,ComparaYa,0.42,0.04,Sin categoría,www.tramontina.com.ar
+125,Cachavacha,cachavacha,P2_ENVIO_SIN_LOCAL,2,NO,811,ComparaYa,0.42,0.04,Juguetería / infantil,cachavacha.com.ar
+126,Brooksfield,brooksfield,P2_ENVIO_SIN_LOCAL,2,NO,805,ComparaYa,0.41,0.04,Moda / calzado,www.brooksfieldstore.com
+127,Blaisten,blaisten,P3_SIN_EVIDENCIA,3,NO,800,ComparaYa,0.41,0.04,Hogar / muebles,www.blaisten.com.ar
+128,Slot One,slot-one,P2_ENVIO_SIN_LOCAL,2,NO,782,ComparaYa,0.4,0.04,Tecnología / gaming,www.slot-one.com.ar
+129,Kosiuko,kosiuko,P0_LOCAL+ENVIO,0,NO,737,ComparaYa,0.38,0.03,Moda / calzado,www.kosiuko.com
+130,HardCore Computación,hardcore,P3_SIN_EVIDENCIA,3,NO,721,ComparaYa,0.37,0.03,Tecnología / gaming,hardcorecomputacion.com.ar
+131,La Martina,la-martina,P3_SIN_EVIDENCIA,3,NO,721,ComparaYa,0.37,0.03,Moda / calzado,www.lamartina.com.ar
+132,Bross,bross,P3_SIN_EVIDENCIA,3,NO,720,ComparaYa,0.37,0.03,Sin categoría,www.bross.com.ar
+133,Bonjour Lulu,bonjour-lulu,P3_SIN_EVIDENCIA,3,NO,709,ComparaYa,0.36,0.03,Sin categoría,www.bonjourlulu.com.ar
+134,Sweet,sweet,P0_LOCAL+ENVIO,0,NO,706,ComparaYa,0.36,0.03,Moda / calzado,www.sweet.com.ar
+135,Compufan,compufan,P2_ENVIO_SIN_LOCAL,2,NO,689,ComparaYa,0.35,0.03,Tecnología / gaming,www.compufanstore.com.ar
+136,Hyper Gaming,hyper-gaming,P2_ENVIO_SIN_LOCAL,2,NO,658,ComparaYa,0.34,0.03,"Gabinete, Teclado, Cooler",www.hypergaming.com.ar
+137,Reebok,reebok,P3_SIN_EVIDENCIA,3,NO,653,ComparaYa,0.34,0.03,Sin categoría,reebok.com.ar
+138,Hipermaq,hipermaq,P2_ENVIO_SIN_LOCAL,2,NO,637,ComparaYa,0.33,0.03,Sin categoría,hipermaq.com.ar
+139,Gomería Central,gomeria-central,P3_SIN_EVIDENCIA,3,NO,623,ComparaYa,0.32,0.03,Sin categoría,www.gomeriacentral.com
+140,Perramus,perramus,P2_ENVIO_SIN_LOCAL,2,NO,597,ComparaYa,0.31,0.03,Sin categoría,www.perramus.com.ar
+141,Ansilta,ansilta,P2_ENVIO_SIN_LOCAL,2,NO,587,ComparaYa,0.3,0.03,Moda / calzado,ansilta.com
+142,Crocs,crocs,P3_SIN_EVIDENCIA,3,NO,562,ComparaYa,0.29,0.03,Sin categoría,www.crocs.com.ar
+143,Cheeky,cheeky,P2_ENVIO_SIN_LOCAL,2,NO,539,ComparaYa,0.28,0.02,Moda / calzado,www.cheeky.com.ar
+144,Gamersforever,gamersforever,P2_ENVIO_SIN_LOCAL,2,NO,535,ComparaYa,0.27,0.02,Tecnología / gaming,gamersforever.com.ar
+145,Noxie Store,noxie-store,P2_ENVIO_SIN_LOCAL,2,NO,517,ComparaYa,0.27,0.02,"Teclado, Motherboard, Mouse",noxiestore.com
+146,Full H4rd,full-h4rd,P2_ENVIO_SIN_LOCAL,2,NO,516,ComparaYa,0.27,0.02,Tecnología / gaming,fullh4rd.com.ar
+147,María Lolgi,maria-lolgi,P3_SIN_EVIDENCIA,3,NO,513,ComparaYa,0.26,0.02,Sin categoría,www.marialolgi.com
+148,Integrados Argentinos,integrados-argentinos,P2_ENVIO_SIN_LOCAL,2,NO,508,ComparaYa,0.26,0.02,Sin categoría,www.integradosargentinos.com
+149,Padel Store,padel-store,P2_ENVIO_SIN_LOCAL,2,NO,480,ComparaYa,0.25,0.02,Deportes,padelstore.com.ar
+150,ArmyTech,armytech,P2_ENVIO_SIN_LOCAL,2,NO,474,ComparaYa,0.24,0.02,Tecnología / gaming,www.armytech.com.ar
+151,Mercado Sitio,mercado-sitio,P2_ENVIO_SIN_LOCAL,2,NO,460,ComparaYa,0.24,0.02,Tecnología / gaming,mercadositio.com
+152,Taverniti,taverniti,P3_SIN_EVIDENCIA,3,NO,453,ComparaYa,0.23,0.02,Sin categoría,taverniti.com.ar
+153,Macowens,macowens,P2_ENVIO_SIN_LOCAL,2,NO,450,ComparaYa,0.23,0.02,Moda / calzado,www.macowens.com.ar
+154,HydraXtreme,hydraxtreme,P2_ENVIO_SIN_LOCAL,2,NO,448,ComparaYa,0.23,0.02,Sin categoría,hydraxtreme.com
+155,Infinit,infinit,P3_SIN_EVIDENCIA,3,NO,445,ComparaYa,0.23,0.02,Sin categoría,infiniteyewear.com
+156,Samsung Shop,samsung,P3_SIN_EVIDENCIA,3,NO,445,ComparaYa,0.23,0.02,"Heladera, Celular, Smart Tv",shop.samsung.com
+157,Mistral,mistral,P3_SIN_EVIDENCIA,3,NO,436,ComparaYa,0.22,0.02,Sin categoría,www.mistral.com.ar
+158,New Balance,new-balance,P3_SIN_EVIDENCIA,3,NO,422,ComparaYa,0.22,0.02,Moda / calzado,www.newbalance.com.ar
+159,Megasoft,megasoft,P2_ENVIO_SIN_LOCAL,2,NO,421,ComparaYa,0.22,0.02,"Cooler, Teclado, Gabinete",www.megasoftargentina.com.ar
+160,Lutz Ferrando,lutz-ferrando,P0_LOCAL+ENVIO,0,NO,414,ComparaYa,0.21,0.02,Óptica,lutzferrando.com.ar
+161,Neumáticos Rocca,neumaticos-rocca,P3_SIN_EVIDENCIA,3,NO,414,ComparaYa,0.21,0.02,Neumáticos / óptica,neumaticosrocca.com.ar
+162,Tienda Claro,claro,P3_SIN_EVIDENCIA,3,NO,411,ComparaYa,0.21,0.02,Tecnología / gaming,tienda.claro.com.ar
+163,Bowen,bowen,P0_LOCAL+ENVIO,0,NO,400,ComparaYa,0.21,0.02,Moda / calzado,bowen.com.ar
+164,Space Gamer,spacegamer,P3_SIN_EVIDENCIA,3,NO,399,ComparaYa,0.21,0.02,"Gabinete, Teclado, Auricular",spacegamer.com.ar
+165,Fullblanc,fullblanc,P2_ENVIO_SIN_LOCAL,2,NO,397,ComparaYa,0.2,0.02,Sin categoría,fullblanc.com.ar
+166,Home Collection,home-collection,P2_ENVIO_SIN_LOCAL,2,NO,391,ComparaYa,0.2,0.02,Sin categoría,www.homecollection.com.ar
+167,Saucony,saucony,P3_SIN_EVIDENCIA,3,NO,379,ComparaYa,0.19,0.02,Moda / calzado,saucony.com.ar
+168,Hipermascotas,hipermascotas,P0_LOCAL+ENVIO,0,NO,375,ComparaYa,0.19,0.02,Mascotas,www.hipermascotas.com.ar
+169,Hipercolchonerías,hipercolchonerias,P2_ENVIO_SIN_LOCAL,2,NO,363,ComparaYa,0.19,0.02,Hogar / muebles,hipercolchonerias.com.ar
+170,Sony Store,sony,P3_SIN_EVIDENCIA,3,NO,359,ComparaYa,0.18,0.02,"Camara, Parlante, Auricular",store.sony.com.ar
+171,Under Armour,under-armour,P3_SIN_EVIDENCIA,3,NO,358,ComparaYa,0.18,0.02,Sin categoría,www.underarmour.com.ar
+172,Lenovo,lenovo,P3_SIN_EVIDENCIA,3,NO,346,ComparaYa,0.18,0.02,Tecnología / gaming,www.lenovo.com
+173,Randers,randers,P2_ENVIO_SIN_LOCAL,2,NO,332,ComparaYa,0.17,0.02,Hogar / muebles,www.randers.com.ar
+174,Legacy,legacy,P0_LOCAL+ENVIO,0,NO,330,ComparaYa,0.17,0.02,Moda / calzado,www.legacy.com.ar
+175,SevenGamer,sevengamer,P2_ENVIO_SIN_LOCAL,2,NO,330,ComparaYa,0.17,0.02,Tecnología / gaming,sevengamer.com.ar
+176,Mía Secret,mia-secret,P3_SIN_EVIDENCIA,3,NO,327,ComparaYa,0.17,0.01,Sin categoría,miasecret.com.ar
+177,Mexx,mexx,P2_ENVIO_SIN_LOCAL,2,NO,321,ComparaYa,0.16,0.01,Tecnología / gaming,www.mexx.com.ar
+178,Nextgames,nextgames,P2_ENVIO_SIN_LOCAL,2,NO,319,ComparaYa,0.16,0.01,Tecnología / gaming,nextgames.com.ar
+179,Old Bridge,old-bridge,P0_LOCAL+ENVIO,0,NO,318,ComparaYa,0.16,0.01,Moda / calzado,www.oldbridge.com.ar
+180,Gepetto,gepetto,P3_SIN_EVIDENCIA,3,NO,314,ComparaYa,0.16,0.01,Moda / calzado,gepetto.com.ar
+181,Wanama,wanama,P0_LOCAL+ENVIO,0,NO,308,ComparaYa,0.16,0.01,Moda / calzado,www.wanama.com
+182,TotalPet,totalpet,P2_ENVIO_SIN_LOCAL,2,NO,307,ComparaYa,0.16,0.01,Sin categoría,www.totalpet.com.ar
+183,Motorola,motorola,P2_ENVIO_SIN_LOCAL,2,NO,299,ComparaYa,0.15,0.01,"Celular, Auricular, Smart Tv",www.motorola.com.ar
+184,Bensimon,bensimon,P3_SIN_EVIDENCIA,3,NO,275,ComparaYa,0.14,0.01,Sin categoría,www.bensimon.com.ar
+185,Fila,fila,P3_SIN_EVIDENCIA,3,NO,266,ComparaYa,0.14,0.01,Moda / calzado,tienda.fila.com.ar
+186,Skechers,skechers,P2_ENVIO_SIN_LOCAL,2,NO,256,ComparaYa,0.13,0.01,Sin categoría,skechers.com.ar
+187,Paraíso Gamer,paraiso-gamer,P3_SIN_EVIDENCIA,3,NO,237,ComparaYa,0.12,0.01,Tecnología / gaming,paraisogamer.com.ar
+188,Springwall,springwall,P2_ENVIO_SIN_LOCAL,2,NO,236,ComparaYa,0.12,0.01,Sin categoría,springwall.com.ar
+189,Dionisio Díaz,dionisio-diaz,P0_LOCAL+ENVIO,0,NO,234,ComparaYa,0.12,0.01,Neumáticos,www.dionisiodiaz.com.ar
+190,Planeta Descanso,planeta-descanso,P2_ENVIO_SIN_LOCAL,2,NO,232,ComparaYa,0.12,0.01,Sin categoría,www.planetadescanso.com.ar
+191,HF Tecnología,hf-tecnologia,P2_ENVIO_SIN_LOCAL,2,NO,231,ComparaYa,0.12,0.01,Tecnología / gaming,www.hftecnologia.com.ar
+192,Peter Pan,peter-pan,P3_SIN_EVIDENCIA,3,NO,217,ComparaYa,0.11,0.01,Sin categoría,peterpan.com.ar
+193,La Espumería,la-espumeria,P2_ENVIO_SIN_LOCAL,2,NO,209,ComparaYa,0.11,0.01,Hogar / muebles,www.laespumeria.com
+194,Smartlife,smartlife,P3_SIN_EVIDENCIA,3,NO,204,ComparaYa,0.1,0.01,Sin categoría,www.smartlife.com.ar
+195,The Gamer Shop,the-gamer-shop,P2_ENVIO_SIN_LOCAL,2,NO,200,ComparaYa,0.1,0.01,"Auricular, Camara, Router",www.thegamershop.com.ar
+196,Rever Pass,rever-pass,P2_ENVIO_SIN_LOCAL,2,NO,198,ComparaYa,0.1,0.01,Sin categoría,www.reverpass.com
+197,Whirlpool,whirlpool,P2_ENVIO_SIN_LOCAL,2,NO,191,ComparaYa,0.1,0.01,Electrodomésticos,www.whirlpool.com.ar
+198,Casa Fight,casa-fight,P3_SIN_EVIDENCIA,3,NO,185,ComparaYa,0.1,0.01,Sin categoría,www.casafight.com
+199,GomeriaYA,gomeriaya,P3_SIN_EVIDENCIA,3,NO,185,ComparaYa,0.1,0.01,Neumáticos / óptica,gomeriaya.com
+200,Longvie,longvie,P2_ENVIO_SIN_LOCAL,2,NO,175,ComparaYa,0.09,0.01,Sin categoría,longvie.com
+201,VCC-IT Solutions,vcc-it,P2_ENVIO_SIN_LOCAL,2,NO,174,ComparaYa,0.09,0.01,Tecnología / gaming,vccit.com.ar
+202,Tienda Personal,personal,P3_SIN_EVIDENCIA,3,NO,172,ComparaYa,0.09,0.01,Hogar / muebles,www.personal.com.ar
+203,Holy Haus,holy-haus,P3_SIN_EVIDENCIA,3,NO,171,ComparaYa,0.09,0.01,Sin categoría,holyhaus.com.ar
+204,Liliana,liliana,P3_SIN_EVIDENCIA,3,NO,168,ComparaYa,0.09,0.01,"Ventilador, Calefactor, Licuadora",liliana.com.ar
+205,Mil Hojas Juegos,mil-hojas-juegos,P2_ENVIO_SIN_LOCAL,2,NO,168,ComparaYa,0.09,0.01,Sin categoría,milhojasjuegos.com.ar
+206,BGH,bgh,P3_SIN_EVIDENCIA,3,NO,164,ComparaYa,0.08,0.01,"Cocina, Aire Acondicionado, Heladera",bgh.com.ar
+207,Tienda Philips,philips,P2_ENVIO_SIN_LOCAL,2,NO,158,ComparaYa,0.08,0.01,Sin categoría,www.tienda.philips.com.ar
+208,Megatek,megatek,P2_ENVIO_SIN_LOCAL,2,NO,156,ComparaYa,0.08,0.01,Tecnología / gaming,www.megatekinformatica.com
+209,DeMuebles,demuebles,P2_ENVIO_SIN_LOCAL,2,NO,152,ComparaYa,0.08,0.01,Hogar / muebles,tienda.demuebles.com.ar
+210,Tatas Home,tatas-home,P2_ENVIO_SIN_LOCAL,2,NO,143,ComparaYa,0.07,0.01,Sin categoría,www.tatashome.com.ar
+211,Timberland,timberland,P3_SIN_EVIDENCIA,3,NO,142,ComparaYa,0.07,0.01,Sin categoría,timberland.com.ar
+212,Chicco,chicco,P2_ENVIO_SIN_LOCAL,2,NO,139,ComparaYa,0.07,0.01,Sin categoría,chicco.com.ar
+213,Tevecompras,tevecompras,P3_SIN_EVIDENCIA,3,NO,131,ComparaYa,0.07,0.01,Hogar / muebles,www.tevecompras.com
+214,Beings,beings,P3_SIN_EVIDENCIA,3,NO,128,ComparaYa,0.07,0.01,"Motherboard, Monitor, Procesador",www.beings.com.ar
+215,Electrolux,electrolux,P3_SIN_EVIDENCIA,3,NO,126,ComparaYa,0.06,0.01,"Aspiradora, Lavarropas, Cocina",tienda.electrolux.com.ar
+216,Polistore (El Poli),polistore,P3_SIN_EVIDENCIA,3,NO,119,ComparaYa,0.06,0.01,Sin categoría,polistore.com.ar
+217,Christener,christener,P2_ENVIO_SIN_LOCAL,2,NO,116,ComparaYa,0.06,0.01,Sin categoría,christener.com.ar
+218,Stihl,stihl,P3_SIN_EVIDENCIA,3,NO,110,ComparaYa,0.06,0.01,Sin categoría,www.stihl.com.ar
+219,Espacio Electrónica,espacio-electronica,P2_ENVIO_SIN_LOCAL,2,NO,105,ComparaYa,0.05,0.0,Tecnología / gaming,espacioelectronica.com
+220,Tromen,tromen,P3_SIN_EVIDENCIA,3,NO,105,ComparaYa,0.05,0.0,Electrodomésticos,tromen.com
+221,Havaianas,havaianas,P0_LOCAL+ENVIO,0,NO,104,ComparaYa,0.05,0.0,Moda / calzado,havaianas.com.ar
+222,Sueño Dorado,sueno-dorado,P2_ENVIO_SIN_LOCAL,2,NO,104,ComparaYa,0.05,0.0,Hogar / muebles,suenodorado.com.ar
+223,Ultracomb,ultracomb,P3_SIN_EVIDENCIA,3,NO,86,ComparaYa,0.04,0.0,Sin categoría,ultracomb.com.ar
+224,Avellanas Bebés,avellanas-bebes,P3_SIN_EVIDENCIA,3,NO,81,ComparaYa,0.04,0.0,Juguetería / infantil,www.avellanasbebes.com
+225,Vertex Retail,vertex-retail,P2_ENVIO_SIN_LOCAL,2,NO,75,ComparaYa,0.04,0.0,Sin categoría,www.vrx.com.ar
+226,Oster,oster,P3_SIN_EVIDENCIA,3,NO,72,ComparaYa,0.04,0.0,Sin categoría,www.osterargentina.com
+227,Simmons,simmons,P3_SIN_EVIDENCIA,3,NO,72,ComparaYa,0.04,0.0,Hogar / muebles,www.simmons.com.ar
+228,iTech Store,itech-store,P2_ENVIO_SIN_LOCAL,2,NO,71,ComparaYa,0.04,0.0,Sin categoría,itechstore.com.ar
+229,Ena Sport,ena-sport,P3_SIN_EVIDENCIA,3,NO,69,ComparaYa,0.04,0.0,Moda / calzado,www.enasport.com
+230,Lider Notebooks,lider-notebooks,P2_ENVIO_SIN_LOCAL,2,NO,68,ComparaYa,0.03,0.0,Tecnología / gaming,lidernotebooks.com.ar
+231,Keter,keter,P2_ENVIO_SIN_LOCAL,2,NO,62,ComparaYa,0.03,0.0,Sin categoría,keter.com.ar
+232,LG Shop,lg-shop,P3_SIN_EVIDENCIA,3,NO,62,ComparaYa,0.03,0.0,"Monitor, Parlante, Heladera",shop.lg.com.ar
+233,Belmo,belmo,P2_ENVIO_SIN_LOCAL,2,NO,52,ComparaYa,0.03,0.0,Hogar / muebles,www.belmo.com.ar
+234,Thermos,thermos,P3_SIN_EVIDENCIA,3,NO,52,ComparaYa,0.03,0.0,Sin categoría,thermos.com.ar
+235,Bebesit,bebesit,P3_SIN_EVIDENCIA,3,NO,51,ComparaYa,0.03,0.0,Juguetería / infantil,www.bebesit.com.ar
+236,Córdoba Notebooks,cordoba-notebooks,P2_ENVIO_SIN_LOCAL,2,NO,51,ComparaYa,0.03,0.0,Tecnología / gaming,cordobanotebooks.com.ar
+237,Estado Gamer,estado-gamer,P3_SIN_EVIDENCIA,3,NO,50,ComparaYa,0.03,0.0,Tecnología / gaming,estadogamer.com.ar
+238,Lencería Avellaneda,lenceria-avellaneda,P3_SIN_EVIDENCIA,3,NO,45,ComparaYa,0.02,0.0,Moda / calzado,lenceriaavellaneda.com
+239,Golocan,golocan,P3_SIN_EVIDENCIA,3,NO,39,ComparaYa,0.02,0.0,Sin categoría,golocan.com.ar
+240,Jane Jones,jane-jones,P3_SIN_EVIDENCIA,3,NO,35,ComparaYa,0.02,0.0,Sin categoría,janejones.com
+241,AR-HARD,ar-hard,P2_ENVIO_SIN_LOCAL,2,NO,34,ComparaYa,0.02,0.0,Tecnología / gaming,ar-hard.com.ar
+242,CompuGarden,compugarden,P2_ENVIO_SIN_LOCAL,2,NO,30,ComparaYa,0.02,0.0,Tecnología / gaming,www.compugarden.com.ar
+243,TiendaNewsan,tiendanewsan,P3_SIN_EVIDENCIA,3,NO,25,ComparaYa,0.01,0.0,"Ventilador, Lavarropas, Heladera",tiendanewsan.com.ar
+244,37 Bytes,37-bytes,P3_SIN_EVIDENCIA,3,NO,24,ComparaYa,0.01,0.0,Tecnología / gaming,37bytes.com.ar
+245,Amazfit,amazfit,P3_SIN_EVIDENCIA,3,NO,22,ComparaYa,0.01,0.0,Sin categoría,amazfit.com.ar
+246,AliExpress,aliexpress,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Tecnología / gaming,es.aliexpress.com
+247,Bangho,bangho,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Tecnología / gaming,www.bangho.com.ar
+248,ChangoMás,changomas,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Sin categoría,www.masonline.com.ar
+249,Compra Cierta,compra-cierta,P2_ENVIO_SIN_LOCAL,2,NO,0,ComparaYa,0.0,0.0,Hogar / muebles,www.compracierta.com.ar
+250,DIA,dia,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Supermercado,diaonline.supermercadosdia.com.ar
+251,GameShop,gameshop,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Tecnología / gaming,www.gameshop.com.ar
+252,Hiper Libertad,hiper-libertad,P4_CERRADA,4,NO,0,ComparaYa,0.0,0.0,Supermercado,www.hiperlibertad.com.ar
+253,Open Sports,open-sports,P2_ENVIO_SIN_LOCAL,2,NO,0,ComparaYa,0.0,0.0,Deportes,www.opensports.com.ar
+254,RM Insumos,rm-insumos,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Sin categoría,www.rminsumos.com
+255,Tidi,tidi,P3_SIN_EVIDENCIA,3,NO,0,ComparaYa,0.0,0.0,Sin categoría,www.tidi.com.ar
+256,Venex,venex,P2_ENVIO_SIN_LOCAL,2,NO,0,ComparaYa,0.0,0.0,Sin categoría,www.venex.com.ar
+257,XT-PC,xt-pc,P2_ENVIO_SIN_LOCAL,2,NO,0,ComparaYa,0.0,0.0,Sin categoría,www.xt-pc.com.ar
+,Parfumerie,parfumerie,P0_LOCAL+ENVIO,0,NO,,Sin dato,,,Perfumería / cosmética,www.parfumerie.com.ar
