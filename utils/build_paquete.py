@@ -31,6 +31,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 from catalogo_electron import publicar_en_release
 
 BASE = Path(__file__).resolve().parent.parent
@@ -203,8 +204,14 @@ def armar_datos(con):
     # guardadas por EAN. Si siguen faltando y el unico super es Atomo, usar
     # el placeholder oficial que el sitio ya devolvia antes (el filtro de
     # Atomo.py lo descartaba y la tarjeta quedaba vacia).
-    ATOMO_PLACEHOLDER = (
-        "https://atomoconviene.com/atomo-ecommerce/img/p/es-default-home_default.jpg")
+    # El viejo placeholder remoto de Atomo ahora responde 404. Usar un icono
+    # embebido garantiza que la tarjeta no quede rota aunque no haya foto real.
+    ATOMO_PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + quote(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'>"
+        "<rect width='240' height='240' rx='28' fill='#eef4fb'/>"
+        "<path d='M78 88h84l10 100H68z' fill='none' stroke='#8ea6c4' stroke-width='9' stroke-linejoin='round'/>"
+        "<path d='M96 88V72a24 24 0 0 1 48 0v16' fill='none' stroke='#8ea6c4' stroke-width='9' stroke-linecap='round'/>"
+        "</svg>", safe="")
     for p in productos:
         if p.get("image_url"):
             continue

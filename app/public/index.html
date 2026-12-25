@@ -3434,6 +3434,37 @@ body > .tabs-principales + .mm-cat-row {
   .mm-explorar-grupo > summary small { flex-basis: 100%; margin-left: 26px; }
 }
 
+/* Las categorías viven dentro de Comparador: se ocultan con la pestaña. */
+#panel-comparar > .mm-cat-row { margin-top: 0; margin-bottom: 12px; }
+
+/* Nombres completos en Explorar categorías: dos columnas y texto que envuelve. */
+.mm-explorar-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 7px;
+}
+.mm-explorar-sub {
+  width: 100%;
+  max-width: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-radius: 12px;
+  white-space: normal;
+  line-height: 1.3;
+}
+.mm-explorar-sub span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mm-explorar-sub small { flex: 0 0 auto; padding-top: 1px; }
+@media (max-width: 680px) {
+  .mm-explorar-subs { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -10165,9 +10196,13 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       var gestionar = Array.prototype.slice.call(filters.querySelectorAll('button')).filter(function (b) { return /Gestionar/i.test(b.textContent || ''); })[0];
       if (gestionar) { gestionar.id = 'mm-gestionar-btn'; actions.appendChild(gestionar); }
       row.appendChild(scroller); row.appendChild(actions);
-      var tabs = document.querySelector('body > .tabs-principales');
-      if (tabs) tabs.insertAdjacentElement('afterend', row);
-      else filters.parentNode.insertBefore(row, filters.nextSibling);
+      var panel = document.getElementById('panel-comparar');
+      if (panel) panel.insertBefore(row, panel.firstChild);
+      else {
+        var tabs = document.querySelector('body > .tabs-principales');
+        if (tabs) tabs.insertAdjacentElement('afterend', row);
+        else filters.parentNode.insertBefore(row, filters.nextSibling);
+      }
     }
     var catSel = document.getElementById('cat');
     if (catSel) { catSel.style.display = 'none'; catSel.setAttribute('aria-hidden', 'true'); catSel.tabIndex = -1; }
