@@ -2852,6 +2852,196 @@ html[data-mm-tema="oscuro"] .mm-vista-titulo strong { color: #f1f6ff !important;
 #cart-panel .cart-item.drag-target { outline: 2px dashed var(--mm-blue); outline-offset: 2px; }
 #cart-panel .cart-item .motivos { margin-top: 0; }
 
+/* Tiendas activas: botón en la leyenda + ventana con catálogo y tarjetas on/off. */
+.mm-tiendas-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 13px;
+  border: 1px solid var(--mm-border);
+  border-radius: 13px;
+  background: var(--mm-card);
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 780;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(20, 45, 80, .06);
+}
+.mm-tiendas-btn:hover { border-color: var(--mm-blue); color: var(--mm-blue); transform: translateY(-1px); }
+.mm-tiendas-btn-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--mm-surface-2);
+  color: var(--mm-muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.mm-tiendas-dialog {
+  width: min(880px, 96vw);
+  max-width: 880px;
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 24px;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(8, 24, 54, .32);
+}
+.mm-tiendas-dialog::backdrop { background: rgba(8, 24, 54, .5); backdrop-filter: blur(3px); }
+.mm-tiendas-modal { display: flex; flex-direction: column; max-height: 92vh; background: var(--mm-card); }
+.mm-tiendas-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--mm-card);
+}
+.mm-tiendas-head h2 { margin: 0; color: var(--mm-ink); font-size: 22px; font-weight: 850; letter-spacing: -.02em; }
+.mm-tiendas-head p { margin: 5px 0 0; color: var(--mm-muted); font-size: 13px; }
+.mm-tiendas-cerrar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mm-tiendas-cerrar:hover { background: var(--mm-surface-3); color: var(--mm-blue); }
+.mm-tiendas-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px 0;
+  background: var(--mm-card);
+}
+.mm-tiendas-search {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  background: var(--mm-surface);
+  color: var(--mm-muted);
+}
+.mm-tiendas-search:focus-within { border-color: var(--mm-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mm-blue) 15%, transparent); }
+.mm-tiendas-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.mm-tiendas-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.mm-tiendas-accion {
+  min-height: 42px;
+  padding: 9px 13px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.mm-tiendas-accion:hover { border-color: var(--mm-blue); color: var(--mm-blue); background: var(--mm-surface-3); }
+.mm-tiendas-resumen { padding: 10px 24px 6px; color: var(--mm-muted); font-size: 12px; font-weight: 650; background: var(--mm-card); }
+.mm-tiendas-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--mm-card);
+}
+.mm-tienda-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 13px;
+  border: 1px solid var(--mm-border);
+  border-radius: 17px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s, border-color .14s, background .14s, box-shadow .14s;
+}
+.mm-tienda-card:hover { transform: translateY(-1px); border-color: var(--mm-blue); box-shadow: 0 7px 18px rgba(20, 45, 80, .08); }
+.mm-tienda-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--mm-blue) 35%, transparent); outline-offset: 2px; }
+.mm-tienda-card.activa { background: var(--mm-card); border-color: color-mix(in srgb, var(--mm-blue) 45%, var(--mm-border)); box-shadow: 0 5px 16px rgba(20, 45, 80, .06); }
+.mm-tienda-card.inactiva { background: transparent; opacity: .68; }
+.mm-tienda-card-avatar {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 850;
+}
+.mm-tienda-card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mm-tienda-card-info strong { color: var(--mm-ink); font-size: 13.5px; font-weight: 780; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-tienda-card-info small { color: var(--mm-muted); font-size: 11.5px; font-weight: 600; }
+.mm-tienda-card-switch { flex: 0 0 auto; display: inline-flex; align-items: center; }
+.mm-tienda-card-track {
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--mm-border);
+  transition: background .14s;
+}
+.mm-tienda-card-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mm-card);
+  box-shadow: 0 1px 3px rgba(8, 24, 54, .25);
+  transition: transform .14s;
+}
+.mm-tienda-card.activa .mm-tienda-card-track { background: var(--mm-blue); }
+.mm-tienda-card.activa .mm-tienda-card-thumb { transform: translateX(16px); }
+.mm-tiendas-vacio { padding: 28px 24px 36px; color: var(--mm-muted); text-align: center; font-size: 13px; background: var(--mm-card); }
+.mm-tiendas-vacio[hidden] { display: none !important; }
+
+@media (max-width: 680px) {
+  .mm-tiendas-head { padding: 18px 18px 12px; }
+  .mm-tiendas-toolbar { padding: 12px 18px 0; }
+  .mm-tiendas-resumen { padding: 10px 18px 6px; }
+  .mm-tiendas-lista { grid-template-columns: 1fr; padding: 8px 18px 20px; }
+  .mm-tiendas-acciones { width: 100%; }
+  .mm-tiendas-accion { flex: 1; }
+}
+
 </style>
 </head>
 <body>
@@ -6728,39 +6918,52 @@ const COLORES_FILA = {
 // comparaciones: diferencia entre supers, empates y exclusivos. Se guardan en
 // localStorage para que la seleccion sobreviva al refresh.
 var supersActivos = [];
+var supersExplicitos = false;
 // El selector "sin promo / solo promos / off" se quito (seccion 66): el modo
 // queda SIEMPRE en 'off', que es el de siempre (precio con la promo aplicada).
 var modoPromos = 'off';
 
 function cargarPreferencias() {
   try {
-    const guardados = JSON.parse(localStorage.getItem('mm_supers') || 'null');
-    if (Array.isArray(guardados)) supersActivos = guardados;
+    const crudo = localStorage.getItem('mm_supers');
+    if (crudo !== null) {
+      const guardados = JSON.parse(crudo);
+      if (Array.isArray(guardados)) {
+        supersActivos = guardados;
+        supersExplicitos = true;
+      }
+    }
   } catch (e) {}
 }
 
 function guardarPreferencias() {
+  supersExplicitos = true;
   try {
     localStorage.setItem('mm_supers', JSON.stringify(supersActivos));
   } catch (e) {}
 }
 
-// Si nunca se eligio nada, arrancan todos tildados.
+// Si nunca se eligio nada, arrancan todas. [] explicito = ninguna.
+function tiendasActivasEfectivas() {
+  const todos = supersCargados.map(s => s.id);
+  if (!supersExplicitos) return todos.slice();
+  return supersActivos.filter(id => todos.includes(id));
+}
+
 function supersDeLaConsulta() {
   const todos = supersCargados.map(s => s.id);
+  if (!supersExplicitos) return todos.join(',');
   const tildados = supersActivos.filter(id => todos.includes(id));
-  return (tildados.length ? tildados : todos).join(',');
+  // El servidor y el adaptador local necesitan un valor que no sea "sin filtro".
+  return tildados.length ? tildados.join(',') : '__ninguna__';
 }
 
 function alternarSuper(id, tildado) {
   const todos = supersCargados.map(s => s.id);
-  let act = supersActivos.filter(x => todos.includes(x));
-  if (!act.length) act = todos.slice();          // venia todo tildado
+  let act = tiendasActivasEfectivas();
   if (tildado) { if (!act.includes(id)) act.push(id); }
   else         { act = act.filter(x => x !== id); }
-  // No se puede dejar la comparacion sin supers: si se destilda el ultimo,
-  // se vuelve a tildar solo. El servidor necesita al menos uno.
-  if (!act.length) act = [id];
+  supersExplicitos = true;
   supersActivos = act;
   guardarPreferencias();
   pintarSelectExcl();
@@ -6801,8 +7004,12 @@ function pintarSelectExcl() {
   const sel = document.getElementById('excl-super');
   if (!sel) return;
   const todos = supersCargados.map(s => s.id);
-  const act = supersActivos.filter(x => todos.includes(x));
-  const lista = act.length ? act : todos;
+  const act = tiendasActivasEfectivas();
+  if (!act.length) {
+    sel.innerHTML = '<option value="">Sin tiendas activas</option>';
+    return;
+  }
+  const lista = act;
   const previo = sel.value;
   sel.innerHTML = lista.map(id => `<option value="${esc(id)}">${esc(nombreSuper(id))}</option>`).join('');
   if (lista.includes(previo)) sel.value = previo;
@@ -9162,31 +9369,177 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     });
   }
 
-  /* ---------- Leyenda: chips con avatar de color real y fecha ---------- */
+  /* ---------- Tiendas activas: botón + ventana con catálogo ---------- */
+  var mmTiendaCounts = null;
+  var mmTiendaCountsCargando = false;
+  var mmTiendasBuscador = '';
+  var mmTiendasDialogo = null;
+
+  function mmTiendasActivas() {
+    if (typeof tiendasActivasEfectivas === 'function') return tiendasActivasEfectivas();
+    var todos = (typeof supersCargados !== 'undefined' && supersCargados || []).map(function (s) { return s.id; });
+    if (typeof supersExplicitos !== 'undefined' && supersExplicitos &&
+        typeof supersActivos !== 'undefined') {
+      return supersActivos.filter(function (x) { return todos.indexOf(x) !== -1; });
+    }
+    return todos;
+  }
+
+  function mmCargarConteosTiendas(cb) {
+    if (mmTiendaCounts !== null) { if (cb) cb(); return; }
+    if (mmTiendaCountsCargando) return;
+    mmTiendaCountsCargando = true;
+    var headers = (typeof authHeaders === 'function') ? authHeaders() : {};
+    fetch('/api/health', { headers: headers })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { mmTiendaCounts = (d && typeof d === 'object') ? d : {}; })
+      .catch(function () { mmTiendaCounts = {}; })
+      .then(function () {
+        mmTiendaCountsCargando = false;
+        if (cb) cb();
+      });
+  }
+
+  function mmTiendaCountTexto(s) {
+    if (mmTiendaCounts === null) return 'Cargando productos…';
+    var h = mmTiendaCounts[s.id];
+    var n = h && typeof h.total === 'number' ? h.total
+      : (typeof s.product_count === 'number' ? s.product_count : null);
+    if (n === null) return 'Sin dato';
+    try { return Number(n).toLocaleString('es-AR') + (n === 1 ? ' producto' : ' productos'); }
+    catch (e) { return n + (n === 1 ? ' producto' : ' productos'); }
+  }
+
+  function mmCrearDialogoTiendas() {
+    if (mmTiendasDialogo) return mmTiendasDialogo;
+    var dlg = document.createElement('dialog');
+    dlg.id = 'mm-tiendas-dialog';
+    dlg.className = 'mm-tiendas-dialog';
+    dlg.setAttribute('aria-labelledby', 'mm-tiendas-titulo');
+    dlg.innerHTML =
+      '<div class="mm-tiendas-modal">' +
+        '<div class="mm-tiendas-head">' +
+          '<div><h2 id="mm-tiendas-titulo">Tiendas</h2>' +
+          '<p>Elegí qué tiendas participan en las comparaciones.</p></div>' +
+          '<button type="button" class="mm-tiendas-cerrar" aria-label="Cerrar tiendas">✕</button>' +
+        '</div>' +
+        '<div class="mm-tiendas-toolbar">' +
+          '<label class="mm-tiendas-search"><span aria-hidden="true">🔎</span>' +
+          '<input id="mm-tiendas-buscar" type="search" autocomplete="off" placeholder="Buscar tienda…" aria-label="Buscar tienda"></label>' +
+          '<div class="mm-tiendas-acciones">' +
+            '<button type="button" class="mm-tiendas-accion" data-mm-accion-tiendas="on">Activar todos</button>' +
+            '<button type="button" class="mm-tiendas-accion" data-mm-accion-tiendas="off">Desactivar todos</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mm-tiendas-resumen" id="mm-tiendas-resumen"></div>' +
+        '<div class="mm-tiendas-lista" id="mm-tiendas-lista" role="list"></div>' +
+        '<div class="mm-tiendas-vacio" id="mm-tiendas-vacio" hidden>No hay tiendas con ese nombre.</div>' +
+      '</div>';
+    document.body.appendChild(dlg);
+    mmTiendasDialogo = dlg;
+    var input = dlg.querySelector('#mm-tiendas-buscar');
+    input.addEventListener('input', function () {
+      mmTiendasBuscador = this.value || '';
+      mmPintarTiendasModal();
+    });
+    dlg.querySelector('.mm-tiendas-cerrar').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelectorAll('[data-mm-accion-tiendas]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mmTodasTiendas(b.getAttribute('data-mm-accion-tiendas') === 'on');
+      });
+    });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) dlg.close();
+    });
+    return dlg;
+  }
+
+  function mmTiendaNormaliza(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function mmPintarTiendasModal() {
+    var dlg = mmTiendasDialogo;
+    if (!dlg) return;
+    var q = mmTiendaNormaliza(mmTiendasBuscador);
+    var todas = (typeof supersCargados !== 'undefined' && supersCargados || []).slice();
+    var activas = mmTiendasActivas();
+    var visibles = todas.filter(function (s) {
+      if (!q) return true;
+      return mmTiendaNormaliza(s.nombre).indexOf(q) !== -1 || mmTiendaNormaliza(s.id).indexOf(q) !== -1;
+    }).sort(function (a, b) { return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'); });
+    var cards = visibles.map(function (s) {
+      var activa = activas.indexOf(s.id) !== -1;
+      var color = '#5b7fb0';
+      try { color = (typeof tiendaInfo === 'function' && tiendaInfo(s.id).color) || s.color || color; } catch (e) {}
+      var letra = String(s.nombre || s.id || '?').trim().charAt(0).toUpperCase();
+      return '<button type="button" class="mm-tienda-card ' + (activa ? 'activa' : 'inactiva') + '"' +
+        ' role="switch" aria-checked="' + (activa ? 'true' : 'false') + '"' +
+        ' data-mm-tienda-id="' + esc(s.id) + '" title="' + (activa ? 'Desactivar tienda' : 'Activar tienda') + '">' +
+        '<span class="mm-tienda-card-avatar" style="background:' + esc(color) + ';color:' + colorContraste(color) + '" aria-hidden="true">' + esc(letra) + '</span>' +
+        '<span class="mm-tienda-card-info"><strong>' + esc(s.nombre) + '</strong>' +
+        '<small>' + esc(mmTiendaCountTexto(s)) + '</small></span>' +
+        '<span class="mm-tienda-card-switch" aria-hidden="true"><span class="mm-tienda-card-track"><span class="mm-tienda-card-thumb"></span></span></span>' +
+      '</button>';
+    }).join('');
+    dlg.querySelector('#mm-tiendas-lista').innerHTML = cards;
+    dlg.querySelector('#mm-tiendas-vacio').hidden = visibles.length !== 0;
+    dlg.querySelector('#mm-tiendas-resumen').textContent = visibles.length + ' de ' + todas.length +
+      ' tiendas · ' + activas.length + ' activas';
+    dlg.querySelectorAll('[data-mm-tienda-id]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mmToggleTienda(b.getAttribute('data-mm-tienda-id'));
+      });
+    });
+    var input = dlg.querySelector('#mm-tiendas-buscar');
+    if (input && input.value !== mmTiendasBuscador) input.value = mmTiendasBuscador;
+  }
+
+  function mmAbrirTiendasModal() {
+    var dlg = mmCrearDialogoTiendas();
+    mmPintarTiendasModal();
+    if (!dlg.open) dlg.showModal();
+    mmCargarConteosTiendas(function () { if (dlg.open) mmPintarTiendasModal(); });
+  }
+
+  function mmToggleTienda(id) {
+    var activa = mmTiendasActivas().indexOf(id) !== -1;
+    if (typeof alternarSuper === 'function') alternarSuper(id, !activa);
+    renderLeyendaNueva();
+    mmPintarTiendasModal();
+  }
+
+  function mmTodasTiendas(activar) {
+    var todas = (typeof supersCargados !== 'undefined' && supersCargados || []).map(function (s) { return s.id; });
+    if (typeof supersExplicitos !== 'undefined') supersExplicitos = true;
+    if (typeof supersActivos !== 'undefined') supersActivos = activar ? todas.slice() : [];
+    if (typeof guardarPreferencias === 'function') guardarPreferencias();
+    if (typeof pintarSelectExcl === 'function') pintarSelectExcl();
+    if (typeof eansFijo !== 'undefined') eansFijo = null;
+    if (typeof loadProducts === 'function') loadProducts(true);
+    renderLeyendaNueva();
+    mmPintarTiendasModal();
+  }
+
+  window.__mmAbrirTiendas = mmAbrirTiendasModal;
+  window.__mmCerrarTiendas = function () { if (mmTiendasDialogo) mmTiendasDialogo.close(); };
+  window.__mmToggleTienda = mmToggleTienda;
+
   function renderLeyendaNueva() {
     var cont = document.getElementById('leyenda');
     if (!cont) return;
     if (typeof supersCargados === 'undefined' || !supersCargados.length) {
-      cont.innerHTML = '<span class="mm-leyenda-title">Supermercados a tener en cuenta:</span><span class="vacio">Cargando tiendas…</span>';
+      cont.innerHTML = '<span class="mm-leyenda-title">Cargando tiendas…</span>';
       return;
     }
-    var todos = supersCargados.map(function (s) { return s.id; });
-    var activos = (typeof supersActivos !== 'undefined' ? supersActivos : []).filter(function (x) { return todos.indexOf(x) !== -1; });
-    var estanTodos = !activos.length || activos.length === todos.length;
-    var chips = supersCargados.map(function (s) {
-      var tildado = estanTodos || activos.indexOf(s.id) !== -1;
-      var cuando = null;
-      try { cuando = typeof textoActualizacion === 'function' ? textoActualizacion(s.id) : null; } catch (e) {}
-      var color = tiendaInfo(s.id).color || s.color || '#5b7fb0';
-      var letra = String(s.nombre || s.id || '?').trim().charAt(0).toUpperCase();
-      return '<label class="mm-tienda-chip ' + (tildado ? '' : 'apagado') + '" title="Incluir en las comparaciones' + (cuando && cuando.largo ? ' · ' + esc(cuando.largo) : '') + '">' +
-        '<input type="checkbox" ' + (tildado ? 'checked' : '') + ' aria-label="' + esc(s.nombre) + '" onchange="alternarSuper(\'' + esc(s.id) + '\', this.checked)">' +
-        '<span class="mm-store-avatar" style="background:' + esc(color) + ';color:' + colorContraste(color) + '" aria-hidden="true">' + esc(letra) + '</span>' +
-        '<span class="mm-tienda-nombre">' + esc(s.nombre) + '</span>' +
-        (cuando && cuando.corto ? '<span class="chip-fecha ' + (cuando.viejo ? 'viejo' : '') + '">' + esc(cuando.corto) + '</span>' : '') +
-      '</label>';
-    }).join('');
-    cont.innerHTML = '<span class="mm-leyenda-title">Supermercados a tener en cuenta:</span><div class="mm-tiendas" role="group" aria-label="Tiendas para comparar">' + chips + '</div>';
+    var activas = mmTiendasActivas();
+    cont.innerHTML = '<button type="button" id="mm-tiendas-btn" class="mm-tiendas-btn" aria-haspopup="dialog"' +
+      ' aria-controls="mm-tiendas-dialog" title="Ver y elegir tiendas activas">' +
+      '<span aria-hidden="true">🏪</span><span>Tiendas activas</span>' +
+      '<span class="mm-tiendas-btn-count">' + activas.length + '/' + supersCargados.length + '</span>' +
+      '</button>';
+    var btn = document.getElementById('mm-tiendas-btn');
+    if (btn) btn.addEventListener('click', function () { window.__mmAbrirTiendas(); });
     var antesExcl = MMD.controls.exclSuper;
     normalizarExcl();
     if (antesExcl !== MMD.controls.exclSuper && document.querySelector('.mm-seccion')) {
@@ -9195,6 +9548,9 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     }
     actualizarContadorTiendas();
     if (typeof window.__mmPoblarCaidaSuper === 'function') window.__mmPoblarCaidaSuper();
+    if (mmTiendaCounts === null) mmCargarConteosTiendas(function () {
+      if (mmTiendasDialogo && mmTiendasDialogo.open) mmPintarTiendasModal();
+    });
   }
 
   /* ---------- Tema ---------- */
@@ -9643,17 +9999,17 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (!sid) return;
     if (typeof supersCargados === 'undefined' || !supersCargados.length) return;
     if (!supersCargados.some(function (s) { return s.id === sid; })) return;
-    if (typeof supersActivos !== 'undefined' && Array.isArray(supersActivos) &&
-        supersActivos.indexOf(sid) === -1) {
-      supersActivos.push(sid);
-      try { localStorage.setItem('mm_supers', JSON.stringify(supersActivos)); } catch (e) {}
-      Array.prototype.forEach.call(document.querySelectorAll('#leyenda input[type="checkbox"]'), function (cb) {
-        if ((cb.getAttribute('onchange') || '').indexOf("'" + sid + "'") >= 0) {
-          cb.checked = true;
-          var lab = cb.closest ? cb.closest('label') : null;
-          if (lab) lab.classList.remove('apagado');
-        }
-      });
+    if (typeof tiendasActivasEfectivas === 'function' &&
+        tiendasActivasEfectivas().indexOf(sid) === -1) {
+      var actuales = tiendasActivasEfectivas();
+      actuales.push(sid);
+      if (typeof supersExplicitos !== 'undefined') supersExplicitos = true;
+      if (typeof supersActivos !== 'undefined' && Array.isArray(supersActivos)) {
+        supersActivos = actuales;
+        try { localStorage.setItem('mm_supers', JSON.stringify(supersActivos)); } catch (e) {}
+      }
+      if (typeof renderLeyendaNueva === 'function') renderLeyendaNueva();
+      if (mmTiendasDialogo && mmTiendasDialogo.open) mmPintarTiendasModal();
     }
   }
   window.__mmAsegurarSuperCaida = asegurarSuperCaida;
