@@ -3,15 +3,15 @@
  "catalogo": {
   "vea": {
    "filas": 46342,
-   "stock": 6655,
-   "promo": 2344,
+   "stock": 6665,
+   "promo": 2346,
    "verduleria": 244
   },
   "coto": {
    "filas": 96496,
    "stock": 39336,
    "promo": 24144,
-   "verduleria": 434
+   "verduleria": 428
   },
   "jumbo": {
    "filas": 15848,
@@ -20,9 +20,9 @@
    "verduleria": 463
   },
   "carrefour": {
-   "filas": 20805,
-   "stock": 7061,
-   "promo": 4898,
+   "filas": 20813,
+   "stock": 7058,
+   "promo": 4909,
    "verduleria": 44
   },
   "atomo": {
