@@ -44,6 +44,10 @@ Tiendas afectadas: **Vea 265**, **Atomo 60**.
   `es-default-home_default.jpg`, y `Atomo.py` lo descartaba. El constructor vuelve a usarlo cuando falta la foto.
 - Cambios en `utils/build_paquete.py`; se dispara el workflow de datos tras commitear para regenerar el release.
 
+**Resultado del workflow (25/12/2026, run 51784545388): success.** Release `datos-2026-12-25` regenerado:
+**51.309 productos, 0 sin foto**, zip 3.692.330 bytes. Se recuperaron las 259 Vea por RefId y las 60 Atomo
+con el placeholder; las 6 Vea restantes tambien aparecieron en el JSONL de la corrida. La regresion quedo cerrada.
+
 ## Pruebas UI (mock)
 
 - Pestañas: `body > .tabs-principales` aplica borde inferior de 3 px y sin fondo pill; la fila siguiente es `mm-cat-row`.
