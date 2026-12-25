@@ -3042,6 +3042,398 @@ html[data-mm-tema="oscuro"] .mm-vista-titulo strong { color: #f1f6ff !important;
   .mm-tiendas-accion { flex: 1; }
 }
 
+/* ===== Ajustes de cabecera, pestañas y catálogo (1.3.4) ===== */
+
+/* La cinta de favoritos/alertas/tiendas activas mide justo lo que contiene. */
+#panel-comparar > .barra-supers {
+  display: inline-flex !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  margin-bottom: 12px !important;
+}
+#panel-comparar > .barra-supers .favoritos-alertas {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px !important;
+  flex: 0 0 auto;
+}
+#panel-comparar > .barra-supers .favoritos-alertas .watchlist-btn {
+  width: 100%;
+  min-width: 132px;
+  justify-content: center;
+}
+#panel-comparar > .barra-supers #leyenda {
+  flex: 0 0 auto;
+  margin-left: 0;
+}
+
+/* Comparador / Inventario / Historial: pestañas reales, no botones. */
+body > .tabs-principales {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 !important;
+  margin: 14px 0 0 !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--mm-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+body > .tabs-principales .tab-principal {
+  margin: 0 !important;
+  padding: 11px 20px 10px !important;
+  border: 0 !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--mm-muted) !important;
+  font-size: 14px !important;
+  font-weight: 720 !important;
+  cursor: pointer;
+}
+body > .tabs-principales .tab-principal:hover {
+  background: transparent !important;
+  color: var(--mm-ink) !important;
+}
+body > .tabs-principales .tab-principal.active {
+  background: transparent !important;
+  border-bottom-color: var(--mm-blue) !important;
+  color: var(--mm-blue) !important;
+  font-weight: 820 !important;
+}
+html[data-mm-tema="oscuro"] body > .tabs-principales .tab-principal {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #b8c9e2 !important;
+}
+html[data-mm-tema="oscuro"] body > .tabs-principales .tab-principal.active {
+  background: transparent !important;
+  border-bottom-color: #7db2ff !important;
+  color: #cfe2ff !important;
+}
+
+/* La fila de categorías vive debajo de las pestañas. */
+body > .tabs-principales + .mm-cat-row {
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+
+/* Inventario: tarjetas del lenguaje visual de MarketMax. */
+#pestana-inventario {
+  background: var(--mm-card) !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--mm-shadow) !important;
+  padding: 18px 18px 20px !important;
+}
+#pestana-inventario .inv-wrap { gap: 18px; padding-top: 0; }
+#pestana-inventario .inv-listas {
+  flex-basis: 220px;
+  padding: 12px !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 17px !important;
+  background: var(--mm-surface) !important;
+}
+#pestana-inventario .inv-titulo { color: var(--mm-ink); font-size: 14px; }
+#pestana-inventario .inv-lista-btn {
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  padding: 9px 10px !important;
+  color: var(--mm-ink) !important;
+  background: transparent !important;
+  font-size: 12.5px !important;
+}
+#pestana-inventario .inv-lista-btn:hover { background: var(--mm-surface-3) !important; }
+#pestana-inventario .inv-lista-btn.active {
+  background: var(--mm-blue) !important;
+  border-color: var(--mm-blue) !important;
+  color: #fff !important;
+}
+#pestana-inventario .inv-lista-btn.favoritos-btn { background: #ffe680 !important; color: #6a4d00 !important; }
+#pestana-inventario .inv-lista-btn.favoritos-btn.active { background: #f1c40f !important; color: #3d2f00 !important; }
+#pestana-inventario .inv-cabecera { gap: 8px; margin-bottom: 12px; }
+#pestana-inventario .inv-cabecera h3 { color: var(--mm-ink); font-size: 20px !important; font-weight: 820; letter-spacing: -.02em; }
+#pestana-inventario .inv-cabecera .watchlist-btn {
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 999px !important;
+  background: var(--mm-surface) !important;
+  color: var(--mm-ink) !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+}
+#pestana-inventario .inv-masiva {
+  padding: 9px 11px !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 14px !important;
+  background: var(--mm-surface) !important;
+}
+#pestana-inventario .inv-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+#pestana-inventario .inv-item,
+#pestana-inventario .inv-item.inv-item-super {
+  gap: 10px;
+  padding: 11px 12px !important;
+  margin: 0 !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 14px !important;
+  background: var(--mm-card) !important;
+  color: var(--mm-ink) !important;
+  box-shadow: 0 4px 14px rgba(20, 45, 80, .05);
+}
+#pestana-inventario .inv-item:hover,
+#pestana-inventario .inv-item.inv-item-super:hover {
+  background: var(--mm-card) !important;
+  border-color: color-mix(in srgb, var(--mm-blue) 35%, var(--mm-border)) !important;
+}
+#pestana-inventario .inv-item-super .nom,
+#pestana-inventario .inv-item-super .precio {
+  color: var(--mm-ink) !important;
+  text-shadow: none !important;
+}
+#pestana-inventario .inv-item .nom { font-size: 13px; font-weight: 680; }
+#pestana-inventario .inv-item .precio { color: var(--mm-green) !important; font-weight: 800; }
+#pestana-inventario .inv-item-super .super-item {
+  max-width: 180px;
+  padding: 5px 7px !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 9px !important;
+  background: var(--mm-surface) !important;
+  color: var(--mm-ink) !important;
+  font-size: 11px !important;
+}
+#pestana-inventario .inv-vacio { color: var(--mm-muted); }
+
+/* Detalle del carrito: mismas tarjetas y tablas limpias del programa. */
+#cart-panel .mm-cart-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--mm-ink);
+}
+#cart-panel .mm-cart-detalle > div {
+  margin-top: 0 !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--mm-border) !important;
+}
+#cart-panel .mm-cart-detalle > div:first-child {
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+#cart-panel .mm-cart-detalle table {
+  width: 100% !important;
+  margin-top: 4px !important;
+  border-collapse: separate !important;
+  border-spacing: 0 6px !important;
+  font-size: 12px !important;
+  table-layout: fixed;
+}
+#cart-panel .mm-cart-detalle thead th {
+  padding: 0 7px 2px !important;
+  color: var(--mm-muted) !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+#cart-panel .mm-cart-detalle tbody td {
+  padding: 9px 7px !important;
+  color: var(--mm-ink) !important;
+  background: var(--mm-card) !important;
+  border-top: 1px solid var(--mm-border) !important;
+  border-bottom: 1px solid var(--mm-border) !important;
+  vertical-align: top;
+}
+#cart-panel .mm-cart-detalle tbody td:first-child {
+  border-left: 1px solid var(--mm-border) !important;
+  border-radius: 11px 0 0 11px;
+}
+#cart-panel .mm-cart-detalle tbody td:last-child {
+  border-right: 1px solid var(--mm-border) !important;
+  border-radius: 0 11px 11px 0;
+  color: var(--mm-green) !important;
+  font-weight: 800;
+}
+#cart-panel .mm-cart-detalle .super-item,
+#cart-panel .mm-cart-detalle [style*="border-top"] { border-top-color: var(--mm-border) !important; }
+#cart-panel .mm-cart-detalle [style*="color:#0a6630"] { color: var(--mm-green) !important; }
+#cart-panel .mm-cart-detalle [style*="color:#666"],
+#cart-panel .mm-cart-detalle [style*="color:#888"],
+#cart-panel .mm-cart-detalle [style*="color:#999"] { color: var(--mm-muted) !important; }
+
+/* Botón Explorar categorías (a la izquierda de claro/oscuro). */
+#mm-explorar-btn {
+  white-space: nowrap;
+  font-size: 11px !important;
+  padding: 8px 10px !important;
+}
+@media (max-width: 1150px) {
+  #mm-explorar-btn .mm-explorar-label { display: none; }
+}
+
+/* Ventana Explorar categorías. */
+.mm-explorar-dialog {
+  width: min(940px, 96vw);
+  max-width: 940px;
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 24px;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(8, 24, 54, .32);
+}
+.mm-explorar-dialog::backdrop { background: rgba(8, 24, 54, .5); backdrop-filter: blur(3px); }
+.mm-explorar-modal { display: flex; flex-direction: column; max-height: 92vh; background: var(--mm-card); }
+.mm-explorar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--mm-card);
+}
+.mm-explorar-head h2 { margin: 0; color: var(--mm-ink); font-size: 22px; font-weight: 850; letter-spacing: -.02em; }
+.mm-explorar-head p { margin: 5px 0 0; color: var(--mm-muted); font-size: 13px; }
+.mm-explorar-cerrar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mm-explorar-cerrar:hover { background: var(--mm-surface-3); color: var(--mm-blue); }
+.mm-explorar-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px 10px;
+  background: var(--mm-card);
+}
+.mm-explorar-search {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  background: var(--mm-surface);
+  color: var(--mm-muted);
+}
+.mm-explorar-search:focus-within { border-color: var(--mm-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mm-blue) 15%, transparent); }
+.mm-explorar-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.mm-explorar-todas {
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.mm-explorar-todas:hover { border-color: var(--mm-blue); color: var(--mm-blue); background: var(--mm-surface-3); }
+.mm-explorar-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 4px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--mm-card);
+}
+.mm-explorar-grupo {
+  border: 1px solid var(--mm-border);
+  border-radius: 15px;
+  background: var(--mm-surface);
+  overflow: hidden;
+}
+.mm-explorar-grupo > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--mm-ink);
+  font-size: 13px;
+  font-weight: 780;
+  user-select: none;
+}
+.mm-explorar-grupo > summary::-webkit-details-marker { display: none; }
+.mm-explorar-grupo > summary::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--mm-muted);
+  transition: transform .15s;
+}
+.mm-explorar-grupo[open] > summary::after { transform: rotate(90deg); }
+.mm-explorar-grupo-icono { font-size: 17px; }
+.mm-explorar-grupo-nombre { flex: 1; min-width: 0; }
+.mm-explorar-grupo > summary small { color: var(--mm-muted); font-size: 11px; font-weight: 600; }
+.mm-explorar-subs { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 14px; }
+.mm-explorar-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-card);
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+.mm-explorar-sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-explorar-sub small { color: var(--mm-muted); font-size: 10.5px; font-weight: 600; }
+.mm-explorar-sub:hover { border-color: var(--mm-blue); color: var(--mm-blue); background: var(--mm-surface-3); }
+.mm-explorar-vacio { padding: 28px 16px; color: var(--mm-muted); text-align: center; font-size: 13px; }
+
+@media (max-width: 680px) {
+  .mm-explorar-head { padding: 18px 18px 12px; }
+  .mm-explorar-toolbar { padding: 12px 18px 8px; }
+  .mm-explorar-lista { padding: 4px 18px 20px; }
+  .mm-explorar-grupo > summary { flex-wrap: wrap; }
+  .mm-explorar-grupo > summary small { flex-basis: 100%; margin-left: 26px; }
+}
+
 </style>
 </head>
 <body>
@@ -3093,11 +3485,11 @@ html[data-mm-tema="oscuro"] .mm-vista-titulo strong { color: #f1f6ff !important;
      Comparar = la tabla de siempre. Inventario = listas, favoritos y alertas.
      La de inventario oculta la tabla; no borra sus datos, solo la tapa. -->
 <div class="tabs-principales" role="tablist">
-  <button type="button" class="tab-principal active" data-pestana="comparar"
+  <button type="button" role="tab" aria-selected="true" class="tab-principal active" data-pestana="comparar"
           onclick="setPestana('comparar')">🛒 Comparador</button>
-  <button type="button" class="tab-principal" data-pestana="inventario"
+  <button type="button" role="tab" aria-selected="false" class="tab-principal" data-pestana="inventario"
           onclick="setPestana('inventario')">📋 Inventario</button>
-  <button type="button" class="tab-principal" data-pestana="historial"
+  <button type="button" role="tab" aria-selected="false" class="tab-principal" data-pestana="historial"
           onclick="setPestana('historial')">🧾 Historial</button>
 </div>
 
@@ -4380,6 +4772,7 @@ function setPestana(cual) {
   pestanaActual = cual;
   for (const b of document.querySelectorAll('.tab-principal')) {
     b.classList.toggle('active', b.dataset.pestana === cual);
+    if (b.dataset.pestana) b.setAttribute('aria-selected', b.dataset.pestana === cual ? 'true' : 'false');
   }
   document.getElementById('panel-comparar').style.display = cual === 'comparar' ? '' : 'none';
   document.getElementById('pestana-inventario').style.display = cual === 'inventario' ? '' : 'none';
@@ -7991,9 +8384,11 @@ function pintarDetalle(d, varAhorro) {
     </div>` : '';
 
   return `
-    ${listado}
-    ${tabla}
-    ${d.super_de_la_lista ? panelEnvio(d.super_de_la_lista) : ''}
+    <div class="mm-cart-detalle">
+      ${listado}
+      ${tabla}
+      ${d.super_de_la_lista ? panelEnvio(d.super_de_la_lista) : ''}
+    </div>
   `;
 }
 
@@ -9770,7 +10165,9 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       var gestionar = Array.prototype.slice.call(filters.querySelectorAll('button')).filter(function (b) { return /Gestionar/i.test(b.textContent || ''); })[0];
       if (gestionar) { gestionar.id = 'mm-gestionar-btn'; actions.appendChild(gestionar); }
       row.appendChild(scroller); row.appendChild(actions);
-      filters.parentNode.insertBefore(row, filters.nextSibling);
+      var tabs = document.querySelector('body > .tabs-principales');
+      if (tabs) tabs.insertAdjacentElement('afterend', row);
+      else filters.parentNode.insertBefore(row, filters.nextSibling);
     }
     var catSel = document.getElementById('cat');
     if (catSel) { catSel.style.display = 'none'; catSel.setAttribute('aria-hidden', 'true'); catSel.tabIndex = -1; }
@@ -9801,6 +10198,144 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     }
     actualizarPickerCats();
   }
+
+  /* ---------- Explorar categorías: rubros generales + subcategorías ---------- */
+  var MM_GRUPOS_CAT = [
+    ['Indumentaria y calzado', '👕', 'indumentaria|calzado|zapat|ojota|sandalia|traje de baño|ropa interior|medias|ropa de dormir|ropa deportiva|lencer|mochila|cartera|marroquin|prenda|buzo|camisa|pantal|remera|vestido|pollera|abrigo|sweater|jeans|zapatilla|botin|zapato|sombrero|gorra'],
+    ['Tecnología y electro', '💻', 'electro|tecnolog|inform[aá]tic|comput|celular|telefon|tablet|notebook|audio|parlante|auricular|televisor|\\btv\\b|videojuego|gaming|consola|smartwatch|impresora|monitor|mouse|teclado|router|hardware|componente|memoria ram|\\bdisco\\b|pilas|bater[ií]as'],
+    ['Hogar, muebles y textil', '🛋️', '^hogar y textil(?!.*indumentaria)|hogar(?! y textil)|mueble|decor|colch|sommier|blanqueria|ropa de cama|sabanas|acolchad|toalla|almohad|mesa|vajilla|cubiert|vaso|copa|plato|utensili|cocina|bazar|organiz|iluminaci|l[aá]mpara|persiana|alfombra|cortina|baño|calefacci|termotanque|calefon|ambiente|living|aromas|productos de navidad|deco navidad|hermetic|antis?adherente|bowls? y compoteras|jarros y tazas|vidrio|coccion|accesorios de vajilla|decoraci[oó]n|cobertor'],
+    ['Limpieza y cuidado del hogar', '🧽', 'limpieza|lavandina|detergente|limpia|desodorantes de ambiente|aromatizante|papel higi[eé]nico|papeles|rollos de cocina|servilletas|bolsas|esponja|escoba|trapo|insecticida|repelente|lavavajillas'],
+    ['Perfumería y cuidado personal', '💄', 'perfum|maquillaje|cosm[eé]tic|belleza|higiene|cuidado personal|cuidado capilar|cuidado del cabello|cuidado de la piel|cuidado oral|afeita|desodorante|jab[oó]n|shampoo|acondicionador|coloraci[oó]n|crema|protector solar|colonia|hidratacion|maquillaje'],
+    ['Farmacia y salud', '💊', 'farmacia|salud|medicamento|vitamina|suplemento|protecci[oó]n femenina|incontinencia|ortopedia|bienestar sexual'],
+    ['Frescos y perecederos', '🥬', 'fruta|verdura|huevo|carn|pollo|pesca|marisco|l[aá]cte|leche|queso|fiambre|yogur|manteca|margarina|panader|panific|rotiseria|rotisería|congelad|helado|comida|s[aá]ndwich|sandwich|pizza|empanada|tarta|paleta|peceto|milanesa|beb[eé].*aliment|pan de queso|hamburguesa|medall|nugget'],
+    ['Almacén, bebidas y despensa', '🥪', 'almac[eé]n|bebida|vino|cerveza|gaseosa|jugo|agua|soda|infusi[oó]n|caf[eé]|\\bt[eé]\\b|mate|galletit|galleta|chocolate|golosina|snack|conserva|aderezo|salsa|arroz|fideo|pasta|harina|aceite|vinagre|legumbre|especia|sopa|caldo|dulce|mermelada|desayuno|merienda|endulzante|semilla|condimento|gum|caramelo|bombon|bomb[oó]n|alfajor|turron|chicle|reposter|champagne|cereales'],
+    ['Mascotas', '🐾', 'mascota|perro|gato|ave|pecera|acuario'],
+    ['Ferretería, automotor y jardín', '🔧', 'ferreter|herramienta|automotor|neum[aá]tic|lubricante|pintura|electricidad|plomer|tornillo|cerrajer|jard[ií]n|riego|maceta|semilla|parrilla|carb[oó]n|leña|mueble.*exterior|piscina|pileta|iluminaci|aire acondicionado|ventilador|calefacci|generador|porter|soldadura|pinturer|marmol|madera|metal|hierro'],
+    ['Juguetes, libros y tiempo libre', '🧸', 'juguete|muñec|muñeco|juego|tiempo libre|librer|libro|cuaderno|escritura|carpeta|papeler|manualidad|creatividad|arte|m[uú]sica|dibujo|rompecabezas|peluche|deporte|gimnasio|pelota|viaje|valija|cotill|disfraz|veh[ií]culos y pistas|aire libre y ocio'],
+    ['Bebés y niños', '🍼', 'mundo beb|beb[eé]|primera infancia|pañal|rodado|cuidado infantil|maternidad|niños']
+  ];
+
+  function mmGrupoCategoria(nombre) {
+    for (var i = 0; i < MM_GRUPOS_CAT.length; i++) {
+      if (new RegExp(MM_GRUPOS_CAT[i][2], 'i').test(String(nombre || ''))) {
+        return { titulo: MM_GRUPOS_CAT[i][0], icono: MM_GRUPOS_CAT[i][1], orden: i };
+      }
+    }
+    return { titulo: 'Otros', icono: '🗂️', orden: MM_GRUPOS_CAT.length };
+  }
+
+  var mmExplorarBuscar = '';
+  var mmExplorarDialogo = null;
+
+  function mmCerrarExplorar() {
+    if (mmExplorarDialogo) mmExplorarDialogo.close();
+  }
+
+  function mmCrearExplorar() {
+    if (mmExplorarDialogo) return mmExplorarDialogo;
+    var dlg = document.createElement('dialog');
+    dlg.id = 'mm-explorar-dialog';
+    dlg.className = 'mm-explorar-dialog';
+    dlg.setAttribute('aria-labelledby', 'mm-explorar-titulo');
+    dlg.innerHTML =
+      '<div class="mm-explorar-modal">' +
+        '<div class="mm-explorar-head">' +
+          '<div><h2 id="mm-explorar-titulo">Explorar categorías</h2>' +
+          '<p>Agrupadas por rubro. Elegí una categoría para filtrar el comparador.</p></div>' +
+          '<button type="button" class="mm-explorar-cerrar" aria-label="Cerrar explorar categorías">✕</button>' +
+        '</div>' +
+        '<div class="mm-explorar-toolbar">' +
+          '<label class="mm-explorar-search"><span aria-hidden="true">🔎</span>' +
+          '<input id="mm-explorar-buscar" type="search" autocomplete="off" placeholder="Buscar categoría…" aria-label="Buscar categoría"></label>' +
+          '<button type="button" class="mm-explorar-todas" id="mm-explorar-todas">Ver todas las categorías</button>' +
+        '</div>' +
+        '<div class="mm-explorar-lista" id="mm-explorar-lista"></div>' +
+      '</div>';
+    document.body.appendChild(dlg);
+    mmExplorarDialogo = dlg;
+    var input = dlg.querySelector('#mm-explorar-buscar');
+    input.addEventListener('input', function () {
+      mmExplorarBuscar = this.value || '';
+      mmPintarExplorar();
+    });
+    dlg.querySelector('.mm-explorar-cerrar').addEventListener('click', mmCerrarExplorar);
+    dlg.querySelector('#mm-explorar-todas').addEventListener('click', function () {
+      mmElegirCategoriaExplorar('');
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    return dlg;
+  }
+
+  function mmElegirCategoriaExplorar(nombre) {
+    if (typeof setPestana === 'function') setPestana('comparar');
+    if (typeof mmSetCategoriaNueva === 'function') mmSetCategoriaNueva(nombre);
+    mmCerrarExplorar();
+  }
+
+  function mmPintarExplorar() {
+    var dlg = mmExplorarDialogo;
+    if (!dlg) return;
+    var cats = (MMD.cats || []).slice();
+    var q = String(mmExplorarBuscar || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    var grupos = {}, orden = [];
+    cats.forEach(function (par) {
+      var nombre = par[0] || '';
+      if (!nombre) return;
+      var g = mmGrupoCategoria(nombre);
+      if (!grupos[g.titulo]) { grupos[g.titulo] = { titulo: g.titulo, icono: g.icono, orden: g.orden, total: 0, subs: [] }; orden.push(g.titulo); }
+      grupos[g.titulo].total += Number(par[1] || 0);
+      grupos[g.titulo].subs.push([nombre, Number(par[1] || 0)]);
+    });
+    orden.sort(function (a, b) { return grupos[a].orden - grupos[b].orden; });
+    var html = '';
+    orden.forEach(function (titulo) {
+      var g = grupos[titulo];
+      var subs = g.subs.filter(function (p) {
+        if (!q) return true;
+        var n = String(p[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return n.indexOf(q) !== -1;
+      }).sort(function (a, b) { return b[1] - a[1]; });
+      if (!subs.length) return;
+      html += '<details class="mm-explorar-grupo"' + (q ? ' open' : '') + '>' +
+        '<summary><span class="mm-explorar-grupo-icono" aria-hidden="true">' + g.icono + '</span>' +
+        '<span class="mm-explorar-grupo-nombre">' + esc(titulo) + '</span>' +
+        '<small>' + subs.length + ' categorías · ' + Number(g.total).toLocaleString('es-AR') + ' productos</small></summary>' +
+        '<div class="mm-explorar-subs">' + subs.map(function (p) {
+          return '<button type="button" class="mm-explorar-sub" data-mm-cat-explorar="' + esc(p[0]) + '"' +
+            ' title="' + esc(p[0]) + '"><span>' + esc(p[0]) + '</span><small>' + Number(p[1]).toLocaleString('es-AR') + '</small></button>';
+        }).join('') + '</div></details>';
+    });
+    dlg.querySelector('#mm-explorar-lista').innerHTML = html ||
+      '<div class="mm-explorar-vacio">No hay categorías con ese nombre.</div>';
+    dlg.querySelectorAll('[data-mm-cat-explorar]').forEach(function (b) {
+      b.addEventListener('click', function () { mmElegirCategoriaExplorar(b.getAttribute('data-mm-cat-explorar') || ''); });
+    });
+    var input = dlg.querySelector('#mm-explorar-buscar');
+    if (input && input.value !== mmExplorarBuscar) input.value = mmExplorarBuscar;
+  }
+
+  function mmAbrirExplorar() {
+    var dlg = mmCrearExplorar();
+    mmPintarExplorar();
+    if (!dlg.open) dlg.showModal();
+    if (typeof mmRefreshCatsNueva === 'function' && (!MMD.cats || !MMD.cats.length)) {
+      mmRefreshCatsNueva().then(function () { if (dlg.open) mmPintarExplorar(); }).catch(function () {});
+    }
+  }
+
+  function initExplorarCategorias() {
+    var tema = document.getElementById('mm-tema-btn');
+    if (!tema || document.getElementById('mm-explorar-btn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'mm-explorar-btn';
+    b.className = 'watchlist-btn mm-explorar-btn';
+    b.title = 'Explorar categorías por rubro';
+    b.innerHTML = '<span aria-hidden="true">🧭</span><span class="mm-explorar-label">Explorar categorías</span>';
+    b.addEventListener('click', mmAbrirExplorar);
+    tema.parentNode.insertBefore(b, tema);
+  }
+  window.__mmAbrirExplorarCategorias = mmAbrirExplorar;
 
   function initBotonSalida() {
     var header = document.getElementById('health-widget');
@@ -10209,6 +10744,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     cargarControles();
     initTema();
     initCategoriasUI();
+    initExplorarCategorias();
     window.__mmSetCategoriaNueva = mmSetCategoriaNueva;
     window.__mmRefreshCatsNueva = mmRefreshCatsNueva;
     window.mmSetCategoria = mmSetCategoriaNueva;

@@ -121,6 +121,12 @@ def armar_datos(con):
     # Los scrapers pueden dejar `image_url` en su JSONL. Si todavía no lo
     # hacen, el catálogo simplemente no trae imagen y la tarjeta usa su emoji.
     imagenes = {}
+    imagenes_ref = {}
+    try:
+        imagenes_fallback = json.loads(
+            (BASE / "utils" / "imagenes_fallback.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        imagenes_fallback = {}
     for ruta in (
         BASE / "VEA" / "vea_catalogo_v4.jsonl",
         BASE / "COTO" / "coto_catalogo_v1.jsonl",
@@ -142,11 +148,17 @@ def armar_datos(con):
                         img = primera.get("imageUrl") if isinstance(primera, dict) else primera
                     if ean and isinstance(img, str) and img.startswith(("http://", "https://")):
                         imagenes.setdefault(ean, img)
+                    # VEA usa un EAN interno en el JSONL para pesados, pero
+                    # store_prices usa el RefId. Mapear los dos.
+                    refid = str(d.get("refid") or "")
+                    if refid and isinstance(img, str) and img.startswith(("http://", "https://")):
+                        imagenes_ref.setdefault(refid, img)
         except OSError:
             pass
     if imagenes:
         for p in productos:
-            p["image_url"] = imagenes.get(str(p["ean"]))
+            ean = str(p["ean"])
+            p["image_url"] = imagenes.get(ean) or imagenes_ref.get(ean)
         print(f"  imágenes remotas: {len(imagenes):,} URLs")
 
     # --- precios por super ---
@@ -186,6 +198,21 @@ def armar_datos(con):
                     f"{rid[:6]}00/{rid}.jpg"
                 )
                 break
+
+    # Algunas fotos historicas de VEA no estan en el JSONL actual; quedan
+    # guardadas por EAN. Si siguen faltando y el unico super es Atomo, usar
+    # el placeholder oficial que el sitio ya devolvia antes (el filtro de
+    # Atomo.py lo descartaba y la tarjeta quedaba vacia).
+    ATOMO_PLACEHOLDER = (
+        "https://atomoconviene.com/atomo-ecommerce/img/p/es-default-home_default.jpg")
+    for p in productos:
+        if p.get("image_url"):
+            continue
+        ean = str(p["ean"])
+        if imagenes_fallback.get(ean):
+            p["image_url"] = imagenes_fallback[ean]
+        elif "atomo" in (precios.get(ean) or {}):
+            p["image_url"] = ATOMO_PLACEHOLDER
 
     # --- historial recortado ---
     desde = con.execute(
