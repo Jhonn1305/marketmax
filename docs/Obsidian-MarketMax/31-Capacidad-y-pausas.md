@@ -20,11 +20,11 @@ si nuestros scrapers capturan más que ComparaYa. No incluye fotos ni historial.
 | Escenario | Ofertas totales | Veces actual | `datos.json` est. | Zip est. | Delta est. |
 |---|---:|---:|---:|---:|---:|
 | Actual, 5 tiendas | 77.357 | 1,0x | 39,7 MiB | 3,5 MiB | 1,0 MiB |
-| + 21 P0 nuevas, sin Fravega/Cúspide | 109.462 | 1,4x | 56,2 MiB | 5,0 MiB | 1,4 MiB |
-| + 21 P0 nuevas completas | 507.310 | 6,6x | 260,7 MiB | 23,2 MiB | 6,6 MiB |
-| + P1 Liontech | 508.259 | 6,6x | 261,1 MiB | 23,2 MiB | 6,6 MiB |
-| + P2 (106 tiendas) | 729.508 | 9,4x | 374,8 MiB | 33,4 MiB | 9,5 MiB |
-| + P3 (124 tiendas), todo | 1.355.825 | 17,5x | 696,6 MiB | 62,0 MiB | 17,7 MiB |
+| + 23 P0 nuevas, sin Fravega/Cúspide | 113.135 | 1,5x | 58,1 MiB | 5,2 MiB | 1,5 MiB |
+| + 23 P0 nuevas completas | 510.983 | 6,6x | 262,5 MiB | 23,4 MiB | 6,7 MiB |
+| + P1 Liontech | 511.932 | 6,6x | 263,0 MiB | 23,4 MiB | 6,7 MiB |
+| + P2 (106 tiendas) | 733.181 | 9,5x | 376,7 MiB | 33,5 MiB | 9,6 MiB |
+| + P3 (122 tiendas), todo | 1.355.825 | 17,5x | 696,6 MiB | 62,0 MiB | 17,7 MiB |
 
 **Hallazgo clave:** Fravega (234.272 ofertas) y Cúspide (163.576) son **92,5% de las ofertas nuevas P0**.
 Sin esas dos, P0 suma ~32 mil ofertas y apenas 1,4x la base actual. No son supermercados: libros y
@@ -34,10 +34,13 @@ electrodomésticos cambian el alcance del producto.
 
 | Alcance | Veredicto | Motivo |
 |---|---|---|
-| P0 sin Fravega/Cúspide: 19 tiendas, ~109k ofertas | **Probable con prueba piloto** | 1,4x JSON; el robot y la búsqueda lineal todavía pueden. Medir tiempos y memoria. |
-| P0/P1 completo: 27 tiendas, ~508k ofertas | **No recomendado sin cambios** | 261 MiB JSON; 6,6x búsqueda lineal; UI con 27+ tiendas; robot y fotos. |
-| Hasta P2: 133 tiendas, ~730k ofertas | **Requiere rediseño** | 375 MiB JSON; 9,4x búsqueda; 10x deltas; 133 scrapers. |
-| Todas: 257 tiendas, ~1,36M ofertas | **No cabe en la arquitectura actual** | 697 MiB JSON; 17,5x; búsqueda lineal ~17x; 254 scrapers; memoria y parseo. |
+| P0 sin Fravega/Cúspide: 21 tiendas nuevas, ~113k ofertas | **Probable con prueba piloto** | 1,5x JSON; el robot y la búsqueda lineal todavía pueden. Medir tiempos y memoria. |
+| P0/P1 completo: 24 tiendas nuevas (29 con las actuales), ~512k ofertas | **No recomendado sin cambios** | 263 MiB JSON; 6,6x búsqueda lineal; UI con 29+ tiendas; robot y fotos. |
+| Hasta P2: 130 tiendas nuevas (135 con las actuales), ~733k ofertas | **Requiere rediseño** | 377 MiB JSON; 9,5x búsqueda; ~10x deltas; 130 scrapers nuevos. |
+| Todas: 258 filas, ~1,36M ofertas | **No cabe en la arquitectura actual** | 697 MiB JSON; 17,5x; búsqueda lineal ~17x; 254 scrapers; memoria y parseo. |
+
+Actualización 25/12: P0 ahora tiene 28 filas (23 nuevas + 5 actuales), incluyendo Parfumerie (sin `product_count`) y
+Juleriaque (3.673). Parfumerie no suma una oferta conocida; la tabla usa la base actualizada. P4 tiene 1 cerrada.
 
 No hay tope duro en GitHub para pasar 62 MiB por asset (límite 2 GiB por archivo). El cuello no es el
 almacenamiento de GitHub: es RAM/parseo/búsqueda en la app, tiempo de scraping, mantenimiento y UI.
@@ -82,8 +85,10 @@ almacenamiento de GitHub: es RAM/parseo/búsqueda en la app, tiempo de scraping,
 - Texto: "Volvemos el 25 de Diciembre a las 18 h." y "Pausa programada del servicio de compras online:
   desde el 24 de Diciembre a las 18 h hasta el 25 de Diciembre a las 18 h."
 - Estado a documentar: `PAUSED_PROGRAMMED`, reanudar **25/12/2026 18:00 ART**. No tratarlo como "0 productos".
-- Hipótesis de Hiper Libertad: cerrado en Mendoza/adquirido por La Anónima. Queda **sin verificar**; su dominio
-  redirige a La Anónima. No usarlo como fuente hasta confirmar identidad.
+- **Hiper Libertad:** confirmado cierre definitivo de su hipermercado de Godoy Cruz el **16/08/2026**. Grupo Libertad
+  cedió 12 de 14 sucursales a La Anónima; Mendoza quedó fuera. Ya no opera como supermercado. Pasa a `P4_CERRADA`;
+  no procesar. Fuentes: [Web Retail](https://www.webretail.com.ar/grupo-libertad-cierra-su-hipermercado-de-godoy-cruz-y-completa-su-salida-del-formato-en-argentina/)
+  y [Sitio Andino](https://www.sitioandino.com.ar/economia/el-hiper-libertad-mendoza-tiene-fecha-cierre-y-analizan-el-futuro-del-predio-n5728030).
 
 ### Diseño propuesto para el pipeline (no implementado)
 

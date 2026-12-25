@@ -20,7 +20,7 @@
       "evidencia_local_texto": "Portal Los Andes: Balcarce 897, Godoy Cruz, local 1026. Mendoza Plaza: Av. Acceso Este 3280, Guaymallén, local 1027.",
       "evidencia_envio_url": "https://www.beauty24.com.ar/ayuda/envios",
       "evidencia_envio_texto": "Metodos de envio: INTERIOR - A domicilio; retiro en sucursal Andreani.",
-      "notas": ""
+      "notas": "Revision manual: envio a domicilio y retiro en Portal Los Andes o puntos HOP. El sitio oficial dice local 1026; la ficha manual dice 1016: confirmar numero."
     },
     {
       "prioridad": 0,
@@ -167,7 +167,7 @@
       "evidencia_local_texto": "ACCESORIOS PROMO! Contactános 5492614718645 +5492614 718645 ventas@dionisiodiaz.com.ar San Juan 430, Ciudad, Mendoza Sigamos conectados Copyright DIONISIO DÍAZ NEUMÁTICOS | Tienda Online - 2026. Todos los derechos reservados. Defensa de las y los consumidores. Para reclamos ingresá acá",
       "evidencia_envio_url": "https://www.dionisiodiaz.com.ar/",
       "evidencia_envio_texto": "Envio gratis en tienda online; local San Juan 430, Ciudad, Mendoza.",
-      "notas": ""
+      "notas": "Revision manual CP 5501: Correo Argentino/Andreani a domicilio y retiro en local San Juan 430."
     },
     {
       "prioridad": 0,
@@ -251,7 +251,7 @@
       "evidencia_local_texto": "ómo llegar Córdoba, Córdoba Nuevocentro Shopping Av. Duarte Quirós 1400 De 10 a 22 hs Cómo llegar Godoy Cruz, Mendoza Palmares Open Mall Av. San Martín Sur 2875 De 10 a 21 hs Cómo llegar Guaymallén, Mendoza Mendoza Plaza Shopping Av. Acceso Este 3280 De 10 a 22 hs Cómo llegar Córdoba, C",
       "evidencia_envio_url": "https://havaianas.com.ar/pages/locales",
       "evidencia_envio_texto": "Locales en Godoy Cruz y Guaymallen; envios por Andreani/Shipnow.",
-      "notas": ""
+      "notas": "Revision manual CP 5501: envio a domicilio Shipnow/Andreani y retiro en puntos Shipnow. Local Palmares."
     },
     {
       "prioridad": 0,
@@ -273,6 +273,27 @@
       "evidencia_envio_url": "https://www.hipermascotas.com.ar/",
       "evidencia_envio_texto": "Por favor intentá de nuevo en unos segundos. Nuestro local Tienda Hipermascotas Online - Carril Urquiza 1851, Guaymallén , Mendoza Horarios de Atención: Lunes a Viernes de 9:00 hs a 17:00 hs y Sábados de 9:00 a 13:00 hs Gratis ARS Subtotal (sin envío): $0,00 Precio sin impuestos : $0,00 De",
       "notas": ""
+    },
+    {
+      "prioridad": 0,
+      "grupo": "P0_LOCAL+ENVIO",
+      "nombre": "Juleriaque",
+      "slug": "juleriaque",
+      "dominio": "www.juleriaque.com.ar",
+      "en_marketmax": "NO",
+      "productos_comparaya": 3673,
+      "productos_marketmax": "",
+      "productos_referencia": 3673,
+      "categoria": "Perfumería / cosmética",
+      "local_mendoza": "SI",
+      "envio_mendoza": "SI",
+      "sucursales_mendoza": "",
+      "confianza": "alta",
+      "evidencia_local_url": "https://www.juleriaque.com.ar/locales",
+      "evidencia_local_texto": "Locales Mendoza: Palmares Open Mall (Godoy Cruz), San Martin 1229 (Mendoza) y Mendoza Plaza Shopping (Guaymallen).",
+      "evidencia_envio_url": "https://www.juleriaque.com.ar/envios-y-medios-de-pago",
+      "evidencia_envio_texto": "Envios solo dentro de Argentina; no habilitados a Tierra del Fuego; retiro en punto pickit.",
+      "notas": "Revisada a mano: local en Mendoza + envio a domicilio a Mendoza."
     },
     {
       "prioridad": 0,
@@ -356,7 +377,7 @@
       "evidencia_local_texto": "Lutz Ferrando San Rafael, San Rafael II y Malargue, Mendoza.",
       "evidencia_envio_url": "https://lutzferrando.com.ar/",
       "evidencia_envio_texto": "Envio gratis desde $150.000; cobertura nacional en el sitio.",
-      "notas": ""
+      "notas": "Revision manual CP 5501: Andreani a domicilio y punto de retiro en Mendoza."
     },
     {
       "prioridad": 0,
@@ -403,6 +424,27 @@
     {
       "prioridad": 0,
       "grupo": "P0_LOCAL+ENVIO",
+      "nombre": "Parfumerie",
+      "slug": "parfumerie",
+      "dominio": "www.parfumerie.com.ar",
+      "en_marketmax": "NO",
+      "productos_comparaya": "",
+      "productos_marketmax": "",
+      "productos_referencia": "",
+      "categoria": "Perfumería / cosmética",
+      "local_mendoza": "SI",
+      "envio_mendoza": "SI",
+      "sucursales_mendoza": "",
+      "confianza": "alta",
+      "evidencia_local_url": "https://www.parfumerie.com.ar/mapa-locales",
+      "evidencia_local_texto": "Sucursal Mendoza: Av. San Martin 879 (localizador oficial).",
+      "evidencia_envio_url": "https://www.parfumerie.com.ar/metodos-de-envio",
+      "evidencia_envio_texto": "Envios a todo el pais excepto Tierra del Fuego; cobertura Mendoza Capital incluye Godoy Cruz y Dorrego.",
+      "notas": "Agregada desde revision manual: no esta en las 254 visibles de ComparaYa."
+    },
+    {
+      "prioridad": 0,
+      "grupo": "P0_LOCAL+ENVIO",
       "nombre": "Portsaid",
       "slug": "portsaid",
       "dominio": "www.portsaid.com.ar",
@@ -419,7 +461,7 @@
       "evidencia_local_texto": "rarios, direcciones e información de contacto. Estamos en todo el país, con tiendas en Buenos Aires, Córdoba, Mendoza, Rosario y más. Acercate y viví la experiencia: descubrí la nueva colección de esta temporada y disfrutá de asesoramiento personalizado y beneficios exclusivos para vos.",
       "evidencia_envio_url": "https://www.portsaid.com.ar/institucional/locales",
       "evidencia_envio_texto": "ercana a tu ubicación. Conocé horarios, direcciones e información de contacto. Estamos en todo el país, con tiendas en Buenos Aires, Córdoba, Mendoza, Rosario y más. Acercate y viví la experiencia: descubrí la nueva colección de esta temporada y disfrutá de as",
-      "notas": ""
+      "notas": "Revision manual CP 5501: envio a domicilio Andreani y retiro en Mendoza Plaza Shopping."
     },
     {
       "prioridad": 0,
@@ -4057,27 +4099,6 @@
     {
       "prioridad": 3,
       "grupo": "P3_SIN_EVIDENCIA",
-      "nombre": "Hiper Libertad",
-      "slug": "hiper-libertad",
-      "dominio": "www.hiperlibertad.com.ar",
-      "en_marketmax": "NO",
-      "productos_comparaya": 0,
-      "productos_marketmax": "",
-      "productos_referencia": 0,
-      "categoria": "Supermercado",
-      "local_mendoza": "NO_ENCONTRADO",
-      "envio_mendoza": "NO_ENCONTRADO",
-      "sucursales_mendoza": "",
-      "confianza": "baja",
-      "evidencia_local_url": "",
-      "evidencia_local_texto": "",
-      "evidencia_envio_url": "",
-      "evidencia_envio_texto": "",
-      "notas": "product_count=0 en ComparaYa: posible error de scrapeo, no confirmar como falta de catalogo. base_url redirige a La Anonima; ComparaYa lo lista con 0 productos. Revisar identidad antes de usar."
-    },
-    {
-      "prioridad": 3,
-      "grupo": "P3_SIN_EVIDENCIA",
       "nombre": "Holy Haus",
       "slug": "holy-haus",
       "dominio": "holyhaus.com.ar",
@@ -4149,27 +4170,6 @@
       "productos_marketmax": "",
       "productos_referencia": 35,
       "categoria": "Sin categoría",
-      "local_mendoza": "NO_ENCONTRADO",
-      "envio_mendoza": "NO_ENCONTRADO",
-      "sucursales_mendoza": "",
-      "confianza": "baja",
-      "evidencia_local_url": "",
-      "evidencia_local_texto": "",
-      "evidencia_envio_url": "",
-      "evidencia_envio_texto": "",
-      "notas": ""
-    },
-    {
-      "prioridad": 3,
-      "grupo": "P3_SIN_EVIDENCIA",
-      "nombre": "Juleriaque",
-      "slug": "juleriaque",
-      "dominio": "www.juleriaque.com.ar",
-      "en_marketmax": "NO",
-      "productos_comparaya": 3673,
-      "productos_marketmax": "",
-      "productos_referencia": 3673,
-      "categoria": "Disco, Notebook",
       "local_mendoza": "NO_ENCONTRADO",
       "envio_mendoza": "NO_ENCONTRADO",
       "sucursales_mendoza": "",
@@ -5397,6 +5397,27 @@
       "evidencia_envio_url": "",
       "evidencia_envio_texto": "",
       "notas": ""
+    },
+    {
+      "prioridad": 4,
+      "grupo": "P4_CERRADA",
+      "nombre": "Hiper Libertad",
+      "slug": "hiper-libertad",
+      "dominio": "www.hiperlibertad.com.ar",
+      "en_marketmax": "NO",
+      "productos_comparaya": 0,
+      "productos_marketmax": "",
+      "productos_referencia": 0,
+      "categoria": "Supermercado",
+      "local_mendoza": "NO",
+      "envio_mendoza": "NO",
+      "sucursales_mendoza": "",
+      "confianza": "alta",
+      "evidencia_local_url": "https://www.webretail.com.ar/grupo-libertad-cierra-su-hipermercado-de-godoy-cruz-y-completa-su-salida-del-formato-en-argentina/",
+      "evidencia_local_texto": "Grupo Libertad cerro su hipermercado de Godoy Cruz el 16/08/2026; 12 de 14 sucursales pasaron a La Anonima, Mendoza quedo afuera.",
+      "evidencia_envio_url": "https://www.sitioandino.com.ar/economia/el-hiper-libertad-mendoza-tiene-fecha-cierre-y-analizan-el-futuro-del-predio-n5728030",
+      "evidencia_envio_texto": "Cierre definitivo anunciado para el domingo 16 de agosto de 2026; ya no opera como supermercado.",
+      "notas": "product_count=0 en ComparaYa: posible error de scrapeo, no confirmar como falta de catalogo. base_url redirige a La Anonima; ComparaYa lo lista con 0 productos. Revisar identidad antes de usar. CERRADA en Mendoza; no procesar. Dominio redirige a La Anonima."
     }
   ]
 }
