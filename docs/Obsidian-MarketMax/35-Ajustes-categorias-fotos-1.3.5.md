@@ -13,6 +13,10 @@
     Se reemplazó por un SVG de bolsa embebido como data URI en `build_paquete.py`.
   - El catálogo debe regenerarse con el workflow de datos para aplicar el nuevo placeholder.
 
+**Resultado del workflow (25/12/2026, run 51789593715): success.** Release `datos-2026-12-25` actualizado:
+**51.308 productos, 0 sin foto**; asset 3.696.179 bytes; 60 productos Atomo usan el SVG embebido y Vea conserva
+sus fotos reales (URLs JPEG con HTTP 200). El placeholder remoto roto quedo fuera del catálogo.
+
 ## Pruebas
 
 - `#mm-cat-row` tiene padre `panel-comparar`; visible con panel visible y oculto cuando se oculta el panel.
