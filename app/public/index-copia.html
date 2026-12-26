@@ -3465,6 +3465,18 @@ body > .tabs-principales + .mm-cat-row {
   .mm-explorar-subs { grid-template-columns: 1fr; }
 }
 
+/* La lista scrollea; las tarjetas no se encogen ni se cortan. */
+.mm-explorar-head,
+.mm-explorar-toolbar,
+.mm-tiendas-head,
+.mm-tiendas-toolbar,
+.mm-tiendas-resumen { flex: 0 0 auto; }
+.mm-explorar-lista,
+.mm-tiendas-lista { flex: 1 1 auto; min-height: 0; }
+.mm-explorar-grupo { flex: 0 0 auto; }
+.mm-explorar-dialog .mm-explorar-lista { overflow-y: auto; }
+.mm-tiendas-dialog .mm-tiendas-lista { overflow-y: auto; }
+
 </style>
 </head>
 <body>
