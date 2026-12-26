@@ -61,3 +61,11 @@ No hay promedio. Para cada fecha se calcula:
 | Developer 1.3.9 | `dist/electron/MarketMax-Developer-1.3.9-portable.exe` | 121.122.123 | `fd1329fb50c5c76764554e7528d3bce2d043527454795abd0e59e112a8174c8d` |
 
 Se podaron los EXE 1.3.8. No se implemento todavia el agrupamiento de variantes ni el matching.
+
+## Poda local completada (26/12/2026)
+
+- La app 1.3.7 se cerro y ya no habia procesos MarketMax.
+- `limpiar_exes_viejos.py --no-remote` borro 5 EXE viejos de `dist/electron`
+  (1.3.7, 1.3.8 y Developer 1.3.6/1.3.7/1.3.8): 573,9 MB.
+- Quedan solo `MarketMax-1.3.9-portable.exe` y `MarketMax-Developer-1.3.9-portable.exe`.
+  Los accesos directos apuntan a 1.3.9. El Release remoto tambien tiene solo 1.3.9.
