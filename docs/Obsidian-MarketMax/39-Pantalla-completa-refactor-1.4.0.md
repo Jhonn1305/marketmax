@@ -19,7 +19,7 @@
 ### Pantalla completa
 
 - Dialogo casi fullscreen (`98vw`, `94vh`) con grilla de **4 columnas** de tarjetas.
-- Tamano de pagina configurable: `100`, `200`, `4 × 100 (400)`, `800`; por defecto **400**.
+- Tamano de pagina configurable: `100`, `200`, `400`, `800`; por defecto **400**.
 - Paginacion con **Principio / Anterior / info / Siguiente / Final**, arriba y abajo.
 - Info: `Página X de Y · Mostrando A–B de total`.
 - Incluye los controles del filtro (diferencia minima, caida, dias, tienda, etc.).
