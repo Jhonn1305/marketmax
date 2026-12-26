@@ -1515,7 +1515,7 @@ body.mm-vista-tabla #panel-comparar > table tbody tr.fila-super > td.price .etq-
   --mm-ink: #172a42;
   --mm-muted: #7486a1;
   --mm-border: #e1eaf7;
-  --mm-shadow: 0 9px 26px rgba(14, 38, 92, .11), 0 2px 7px rgba(14, 38, 92, .06);
+  --mm-shadow: 0 13px 32px rgba(14, 38, 92, .17), 0 3px 10px rgba(14, 38, 92, .09);
 }
 
 html[data-mm-tema="oscuro"] {
@@ -2742,7 +2742,9 @@ body.mm-vista-tabla #panel-comparar > .barra-vista {
   line-height: 1.15;
 }
 .mm-vista-titulo strong { font-size: 22px; letter-spacing: -.02em; }
-.mm-vista-kicker { color: var(--mm-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.mm-vista-kicker { color: var(--mm-muted); font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.mm-vista-picker-wrap { max-width: 100%; }
+.mm-vista-picker-wrap .mm-cat-menu { left: 0; right: auto; }
 #ctl-caida-super select { margin-left: 5px; }
 #panel-comparar > .barra-vista #vista-extra { flex: 1 1 auto; }
 body.mm-vista-tabla #panel-comparar > .barra-vista label,
@@ -3491,6 +3493,11 @@ body > .tabs-principales + .mm-cat-row {
   font-size: 12px;
   font-weight: 750;
 }
+.mm-card-actions .campana:not(.on) {
+  filter: grayscale(1) brightness(.82);
+  opacity: .58;
+}
+.mm-card-actions .campana.on { filter: none; opacity: 1; }
 
 #details-modal.mm-product-dialog {
   width: min(940px, 96vw) !important;
@@ -3766,6 +3773,164 @@ body > .tabs-principales + .mm-cat-row {
   .mm-history-card, .mm-offers-card { padding: 13px; border-radius: 15px; }
   .mm-history-chart { height: 220px; }
   .mm-card-actions-row .mm-shop-link { height: 36px; font-size: 11px; }
+}
+
+/* ===== Cabecera de secciones: paginador arriba + pantalla completa ===== */
+.mm-seccion-titulo { flex: 1 1 auto; min-width: 0; }
+.mm-seccion-lado {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+.mm-seccion-cabecera-pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mm-seccion-paginador-cabecera { margin: 0; }
+.mm-seccion-paginador-cabecera .mm-page-btn { padding: 5px 9px; font-size: 10.5px; }
+.mm-seccion-paginador-cabecera .mm-page-info { font-size: 10.5px !important; }
+.mm-focus-btn {
+  min-height: 31px;
+  padding: 5px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-blue);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mm-focus-btn:hover { border-color: var(--mm-blue); background: var(--mm-surface-3); }
+@media (max-width: 820px) {
+  .mm-seccion-lado { flex-basis: 100%; align-items: stretch; margin-left: 0; }
+  .mm-seccion-cabecera-pie { justify-content: space-between; }
+}
+
+/* ===== Pantalla completa de filtro ===== */
+.mm-focus-dialog {
+  width: min(1500px, 98vw) !important;
+  max-width: none !important;
+  height: 94vh !important;
+  max-height: 94vh !important;
+  margin: auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--mm-border) !important;
+  border-radius: 22px !important;
+  background: var(--mm-card) !important;
+  color: var(--mm-ink) !important;
+  box-shadow: 0 30px 90px rgba(8, 24, 54, .38) !important;
+}
+.mm-focus-dialog::backdrop { background: rgba(8, 24, 54, .58); backdrop-filter: blur(4px); }
+.mm-focus-modal {
+  display: flex;
+  flex-direction: column;
+  height: 94vh;
+  max-height: 94vh;
+  background: var(--mm-card);
+  color: var(--mm-ink);
+}
+.mm-focus-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 16px;
+  padding: 16px 22px 10px;
+}
+.mm-focus-kicker { color: var(--mm-blue); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.mm-focus-head h2 { margin: 4px 0 0 !important; color: var(--mm-ink) !important; font-size: 24px !important; font-weight: 850 !important; letter-spacing: -.025em; line-height: 1.15; }
+.mm-focus-head p { margin: 4px 0 0 !important; color: var(--mm-muted) !important; font-size: 12px; }
+.mm-focus-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--mm-border);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mm-focus-close:hover { color: var(--mm-blue); }
+.mm-focus-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 0 22px 10px;
+}
+.mm-focus-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.mm-focus-ctl { display: inline-flex; align-items: center; gap: 6px; color: var(--mm-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.mm-focus-ctl input[type="range"] { width: 150px; accent-color: var(--mm-blue); }
+.mm-focus-ctl select,
+.mm-focus-size select {
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--mm-border);
+  border-radius: 9px;
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.mm-focus-size { display: inline-flex; align-items: center; gap: 6px; color: var(--mm-muted); font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+.mm-focus-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 8px 22px;
+  border-top: 1px solid var(--mm-border);
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--mm-surface);
+}
+.mm-focus-pager .mm-page-btn { padding: 6px 10px; font-size: 11px; }
+.mm-focus-pager .mm-page-info { font-size: 11px; white-space: normal; text-align: center; }
+.mm-focus-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 22px 22px;
+  background: var(--mm-bg);
+  overscroll-behavior: contain;
+}
+.mm-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1100px) {
+  .mm-focus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .mm-focus-dialog { width: 98vw !important; height: 96vh !important; max-height: 96vh !important; }
+  .mm-focus-modal { height: 96vh; max-height: 96vh; }
+  .mm-focus-head { padding: 14px 16px 8px; }
+  .mm-focus-head h2 { font-size: 20px !important; }
+  .mm-focus-toolbar { padding: 0 16px 8px; }
+  .mm-focus-pager { padding: 7px 16px; }
+  .mm-focus-scroll { padding: 12px 16px 16px; }
+  .mm-focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 500px) {
+  .mm-focus-grid { grid-template-columns: 1fr; }
+  .mm-focus-ctl { white-space: normal; }
 }
 
 </style>
@@ -10086,20 +10251,43 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     return selector(opciones, MMD.controls.caidaSuper, 'data-mm-ctl="caidaSuper" aria-label="Supermercado para la mayor caída"');
   }
 
+  function mmPagerCabecera(key) {
+    var data = MMD.byId[key] || { rows: [], total: 0 };
+    var total = Number(data.total || 0);
+    var page = MMD.pages[key] || 0;
+    var limite = MMD.limits.preview;
+    var totalPaginas = Math.max(1, Math.ceil(total / limite));
+    return '<div class="mm-seccion-cabecera-pie">' +
+      '<div class="mm-seccion-paginador mm-seccion-paginador-cabecera" aria-label="Paginación superior">' +
+        '<button type="button" class="mm-page-btn" data-mm-page="prev" data-mm-seccion="' + key + '"' + (page <= 0 ? ' disabled' : '') + '>‹ Anterior</button>' +
+        '<span class="mm-page-info">Página ' + (page + 1) + ' de ' + totalPaginas + '</span>' +
+        '<button type="button" class="mm-page-btn" data-mm-page="next" data-mm-seccion="' + key + '"' + (page >= totalPaginas - 1 ? ' disabled' : '') + '>Siguiente ›</button>' +
+      '</div>' +
+      '<button type="button" class="mm-focus-btn" data-mm-focus="' + key + '" title="Ver este filtro en pantalla completa">⛶ Pantalla completa</button>' +
+    '</div>';
+  }
+
   function cabeceraSeccion(key) {
     var c = MMD.controls;
+    var controles, icono, titulo, sub;
     if (key === 'diff') {
-      return '<div class="mm-seccion-icono" aria-hidden="true">💸</div><div><h3>Más barato que en otro lado</h3><span class="mm-seccion-sub">El mismo producto cuesta menos que en las otras tiendas.</span></div>' +
-        '<div class="mm-seccion-controles"><label class="mm-dif-control">Diferencia mínima <input type="range" min="0" max="90" step="5" value="' + Number(c.mindif || 0) + '" data-mm-ctl="mindif" aria-label="Diferencia mínima"> <output id="mm-mindif-out">' + Number(c.mindif || 0) + '%</output></label></div>';
-    }
-    if (key === 'caida') {
-      return '<div class="mm-seccion-icono" aria-hidden="true">📉</div><div><h3>Cayó el precio</h3><span class="mm-seccion-sub">Productos que hoy están por debajo de su precio habitual.</span></div>' +
-        '<div class="mm-seccion-controles"><label>Mayor caída de ' + controlCaidaSuper() + '</label>' +
+      icono = '💸'; titulo = 'Más barato que en otro lado'; sub = 'El mismo producto cuesta menos que en las otras tiendas.';
+      controles = '<label class="mm-dif-control">Diferencia mínima <input type="range" min="0" max="90" step="5" value="' + Number(c.mindif || 0) + '" data-mm-ctl="mindif" aria-label="Diferencia mínima"> <output id="mm-mindif-out">' + Number(c.mindif || 0) + '%</output></label>';
+    } else if (key === 'caida') {
+      icono = '📉'; titulo = 'Cayó el precio'; sub = 'Productos que hoy están por debajo de su precio habitual.';
+      controles = '<label>Mayor caída de ' + controlCaidaSuper() + '</label>' +
         '<label>Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
-        '<label>Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-ctl="mincaida" aria-label="Caída mínima"') + '</label></div>';
+        '<label>Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-ctl="mincaida" aria-label="Caída mínima"') + '</label>';
+    } else {
+      icono = '🏷️'; titulo = 'Solo en este supermercado'; sub = 'No aparece en otra tienda.';
+      controles = '<label>Tienda ' + controlTienda() + '</label>';
     }
-    return '<div class="mm-seccion-icono" aria-hidden="true">🏷️</div><div><h3>Solo en este supermercado</h3><span class="mm-seccion-sub">No aparece en otra tienda.</span></div>' +
-      '<div class="mm-seccion-controles"><label>Tienda ' + controlTienda() + '</label></div>';
+    return '<div class="mm-seccion-icono" aria-hidden="true">' + icono + '</div>' +
+      '<div class="mm-seccion-titulo"><h3>' + titulo + '</h3><span class="mm-seccion-sub">' + sub + '</span></div>' +
+      '<div class="mm-seccion-lado">' +
+        '<div class="mm-seccion-controles">' + controles + '</div>' +
+        mmPagerCabecera(key) +
+      '</div>';
   }
 
   function renderSeccion(key, data) {
@@ -10250,6 +10438,204 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     observarImagenes(nueva);
     MMD.scrollToSection = null;
     nueva.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- Pantalla completa de un filtro: tarjetas, paginas grandes ---------- */
+  var mmFocusEstado = { key: '', page: 0, pageSize: 400, dialog: null, token: 0, totalPaginas: 1 };
+
+  function mmFocusPager() {
+    return '<div class="mm-focus-pager">' +
+      '<button type="button" class="mm-page-btn" data-mm-focus-page="first" title="Primera página">⏮ Principio</button>' +
+      '<button type="button" class="mm-page-btn" data-mm-focus-page="prev">‹ Anterior</button>' +
+      '<span class="mm-page-info" data-mm-focus-info></span>' +
+      '<button type="button" class="mm-page-btn" data-mm-focus-page="next">Siguiente ›</button>' +
+      '<button type="button" class="mm-page-btn" data-mm-focus-page="last" title="Última página">Final ⏭</button>' +
+    '</div>';
+  }
+
+  function mmFocusControles(key) {
+    var c = MMD.controls;
+    var lista = (typeof supersCargados !== 'undefined' && supersCargados) || [];
+    if (key === 'diff') {
+      return '<label class="mm-focus-ctl">Diferencia mínima <input type="range" min="0" max="90" step="5" value="' + Number(c.mindif || 0) +
+        '" data-mm-focus-ctl="mindif" aria-label="Diferencia mínima"> <output data-mm-focus-out="mindif">' + Number(c.mindif || 0) + '%</output></label>';
+    }
+    if (key === 'caida') {
+      var opsSuper = '<option value="">Todos</option>' + lista.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (String(c.caidaSuper || '') === String(s.id) ? ' selected' : '') + '>' + esc(s.nombre) + '</option>';
+      }).join('');
+      return '<label class="mm-focus-ctl">Mayor caída de <select data-mm-focus-ctl="caidaSuper" aria-label="Supermercado para la mayor caída">' + opsSuper + '</select></label>' +
+        '<label class="mm-focus-ctl">Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-focus-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
+        '<label class="mm-focus-ctl">Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-focus-ctl="mincaida" aria-label="Caída mínima"') + '</label>';
+    }
+    normalizarExcl();
+    var opsTienda = lista.map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (String(c.exclSuper || '') === String(s.id) ? ' selected' : '') + '>' + esc(s.nombre) + '</option>';
+    }).join('');
+    return '<label class="mm-focus-ctl">Tienda <select data-mm-focus-ctl="exclSuper" aria-label="Tienda para productos exclusivos">' + opsTienda + '</select></label>';
+  }
+
+  function mmFocusCrear() {
+    if (mmFocusEstado.dialog) return mmFocusEstado.dialog;
+    var dlg = document.createElement('dialog');
+    dlg.id = 'mm-focus-dialog';
+    dlg.className = 'mm-focus-dialog';
+    dlg.setAttribute('aria-labelledby', 'mm-focus-title');
+    dlg.innerHTML =
+      '<div class="mm-focus-modal">' +
+        '<div class="mm-focus-head">' +
+          '<div><span class="mm-focus-kicker">Vista de tarjetas</span><h2 id="mm-focus-title"></h2>' +
+          '<p>Pantalla completa · elegí páginas grandes para recorrer este filtro.</p></div>' +
+          '<button type="button" class="mm-focus-close" aria-label="Cerrar pantalla completa">✕</button>' +
+        '</div>' +
+        '<div class="mm-focus-toolbar">' +
+          '<div class="mm-focus-controls" id="mm-focus-controls"></div>' +
+          '<label class="mm-focus-size">Tarjetas por página <select id="mm-focus-size">' +
+            '<option value="100">100</option><option value="200">200</option>' +
+            '<option value="400">4 × 100 (400)</option><option value="800">800</option>' +
+          '</select></label>' +
+        '</div>' +
+        mmFocusPager() +
+        '<div class="mm-focus-scroll" id="mm-focus-scroll"><div class="mm-focus-grid" id="mm-focus-grid"></div></div>' +
+        mmFocusPager() +
+      '</div>';
+    document.body.appendChild(dlg);
+    mmFocusEstado.dialog = dlg;
+    dlg.querySelector('.mm-focus-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) { dlg.close(); return; }
+      var b = e.target.closest ? e.target.closest('[data-mm-focus-page]') : null;
+      if (!b || b.disabled) return;
+      mmFocusIr(b.getAttribute('data-mm-focus-page'));
+    });
+    dlg.addEventListener('input', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-mm-focus-ctl]') : null;
+      if (!el || el.type !== 'range') return;
+      var out = dlg.querySelector('[data-mm-focus-out="' + el.getAttribute('data-mm-focus-ctl') + '"]');
+      if (out) out.textContent = el.value + '%';
+    });
+    dlg.addEventListener('change', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-mm-focus-ctl]') : null;
+      if (el) {
+        mmFocusAplicarCtl(el.getAttribute('data-mm-focus-ctl'), el.value);
+        return;
+      }
+      if (e.target && e.target.id === 'mm-focus-size') {
+        mmFocusEstado.pageSize = parseInt(e.target.value, 10) || 400;
+        mmFocusEstado.page = 0;
+        try { localStorage.setItem('mm_focus_pageSize', String(mmFocusEstado.pageSize)); } catch (_) {}
+        mmFocusCargar();
+      }
+    });
+    return dlg;
+  }
+
+  function mmFocusAplicarCtl(ctl, valor) {
+    var v = (ctl === 'mindif' || ctl === 'dias' || ctl === 'mincaida') ? Number(valor) : String(valor);
+    MMD.controls[ctl] = v;
+    try { localStorage.setItem('mm_ctl_' + ctl, String(v)); } catch (_) {}
+    if (ctl === 'caidaSuper') {
+      if (typeof window.__mmAsegurarSuperCaida === 'function') window.__mmAsegurarSuperCaida(v);
+      if (typeof poblarCaidaSuper === 'function') poblarCaidaSuper();
+    }
+    var mapa = { mindif: 'mindif', dias: 'dias', mincaida: 'mincaida' };
+    if (mapa[ctl]) {
+      var el = document.getElementById(mapa[ctl]);
+      if (el) el.value = String(v);
+      var out = document.getElementById(ctl === 'mindif' ? 'mm-mindif-out' : mapa[ctl] + '-val');
+      if (out) out.textContent = v + '%';
+    }
+    if (ctl === 'exclSuper') {
+      var ps = document.getElementById('excl-super');
+      if (ps && listaTiendas()) ps.value = String(v);
+    }
+    mmFocusEstado.page = 0;
+    if (!MMD.singleMode && typeof cargarSecciones === 'function') cargarSecciones();
+    mmFocusCargar();
+  }
+
+  function listaTiendas() {
+    return (typeof supersCargados !== 'undefined' && supersCargados) || [];
+  }
+
+  function mmFocusIr(accion) {
+    var total = Math.max(1, mmFocusEstado.totalPaginas || 1);
+    var p = mmFocusEstado.page || 0;
+    if (accion === 'first') p = 0;
+    else if (accion === 'last') p = total - 1;
+    else if (accion === 'prev') p = Math.max(0, p - 1);
+    else if (accion === 'next') p = Math.min(total - 1, p + 1);
+    if (p === mmFocusEstado.page) return;
+    mmFocusEstado.page = p;
+    var sc = mmFocusEstado.dialog && mmFocusEstado.dialog.querySelector('.mm-focus-scroll');
+    if (sc) sc.scrollTop = 0;
+    mmFocusCargar();
+  }
+
+  async function mmFocusCargar() {
+    var est = mmFocusEstado, key = est.key;
+    if (!key || !est.dialog) return;
+    var token = ++est.token;
+    var dlg = est.dialog;
+    var grid = dlg.querySelector('#mm-focus-grid');
+    grid.innerHTML = '<div class="mm-seccion-empty">Cargando…</div>';
+    var limite = est.pageSize, page = est.page;
+    var data = null;
+    try {
+      if (MMD.singleMode) {
+        await cargarSecciones();
+        var todos = (MMD.singleBuckets && MMD.singleBuckets[key]) || [];
+        data = { rows: todos.slice(page * limite, (page + 1) * limite), total: todos.length };
+      } else {
+        var p = filtrosBase();
+        p.set('limit', String(limite));
+        p.set('vista', key);
+        p.set('offset', String(page * limite));
+        if (key === 'diff') p.set('mindif', String(MMD.controls.mindif || 0));
+        else if (key === 'caida') {
+          p.set('dias', String(MMD.controls.dias || 30));
+          p.set('mincaida', String(MMD.controls.mincaida || 0));
+          p.set('caida_super', MMD.controls.caidaSuper || '');
+        } else p.set('solo_super', MMD.controls.exclSuper || '');
+        var r = await fetch('/api/products?' + p.toString());
+        data = r.ok ? await r.json() : null;
+      }
+    } catch (_) { data = null; }
+    if (token !== est.token) return;
+    data = data || { rows: [], total: 0, error: true };
+    var total = Number(data.total) || 0;
+    var totalPag = Math.max(1, Math.ceil(total / limite));
+    if (page >= totalPag) { est.page = totalPag - 1; return mmFocusCargar(); }
+    est.totalPaginas = totalPag;
+    var rows = data.rows || [];
+    rows.forEach(function (row) { if (row && row.ean) MMD.rows[String(row.ean)] = row; });
+    grid.innerHTML = rows.length
+      ? rows.map(function (row) { return tarjeta(row, key); }).join('')
+      : '<div class="mm-seccion-empty">No hay productos con estos filtros.</div>';
+    observarImagenes(grid);
+    var desde = rows.length ? page * limite + 1 : 0;
+    var hasta = rows.length ? page * limite + rows.length : 0;
+    var info = total
+      ? 'Página ' + (page + 1) + ' de ' + totalPag + ' · Mostrando ' + desde + '–' + hasta + ' de ' + total.toLocaleString('es-AR')
+      : 'Sin resultados';
+    dlg.querySelectorAll('[data-mm-focus-info]').forEach(function (el) { el.textContent = info; });
+    dlg.querySelectorAll('[data-mm-focus-page="first"], [data-mm-focus-page="prev"]').forEach(function (b) { b.disabled = page <= 0; });
+    dlg.querySelectorAll('[data-mm-focus-page="next"], [data-mm-focus-page="last"]').forEach(function (b) { b.disabled = page >= totalPag - 1 || !total; });
+  }
+
+  function mmFocusAbrir(key) {
+    var dlg = mmFocusCrear();
+    mmFocusEstado.key = key;
+    var guardado = parseInt(localStorage.getItem('mm_focus_pageSize') || '400', 10) || 400;
+    if ([100, 200, 400, 800].indexOf(guardado) === -1) guardado = 400;
+    mmFocusEstado.pageSize = guardado;
+    mmFocusEstado.page = Math.floor(((MMD.pages[key] || 0) * MMD.limits.preview) / guardado);
+    normalizarExcl();
+    dlg.querySelector('#mm-focus-title').textContent = etiquetaVista(key);
+    dlg.querySelector('#mm-focus-controls').innerHTML = mmFocusControles(key);
+    dlg.querySelector('#mm-focus-size').value = String(guardado);
+    if (!dlg.open) dlg.showModal();
+    mmFocusCargar();
   }
 
   function actualizarContadorTiendas() {
@@ -10929,6 +11315,11 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (cards && !cards.__mmMejorasClick) {
       cards.__mmMejorasClick = true;
       cards.addEventListener('click', function (e) {
+        var foco = e.target.closest ? e.target.closest('[data-mm-focus]') : null;
+        if (foco) {
+          mmFocusAbrir(foco.getAttribute('data-mm-focus'));
+          return;
+        }
         var card = e.target.closest ? e.target.closest('.mm-card') : null;
         if (card && !e.target.closest('a,button,input,select,textarea,summary,label')) {
           var cardEan = card.getAttribute('data-card-ean');
@@ -11168,7 +11559,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       barra.insertBefore(wrap, extra || null);
       var tit = document.createElement('div');
       tit.id = 'mm-vista-titulo'; tit.className = 'mm-vista-titulo';
-      barra.appendChild(tit);
+      barra.insertBefore(tit, wrap);
       var ctl = document.createElement('label');
       ctl.id = 'ctl-caida-super'; ctl.className = 'ctl'; ctl.style.display = 'none';
       ctl.innerHTML = 'Mayor caída de <select id="caida-super" aria-label="Supermercado para la mayor caída"></select>';
