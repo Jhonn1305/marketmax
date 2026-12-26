@@ -1,0 +1,215 @@
+# Matriz manual: 5 scrapers en paralelo, un solo job publicador serializado.
+# El job publicador baja los JSONL como artifacts y corre una sola db/load.py.
+name: Actualizar precios (matriz por tienda)
+'on':
+  workflow_dispatch: {}
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+permissions:
+  contents: write
+env:
+  PYTHONUNBUFFERED: '1'
+  PYTHONIOENCODING: utf-8
+  GIT_TERMINAL_PROMPT: '0'
+  ATOMO_WORKER_URL: ${{ vars.ATOMO_WORKER_URL }}
+  ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
+jobs:
+  scrape:
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - tienda: vea
+          archivo: VEA/vea_catalogo_v4.jsonl
+        - tienda: coto
+          archivo: COTO/coto_catalogo_v1.jsonl
+        - tienda: jumbo
+          archivo: JUMBO/jumbo_catalogo_v1.jsonl
+        - tienda: carrefour
+          archivo: CARREFOUR/carrefour_catalogo_v1.jsonl
+        - tienda: atomo
+          archivo: ATOMO/atomo_catalogo_v1.jsonl
+    steps:
+    - name: Bajar el repo
+      uses: actions/checkout@v4
+    - name: Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: requirements.txt
+    - name: Dependencias
+      run: 'python -m pip install --upgrade pip
+
+        pip install -r requirements.txt
+
+        '
+    - name: Preparar el entorno (sucursal de Mendoza y credenciales)
+      env:
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        TELEGRAM_BOT: ${{ secrets.TELEGRAM_BOT }}
+        JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
+        ACCESOS_JSON: ${{ secrets.ACCESOS_JSON }}
+        WORKER_URL: ${{ vars.WORKER_URL }}
+      run: python utils/preparar_entorno.py
+    - name: Scraping de ${{ matrix.tienda }}
+      continue-on-error: true
+      run: python -u utils/job_tienda.py --tienda ${{ matrix.tienda }}
+    - name: Preparar artefacto de catalogo
+      if: always()
+      run: "set -e\nmkdir -p _matriz\nif [ -f \"${{ matrix.archivo }}\" ]; then\n  mkdir -p \"_matriz/$(dirname \"${{ matrix.archivo }}\")\"\n  cp \"${{ matrix.archivo }}\" \"_matriz/${{ matrix.archivo }}\"\nfi"
+    - name: Subir catalogo de la tienda
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: catalogo-tienda-${{ matrix.tienda }}
+        path: _matriz/
+        if-no-files-found: warn
+        retention-days: 1
+    - name: Subir reporte de la tienda
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: reporte-tienda-${{ matrix.tienda }}
+        path: logs/tiendas/
+        if-no-files-found: warn
+        retention-days: 1
+  publicar:
+    needs: scrape
+    if: ${{ !cancelled() }}
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    steps:
+    - name: Bajar el repo
+      uses: actions/checkout@v4
+    - name: Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: requirements.txt
+    - name: Dependencias
+      run: 'python -m pip install --upgrade pip
+
+        pip install -r requirements.txt
+
+        '
+    - name: Preparar el entorno (sucursal de Mendoza y credenciales)
+      env:
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        TELEGRAM_BOT: ${{ secrets.TELEGRAM_BOT }}
+        JUMBO_SESSION: ${{ secrets.JUMBO_SESSION }}
+        ACCESOS_JSON: ${{ secrets.ACCESOS_JSON }}
+        WORKER_URL: ${{ vars.WORKER_URL }}
+      run: python utils/preparar_entorno.py
+    - name: Bajar catalogos de las tiendas
+      uses: actions/download-artifact@v4
+      with:
+        pattern: catalogo-tienda-*
+        path: .
+        merge-multiple: true
+    - name: Bajar reportes de las tiendas
+      uses: actions/download-artifact@v4
+      with:
+        pattern: reporte-tienda-*
+        path: logs/tiendas
+        merge-multiple: true
+    - name: 2. Carga unica de la base
+      continue-on-error: true
+      run: 'set +e
+
+        mkdir -p logs
+
+        python -u db/load.py
+
+        rc=$?
+
+        echo "$rc" > logs/matriz-carga.rc
+
+        exit "$rc"'
+    - name: Informe diario
+      continue-on-error: true
+      run: 'set +e
+
+        mkdir -p logs
+
+        python -u utils/informe.py
+
+        rc=$?
+
+        echo "$rc" > logs/matriz-informe.rc
+
+        exit "$rc"'
+    - name: Visor de invalidos
+      continue-on-error: true
+      run: 'set +e
+
+        mkdir -p logs
+
+        python -u utils/generar_invalidos.py
+
+        rc=$?
+
+        echo "$rc" > logs/matriz-visor.rc
+
+        exit "$rc"'
+    - name: Resumen de los catalogos
+      if: always()
+      continue-on-error: true
+      run: python utils/verificar_catalogo.py --todos
+    - name: 2. Certificacion SEPA
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u db/sepa.py --verificar
+    - name: 2.5. Importar el historial que viaja en el repo
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u utils/importar_historial.py
+    - name: 3. Historial de graficos
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u db/export_history.py
+    - name: 4. Paquete de datos para la PC de mama
+      if: ${{ !cancelled() }}
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      continue-on-error: true
+      run: python -u utils/build_paquete.py --publicar
+    - name: 5. Avisos de la campanita
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u utils/avisos_diarios.py
+    - name: 5.5. Bienvenida del bot (los /start pendientes)
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u utils/bot_bienvenida.py
+    - name: 6. Avisos por Telegram
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u utils/enviar_telegram.py
+    - name: 7. Control de roturas
+      if: ${{ !cancelled() }}
+      continue-on-error: true
+      run: python -u utils/avisar_roturas.py
+    - name: 8. Commitear catalogos e historial
+      if: ${{ !cancelled() }}
+      run: "git config user.name  \"MarketMax Bot\"\ngit config user.email \"bot@marketmax.local\"\ngit add -A\nif git diff --cached --quiet; then\n  echo \"sin cambios: no se commitea nada\"\nelse\n  FECHA=$(date -u +%Y-%m-%d)\n  git commit -m \"Datos $FECHA (Actions)\"\n  # Si el push falla porque alguien commiteo mientras corria, se\n  # rebasa una vez y se reintenta. Nunca pide credenciales.\n  #\n  # OJO CON EL REBASE: los catalogos (.jsonl) y el historial (.gz) son\n  # BINARIOS de verdad (llevan precios crudos, no son texto legible) y\n  # dos corridas del mismo dia los escriben distintos. Un `git pull\n  # --rebase` ahi NO puede fusionar: se queda con conflictos y tumba\n  # la corrida entera.\n  #\n  # Paso en la corrida #11 del 10/12: se disparo #9 y #11 a la vez\n  # (`concurrency` encola, no descarta), las dos scrapearon el mismo\n  # dia, y el rebase murio con CONFLICT (content) en carrefour,\n  # jumbo, el historial y el changelog.\n  # Con `-X ours` gana el lado de esta corrida, que bajo sus datos\n  # despues: son del mismo dia y nadie pierde precios de dias\n  # anteriores (los de antes vienen en los commits que se rebasan).\n  git push || {\n    git pull --rebase --autostash -X ours && git push\n  } || {\n    echo \"::error::no se pudo publicar el commit\"\n    exit 1\n  }\nfi\n"
+    - name: Combinar diagnostico de tiendas
+      if: always()
+      run: python -u utils/combinar_reportes_matriz.py
+    - name: Guardar los logs de la corrida
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: logs-${{ github.run_id }}
+        path: logs/
+        retention-days: 14
+        if-no-files-found: ignore
+    - name: Resumen final (falla si una etapa se rompio)
+      if: ${{ always() }}
+      run: python -u utils/resumen_final.py
