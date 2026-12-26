@@ -103,5 +103,22 @@ Contra el adaptador JSON viejo vs server SQLite con misma DB:
 | Cliente 1.5.0 | `dist/electron/MarketMax-1.5.0-portable.exe` | 120.665.974 | `18091387bc1bb5915cc41bad79f9924da0e26f9318af501574b5274272250b31` |
 | Developer 1.5.0 | `dist/electron/MarketMax-Developer-1.5.0-portable.exe` | 122.594.215 | `46132c4246807242bf422085d6ece444a17c96466249a7348026db27ddf3f67f` |
 
-Se podaron los EXE 1.4.1. El asset SQLite completo se publica con la corrida diaria de
-datos; mientras tanto la app usa la DB semilla o el fallback JSON.
+Se podaron los EXE 1.4.1.
+
+## Cierre del flujo diario (26/12)
+
+- Workflow `actualizar` run `51931053036`: **success**.
+- Release `datos-2026-12-26`: incluye `catalogo.db.gz` de **13.850.383 bytes**, manifest
+  `database.productos` 51.291, `to_version` `2026-12-26-9682a87556`.
+- Prueba real app 1.5.0 portable con userData vacío:
+  - arranca con seed 1.500;
+  - a los 42 s descarga DB completa y actualiza marker;
+  - `/api/catalog/stats` -> 51.291 productos / 10.986 comparables;
+  - página servida por la app: 3 secciones, 36 tarjetas, **0 pedidos de `datos.json`**,
+    stats `51.291 productos · 10.986 comparables · Actualizado: 2026-12-26`;
+  - sin errores de página.
+- El fallback JSON sigue disponible si la DB no está lista; no deja pantalla vacía.
+
+Pendiente para la próxima etapa: tiendas activas multi-tenant, manifiestos/jobs por tienda
+y recién después el scraper Fravega en modo sombra. Familia/variante quedan como tablas
+vacías en la DB para el matcher futuro.
