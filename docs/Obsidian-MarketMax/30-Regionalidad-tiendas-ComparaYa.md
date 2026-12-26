@@ -1,6 +1,6 @@
 # 30 — Regionalidad de tiendas ComparaYa
 
-Resultado del plan de [[29-Tiendas-ComparaYa]]: 254 visibles + 3 actuales que faltaban + Parfumerie (revisión manual) = **258 filas**, una por tienda, ordenadas por prioridad. Esta es una **lista de revisión**, no una integración.
+Resultado del plan de [[29-Tiendas-ComparaYa]]: 254 visibles + 3 actuales que faltaban + Parfumerie + Tiendamia (revisión manual) = **259 filas**, una por tienda, ordenadas por prioridad. Esta es una **lista de revisión**, no una integración.
 
 ## Cómo se armó
 
@@ -15,7 +15,7 @@ Resultado del plan de [[29-Tiendas-ComparaYa]]: 254 visibles + 3 actuales que fa
 1. **P0 LOCAL + ENVÍO:** 28 tiendas (incluye las 5 actuales).
 2. **P1 LOCAL, ENVÍO SIN CONFIRMAR:** 1.
 3. **P2 ENVÍO A MENDOZA, SIN LOCAL ENCONTRADO:** 106.
-4. **P3 SIN EVIDENCIA (REVISAR):** 122. No procesar hasta revisar; no se afirma que no envíen, solo que no se encontró evidencia.
+4. **P3 SIN EVIDENCIA (REVISAR):** 123. No procesar hasta revisar; no se afirma que no envíen, solo que no se encontró evidencia.
 5. **P4 CERRADA:** 1 — Hiper Libertad; no procesar.
 
 **Ninguna tienda recibió 'no envía' sin prueba explícita.** P4 acá es cierre comercial confirmado.
@@ -44,7 +44,7 @@ Resultado del plan de [[29-Tiendas-ComparaYa]]: 254 visibles + 3 actuales que fa
 
 ## Archivos
 
-- `docs/comparaya/regionalidad-comparaya-2026-12-25.csv` — **lista consolidada de 258 filas** con prioridad, evidencia, URL, confianza, categoría, productos y notas.
+- `docs/comparaya/regionalidad-comparaya-2026-12-25.csv` — **lista consolidada de 259 filas** con prioridad, evidencia, URL, confianza, categoría, productos y notas.
 - `docs/comparaya/regionalidad-comparaya-2026-12-25.json` — misma lista en JSON.
 - `docs/comparaya/regionalidad-evidencia-2026-12-25.json` — evidencia cruda del rastreo (1.149 páginas; solo extractos, no HTML completo).
 

@@ -56,6 +56,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[33-Tiendas-activas-1.3.3]] — botón «Tiendas activas», ventana con catálogo, búsqueda y switches on/off; permite 0 activas.
 - [[34-Pestanas-categorias-1.3.4]] — pestañas reales, cinta compacta, explorar categorías, inventario/detalle y arreglo de fotos.
 - [[35-Ajustes-categorias-fotos-1.3.5]] — categorías solo en Comparador, nombres completos en Explorar y placeholder Atomo embebido.
+- [[36-Fotos-Atomo-y-Tiendamia-1.3.6]] — fotos SVG embebidas visibles y Tiendamia agregada a la lista en revisión.
 
 ## Regla de mantenimiento
 
