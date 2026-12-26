@@ -9450,7 +9450,9 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     }
     for (var i = 0; i < cand.length; i++) {
       var x = String(cand[i] || '').trim();
-      if (/^https:\/\//i.test(x)) return x;
+      // Las fotos remotas son https; los productos sin foto real de Atomo
+      // usan un SVG embebido (data:image/svg+xml...).
+      if (/^(https:\/\/|data:image\/)/i.test(x)) return x;
     }
     return '';
   }

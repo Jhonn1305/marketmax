@@ -29,3 +29,15 @@
 | Developer 1.3.6 | `dist/electron/MarketMax-Developer-1.3.6-portable.exe` | 121.115.211 | `9c047587a34d81842c82b6540fe75981bc970eaa97c786eef7f1fd69803d7004` |
 
 Se podaron los EXE 1.3.5. No se agrego Tiendamia al catalogo ni se cambio el pipeline de datos en 1.3.6.
+
+## Corrección 1.3.7
+
+1.3.6 se publico con el parche puesto solo en `app/public/index.html`; al reinyectar la capa se perdio.
+El filtro correcto quedo en `D:\Juan\ChatsDeepseek\mm-mejoras.js` (fuente), se inyecto y se compilo 1.3.7.
+
+| Edicion | Archivo | Bytes | SHA-256 |
+|---|---|---:|---|
+| Cliente 1.3.7 | `dist/electron/MarketMax-1.3.7-portable.exe` | 119.193.879 | `b609758b49832ffea4a21c2fbb1888ce9bb3cc77fe5488be70ef613cb7d28edf` |
+| Developer 1.3.7 | `dist/electron/MarketMax-Developer-1.3.7-portable.exe` | 121.116.098 | `580dd18a244fa97a579bbc5936cb3902d5e00d6af056c9245bb777754bae9f3d` |
+
+Se podaron los EXE 1.3.6.
