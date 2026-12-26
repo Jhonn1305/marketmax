@@ -41,7 +41,7 @@ const DATOS_CURIOSOS = [
   'Los precios pueden cambiar durante el día; mirá la fecha más reciente.',
   'Cayó el precio compara cada tienda contra su propio máximo reciente.',
   'Diferencia mínima filtra ofertas por cuánto más baratas son en otro lado.',
-  'Solo en este supermercado muestra productos que no aparecen en otra tienda.',
+  'Exclusivo en este supermercado muestra productos que no aparecen en otra tienda.',
   'Tres vistas, una sola compra: precio, caída y exclusividad.',
 ];
 
@@ -53,6 +53,9 @@ function tituloVentana() {
 const DATA_DIR = path.join(appDataRoot, 'data');
 const CACHE_DIR = path.join(appDataRoot, 'cache');
 const HISTORY_DIR = path.join(CACHE_DIR, 'historial');
+const CATALOG_DIR = path.join(CACHE_DIR, 'catalog-server');
+const CATALOG_DB = path.join(CACHE_DIR, 'catalogo.db');
+const CATALOG_DB_VERSION = path.join(CACHE_DIR, 'catalogo.db.version');
 const OUTBOX_DIR = path.join(DATA_DIR, 'outbox');
 const UPDATES_DIR = path.join(appDataRoot, 'updates');
 const UI_DIR = path.join(__dirname, 'ui');
@@ -73,6 +76,9 @@ let appUpdateEnCurso = false;
 let backendBase = null;
 let backendError = null;
 let backendWaiters = [];
+let catalogProc = null;
+let catalogBase = null;
+let catalogReady = Promise.resolve(null);
 let saliendo = false;
 let pendingDataNotify = null;
 
@@ -137,6 +143,7 @@ function salirForzado() {
   saliendo = true;
   app.isQuitting = true;
   try { stopBackend(); } catch (_) {}
+  try { stopCatalogServer(); } catch (_) {}
   try { if (localServer) { localServer.close(); localServer = null; } } catch (_) {}
   try { releaseLock(); } catch (_) {}
   try { if (splash && !splash.isDestroyed()) splash.destroy(); } catch (_) {}
@@ -305,6 +312,151 @@ function stopBackend() {
   backendProc = null;
 }
 
+function leerVersionCatalogoDb() {
+  try { return fs.readFileSync(CATALOG_DB_VERSION, 'utf8').trim(); } catch (_) { return ''; }
+}
+
+function versionCatalogoEsperada() {
+  const state = readJson(path.join(CACHE_DIR, 'state.json'), null);
+  if (state && state.catalogVersion) return String(state.catalogVersion);
+  const v = readJson(path.join(CACHE_DIR, 'version.json'), {});
+  return v && v.catalogo_version ? String(v.catalogo_version) : '';
+}
+
+function catalogoDbAlDia() {
+  return fs.existsSync(CATALOG_DB) && !!leerVersionCatalogoDb()
+    && leerVersionCatalogoDb() === versionCatalogoEsperada();
+}
+
+function asegurarRuntimeCatalogo() {
+  const src = path.join(RES, 'catalog');
+  if (!fs.existsSync(path.join(src, 'server.js'))) return false;
+  const stamp = path.join(CATALOG_DIR, '.runtime-version');
+  let actual = '';
+  try { actual = fs.readFileSync(stamp, 'utf8').trim(); } catch (_) {}
+  if (actual !== pkg.version || !fs.existsSync(path.join(CATALOG_DIR, 'server.js'))) {
+    fs.rmSync(CATALOG_DIR, { recursive: true, force: true });
+    fs.mkdirSync(CATALOG_DIR, { recursive: true });
+    fs.cpSync(src, CATALOG_DIR, { recursive: true });
+    fs.writeFileSync(stamp, pkg.version, 'utf8');
+  }
+  const sup = path.join(RES, 'sucursales.json');
+  if (fs.existsSync(sup)) {
+    try { fs.copyFileSync(sup, path.join(CACHE_DIR, 'sucursales.json')); } catch (_) {}
+  }
+  if (!fs.existsSync(CATALOG_DB)) {
+    const seed = path.join(CATALOG_DIR, 'seed-catalogo.db');
+    if (fs.existsSync(seed)) {
+      fs.copyFileSync(seed, CATALOG_DB);
+      let v = '';
+      try { v = fs.readFileSync(path.join(CATALOG_DIR, 'seed-catalog-version.txt'), 'utf8').trim(); } catch (_) {}
+      if (!v) {
+        try { v = JSON.parse(fs.readFileSync(path.join(CACHE_DIR, 'version.json'), 'utf8')).catalogo_version || ''; } catch (_) {}
+      }
+      if (v) fs.writeFileSync(CATALOG_DB_VERSION, v, 'utf8');
+    }
+  }
+  return fs.existsSync(CATALOG_DB) && fs.existsSync(path.join(CATALOG_DIR, 'server.js'));
+}
+
+function puertoLibreCatalogo() {
+  return new Promise((resolve, reject) => {
+    const s = http.createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => {
+      const p = s.address().port;
+      s.close(() => resolve(p));
+    });
+  });
+}
+
+async function startCatalogServer() {
+  if (catalogProc && catalogBase) return catalogBase;
+  if (!asegurarRuntimeCatalogo() || !catalogoDbAlDia()) return null;
+  const port = await puertoLibreCatalogo();
+  const script = path.join(CATALOG_DIR, 'server.js');
+  const env = Object.assign({}, process.env, {
+    ELECTRON_RUN_AS_NODE: '1',
+    PORT: String(port),
+    MARKETMAX_DB: CATALOG_DB,
+  });
+  let child;
+  try {
+    child = spawn(process.execPath, [script], {
+      cwd: CATALOG_DIR, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (e) {
+    console.warn('No se pudo iniciar catálogo local:', e.message);
+    return null;
+  }
+  catalogProc = child;
+  return await new Promise((resolve) => {
+    let listo = false, out = '', err = '';
+    const terminar = (url) => {
+      if (listo) return;
+      listo = true;
+      clearTimeout(tm);
+      if (url) { catalogBase = url; resolve(url); }
+      else {
+        if (catalogProc === child) catalogProc = null;
+        catalogBase = null;
+        try { child.kill(); } catch (_) {}
+        resolve(null);
+      }
+    };
+    const tm = setTimeout(() => {
+      console.warn('Catálogo local no respondió a tiempo. ' + err.slice(-300));
+      terminar(null);
+    }, 30000);
+    if (tm.unref) tm.unref();
+    child.stdout.on('data', (d) => {
+      out = (out + d.toString('utf8')).slice(-5000);
+      if (out.includes('http://localhost:' + port) || out.includes('127.0.0.1:' + port)) {
+        terminar('http://127.0.0.1:' + port);
+      }
+    });
+    child.stderr.on('data', (d) => { err = (err + d.toString('utf8')).slice(-3000); });
+    child.on('error', (e) => {
+      console.warn('Catálogo local error:', e.message);
+      terminar(null);
+    });
+    child.on('exit', (code) => {
+      if (catalogProc === child) {
+        catalogProc = null;
+        catalogBase = null;
+      }
+      if (!listo) {
+        console.warn('Catálogo local terminó al iniciar. Código ' + code + '. ' + err.slice(-300));
+        terminar(null);
+      }
+    });
+  });
+}
+
+function stopCatalogServer() {
+  const child = catalogProc;
+  if (!child) return;
+  catalogProc = null;
+  catalogBase = null;
+  try {
+    if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    else child.kill('SIGTERM');
+  } catch (_) {}
+}
+
+function iniciarCatalogo() {
+  catalogReady = startCatalogServer().catch((e) => {
+    console.warn('No se pudo iniciar catálogo SQLite:', e.message);
+    return null;
+  });
+  return catalogReady;
+}
+
+async function reiniciarCatalogo() {
+  stopCatalogServer();
+  return iniciarCatalogo();
+}
+
 function jsonResponse(res, status, obj) {
   const body = Buffer.from(JSON.stringify(obj));
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length, 'Cache-Control': 'no-store' });
@@ -380,6 +532,23 @@ function proxyLocal(req, res, apiBase) {
   req.pipe(upstream);
 }
 
+function proxyCatalogo(req, res, apiBase) {
+  const reqUrl = new URL(req.url, 'http://127.0.0.1');
+  const destino = reqUrl.pathname.replace(/^\/api\/catalog/, '/api') + reqUrl.search;
+  const headers = { ...req.headers, host: apiBase.host };
+  delete headers['accept-encoding'];
+  const upstream = http.request({
+    hostname: apiBase.hostname, port: apiBase.port, path: destino, method: req.method, headers,
+  }, (up) => {
+    const outHeaders = { ...up.headers };
+    delete outHeaders['transfer-encoding'];
+    res.writeHead(up.statusCode || 502, outHeaders);
+    up.pipe(res);
+  });
+  upstream.on('error', () => { try { jsonResponse(res, 502, { error: 'Catálogo local no disponible' }); } catch (_) {} });
+  req.pipe(upstream);
+}
+
 function createLocalHandler() {
   return (req, res) => {
     const reqUrl = new URL(req.url, 'http://127.0.0.1');
@@ -398,6 +567,15 @@ function createLocalHandler() {
     }
     if (req.method === 'GET' && pathname === '/api/stats') return jsonResponse(res, 200, { modo: 'local' });
     if (pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+    if (pathname.startsWith('/api/catalog/')) {
+      catalogReady.then((url) => {
+        if (!url) return jsonResponse(res, 503, { error: 'Catálogo local no disponible' });
+        proxyCatalogo(req, res, new URL(url));
+      }).catch(() => {
+        try { jsonResponse(res, 503, { error: 'Catálogo local no disponible' }); } catch (_) {}
+      });
+      return;
+    }
     if (pathname.startsWith('/api/local/')) {
       // La ventana y la caché local abren antes que el EXE de cuentas. Las
       // llamadas de sesión esperan a que termine de arrancar, sin bloquear la UI.
@@ -572,6 +750,39 @@ async function descargarArchivoRelease(asset, tempFile, label, onProgress) {
   return fs.readFileSync(tempFile);
 }
 
+async function instalarBaseCatalogo(info, manifest) {
+  const db = manifest && manifest.database;
+  if (!db || !db.name) return false;
+  const asset = info.assets && info.assets[db.name];
+  if (!asset) throw new Error('Falta la base del catálogo en el Release');
+  const tmpGz = path.join(CACHE_DIR, 'catalogo.db.download.gz');
+  sendProgress(24, 'Descargando índice local');
+  const comprimido = await descargarArchivoRelease(asset, tmpGz, 'la base del catálogo', (received, total) => {
+    const denom = total > 0 ? total : Math.max(db.bytes || 1, 1);
+    sendProgress(25 + Math.min(1, received / denom) * 42, 'Descargando índice local');
+  });
+  verificarAsset(comprimido, db, 'La base del catálogo');
+  let raw;
+  try { raw = zlib.gunzipSync(comprimido); } catch (e) { throw new Error('La base local llegó dañada.'); }
+  if (raw.length < 16 || raw.slice(0, 16).toString('latin1') !== 'SQLite format 3\u0000') {
+    throw new Error('La base local no es SQLite válido.');
+  }
+  const tmpDb = CATALOG_DB + '.new';
+  fs.writeFileSync(tmpDb, raw);
+  sendProgress(72, 'Cambiando al índice SQLite');
+  stopCatalogServer();
+  try {
+    fs.renameSync(tmpDb, CATALOG_DB);
+  } catch (_) {
+    fs.copyFileSync(tmpDb, CATALOG_DB);
+    try { fs.unlinkSync(tmpDb); } catch (_) {}
+  }
+  fs.writeFileSync(CATALOG_DB_VERSION, String(manifest.to_version), 'utf8');
+  try { fs.unlinkSync(tmpGz); } catch (_) {}
+  await iniciarCatalogo();
+  return true;
+}
+
 /**
  * Actualiza el catálogo del portable.
  * - Si el build publica `catalogo-manifiesto.json`, usa snapshot liviano o delta diario.
@@ -605,6 +816,10 @@ async function maybeUpdateData() {
     if (manifest && manifest.schema === 2 && manifest.to_version) {
       const appCompatible = !manifest.min_app_version || compararVersiones(pkg.version, manifest.min_app_version) >= 0;
       if (appCompatible && String(localVersion || '') === String(manifest.to_version) && fs.existsSync(dataFile)) {
+        if (manifest.database && !catalogoDbAlDia()) {
+          try { await instalarBaseCatalogo(info, manifest); }
+          catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
+        }
         sendProgress(83, 'Los precios ya están al día');
         return false;
       }
@@ -637,6 +852,10 @@ async function maybeUpdateData() {
           fs.renameSync(tmpVersion, versionFile);
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, nuevaVersion, { bytes: buf.length }));
           try { fs.unlinkSync(tmpDelta); } catch (_) {}
+          if (manifest.database) {
+            try { await instalarBaseCatalogo(info, manifest); }
+            catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
+          }
           sendProgress(88, 'Cambios de hoy aplicados');
           historyCache = Object.create(null); legacyHistoryCache = null;
           notificarDatosActualizados({ version: manifest.to_version, delta: true });
@@ -674,6 +893,10 @@ async function maybeUpdateData() {
           fs.renameSync(tmpVersion, versionFile);
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, version, { bytes: buf.length }));
           try { fs.unlinkSync(temp); } catch (_) {}
+          if (manifest.database) {
+            try { await instalarBaseCatalogo(info, manifest); }
+            catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
+          }
           sendProgress(88, 'Precios actualizados');
           historyCache = Object.create(null); legacyHistoryCache = null;
           notificarDatosActualizados({ version: manifest.to_version, delta: false });
@@ -1153,6 +1376,7 @@ function setupDeveloperMenu() {
 
 async function bootstrap() {
   ensureBaseFiles();
+  iniciarCatalogo();
   sendProgress(7, 'Preparando tu rincón de compras...');
   sendProgress(11, 'Abriendo tu cuenta...');
   const backendPromise = startBackend();
@@ -1214,6 +1438,6 @@ if (!gotLock) {
       app.quit();
     }
   });
-  app.on('before-quit', () => { app.isQuitting = true; stopBackend(); try { if (localServer) localServer.close(); } catch (_) {} releaseLock(); });
+  app.on('before-quit', () => { app.isQuitting = true; stopCatalogServer(); stopBackend(); try { if (localServer) localServer.close(); } catch (_) {} releaseLock(); });
   app.on('window-all-closed', () => app.quit());
 }

@@ -25,6 +25,7 @@ import urllib.request
 import zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
+from build_catalogo_db import construir_db
 
 REPO = "Jhonn1305/marketmax"
 VENTANAS = (1, 7, 15, 30, 60, 90)
@@ -205,6 +206,24 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
     (out_dir / snap_name).write_bytes(snap_bytes)
     snapshot = {"name": snap_name, "sha256": _sha(snap_bytes), "bytes": len(snap_bytes)}
 
+    # DB local: catálogo + FTS5 + caídas precalculadas. El historial diario sigue
+    # en los shards comprimidos; no duplicamos 1,5 M filas en esta DB.
+    db_file = out_dir / "catalogo.db"
+    db_meta = construir_db(liviano, None, db_file)
+    db_bytes = db_file.read_bytes()
+    db_name = "catalogo.db.gz"
+    with (out_dir / db_name).open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw,
+                           compresslevel=6, mtime=0) as gz:
+            gz.write(db_bytes)
+    db_file.unlink()
+    database = {
+        "name": db_name, "schema": 1,
+        "sha256": _sha((out_dir / db_name).read_bytes()),
+        "bytes": (out_dir / db_name).stat().st_size,
+        "productos": db_meta.get("productos"),
+    }
+
     hist_assets = {}
     for digito, h in shards.items():
         nombre = f"historial-{digito}.json.gz"
@@ -234,6 +253,7 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
         "min_app_version": "1.1.0",
         "snapshot": snapshot,
         "delta": delta,
+        "database": database,
         "historial": {"schema": 1, "shards": 10, "layout": "first-digit", "assets": hist_assets},
     }
     (out_dir / "catalogo-manifiesto.json").write_bytes(json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8"))
@@ -318,6 +338,8 @@ def publicar_artefactos(out_dir: Path, manifest: dict, tag: str, token: str | No
     if manifest.get("delta"):
         nombres.append(manifest["delta"]["name"])
     nombres += [v["name"] for v in manifest.get("historial", {}).get("assets", {}).values()]
+    if manifest.get("database"):
+        nombres.append(manifest["database"]["name"])
     nombres.append(manifest["snapshot"]["name"])
     nombres.append("catalogo-manifiesto.json")
     # El manifiesto va último: si una carga falla, los clientes no ven una versión rota.

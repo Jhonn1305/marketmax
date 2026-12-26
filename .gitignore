@@ -152,3 +152,6 @@ cron_job_token.txt
 
 # Grafo del codigo (graphify): se regenera con `graphify update .`
 graphify-out/
+
+# Runtime Node del servidor de catálogo SQLite (se instala con npm ci en catalog/)
+catalog/node_modules/

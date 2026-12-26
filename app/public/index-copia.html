@@ -7496,6 +7496,10 @@ async function loadProducts(reiniciar) {
     const md = document.getElementById('mindif');
     if (md && +md.value > 0) url += `&mindif=${+md.value}`;
   }
+  if (vistaActual === 'excl') {
+    const ex = document.getElementById('excl-super');
+    if (ex) url += `&solo_super=${encodeURIComponent(ex.value || '')}`;
+  }
   // "Exclusivos" ya no filtra por un super puntual: muestra todos los
   // El modo "excl" necesita saber contra que supers comparar: si no se manda
   // `supers`, el servidor no puede armar la subconsulta y devuelve 0 filas.
@@ -10546,7 +10550,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
         '<label>Desde hace ' + selector([[1, '1 día'], [7, '7 días'], [15, '15 días'], [30, '30 días'], [60, '60 días'], [90, '90 días']], c.dias, 'data-mm-ctl="dias" aria-label="Ventana de tiempo"') + '</label>' +
         '<label>Bajó al menos ' + selector([[0, 'Cualquiera'], [5, '5%'], [10, '10%'], [20, '20%'], [30, '30%']], c.mincaida, 'data-mm-ctl="mincaida" aria-label="Caída mínima"') + '</label>';
     } else {
-      icono = '🏷️'; titulo = 'Solo en este supermercado'; sub = 'No aparece en otra tienda.';
+      icono = '🏷️'; titulo = 'Exclusivo en este supermercado'; sub = 'No aparece en otra tienda.';
       controles = controlTienda();
     }
     return '<div class="mm-seccion-icono" aria-hidden="true">' + icono + '</div>' +
@@ -10970,6 +10974,10 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       el.textContent = nombreTienda(String(sid));
     });
     if (mmExclDialogo) mmExclDialogo.close();
+    if (esTabla()) {
+      if (typeof loadProducts === 'function') loadProducts(true);
+      return;
+    }
     var focoAbierto = mmFocusEstado.dialog && mmFocusEstado.dialog.open;
     if (focoAbierto) {
       mmFocusEstado.page = 0;
@@ -11781,7 +11789,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
   var VISTAS_TABLA = [
     { id: 'diff', label: 'Más barato que en otro lado' },
     { id: 'caida', label: 'Cayó el precio' },
-    { id: 'excl', label: 'Solo en este supermercado' }
+    { id: 'excl', label: 'Exclusivo en este supermercado' }
   ];
   function etiquetaVista(v) {
     var hit = VISTAS_TABLA.filter(function (x) { return x.id === v; })[0];
@@ -11852,6 +11860,17 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     armarMenuVista();
     var ctl = document.getElementById('ctl-caida-super');
     if (ctl) ctl.style.display = actual === 'caida' ? '' : 'none';
+    var exclCtl = document.getElementById('mm-vista-excl-control');
+    if (exclCtl) {
+      var esExcl = actual === 'excl';
+      exclCtl.style.display = esExcl ? 'inline-flex' : 'none';
+      if (esExcl) {
+        normalizarExcl();
+        exclCtl.innerHTML = controlTienda();
+      }
+    }
+    var exclHidden = document.getElementById('excl-super');
+    if (exclHidden) exclHidden.value = MMD.controls.exclSuper || '';
   }
 
   function mostrarVacioFinal() {
@@ -11908,6 +11927,16 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       ctl.id = 'ctl-caida-super'; ctl.className = 'ctl'; ctl.style.display = 'none';
       ctl.innerHTML = 'Mayor caída de <select id="caida-super" aria-label="Supermercado para la mayor caída"></select>';
       (extra || barra).appendChild(ctl);
+      var exclCtl = document.createElement('span');
+      exclCtl.id = 'mm-vista-excl-control';
+      exclCtl.className = 'mm-vista-excl-control';
+      exclCtl.style.display = 'none';
+      (extra || barra).appendChild(exclCtl);
+      var exclHidden = document.createElement('input');
+      exclHidden.type = 'hidden';
+      exclHidden.id = 'excl-super';
+      exclHidden.value = MMD.controls.exclSuper || '';
+      (extra || barra).appendChild(exclHidden);
       var btn = document.getElementById('mm-vista-picker');
       var menu = document.getElementById('mm-vista-menu');
       btn.addEventListener('click', function (e) {

@@ -26,7 +26,11 @@
   var cargandoEstado = null;
   var guardando = Promise.resolve();
 
-  var cargado = cargar();
+  var cargado = null;
+  function cargarDatosJson() {
+    if (!cargado) cargado = cargar();
+    return cargado;
+  }
 
   function cargar() {
     // DATOS EMBEBIDOS (version sin puerto, seccion 52).
@@ -1708,6 +1712,19 @@ function caidaDeProducto(p, dias, superId, activos) {
 
   // ------------------------------------------------ interceptor de fetch
   var fetchOriginal = window.fetch.bind(window);
+  function urlCatalogo(url) {
+    // /api/products -> /api/catalog/products (main lo proxea al server SQLite)
+    var m = String(url).match(/^(.*\/api\/)(products|stores|categories|health|stats|actualizacion|localidades|sucursales\/|product_links\/)(.*)$/);
+    return m ? (m[1] + 'catalog/' + m[2] + m[3]) : null;
+  }
+  function eanDeHistorial(url) {
+    var u = new URL(String(url), 'http://localhost');
+    if (u.pathname.indexOf('/api/history/') === 0) {
+      return decodeURIComponent(u.pathname.slice('/api/history/'.length));
+    }
+    if (u.pathname === '/api/history') return u.searchParams.get('ean') || '';
+    return '';
+  }
   window.fetch = function (entrada, init) {
     var url = typeof entrada === 'string' ? entrada : entrada.url;
     var metodo = ((init && init.method) || (entrada && entrada.method) || 'GET').toUpperCase();
@@ -1715,32 +1732,54 @@ function caidaDeProducto(p, dias, superId, activos) {
     // Solo se intercepta la API propia. Todo lo demas (el CDN de chart.js,
     // datos.json) sigue su camino normal.
     if (!/\/api\//.test(url)) return fetchOriginal(entrada, init);
+    if (/\/api\/sepa\//.test(url)) return Promise.resolve(responder(url, metodo, {}));
+    var histEan = metodo === 'GET' ? eanDeHistorial(url) : '';
+    if (histEan && window.marketmaxDesktop && typeof window.marketmaxDesktop.historial === 'function') {
+      return window.marketmaxDesktop.historial(histEan).then(function (h) {
+        return new Response(JSON.stringify(historialAFormato(h)), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        });
+      });
+    }
 
     var cuerpo = {};
     if (init && init.body) {
       try { cuerpo = JSON.parse(init.body); } catch (e) { cuerpo = {}; }
     }
 
-    return cargado.then(function () {
-      return asegurarEstado().then(function () {
-        return responder(url, metodo, cuerpo);
+    var legado = function () {
+      return cargarDatosJson().then(function () {
+        return asegurarEstado().then(function () {
+          return responder(url, metodo, cuerpo);
+        });
+      }).then(function (resp) {
+        if (!resp) return fetchOriginal(entrada, init);
+        return guardando.then(function () { return resp; });
       });
-    }).then(function (resp) {
-      if (!resp) return fetchOriginal(entrada, init);
-      return guardando.then(function () { return resp; });
-    });
+    };
+    // Primero SQLite/FTS. Si el backend no arranco o no esta listo, cae al
+    // adaptador JSON de siempre: nunca deja la pantalla vacia por el refactor.
+    var catUrl = metodo === 'GET' ? urlCatalogo(url) : null;
+    if (catUrl) {
+      return fetchOriginal(catUrl, init).then(function (resp) {
+        return resp && resp.ok ? resp : null;
+      }).catch(function () { return null; }).then(function (resp) {
+        return resp || legado();
+      });
+    }
+    return legado();
   };
 
   // Marca la pagina para que el CSS pueda avisar que es un paquete.
   window.MM_MODO = 'local';
-  cargado.then(function (d) {
-    document.documentElement.setAttribute('data-modo', 'local');
-    var v = document.getElementById('mm-aviso-local');
-    if (v) {
-      v.style.display = 'flex';
-      v.textContent = 'Datos del ' + d.fecha_datos + ' · Modo local (sin servidor)';
-    }
-  }).catch(function (e) {
-    console.error('[MarketMax local]', e);
-  });
+  document.documentElement.setAttribute('data-modo', 'local');
+  var avisoLocal = document.getElementById('mm-aviso-local');
+  if (avisoLocal) {
+    avisoLocal.style.display = 'flex';
+    avisoLocal.textContent = 'Modo local';
+    fetchOriginal('/version.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        if (v && v.fecha_datos) avisoLocal.textContent = 'Datos del ' + v.fecha_datos + ' · Modo local (sin servidor)';
+      }).catch(function () {});
+  }
 })();

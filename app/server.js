@@ -222,6 +222,22 @@ try {
   process.exit(1);
 }
 
+// La base de la PC (vieja) tiene imagen solo en el catalogo JSON y calcula
+// caidas desde price_history. La nueva DB local de Electron trae image_url y
+// product_caidas precalculadas. El mismo server sirve para las dos.
+const PRODUCT_COLS = db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
+const HAS_IMAGE_URL = PRODUCT_COLS.includes('image_url');
+const HAS_CATS_ROOT = PRODUCT_COLS.includes('cats_root');
+const HAS_PRODUCT_CAIDAS = !!db.prepare(
+  "SELECT 1 x FROM sqlite_master WHERE type='table' AND name='product_caidas'"
+).get();
+const HAS_ACTUALIZACION = !!db.prepare(
+  "SELECT 1 x FROM sqlite_master WHERE type='table' AND name='actualizacion'"
+).get();
+const HAS_FTS = !!db.prepare(
+  "SELECT 1 x FROM sqlite_master WHERE type='table' AND name='products_fts'"
+).get();
+
 const app = express();
 // Cloudflare Tunnel adelante: confiamos en el proxy para leer la IP real.
 app.set('trust proxy', true);
@@ -1072,6 +1088,32 @@ function nombreDesdeLink(link) {
   return limpio;
 }
 
+function crearItemBusqueda(f, nombresLinkRaw) {
+  const nombreNorm = sinTildes(f.name);
+  const marcaNorm = sinTildes(f.brand);
+  const palabras = new Set();
+  for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
+    if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+  }
+  for (const p of marcaNorm.split(/[^a-z0-9]+/)) {
+    if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+  }
+  const nombresLink = (nombresLinkRaw || []).map(sinTildes);
+  for (const nl of nombresLink) {
+    for (const p of nl.split(/[^a-z0-9]+/)) {
+      if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
+    }
+  }
+  const sueltas = new Set();
+  for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
+    if (p.length <= 2) sueltas.add(p);
+  }
+  const eanNorm = String(f.ean || '').toLowerCase();
+  if (eanNorm) palabras.add(eanNorm);
+  return { ean: f.ean, eanNorm, palabras, sueltas, nombre: nombreNorm,
+           marca: marcaNorm, nombresLink };
+}
+
 function construirIndice() {
   const filas = db.prepare(
     "SELECT ean, name, brand FROM products WHERE name != 'Sin nombre'"
@@ -1097,44 +1139,7 @@ function construirIndice() {
     if (n) (porEan[l.ean] = porEan[l.ean] || []).push(n);
   }
 
-  const items = [];
-  for (const f of filas) {
-    const nombreNorm = sinTildes(f.name);
-    const marcaNorm = sinTildes(f.brand);
-    // Cada producto: el set de palabras con las que se lo puede encontrar.
-    const palabras = new Set();
-    for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
-      if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
-    }
-    for (const p of marcaNorm.split(/[^a-z0-9]+/)) {
-      if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
-    }
-    // Nombres de las cadenas (los que muestra la pagina cuando esa cadena gana).
-    // `nombresLink` tambien se guarda aparte para puntuar: buscar el texto que
-    // se VE tiene que dejar ese producto arriba.
-    const nombresLink = (porEan[f.ean] || []).map(sinTildes);
-    for (const nl of nombresLink) {
-      for (const p of nl.split(/[^a-z0-9]+/)) {
-        if (p.length >= 3 && !PALABRAS_NEUTRAS.has(p)) palabras.add(p);
-      }
-    }
-    // `sueltas`: las palabras de 1-2 letras del nombre ("t", "l" de "T/l",
-    // medidas como "1l"). No sirven para EXIGIR (una "t" esta en medio
-    // universo), pero si para desempatar: pegar el nombre tal cual de la ficha
-    // del super tiene que dejar ese producto primero.
-    const sueltas = new Set();
-    for (const p of nombreNorm.split(/[^a-z0-9]+/)) {
-      if (p.length <= 2) sueltas.add(p);
-    }
-    // El EAN tambien se busca: pegar un codigo de barras en el buscador tiene
-    // que encontrar ese producto y solo ese. Va al set de palabras (asi entra
-    // como token exigible) y aparte en `ean`, para puntuarlo como exacto.
-    // Antes el EAN no estaba en el indice y "7795323775348" devolvia 0.
-    const eanNorm = String(f.ean || '').toLowerCase();
-    if (eanNorm) palabras.add(eanNorm);
-    items.push({ ean: f.ean, eanNorm, palabras, sueltas, nombre: nombreNorm,
-                 marca: marcaNorm, nombresLink });
-  }
+  const items = filas.map(f => crearItemBusqueda(f, porEan[f.ean] || []));
   return { sello: selloDeLaBase(), items };
 }
 
@@ -1144,6 +1149,47 @@ function indice() {
     indiceBusqueda = construirIndice();
   }
   return indiceBusqueda;
+}
+
+function itemsCandidatosFts(patrones) {
+  const tokens = new Set();
+  for (const pat of patrones) for (const t of pat.tokens) tokens.add(t);
+  const candidatos = new Set();
+  for (const t of tokens) {
+    if (!/^[a-z0-9]+$/.test(t)) continue;
+    try {
+      const filas = db.prepare(
+        "SELECT ean FROM products_fts WHERE products_fts MATCH ?"
+      ).all('"' + t + '"*');
+      for (const f of filas) candidatos.add(f.ean);
+    } catch (_) {}
+    try {
+      const filas = db.prepare(
+        "SELECT ean FROM products_fts WHERE name LIKE ? OR brand LIKE ? OR links LIKE ?"
+      ).all('%' + t + '%', '%' + t + '%', '%' + t + '%');
+      for (const f of filas) candidatos.add(f.ean);
+    } catch (_) {}
+  }
+  if (!candidatos.size) return [];
+  const eans = [...candidatos];
+  const filas = [];
+  const links = [];
+  for (let i = 0; i < eans.length; i += 500) {
+    const chunk = eans.slice(i, i + 500);
+    const ph = chunk.map(() => '?').join(',');
+    filas.push(...db.prepare(
+      `SELECT ean, name, brand FROM products WHERE ean IN (${ph}) AND name != 'Sin nombre'`
+    ).all(...chunk));
+    links.push(...db.prepare(
+      `SELECT ean, link FROM store_prices WHERE ean IN (${ph}) AND link IS NOT NULL AND link != ''`
+    ).all(...chunk));
+  }
+  const porEan = {};
+  for (const l of links) {
+    const n = nombreDesdeLink(l.link);
+    if (n) (porEan[l.ean] = porEan[l.ean] || []).push(n);
+  }
+  return filas.map(f => crearItemBusqueda(f, porEan[f.ean] || []));
 }
 
 // Devuelve los EANs que coinciden, ORDENADOS por relevancia.
@@ -1182,7 +1228,6 @@ function buscarNivel0(consulta, limite) {
   }
 
   const frase = limpia.replace(/[^a-z0-9]+/g, ' ').trim();
-  const { items } = indice();
   const primera = palabras[0];
 
   // Cada "patron" es una forma de buscar: la original y cada sinonimo.
@@ -1192,6 +1237,7 @@ function buscarNivel0(consulta, limite) {
   for (const alt of alternativas(palabras)) {
     patrones.push({ tokens: alt.tokens, sinonimo: true });
   }
+  const items = HAS_FTS ? itemsCandidatosFts(patrones) : indice().items;
 
   const resultados = [];
 
@@ -1523,6 +1569,19 @@ app.get('/api/sucursales/:localidad', (req, res) => {
 // asi que los cinco quedan iguales aunque uno haya fallado hace dias. La fecha
 // real esta en `price_history`, que escribe cada scraper con lo que bajó ese dia.
 app.get('/api/actualizacion', (req, res) => {
+  if (HAS_ACTUALIZACION) {
+    const filasAct = db.prepare('SELECT store_id, fecha, puntos, al_dia FROM actualizacion').all();
+    const outAct = {};
+    let fechaMax = null;
+    for (const f of filasAct) {
+      if (f.fecha && (!fechaMax || f.fecha > fechaMax)) fechaMax = f.fecha;
+      outAct[f.store_id] = { fecha: f.fecha, puntos: f.puntos, al_dia: !!f.al_dia };
+    }
+    for (const s of SUPERS()) {
+      if (!outAct[s.id]) outAct[s.id] = { fecha: null, puntos: 0, al_dia: false };
+    }
+    return res.json({ fecha_datos: fechaMax, supers: outAct });
+  }
   const hoy = db.prepare('SELECT MAX(date) d FROM price_history').get().d;
   const filas = db.prepare(`
     SELECT store_id, MAX(date) AS fecha, COUNT(*) AS puntos
@@ -1564,7 +1623,11 @@ app.get('/api/stats', usuarioOpcional, (req, res) => {
     const upd = db.prepare('SELECT MAX(updated_at) u FROM products').get().u;
     cacheStats = { sello, datos: { total, comparables: comp, updated_at: upd } };
   }
-  res.json({ ...cacheStats.datos, stores: SUPERS(req.user ? req.user.id : null) });
+  res.json({
+    ...cacheStats.datos,
+    stores: SUPERS(req.user ? req.user.id : null),
+    ...(HAS_IMAGE_URL ? { modo: 'local' } : {}),
+  });
 });
 
 app.get('/api/health', usuarioOpcional, (req, res) => {
@@ -2169,6 +2232,16 @@ app.get('/api/categories', (req, res) => {
   // sello que el resto. Se recalcula solo cuando cambia la base.
   const sello = selloDeLaBase();
   if (cacheCategorias.sello !== sello) {
+    if (HAS_CATS_ROOT) {
+      const rows = db.prepare(
+        "SELECT cats_root, COUNT(*) c FROM products WHERE cats_root IS NOT NULL AND cats_root != '' GROUP BY cats_root"
+      ).all();
+      cacheCategorias = {
+        sello,
+        lista: rows.map(r => [r.cats_root, r.c]).sort((a, b) => b[1] - a[1]),
+      };
+      return res.json(cacheCategorias.lista);
+    }
     const rows = db.prepare(
       "SELECT cats FROM products WHERE cats IS NOT NULL AND cats != '[]'").all();
     const counts = {};
@@ -2202,12 +2275,13 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   const eans = req.query.eans ? req.query.eans.split(',') : null;
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
   const offset = parseInt(req.query.offset) || 0;
+  const soloSuper = (req.query.solo_super || '').trim();
 
   // 🔥 Si viene una lista de EANs (Watchlist), los buscamos a todos sin límite
   if (eans && eans.length > 0) {
     const ph = eans.map(() => '?').join(',');
     const rows = db.prepare(`
-      SELECT ean, name, brand, cats, quarantine_reason, updated_at
+      SELECT ean, name, brand, cats, quarantine_reason, updated_at${HAS_IMAGE_URL ? ', image_url' : ''}
       FROM products WHERE ean IN (${ph}) AND name != 'Sin nombre'
     `).all(eans);
     const precios = preciosDe(eans);
@@ -2223,7 +2297,10 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   if (audit) {
     where.push('p.quarantine = 1');
   } else {
-    where.push('p.quarantine = 0');
+    // La base nueva (portable) reproduce el contrato del adaptador JSON, que
+    // muestra tambien los productos marcados en cuarentena. La DB historica de
+    // la PC mantiene su filtro de siempre.
+    if (!HAS_IMAGE_URL) where.push('p.quarantine = 0');
     // Los productos que entraron sin nombre se guardan igual (con su EAN) pero
     // no se muestran: la fila de la pagina no tiene como identificarse.
     where.push("p.name != 'Sin nombre'");
@@ -2286,7 +2363,10 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
       params.ordenBusqueda = `(CASE p.ean ${posiciones} ELSE ${ids.length} END)`;
     }
   }
-  if (cat) { where.push('p.cats LIKE @cat'); params.cat = `%${cat}%`; }
+  if (cat) {
+    if (HAS_CATS_ROOT) { where.push('p.cats_root = @cat'); params.cat = cat; }
+    else { where.push('p.cats LIKE @cat'); params.cat = `%${cat}%`; }
+  }
 
   // Solo los supers tildados cuentan para "tiene stock" y para el ganador.
   // `phSupTildados` se usa tambien mas abajo, en "Sin promos".
@@ -2415,7 +2495,8 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   const difExpr = `CASE WHEN ${minP} > 0 AND ${maxP} > ${minP}
                         THEN 1.0 - (${minP} * 1.0 / ${maxP}) ELSE 0 END`;
 
-  let orden = 'p.name ASC';
+  const nombreOrden = HAS_IMAGE_URL ? 'p.rowid ASC' : 'p.name ASC';
+  let orden = nombreOrden;
 
   // ---- Caidas de precio ----
   // El precio de HOY contra el MAXIMO de los ultimos N dias. Es informativo:
@@ -2428,6 +2509,17 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
     params.diasAtras = dias;
     params.hoy = new Date().toISOString().slice(0, 10);
     if (caidaSuper) params.caidaSuper = caidaSuper;
+    if (HAS_PRODUCT_CAIDAS) {
+      // DB local nueva: caidas ya calculadas en el snapshot para cada ventana
+      // y super. Evita traer millones de filas de price_history al portable.
+      params.diasCaida = dias;
+      const filtroCaidaTabla = caidaSuper
+        ? `AND pc.store_id = @caidaSuper`
+        : (phSup ? `AND pc.store_id IN (${phSup})` : '');
+      extraFrom = `LEFT JOIN product_caidas pc
+        ON pc.ean = p.ean AND pc.dias = @diasCaida ${filtroCaidaTabla}`;
+      caidaExpr = `MAX(CASE WHEN pc.caida > 0 THEN pc.caida ELSE 0 END)`;
+    } else {
     const filtroSupHistCaida = caidaSuper
       ? `AND ph.store_id = @caidaSuper`
       : (phSup ? `AND ph.store_id IN (${phSup})` : '');
@@ -2472,6 +2564,7 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
         AND spc.available = 1 AND spc.price IS NOT NULL AND spc.price > 0 ${filtroCaidaActual}`;
     caidaExpr = `MAX(CASE WHEN hg.maxp > spc.price
                           THEN 1.0 - (spc.price * 1.0 / hg.maxp) ELSE 0 END)`;
+    }
   }
 
   // ---- Filtros de la vista ----
@@ -2489,11 +2582,12 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
         where.push(`1=1`);
         params.minCaida = umbral;
       }
-      orden = `caida DESC, p.name ASC`;
+      orden = `caida DESC, ${nombreOrden}`;
     } else if (vista === 'tie') {
       where.push(`${nSup} >= 2`);
       where.push(`(SELECT COUNT(*) FROM store_prices sp
                    WHERE sp.ean = p.ean AND sp.available = 1 AND sp.price = ${minP} ${filtroSupCte}) >= 2`);
+      if (HAS_IMAGE_URL) where.push(`${minP} = ${maxP}`);
     } else if (vista === 'excl') {
       // "Exclusivo" = el producto esta en UN SOLO super DE TODOS, no en uno
       // solo de los tildados. Antes se usaba `nSup`, que cuenta unicamente los
@@ -2509,25 +2603,42 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
       const nSupTotal = `(SELECT COUNT(DISTINCT sp.store_id) FROM store_prices sp
                           WHERE sp.ean = p.ean AND sp.available = 1
                             AND sp.price IS NOT NULL)`;
-      where.push(phSup
-        ? `EXISTS (SELECT 1 FROM store_prices sp
-                   WHERE sp.ean = p.ean AND sp.available = 1
-                     AND sp.price IS NOT NULL AND sp.store_id IN (${phSup}))
-           AND ${nSupTotal} = 1`
-        : `${nSupTotal} = 1`);
+      if (HAS_IMAGE_URL) {
+        // Paridad con el adaptador JSON del portable: exclusivo entre los
+        // supermercados tildados (nSup es la cantidad activa).
+        where.push(`${nSup} = 1`);
+      } else {
+        where.push(phSup
+          ? `EXISTS (SELECT 1 FROM store_prices sp
+                     WHERE sp.ean = p.ean AND sp.available = 1
+                       AND sp.price IS NOT NULL AND sp.store_id IN (${phSup}))
+             AND ${nSupTotal} = 1`
+          : `${nSupTotal} = 1`);
+      }
+      if (soloSuper) {
+        if (supersPedidos.indexOf(soloSuper) === -1) {
+          where.push('0');
+        } else {
+          where.push(`EXISTS (SELECT 1 FROM store_prices sps
+                       WHERE sps.ean = p.ean AND sps.store_id = @soloSuper
+                         AND sps.available = 1 AND sps.price IS NOT NULL AND sps.price > 0)`);
+          params.soloSuper = soloSuper;
+        }
+      }
     } else {
       const minDif = Math.max(0, parseFloat(req.query.mindif) || 0) / 100;
       where.push(`${nSup} >= 2`);
+      if (HAS_IMAGE_URL) where.push(`${maxP} > ${minP}`);
       if (minDif > 0) {
         where.push(`${difExpr} >= @minDif`);
         params.minDif = minDif;
       }
-      orden = `${difExpr} DESC, p.name ASC`;
+      orden = `${difExpr} DESC, ${nombreOrden}`;
     }
   } else if (vista === 'caida') {
     // Con busqueda, "caidas" solo ORDENA: el usuario busca un producto, no
     // quiere perder los que no bajaron de precio. Por eso no se filtra.
-    orden = `${caidaExpr} DESC, p.name ASC`;
+    orden = `${caidaExpr} DESC, ${nombreOrden}`;
   }
 
   // Con busqueda, la relevancia manda: los que mejor coinciden van primero.
@@ -2608,7 +2719,7 @@ app.get('/api/products', apiLimiter, usuarioOpcional, (req, res) => {
   const truncado = totalBusqueda > 0 && totalBusqueda >= pedidosBusqueda;
   const rows = db.prepare(`
     ${ctePrecios}
-    SELECT p.ean, p.name, p.brand, p.cats, p.quarantine_reason, p.updated_at,
+    SELECT p.ean, p.name, p.brand, p.cats, p.quarantine_reason, p.updated_at${HAS_IMAGE_URL ? ', p.image_url' : ''},
            ${difExpr} AS dif, ${caidaExpr} AS caida
     FROM products p ${joinPrecio} ${extraFrom} ${whereSql} ${groupBy} ${havingSql}
     ORDER BY ${ordenFinal}
