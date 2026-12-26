@@ -3,27 +3,27 @@
  "catalogo": {
   "vea": {
    "filas": 46342,
-   "stock": 6644,
-   "promo": 2160,
+   "stock": 6649,
+   "promo": 2161,
    "verduleria": 244
   },
   "coto": {
    "filas": 96670,
    "stock": 39507,
    "promo": 29337,
-   "verduleria": 434
+   "verduleria": 438
   },
   "jumbo": {
-   "filas": 15842,
-   "stock": 15842,
-   "promo": 7739,
-   "verduleria": 467
+   "filas": 15858,
+   "stock": 15858,
+   "promo": 7747,
+   "verduleria": 471
   },
   "carrefour": {
    "filas": 20784,
-   "stock": 7046,
-   "promo": 4856,
-   "verduleria": 44
+   "stock": 7056,
+   "promo": 4863,
+   "verduleria": 45
   },
   "atomo": {
    "filas": 3391,
