@@ -12124,10 +12124,14 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (typeof anterior === 'function') {
       try { anterior.apply(this, arguments); } catch (e) {}
     }
+    // `anterior` (el render base) deja 50 tarjetas planas. En vista tarjetas
+    // el contenedor tiene `.mm-secciones` (flex) y se verian gigantes hasta
+    // que llegue cargarSecciones(). Esto pasa tambien si una respuesta pedida
+    // en vista tabla llega despues de cambiar de vista: nunca mostrar esas 50.
+    var cards = document.getElementById('mm-cards');
+    if (cards) cards.innerHTML = '<div class="mm-cards-empty">Cargando tarjetas…</div>';
+    MMD.sectionsStale = true;
     if (esTabla()) {
-      var cards = document.getElementById('mm-cards');
-      if (cards) cards.innerHTML = '<div class="mm-cards-empty">Cargando tarjetas…</div>';
-      MMD.sectionsStale = true;
       aplicarFallbackVista(data);
       return;
     }
