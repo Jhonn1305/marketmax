@@ -67,6 +67,9 @@ def main() -> int:
             if not t.get("activo", True):
                 print(f"tienda {a.tienda} pausada en config/tiendas.json", file=sys.stderr)
                 return 3
+            if t.get("modo") == "sombra" and a.con_carga:
+                print(f"tienda {a.tienda} está en sombra: no puede cargar a la base pública", file=sys.stderr)
+                return 4
             etapas = etapas_de_tienda(a.tienda)
         except KeyError as e:
             print(e, file=sys.stderr)

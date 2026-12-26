@@ -13,12 +13,16 @@ CONFIG = BASE / "config" / "tiendas.json"
 
 
 def cargar_tiendas() -> list[dict]:
-    d = json.loads(CONFIG.read_text(encoding="utf-8"))
+    d = cargar_config()
     tiendas = list(d.get("tiendas") or [])
     ids = [str(t.get("id") or "") for t in tiendas]
     if len(ids) != len(set(ids)) or any(not x for x in ids):
         raise ValueError("config/tiendas.json: ids vacios o repetidos")
     return tiendas
+
+
+def cargar_config() -> dict:
+    return json.loads(CONFIG.read_text(encoding="utf-8"))
 
 
 def tienda_por_id(sid: str) -> dict:

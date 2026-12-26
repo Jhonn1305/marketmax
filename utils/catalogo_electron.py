@@ -221,7 +221,10 @@ def _resumen_tiendas(datos: dict) -> list[dict]:
         cfg = config.get(sid) or {}
         a = actual.get(sid) or {}
         activa = bool(cfg.get("activo", True))
-        if not activa:
+        modo = str(cfg.get("modo") or "publicado")
+        if modo == "sombra":
+            estado = "sombra"
+        elif not activa:
             estado = "pausada"
         elif a.get("al_dia"):
             estado = "ok"
@@ -236,6 +239,7 @@ def _resumen_tiendas(datos: dict) -> list[dict]:
             "color": (s.get("color") if isinstance(s, dict) else None) or cfg.get("color"),
             "orden": int((s.get("orden") if isinstance(s, dict) else None) or cfg.get("orden") or (i + 1) * 10),
             "activo": activa,
+            "modo": modo,
             "estado": estado,
             "fecha": a.get("fecha") or datos.get("fecha_datos"),
             "puntos": int(a.get("puntos") or 0),
@@ -244,6 +248,53 @@ def _resumen_tiendas(datos: dict) -> list[dict]:
             "etapas": list(cfg.get("etapas") or []),
         })
     return salida
+
+
+def _shards_tiendas(liviano: dict, out_dir: Path, to_version: str) -> dict[str, dict]:
+    """Shard por tienda: ofertas y caídas propias, sin repetir el producto global."""
+    precios = liviano.get("precios") or {}
+    productos = liviano.get("productos") or []
+    caidas_por_sid: dict[str, dict] = {}
+    for p in productos:
+        ean = str(p.get("ean") or "")
+        if not ean:
+            continue
+        for dias, por_sid in (p.get("caidas_por_super") or {}).items():
+            for sid, valor in (por_sid or {}).items():
+                try:
+                    v = float(valor or 0)
+                except (TypeError, ValueError):
+                    continue
+                if v > 0:
+                    caidas_por_sid.setdefault(str(sid), {}).setdefault(ean, {})[str(dias)] = v
+    supers = liviano.get("supers") or []
+    actual = liviano.get("actualizacion") or {}
+    fecha = liviano.get("fecha_datos")
+    assets = {}
+    for s in supers:
+        sid = str(s if isinstance(s, str) else (s.get("id") or ""))
+        if not sid:
+            continue
+        precios_sid = {}
+        for ean, ofertas in precios.items():
+            if isinstance(ofertas, dict) and sid in ofertas:
+                precios_sid[str(ean)] = {sid: ofertas[sid]}
+        shard = {
+            "schema": 1,
+            "layout": "offers-by-store",
+            "tienda": sid,
+            "catalogo_version": to_version,
+            "fecha_datos": fecha,
+            "store": s if isinstance(s, dict) else {"id": sid, "nombre": sid.upper()},
+            "actualizacion": {sid: actual[sid]} if sid in actual else {},
+            "precios": precios_sid,
+            "caidas": caidas_por_sid.get(sid, {}),
+        }
+        crudo = gzip.compress(_compact(shard), compresslevel=9, mtime=0)
+        nombre = f"tienda-{sid}-precios.json.gz"
+        (out_dir / nombre).write_bytes(crudo)
+        assets[sid] = {"name": nombre, "sha256": _sha(crudo), "bytes": len(crudo)}
+    return assets
 
 
 def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = None,
@@ -297,6 +348,12 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
                 "operaciones": len(d["set"]) + len(d["remove"]),
             }
 
+    stores = _resumen_tiendas(datos)
+    store_assets = _shards_tiendas(liviano, out_dir, to_version)
+    for st in stores:
+        if st["id"] in store_assets:
+            st["asset"] = store_assets[st["id"]]
+
     manifest = {
         "schema": 2,
         "to_version": to_version,
@@ -306,7 +363,7 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
         "snapshot": snapshot,
         "delta": delta,
         "database": database,
-        "stores": _resumen_tiendas(datos),
+        "stores": stores,
         "stores_schema": 1,
         "historial": {"schema": 1, "shards": 10, "layout": "first-digit", "assets": hist_assets},
     }
@@ -392,6 +449,7 @@ def publicar_artefactos(out_dir: Path, manifest: dict, tag: str, token: str | No
     if manifest.get("delta"):
         nombres.append(manifest["delta"]["name"])
     nombres += [v["name"] for v in manifest.get("historial", {}).get("assets", {}).values()]
+    nombres += [v["asset"]["name"] for v in manifest.get("stores") or [] if v.get("asset")]
     if manifest.get("database"):
         nombres.append(manifest["database"]["name"])
     nombres.append(manifest["snapshot"]["name"])
