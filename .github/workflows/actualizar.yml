@@ -24,10 +24,6 @@ name: Actualizar precios
 # que esto tenga 2 semanas de historial.
 
 on:
-  schedule:
-    # 11:17 UTC = 08:17 en Mendoza (UTC-3 todo el ano).
-    # Minutos 17 y no 0: GitHub descarta las corridas de los minutos en punto.
-    - cron: "17 11 * * *"
   workflow_dispatch:
     inputs:
       solo_scraping:
