@@ -56,7 +56,10 @@ python -u utils\job_tienda.py --tienda coto --con-carga
   - una tienda -> `job_tienda --tienda <sid> --con-carga` (o sin carga si
     `solo_scraping=true`).
 - `concurrency` sigue siendo un solo grupo: no hay writes paralelos.
-- Falta validar el disparo real de una tienda y después reemplazar por matriz.
+- Disparo real validado: run `51933256272`, `tienda=coto`, `solo_scraping=true`:
+  **success** en 42 s. Pasos de SEPA/historial/paquete/commit quedaron `skipped`
+  por `solo_scraping`; solo corrió el job scoped y el resumen de catálogos.
+- Próximo: matriz con un solo write serializado; recién después assets por tienda.
 
 ## Pruebas
 
