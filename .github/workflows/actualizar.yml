@@ -34,6 +34,17 @@ on:
         description: "Saltear la carga a la base y el paquete (solo bajar catalogos)"
         type: boolean
         default: false
+      tienda:
+        description: "Job de una tienda; 'todas' mantiene la cadena completa"
+        type: choice
+        default: todas
+        options:
+          - todas
+          - vea
+          - coto
+          - jumbo
+          - carrefour
+          - atomo
 
 # Un solo scraping a la vez. Si se dispara dos veces, el segundo espera: dos
 # corridas pegandole a los mismos supers en paralelo se estorban (Carrefour
@@ -112,7 +123,19 @@ jobs:
         # Átomo tiene su propia cola horaria (`atomo_cola.yml`) y, mientras
         # tanto, sigue trayendolo la PC. La cadena sale con 1 por esto y es
         # normal: el resumen de abajo muestra los otros 4 en verde.
-        run: python -u utils/cadena.py
+        env:
+          TIENDA: ${{ inputs.tienda }}
+          SOLO_SCRAPING: ${{ inputs.solo_scraping }}
+        run: |
+          if [ -n "$TIENDA" ] && [ "$TIENDA" != "todas" ]; then
+            if [ "$SOLO_SCRAPING" = "true" ]; then
+              python -u utils/job_tienda.py --tienda "$TIENDA"
+            else
+              python -u utils/job_tienda.py --tienda "$TIENDA" --con-carga
+            fi
+          else
+            python -u utils/cadena.py
+          fi
         continue-on-error: true
 
       - name: Resumen de los catalogos

@@ -51,9 +51,12 @@ python -u utils\job_tienda.py --tienda coto --con-carga
 - `--tienda todas` delega a `utils/cadena.py` sin cambios.
 - Cada ejecución deja `logs/tiendas/<tienda>-<fecha>.json` con pasos, códigos,
   duraciones y `ok`.
-- No se tocó el workflow diario todavía: la corrida `actualizar.yml` sigue
-  siendo la misma cadena completa. El siguiente paso es llamar `job_tienda`
-  desde una matriz/disparo controlado y validar el resumen final.
+- `actualizar.yml` agrega input `tienda` (choice, default `todas`):
+  - `todas` o schedule -> mismo `python -u utils/cadena.py` de siempre;
+  - una tienda -> `job_tienda --tienda <sid> --con-carga` (o sin carga si
+    `solo_scraping=true`).
+- `concurrency` sigue siendo un solo grupo: no hay writes paralelos.
+- Falta validar el disparo real de una tienda y después reemplazar por matriz.
 
 ## Pruebas
 
@@ -67,7 +70,8 @@ python -u utils\job_tienda.py --tienda coto --con-carga
 
 ## Próximo
 
-1. Disparo/matriz de `job_tienda` en Actions con un solo write serializado.
+1. Probar el disparo real de `job_tienda` en Actions y pasar a matriz con un
+   solo write serializado.
 2. Asset/versión por tienda (o DB particionada) para que sumar tienda no baje
    todo el catálogo.
 3. Recién después: `fravega` en sombra (sin activar en DB/UI).
