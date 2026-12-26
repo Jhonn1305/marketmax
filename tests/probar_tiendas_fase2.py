@@ -9,6 +9,7 @@ sys.path.insert(0, str(BASE / "utils"))
 
 from catalogo_electron import _resumen_tiendas
 from tiendas import cargar_tiendas, etapas_de_tienda
+from matriz_tiendas import tiendas_publicadas
 import cadena
 
 
@@ -41,6 +42,10 @@ def main():
     r = subprocess.run([sys.executable, str(BASE / "utils" / "job_tienda.py"), "--tienda", "fravega"],
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 2
+    assert [t["id"] for t in tiendas_publicadas()] == [t["id"] for t in ts]
+    r = subprocess.run([sys.executable, str(BASE / "utils" / "matriz_tiendas.py"), "--dry-run"],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0 and "carrefour" in r.stdout and "paralelo 2" in r.stdout
     print("OK tiendas Fase 2: 5 tiendas, manifiesto por tienda, job scoped")
 
 
