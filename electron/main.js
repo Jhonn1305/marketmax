@@ -56,6 +56,7 @@ const HISTORY_DIR = path.join(CACHE_DIR, 'historial');
 const CATALOG_DIR = path.join(CACHE_DIR, 'catalog-server');
 const CATALOG_DB = path.join(CACHE_DIR, 'catalogo.db');
 const CATALOG_DB_VERSION = path.join(CACHE_DIR, 'catalogo.db.version');
+const CATALOG_SHARDS_DIR = path.join(CACHE_DIR, 'catalogo-shards');
 const OUTBOX_DIR = path.join(DATA_DIR, 'outbox');
 const UPDATES_DIR = path.join(appDataRoot, 'updates');
 const UI_DIR = path.join(__dirname, 'ui');
@@ -783,6 +784,115 @@ async function instalarBaseCatalogo(info, manifest) {
   return true;
 }
 
+function ejecutarPreparadorCatalogo(args) {
+  return new Promise((resolve, reject) => {
+    let child;
+    try {
+      child = spawn(process.execPath, [path.join(CATALOG_DIR, 'preparar_runtime.js'), ...args], {
+        cwd: CATALOG_DIR,
+        env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
+        windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) { reject(e); return; }
+    let out = '', err = '', listo = false;
+    const terminar = (e) => {
+      if (listo) return;
+      listo = true;
+      clearTimeout(tm);
+      if (e) reject(e); else resolve(out);
+    };
+    const tm = setTimeout(() => {
+      try { child.kill(); } catch (_) {}
+      terminar(new Error('El armado por tiendas demoró demasiado'));
+    }, 180000);
+    if (tm.unref) tm.unref();
+    child.stdout.on('data', (d) => { out = (out + d.toString('utf8')).slice(-4000); });
+    child.stderr.on('data', (d) => { err = (err + d.toString('utf8')).slice(-4000); });
+    child.on('error', (e) => terminar(e));
+    child.on('exit', (code) => {
+      if (code === 0) terminar(null);
+      else terminar(new Error('No se pudo armar el catálogo por tiendas: ' + (err.split('\n')[0] || ('código ' + code))));
+    });
+  });
+}
+
+async function instalarCatalogoShards(info, manifest) {
+  const base = manifest && manifest.base_database;
+  const todos = (manifest && manifest.stores) || [];
+  const stores = todos.filter((s) => s && s.asset && s.modo !== 'sombra' && s.activo !== false);
+  if (!base || !stores.length) return false;
+  for (const s of stores) {
+    if (!s.asset || !info.assets || !info.assets[s.asset.name]) {
+      throw new Error('Falta el shard de ' + (s.id || '?') + ' en el Release');
+    }
+  }
+  fs.rmSync(CATALOG_SHARDS_DIR, { recursive: true, force: true });
+  fs.mkdirSync(CATALOG_SHARDS_DIR, { recursive: true });
+  const baseGz = path.join(CACHE_DIR, 'catalogo-base.download.gz');
+  try {
+    const baseAsset = info.assets && info.assets[base.name];
+    if (!baseAsset) throw new Error('Falta la base del catálogo en el Release');
+    sendProgress(20, 'Descargando base por tiendas');
+    const comprimido = await descargarArchivoRelease(baseAsset, baseGz, 'la base del catálogo', (received, total) => {
+      const denom = total > 0 ? total : Math.max(base.bytes || 1, 1);
+      sendProgress(21 + Math.min(1, received / denom) * 16, 'Descargando base por tiendas');
+    });
+    verificarAsset(comprimido, base, 'La base del catálogo');
+    let raw;
+    try { raw = zlib.gunzipSync(comprimido); } catch (e) { throw new Error('La base local llegó dañada.'); }
+    if (raw.length < 16 || raw.slice(0, 16).toString('latin1') !== 'SQLite format 3\u0000') {
+      throw new Error('La base local no es SQLite válido.');
+    }
+    const baseTmp = path.join(CATALOG_SHARDS_DIR, 'catalogo-base.db');
+    fs.writeFileSync(baseTmp, raw);
+    const totalBytes = stores.reduce((n, s) => n + Math.max(s.asset.bytes || 1, 1), 1);
+    let hechos = 0;
+    for (const s of stores) {
+      const shardTmp = path.join(CATALOG_SHARDS_DIR, s.asset.name);
+      const buf = await descargarArchivoRelease(info.assets[s.asset.name], shardTmp, 'el shard ' + s.id, (received, total) => {
+        const denom = total > 0 ? total : Math.max(s.asset.bytes || 1, 1);
+        sendProgress(37 + Math.min(1, (hechos + received) / totalBytes) * 26, 'Descargando ofertas por tienda');
+      });
+      verificarAsset(buf, s.asset, 'El shard de ' + s.id);
+      hechos += buf.length;
+    }
+    const tmpDb = CATALOG_DB + '.new';
+    sendProgress(64, 'Armando catálogo por tiendas');
+    await ejecutarPreparadorCatalogo(['--base', baseTmp, '--shards', CATALOG_SHARDS_DIR, '--out', tmpDb]);
+    if (!fs.existsSync(tmpDb) || fs.statSync(tmpDb).size < 200) {
+      throw new Error('El catálogo armado no existe');
+    }
+    sendProgress(78, 'Cambiando al catálogo por tiendas');
+    stopCatalogServer();
+    try {
+      fs.renameSync(tmpDb, CATALOG_DB);
+    } catch (_) {
+      fs.copyFileSync(tmpDb, CATALOG_DB);
+      try { fs.unlinkSync(tmpDb); } catch (_) {}
+    }
+    fs.writeFileSync(CATALOG_DB_VERSION, String(manifest.to_version), 'utf8');
+    await iniciarCatalogo();
+    return true;
+  } finally {
+    try {
+      fs.rmSync(CATALOG_SHARDS_DIR, { recursive: true, force: true });
+      fs.unlinkSync(baseGz);
+    } catch (_) {}
+  }
+}
+
+async function instalarCatalogo(info, manifest) {
+  if (manifest && manifest.base_database) {
+    try {
+      if (await instalarCatalogoShards(info, manifest)) return true;
+    } catch (e) {
+      console.warn('No se pudo armar el catálogo por tiendas; cae a la DB global:', e.message);
+      try { fs.rmSync(CATALOG_DB + '.new', { force: true }); } catch (_) {}
+    }
+  }
+  return instalarBaseCatalogo(info, manifest);
+}
+
 /**
  * Actualiza el catálogo del portable.
  * - Si el build publica `catalogo-manifiesto.json`, usa snapshot liviano o delta diario.
@@ -816,8 +926,8 @@ async function maybeUpdateData() {
     if (manifest && manifest.schema === 2 && manifest.to_version) {
       const appCompatible = !manifest.min_app_version || compararVersiones(pkg.version, manifest.min_app_version) >= 0;
       if (appCompatible && String(localVersion || '') === String(manifest.to_version) && fs.existsSync(dataFile)) {
-        if (manifest.database && !catalogoDbAlDia()) {
-          try { await instalarBaseCatalogo(info, manifest); }
+        if ((manifest.database || manifest.base_database) && !catalogoDbAlDia()) {
+          try { await instalarCatalogo(info, manifest); }
           catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
         }
         sendProgress(83, 'Los precios ya están al día');
@@ -852,8 +962,8 @@ async function maybeUpdateData() {
           fs.renameSync(tmpVersion, versionFile);
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, nuevaVersion, { bytes: buf.length }));
           try { fs.unlinkSync(tmpDelta); } catch (_) {}
-          if (manifest.database) {
-            try { await instalarBaseCatalogo(info, manifest); }
+          if (manifest.database || manifest.base_database) {
+            try { await instalarCatalogo(info, manifest); }
             catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
           }
           sendProgress(88, 'Cambios de hoy aplicados');
@@ -893,8 +1003,8 @@ async function maybeUpdateData() {
           fs.renameSync(tmpVersion, versionFile);
           writeJson(stateFile, estadoDespuesDeCatalogo(info, manifest, version, { bytes: buf.length }));
           try { fs.unlinkSync(temp); } catch (_) {}
-          if (manifest.database) {
-            try { await instalarBaseCatalogo(info, manifest); }
+          if (manifest.database || manifest.base_database) {
+            try { await instalarCatalogo(info, manifest); }
             catch (e) { console.warn('No se pudo actualizar el índice local:', e.message); }
           }
           sendProgress(88, 'Precios actualizados');

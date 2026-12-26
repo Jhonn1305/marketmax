@@ -327,6 +327,23 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
         "productos": db_meta.get("productos"),
     }
 
+    # Base sin ofertas/caidas: la app le aplica los shards de las tiendas que
+    # correspondan. Se mantiene la DB global completa como fallback/compatibilidad.
+    base_file = out_dir / "catalogo-base.db"
+    construir_db(liviano, None, base_file, incluir_precios=False)
+    base_name = "catalogo-base.db.gz"
+    with (out_dir / base_name).open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw,
+                           compresslevel=6, mtime=0) as gz:
+            gz.write(base_file.read_bytes())
+    base_file.unlink()
+    base_database = {
+        "name": base_name, "schema": 1,
+        "sha256": _sha((out_dir / base_name).read_bytes()),
+        "bytes": (out_dir / base_name).stat().st_size,
+        "productos": db_meta.get("productos"),
+    }
+
     hist_assets = {}
     for digito, h in shards.items():
         nombre = f"historial-{digito}.json.gz"
@@ -363,6 +380,7 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
         "snapshot": snapshot,
         "delta": delta,
         "database": database,
+        "base_database": base_database,
         "stores": stores,
         "stores_schema": 1,
         "historial": {"schema": 1, "shards": 10, "layout": "first-digit", "assets": hist_assets},
@@ -452,6 +470,8 @@ def publicar_artefactos(out_dir: Path, manifest: dict, tag: str, token: str | No
     nombres += [v["asset"]["name"] for v in manifest.get("stores") or [] if v.get("asset")]
     if manifest.get("database"):
         nombres.append(manifest["database"]["name"])
+    if manifest.get("base_database"):
+        nombres.append(manifest["base_database"]["name"])
     nombres.append(manifest["snapshot"]["name"])
     nombres.append("catalogo-manifiesto.json")
     # El manifiesto va último: si una carga falla, los clientes no ven una versión rota.

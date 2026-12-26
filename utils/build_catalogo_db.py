@@ -150,8 +150,13 @@ def _leer_historial_dir(directorio: Path) -> dict:
     return out
 
 
-def construir_db(datos: dict, historial: dict | None, destino: Path) -> dict:
-    """Crea la DB desde cero. Devuelve contadores para logs."""
+def construir_db(datos: dict, historial: dict | None, destino: Path,
+                 incluir_precios: bool = True) -> dict:
+    """Crea la DB desde cero. Devuelve contadores para logs.
+
+    `incluir_precios=False` genera la base para la app: productos, tiendas e
+    índices; ofertas/caídas/actualizacion/FTS se cargan al aplicar shards.
+    """
     destino = Path(destino)
     if destino.exists():
         destino.unlink()
@@ -173,13 +178,14 @@ def construir_db(datos: dict, historial: dict | None, destino: Path) -> dict:
                  s.get("color"), int(s.get("orden") or (i + 1) * 10)),
             )
 
-        for sid, a in (datos.get("actualizacion") or {}).items():
-            if not isinstance(a, dict):
-                continue
-            con.execute(
-                "INSERT OR REPLACE INTO actualizacion(store_id,fecha,puntos,al_dia) VALUES(?,?,?,?)",
-                (str(sid), a.get("fecha"), int(a.get("puntos") or 0), 1 if a.get("al_dia") else 0),
-            )
+        if incluir_precios:
+            for sid, a in (datos.get("actualizacion") or {}).items():
+                if not isinstance(a, dict):
+                    continue
+                con.execute(
+                    "INSERT OR REPLACE INTO actualizacion(store_id,fecha,puntos,al_dia) VALUES(?,?,?,?)",
+                    (str(sid), a.get("fecha"), int(a.get("puntos") or 0), 1 if a.get("al_dia") else 0),
+                )
 
         precios = datos.get("precios") or {}
         productos = datos.get("productos") or []
@@ -198,21 +204,23 @@ def construir_db(datos: dict, historial: dict | None, destino: Path) -> dict:
                  1 if p.get("quarantine") else 0, p.get("quarantine_reason"), p.get("image_url"),
                  _categoria_raiz(p.get("cats"))),
             )
-            ofertas = precios.get(ean) or {}
-            enlaces = []
-            for sid, v in ofertas.items():
-                if not isinstance(v, dict):
-                    continue
-                enlaces.append(str(v.get("link") or ""))
-                con.execute(
-                    "INSERT OR REPLACE INTO store_prices(ean,store_id,price,unit_price,link,available,discount,updated_at,sku)"
-                    " VALUES(?,?,?,?,?,?,?,?,?)",
-                    (ean, str(sid), v.get("price"), v.get("unit_price"), v.get("link"),
-                     1 if v.get("available") else 0, v.get("discount"), fecha, v.get("sku")),
-                )
-                n_precios += 1
-            fts_rows.append((ean, _sin_tildes(nombre), _sin_tildes(marca), " ".join(enlaces) + " " + ean))
-        con.executemany("INSERT INTO products_fts(ean,name,brand,links) VALUES(?,?,?,?)", fts_rows)
+            if incluir_precios:
+                ofertas = precios.get(ean) or {}
+                enlaces = []
+                for sid, v in ofertas.items():
+                    if not isinstance(v, dict):
+                        continue
+                    enlaces.append(str(v.get("link") or ""))
+                    con.execute(
+                        "INSERT OR REPLACE INTO store_prices(ean,store_id,price,unit_price,link,available,discount,updated_at,sku)"
+                        " VALUES(?,?,?,?,?,?,?,?,?)",
+                        (ean, str(sid), v.get("price"), v.get("unit_price"), v.get("link"),
+                         1 if v.get("available") else 0, v.get("discount"), fecha, v.get("sku")),
+                    )
+                    n_precios += 1
+                fts_rows.append((ean, _sin_tildes(nombre), _sin_tildes(marca), " ".join(enlaces) + " " + ean))
+        if incluir_precios:
+            con.executemany("INSERT INTO products_fts(ean,name,brand,links) VALUES(?,?,?,?)", fts_rows)
 
         # El historial diario viaja en los shards comprimidos (ya existentes).
         # Para la vista de caidas guardamos solo el resultado precalculado por
@@ -220,7 +228,7 @@ def construir_db(datos: dict, historial: dict | None, destino: Path) -> dict:
         # diario en la DB local.
         n_caidas = 0
         filas_caidas = []
-        for p in productos:
+        for p in (productos if incluir_precios else []):
             ean = str(p.get("ean") or "")
             if not ean:
                 continue
