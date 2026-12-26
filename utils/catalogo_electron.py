@@ -26,6 +26,7 @@ import zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 from build_catalogo_db import construir_db
+from tiendas import cargar_tiendas
 
 REPO = "Jhonn1305/marketmax"
 VENTANAS = (1, 7, 15, 30, 60, 90)
@@ -194,6 +195,57 @@ def _zip_bytes(datos: dict, version: dict) -> bytes:
     return out.getvalue()
 
 
+def _resumen_tiendas(datos: dict) -> list[dict]:
+    """Estado y volumen por tienda para el manifiesto (Fase 2)."""
+    config = {str(t.get("id")): t for t in cargar_tiendas()}
+    actual = datos.get("actualizacion") or {}
+    volumes: dict[str, dict] = {}
+    for ofertas in (datos.get("precios") or {}).values():
+        if not isinstance(ofertas, dict):
+            continue
+        for sid, v in ofertas.items():
+            if not isinstance(v, dict):
+                continue
+            c = volumes.setdefault(str(sid), {"productos": 0, "ofertas": 0})
+            c["ofertas"] += 1
+            if v.get("available") and (v.get("price") or 0) > 0:
+                c["productos"] += 1
+
+    salida = []
+    vistos = set()
+    for i, s in enumerate(datos.get("supers") or []):
+        sid = str(s if isinstance(s, str) else (s.get("id") or ""))
+        if not sid or sid in vistos:
+            continue
+        vistos.add(sid)
+        cfg = config.get(sid) or {}
+        a = actual.get(sid) or {}
+        activa = bool(cfg.get("activo", True))
+        if not activa:
+            estado = "pausada"
+        elif a.get("al_dia"):
+            estado = "ok"
+        elif a:
+            estado = "atrasada"
+        else:
+            estado = "sin_datos"
+        vol = volumes.get(sid) or {}
+        salida.append({
+            "id": sid,
+            "nombre": (s.get("nombre") if isinstance(s, dict) else None) or cfg.get("nombre") or sid,
+            "color": (s.get("color") if isinstance(s, dict) else None) or cfg.get("color"),
+            "orden": int((s.get("orden") if isinstance(s, dict) else None) or cfg.get("orden") or (i + 1) * 10),
+            "activo": activa,
+            "estado": estado,
+            "fecha": a.get("fecha") or datos.get("fecha_datos"),
+            "puntos": int(a.get("puntos") or 0),
+            "productos": int(vol.get("productos") or 0),
+            "ofertas": int(vol.get("ofertas") or 0),
+            "etapas": list(cfg.get("etapas") or []),
+        })
+    return salida
+
+
 def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = None,
                        previo: dict | None = None, previo_manifest: dict | None = None) -> dict:
     """Escribe snapshot, historial, delta (si hay previo) y manifiesto en out_dir."""
@@ -254,6 +306,8 @@ def generar_artefactos(datos: dict, out_dir: Path, version_extra: dict | None = 
         "snapshot": snapshot,
         "delta": delta,
         "database": database,
+        "stores": _resumen_tiendas(datos),
+        "stores_schema": 1,
         "historial": {"schema": 1, "shards": 10, "layout": "first-digit", "assets": hist_assets},
     }
     (out_dir / "catalogo-manifiesto.json").write_bytes(json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8"))

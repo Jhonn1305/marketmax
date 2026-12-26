@@ -62,6 +62,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[39-Pantalla-completa-refactor-1.4.0]] — pantalla completa de filtros, paginadores arriba y preparación para el refactor.
 - [[40-Imagenes-badges-selector-1.4.1]] — cola de imágenes, badges ordenados, selector exclusivo y avisos guía.
 - [[41-Refactor-SQLite-FTS-1.5.0]] — Fase 1: SQLite/FTS local, proxy de catálogo y paridad; selector exclusivo en lista.
+- [[42-Fase-2-registry-manifiesto-job-por-tienda]] — Fase 2 en curso: registry, manifiesto y job scoped por tienda.
 
 ## Regla de mantenimiento
 

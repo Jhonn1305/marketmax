@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "tiendas": [
+    {
+      "id": "vea",
+      "nombre": "VEA",
+      "color": "#6fbf73",
+      "orden": 10,
+      "activo": true,
+      "etapas": ["vea_catalogo", "vea_promos"]
+    },
+    {
+      "id": "coto",
+      "nombre": "COTO",
+      "color": "#d95d52",
+      "orden": 20,
+      "activo": true,
+      "etapas": ["coto"]
+    },
+    {
+      "id": "jumbo",
+      "nombre": "Jumbo",
+      "color": "#0d5c2b",
+      "orden": 30,
+      "activo": true,
+      "etapas": ["jumbo_catalogo", "jumbo_promos"]
+    },
+    {
+      "id": "carrefour",
+      "nombre": "Carrefour",
+      "color": "#0057a0",
+      "orden": 40,
+      "activo": true,
+      "etapas": ["carrefour"]
+    },
+    {
+      "id": "atomo",
+      "nombre": "Átomo",
+      "color": "#f5a000",
+      "orden": 50,
+      "activo": true,
+      "etapas": ["atomo"]
+    }
+  ]
+}
