@@ -108,3 +108,46 @@ No hace falta un LLM para cada par; a esta escala conviene deterministico y audi
 - No mostrar una comparacion dudosa como si fuera el mismo producto.
 - No agregar Fravega/Mercado Libre al comparador antes de tener este modelo: primero datos, matching,
   revision y validacion.
+
+## Variantes: evidencia de ComparaYa (26/12/2026)
+
+Revise `https://comparaya.net/p/notebook-hp-pavilion-celeron-n200`. La pagina muestra:
+
+- un eje **Memoria RAM** con botones `4GB` y `8GB`, cada uno con su "desde $...";
+- una ficha de **Notebook HP Pavilion Celeron N200** con 3 ofertas en 2 tiendas;
+- una seccion **Historial de precios** que dice "De todas las versiones".
+
+En el HTML, el JSON-LD es un `ProductGroup` (no un `Product`):
+
+- `productGroupID`: `42243510-5069-42e4-b1dc-21fa9be80ffd`;
+- `hasVariant`: dos `Product`;
+- variante 4GB: URL `.../notebook-hp-pavilion-celeron-n200?ram=4GB`, `lowPrice=763222`, `offerCount=2`;
+- variante 8GB: URL `...?ram=8GB`, `lowPrice=1022662`, `offerCount=1`.
+
+O sea: el autor separa **familia** (`ProductGroup`) de **variantes** (`Product`, RAM=4GB/8GB).
+Cada variante tiene sus propias ofertas/precios; el selector del eje cambia el conjunto de ofertas.
+La pagina base parece mostrar la familia y el historial agregado de todas las versiones.
+
+### Como lo llevariamos a MarketMax
+
+1. `producto_familia`: marca + linea + modelo base (ej. HP Pavilion Celeron N200).
+2. `producto_variante`: familia + atributos que cambian el precio (RAM=4GB/8GB, capacidad, color, talle).
+   El `canonical_id` final es la variante, no la familia.
+3. `oferta_tienda` apunta a una variante. Cada variante tiene su mejor precio y su propio historial.
+4. Extraer atributos con reglas por categoria. Para notebooks: `Memoria RAM` solo si el numero viene
+   junto a `RAM`/`memoria`; no confundir `128 GB` de almacenamiento con `4 GB` de RAM.
+   Para otros rubros: etapa, sabor, color, talle, presentacion, pack.
+5. Si falta el atributo, no inventar variante: dejarla `sin_variante` y pedir revision o quedar fuera
+   de comparaciones que dependan de ese atributo.
+6. UI: selector de variantes en la ficha (estilo chips ComparaYa), "desde" por variante y ofertas
+   filtradas. El historial puede ser:
+   - de la variante seleccionada (recomendado para comparar); y
+   - opcional "todas las versiones" como vista agregada, aclarando que mezcla variantes.
+
+Esto no es reconocimiento por fuzzy: es una dimension mas del producto canonico. Matching y variantes
+son problemas separados: primero resolver familia/variante, despues ofertas entre tiendas.
+
+## Adjunto de referencia
+
+`D:\Escritorio\Nuevo Documento de texto.txt` llego con **0 bytes**. Para el estilo se uso el HTML real
+de la pagina de ComparaYa; el CSS/HTML que queria adjuntar se puede agregar despues y ajustamos.
