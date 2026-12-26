@@ -4024,6 +4024,8 @@ html[data-mm-tema="oscuro"] .mm-detail-badge-discount { background: #3a2e16; col
 }
 .mm-excl-head h2 { margin: 0 !important; color: var(--mm-ink) !important; font-size: 21px !important; font-weight: 850 !important; letter-spacing: -.02em; }
 .mm-excl-head p { margin: 5px 0 0 !important; color: var(--mm-muted) !important; font-size: 12px; }
+.mm-excl-search { flex: 0 0 auto; padding: 12px 18px 0; background: var(--mm-card); }
+.mm-excl-search .mm-tiendas-search { min-height: 40px; }
 .mm-excl-close {
   flex: 0 0 auto;
   width: 34px;
@@ -10024,21 +10026,11 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     var box = document.getElementById('mm-hero-preview');
     if (!box) return;
     var rows = (data && data.rows) || [];
-    var best = null;
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var ps = r.prices || {};
-      var n = 0;
-      for (var sid in ps) {
-        if (ps[sid] && ps[sid].available && ps[sid].price != null) n++;
-      }
-      if (!best || n > best.n) best = { row: r, n: n };
-    }
-    if (!best || !best.row) {
+    var r = window.__mmHeroDiffRow || rows[0] || null;
+    if (!r) {
       box.innerHTML = '<div class="mm-preview-top"><strong>Ejemplo real</strong><span>MarketMax</span></div><div class="mm-preview-empty">Cargando la comparación de hoy…</div>';
       return;
     }
-    var r = best.row;
     var ps = r.prices || {};
     var offers = Object.keys(ps).filter(function (sid) {
       return ps[sid] && ps[sid].available && ps[sid].price != null;
@@ -10136,7 +10128,16 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       var orig = window.mmRenderCards;
       window.mmRenderCards = function (data) {
         var res = orig.apply(this, arguments);
-        try { renderHeroPreview(data); } catch (e) {}
+        try {
+          if ((!window.vistaActual || window.vistaActual === 'diff') && data && data.rows && data.rows.length) {
+            window.__mmHeroDiffRow = data.rows[0];
+          }
+          var heroData = data;
+          if (window.vistaActual && window.vistaActual !== 'diff' && window.__mmHeroDiffRow) {
+            heroData = { rows: [window.__mmHeroDiffRow], total: 1 };
+          }
+          renderHeroPreview(heroData);
+        } catch (e) {}
         return res;
       };
     }
@@ -10921,11 +10922,19 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
           '<p>Productos que solo están en esta tienda.</p></div>' +
           '<button type="button" class="mm-excl-close" aria-label="Cerrar selector de tienda">✕</button>' +
         '</div>' +
+        '<div class="mm-excl-search">' +
+          '<div class="mm-tiendas-search">' +
+            '<span aria-hidden="true">🔎</span>' +
+            '<input type="search" id="mm-excl-buscar" placeholder="Buscar tienda…" aria-label="Buscar tienda" aria-controls="mm-excl-lista" autocomplete="off" spellcheck="false">' +
+          '</div>' +
+        '</div>' +
         '<div class="mm-excl-lista" id="mm-excl-lista"></div>' +
       '</div>';
     document.body.appendChild(dlg);
     mmExclDialogo = dlg;
     dlg.querySelector('.mm-excl-close').addEventListener('click', function () { dlg.close(); });
+    var buscador = dlg.querySelector('#mm-excl-buscar');
+    if (buscador) buscador.addEventListener('input', function () { mmExclPintar(); });
     dlg.addEventListener('click', function (e) {
       if (e.target === dlg) { dlg.close(); return; }
       var b = e.target.closest ? e.target.closest('[data-mm-excl-store]') : null;
@@ -10939,7 +10948,16 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     if (!dlg) return;
     normalizarExcl();
     var actual = String(MMD.controls.exclSuper || '');
+    var buscador = dlg.querySelector('#mm-excl-buscar');
+    var qRaw = buscador ? String(buscador.value || '').trim() : '';
+    var q = mmTiendaNormaliza(qRaw);
+    var partes = q.split(/\s+/).filter(Boolean);
     var lista = ((typeof supersCargados !== 'undefined' && supersCargados) || []).slice()
+      .filter(function (s) {
+        if (!q) return true;
+        var texto = mmTiendaNormaliza((s.nombre || '') + ' ' + (s.id || ''));
+        return partes.every(function (parte) { return texto.indexOf(parte) !== -1; });
+      })
       .sort(function (a, b) { return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'); });
     var html = lista.map(function (s) {
       var activa = String(s.id) === actual;
@@ -10955,13 +10973,16 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       '</button>';
     }).join('');
     dlg.querySelector('#mm-excl-lista').innerHTML = html ||
-      '<div class="mm-excl-vacio">No hay tiendas disponibles.</div>';
+      ('<div class="mm-excl-vacio">' + (qRaw ? 'No hay tiendas que coincidan con “' + esc(qRaw) + '”.' : 'No hay tiendas disponibles.') + '</div>');
   }
 
   function mmExclAbrir() {
     var dlg = mmExclCrear();
+    var buscador = dlg.querySelector('#mm-excl-buscar');
+    if (buscador) buscador.value = '';
     mmExclPintar();
     if (!dlg.open) dlg.showModal();
+    if (buscador) { try { buscador.focus(); } catch (_) {} }
   }
 
   function mmExclSeleccionar(sid) {
@@ -12104,6 +12125,8 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       try { anterior.apply(this, arguments); } catch (e) {}
     }
     if (esTabla()) {
+      var cards = document.getElementById('mm-cards');
+      if (cards) cards.innerHTML = '<div class="mm-cards-empty">Cargando tarjetas…</div>';
       MMD.sectionsStale = true;
       aplicarFallbackVista(data);
       return;
