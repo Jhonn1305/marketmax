@@ -102,7 +102,7 @@ def main() -> int:
         fh.write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                              "tienda": a.tienda, "reporte": str(ruta),
                              "sha256": datos.get("sha256")}, ensure_ascii=False) + "\n")
-    print(f"{a.tienda}: modo -> publicado (integracion de carga publica sigue siendo manual)")
+    print(f"{a.tienda}: modo -> publicado (loader, build y matrix leen la config)")
     return 0
 
 

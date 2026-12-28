@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 from catalogo_electron import publicar_en_release
+from tiendas import cargar_tiendas
 
 BASE = Path(__file__).resolve().parent.parent
 DB = BASE / "db" / "marketmax.db"
@@ -46,10 +47,21 @@ REPO = "Jhonn1305/marketmax"
 # el paquete liviano. Si se sube, el zip crece proporcional.
 DIAS_HISTORIAL = 120
 
-# Los ids de los 5 supermercados, como los usa la pagina y app/server.js.
-# Si la tabla `stores` no los tiene con EXACTAMENTE estos ids, el paquete sale
-# sin comparaciones y no se nota hasta que la pagina abre vacia (seccion 52).
-DOCS = ("vea", "coto", "jumbo", "carrefour", "atomo")
+# IDs de tiendas publicadas: la fuente es config/tiendas.json, no una lista fija.
+# Si `stores` no tiene exactamente estos ids activos, el paquete sale sin
+# comparaciones y no se nota hasta que la pagina abre vacia (seccion 52).
+def _docs_publicos() -> tuple:
+    try:
+        ids = tuple(t["id"] for t in cargar_tiendas()
+                    if t.get("activo", True) and (t.get("modo") or "publicado") == "publicado")
+        if ids:
+            return ids
+    except Exception:
+        pass
+    return ("vea", "coto", "jumbo", "carrefour", "atomo")
+
+
+DOCS = _docs_publicos()
 
 
 # Codigo de acceso en claro de cada usuario (seccion 71). Lo crea
@@ -134,6 +146,7 @@ def armar_datos(con):
         BASE / "JUMBO" / "jumbo_catalogo_v1.jsonl",
         BASE / "CARREFOUR" / "carrefour_catalogo_v1.jsonl",
         BASE / "ATOMO" / "atomo_catalogo_v1.jsonl",
+        BASE / "FRAVEGA" / "fravega_catalogo_v1.jsonl",
     ):
         try:
             with ruta.open("r", encoding="utf-8", errors="replace") as fh:

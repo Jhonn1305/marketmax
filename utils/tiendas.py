@@ -6,10 +6,11 @@ No reemplaza `stores` de la DB: solo agrega scraper/etapas y estado operativo.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-CONFIG = BASE / "config" / "tiendas.json"
+CONFIG = Path(os.environ.get("MM_TIENDAS_CONFIG") or (BASE / "config" / "tiendas.json"))
 
 
 def cargar_tiendas() -> list[dict]:

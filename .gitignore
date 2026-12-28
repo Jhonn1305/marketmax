@@ -7,6 +7,7 @@ app/marketmax.db
 # Lo que importa para los graficos vive en db/history/ (ver README).
 VEA/*.jsonl
 COTO/*.jsonl
+FRAVEGA/*.jsonl
 
 # --- CREDENCIALES ---
 # Sesiones de los supermercados: `vtex_session` es un JWT que deja entrar a la

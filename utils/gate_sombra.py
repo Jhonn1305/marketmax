@@ -31,6 +31,14 @@ LOGS = BASE / "logs" / "sombra"
 EAN_RE = re.compile(r"^\d{8,14}$")
 
 
+def ean_valido(ean) -> bool:
+    """Misma regla que db/load.py: 8/12/13/14 digitos, sin ISBN 978/979."""
+    s = str(ean or "").strip()
+    if not s.isdigit() or len(s) not in (8, 12, 13, 14):
+        return False
+    return not (978 <= int(s[:3]) <= 979)
+
+
 def _leer_json(ruta: Path) -> dict:
     if ruta.suffix == ".gz":
         with gzip.open(ruta, "rt", encoding="utf-8") as fh:
@@ -44,6 +52,11 @@ def _ratio(a: float, b: float) -> float:
 
 def validar(datos: dict, sid: str, cfg: dict) -> dict:
     u = dict(cfg.get("sombra") or {})
+    if isinstance(cfg.get("tiendas"), list):
+        tcfg = next((t for t in cfg["tiendas"] if str(t.get("id")) == sid), {})
+    else:
+        tcfg = cfg
+    politica_ean = str(tcfg.get("politica_ean") or "todos")
     problemas: list[str] = []
     supers = datos.get("supers") or []
     ids = []
@@ -75,6 +88,10 @@ def validar(datos: dict, sid: str, cfg: dict) -> dict:
             f" (supers={otras_supers[:5]}, ofertas_otras={otras_ofertas})"
         )
 
+    ofertas_raw = dict(ofertas)
+    if politica_ean == "solo_validos":
+        ofertas = {ean: v for ean, v in ofertas.items() if ean_valido(ean)}
+
     max_precio = float(u.get("max_precio") or 2_000_000)
     con_stock = 0
     ean_ok = 0
@@ -86,7 +103,7 @@ def validar(datos: dict, sid: str, cfg: dict) -> dict:
     links_ok = 0
     muestras_mal_precio = []
     for ean, v in ofertas.items():
-        if EAN_RE.match(ean):
+        if ean_valido(ean):
             ean_ok += 1
         if not v.get("available"):
             continue
@@ -123,6 +140,10 @@ def validar(datos: dict, sid: str, cfg: dict) -> dict:
     m = {
         "productos": con_stock,
         "ofertas": len(ofertas),
+        "politica_ean": politica_ean,
+        "ofertas_raw": len(ofertas_raw),
+        "ean_validos_raw": _ratio(sum(1 for e in ofertas_raw if ean_valido(e)), len(ofertas_raw)),
+        "filtradas_fuera": len(ofertas_raw) - len(ofertas),
         "ean_validos": _ratio(ean_ok, len(ofertas)),
         "nombres": _ratio(nombres_ok, nombres_eval),
         "links": _ratio(links_ok, links_eval),

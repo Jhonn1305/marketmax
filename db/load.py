@@ -6,6 +6,7 @@ import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -60,6 +61,7 @@ _sys.path.insert(0, str(Path(__file__).resolve().parent))
 # utils/ tambien: `importar_alertas.py` vive ahi (seccion 71).
 _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utils"))
 from esquema import crear as _crear_esquema  # noqa: E402
+from tiendas import cargar_tiendas  # noqa: E402
 
 
 # Los supers que hoy tienen scraper.
@@ -70,6 +72,30 @@ from esquema import crear as _crear_esquema  # noqa: E402
 # `db/esquema.py` (INSERT OR IGNORE), que es lo que corre en cada arranque.
 # Se deja aca solo como referencia de lo que se scrapea.
 SUPERS_ACTIVOS = ("vea", "coto", "jumbo", "carrefour", "atomo")
+
+
+@dataclass(frozen=True)
+class TiendaDef:
+    id: str
+    nombre: str
+    archivo: Path
+    min_lineas: int
+    campos_precio: tuple
+    color: str
+    orden: int
+    link_por_record_id: bool = False
+    sku_campo: str | None = None
+
+
+TIENDAS = (
+    TiendaDef("vea", "VEA", VEA_FILE, MIN_LINES_VEA, ("price_final", "price"), "#6fbf73", 10),
+    TiendaDef("coto", "COTO", COTO_FILE, MIN_LINES_COTO, ("price",), "#d95d52", 20, True),
+    TiendaDef("jumbo", "Jumbo", JUMBO_FILE, MIN_LINES_JUMBO, ("price_final", "price"), "#0d5c2b", 30),
+    TiendaDef("carrefour", "Carrefour", CARREFOUR_FILE, MIN_LINES_CARREFOUR, ("price",), "#0057a0", 40),
+    TiendaDef("atomo", "Átomo", ATOMO_FILE, MIN_LINES_ATOMO, ("price",), "#f5a000", 50, False, "id"),
+    TiendaDef("fravega", "Fravega", BASE_DIR / "FRAVEGA" / "fravega_catalogo_v1.jsonl",
+              1000, ("price",), "#b71c1c", 60, False, "sku"),
+)
 
 # La verduleria y los productos a granel de VEA no tienen un EAN de fabricante:
 # llevan un numero de la banda 200-299 que GS1 reserva para uso interno del
@@ -263,77 +289,121 @@ def fecha_del_catalogo(filepath, data):
 
 
 
+def config_tiendas() -> dict:
+    try:
+        return {str(t.get("id")): t for t in cargar_tiendas()}
+    except Exception:
+        return {}
+
+
+def tienda_publica(td: TiendaDef, cfg: dict) -> bool:
+    c = cfg.get(td.id)
+    if not c:
+        return td.id != "fravega"
+    return bool(c.get("activo", True)) and (c.get("modo") or "publicado") == "publicado"
+
+
+def sincronizar_tiendas(con, cfg: dict) -> None:
+    """La tabla stores sigue siendo la fuente de la UI; se actualiza desde config."""
+    for td in TIENDAS:
+        c = cfg.get(td.id) or {}
+        con.execute(
+            "INSERT INTO stores(id,nombre,color,orden,activo) VALUES(?,?,?,?,?) "
+            "ON CONFLICT(id) DO UPDATE SET nombre=excluded.nombre, color=excluded.color, "
+            "orden=excluded.orden, activo=excluded.activo",
+            (td.id, c.get("nombre") or td.nombre, c.get("color") or td.color,
+             int(c.get("orden") or td.orden), 1 if tienda_publica(td, cfg) else 0),
+        )
+    con.commit()
+
+
+def normalizar_oferta(td: TiendaDef, item: dict | None) -> dict | None:
+    """Unifica el formato crudo de cada scraper antes de tocar la DB."""
+    if not isinstance(item, dict):
+        return None
+    precio = None
+    for campo in td.campos_precio:
+        if item.get(campo) is not None:
+            precio = item.get(campo)
+            break
+    qty = item.get("unit_multiplier", 1)
+    try:
+        qty = float(qty) if qty else 1
+    except (TypeError, ValueError):
+        qty = 1
+    unitario = (precio / qty) if precio and qty > 0 else None
+    if td.link_por_record_id:
+        rid = item.get("record_id")
+        link = f"https://www.coto.com.ar/productos/_/R-{rid}" if rid else None
+    else:
+        link = item.get("link")
+    sku = None
+    if td.sku_campo:
+        sku = item.get(td.sku_campo)
+    return {
+        "price": precio,
+        "unit_price": unitario,
+        "link": link,
+        "available": 1 if item.get("available") else 0,
+        "discount": item.get("discount"),
+        "sku": str(sku) if sku is not None else None,
+    }
+
+
+def ean_de_item(td: TiendaDef, item: dict) -> str | None:
+    if td.id == "vea":
+        return clave_vea(item)
+    ean = str(item.get("ean") or "").strip()
+    return ean if is_valid_ean(ean) else None
+
+
 def main():
     con = sqlite3.connect(DB_FILE)
     _crear_esquema(con)
 
     # MIGRACION: `CREATE TABLE IF NOT EXISTS` no toca una tabla que ya existe,
-    # asi que en una base vieja la columna `sku` no aparece. Se agrega a mano
-    # (ALTER TABLE ADD COLUMN es barato y no reescribe la tabla).
+    # asi que en una base vieja la columna `sku` no aparece.
     columnas = {r[1] for r in con.execute("PRAGMA table_info(store_prices)")}
     if "sku" not in columnas:
         con.execute("ALTER TABLE store_prices ADD COLUMN sku TEXT")
         con.commit()
         print("[MIGRACION] agregada la columna store_prices.sku")
 
+    cfg = config_tiendas()
+    sincronizar_tiendas(con, cfg)
+    tiendas = [td for td in TIENDAS if tienda_publica(td, cfg)]
+
     # MANUALES: se leen ANTES de cargar porque el barrido final y el de
-    # desaparecidos tienen que dejarlos en paz (ver MANUALES_PROTEGIDOS).
+    # desaparecidos tienen que dejarlos en paz.
     MANUALES = {r[0] for r in con.execute(
         "SELECT DISTINCT ean FROM manual_products")}
     if MANUALES:
         print(f"[MANUAL] {len(MANUALES)} producto(s) manual(es): no se tocan en esta carga")
 
-    vea_data = load_jsonl(VEA_FILE, "VEA", MIN_LINES_VEA)
-    coto_data = load_jsonl(COTO_FILE, "COTO", MIN_LINES_COTO)
-    jumbo_data = load_jsonl(JUMBO_FILE, "JUMBO", MIN_LINES_JUMBO)
-    carrefour_data = load_jsonl(CARREFOUR_FILE, "CARREFOUR", MIN_LINES_CARREFOUR)
-    atomo_data = load_jsonl(ATOMO_FILE, "ATOMO", MIN_LINES_ATOMO)
-
-    # La fecha REAL de los datos de cada super (seccion 58). Sin esto el
-    # historial se sellaba entero con la fecha de hoy y un super caido quedaba
-    # marcado como "al dia" con precios de dias atras.
+    datos = {}
     FECHAS = {}
-    for sid, ruta, datos in (("vea", VEA_FILE, vea_data),
-                             ("coto", COTO_FILE, coto_data),
-                             ("jumbo", JUMBO_FILE, jumbo_data),
-                             ("carrefour", CARREFOUR_FILE, carrefour_data),
-                             ("atomo", ATOMO_FILE, atomo_data)):
-        FECHAS[sid] = fecha_del_catalogo(ruta, datos)
+    ok = {}
+    for td in tiendas:
+        d = load_jsonl(td.archivo, td.id.upper(), td.min_lineas)
+        datos[td.id] = d
+        FECHAS[td.id] = fecha_del_catalogo(td.archivo, d)
+        ok[td.id] = bool(d)
     hoy_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # Si una fuente fallo (JSONL corto por sitio caido), su dict viene vacio.
-    # ANTES eso se escribia como "sin precio y sin stock" en TODOS los
-    # productos: COTO devolvio 86 en vez de 38k el 23/11 y la base quedo con
-    # 317 comparables de 6.643. Una fuente ausente no es una fuente vacia:
-    # hay que dejar los datos viejos intactos.
-    vea_ok = bool(vea_data)
-    coto_ok = bool(coto_data)
-    jumbo_ok = bool(jumbo_data)
-    carrefour_ok = bool(carrefour_data)
-    atomo_ok = bool(atomo_data)
-    if not vea_ok:
-        print("[AVISO] VEA no trajo datos: se conservan los valores anteriores.")
-    if not coto_ok:
-        print("[AVISO] COTO no trajo datos: se conservan los valores anteriores.")
-    if not jumbo_ok:
-        print("[AVISO] JUMBO no trajo datos: se conservan los valores anteriores.")
-    if not carrefour_ok:
-        print("[AVISO] CARREFOUR no trajo datos: se conservan los valores anteriores.")
-    if not atomo_ok:
-        print("[AVISO] ATOMO no trajo datos: se conservan los valores anteriores.")
-
+    # Una fuente ausente no es una fuente vacia: si un JSONL falla se dejan
+    # intactos sus precios viejos y no participa de las conclusiones de stock.
     print("fecha real de los datos por super:")
-    for sid in ("vea", "coto", "jumbo", "carrefour", "atomo"):
-        f = FECHAS[sid] or "desconocida"
-        marca = "" if FECHAS[sid] == hoy_utc else "  <- atrasado"
-        estado = "" if ({"vea": vea_ok, "coto": coto_ok, "jumbo": jumbo_ok,
-                         "carrefour": carrefour_ok, "atomo": atomo_ok}[sid]) else "  (sin datos)"
-        print(f"   {sid:10s} {f}{marca}{estado}")
+    for td in tiendas:
+        f = FECHAS[td.id] or "desconocida"
+        marca = "" if FECHAS[td.id] == hoy_utc else "  <- atrasado"
+        estado = "" if ok[td.id] else "  (sin datos)"
+        print(f"   {td.id:10s} {f}{marca}{estado}")
+    for td in tiendas:
+        if not ok[td.id]:
+            print(f"[AVISO] {td.nombre} no trajo datos: se conservan los valores anteriores.")
 
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    # Veredictos de la persona sobre EAN dudosos (sección 60): {ean: veredicto}.
-    # Se lee una vez por carga; si la tabla no existe (base vieja) queda vacío.
     try:
         EAN_REVISADOS = dict(con.execute(
             "SELECT ean, veredicto FROM ean_revisados"))
@@ -344,9 +414,6 @@ def main():
               f"({sum(1 for v in EAN_REVISADOS.values() if v == 'igual')} iguales, "
               f"{sum(1 for v in EAN_REVISADOS.values() if v == 'distinto')} distintos)")
 
-    # Los motivos de cuarentena se escribieron para dos supers. Los que ya no
-    # corresponden al texto se normalizan una vez, para que la pagina no muestre
-    # dos versiones del mismo motivo.
     con.execute(
         "UPDATE products SET quarantine_reason = 'Sin stock en ningún súper' "
         "WHERE quarantine_reason = 'Sin stock en ambos súper'")
@@ -356,158 +423,59 @@ def main():
         "WHERE quarantine_reason LIKE 'Diferencia extrema (%)' "
         "AND quarantine_reason NOT LIKE '% vs %'")
 
-    rows_to_upsert = []
-    # OJO: antes era solo `vea | coto`. Un producto que EXISTE SOLO en Jumbo
-    # nunca entraba a la carga, asi que su fila quedaba congelada para siempre
-    # con el precio y el descuento del dia que entro (6.877 filas asi al sumar
-    # Jumbo). Ahora tambien entran los de Jumbo.
-    all_eans = (set(vea_data.keys()) | set(coto_data.keys())
-                | set(jumbo_data.keys()) | set(carrefour_data.keys())
-                | set(atomo_data.keys()))
-    
+    all_eans = set()
+    for d in datos.values():
+        all_eans |= set(d.keys())
+
+    rows = []
     for ean in all_eans:
-        v = vea_data.get(ean)
-        c = coto_data.get(ean)
-        j = jumbo_data.get(ean)
-        
-        # COTO manda ~1400 nombres con \r\n al principio y al final. Si eso llega
-        # a la pagina, el nombre se mete en un atributo onclick y el salto de
-        # linea CORTA el atributo: el boton deja de existir y la fila queda muerta.
-        # Se limpia aca, en el origen.
-        #
-        # El orden importa y NO es arbitrario:
-        #   1. VEA, COTO, Jumbo  -> nombre "de vidriera", con mayusculas y marca.
-        #   2. Carrefour         -> nombre normal, pero sus links no siempre lo
-        #                           traen; igual es mejor que nada.
-        #   3. Atomo             -> nombre en MINUSCULAS y abreviado ("sach",
-        #                           "descr"): el ultimo recurso.
-        # Atomo y Carrefour ANTES no estaban en la cadena: un producto que
-        # existia SOLO en Atomo entraba a la base con "Sin nombre" aunque el
-        # scraper le habia traido el nombre. Era el 37,6% de Atomo (1.308
-        # productos) que la pagina no podia mostrar.
-        cf0 = carrefour_data.get(ean)
-        at0 = atomo_data.get(ean)
-        name = ((v or {}).get("name") or (c or {}).get("name")
-                or (j or {}).get("name") or (cf0 or {}).get("name")
-                or (at0 or {}).get("name") or "Sin nombre")
-        name = " ".join(str(name).split())
-        brand = ((v or {}).get("brand") or (c or {}).get("brand")
-                 or (j or {}).get("brand") or (cf0 or {}).get("brand")
-                 or (at0 or {}).get("brand") or "")
-        brand = " ".join(str(brand).split())
-        cats = ((v or {}).get("cats") or (c or {}).get("cats")
-                or (j or {}).get("cats") or (cf0 or {}).get("cats")
-                or (at0 or {}).get("cats") or [])
+        items = {td.id: (datos.get(td.id) or {}).get(ean) for td in tiendas}
+        ofertas = {}
+        for td in tiendas:
+            of = normalizar_oferta(td, items.get(td.id))
+            if of is not None:
+                ofertas[td.id] = of
+
+        name = None
+        brand = None
+        cats = None
+        for td in tiendas:
+            item = items.get(td.id) or {}
+            if name is None:
+                nm = " ".join(str(item.get("name") or "").split())
+                if nm:
+                    name = nm
+            if brand is None:
+                br = " ".join(str(item.get("brand") or "").split())
+                if br:
+                    brand = br
+            if cats is None:
+                cc = item.get("cats")
+                if cc:
+                    cats = cc
+        name = name or "Sin nombre"
+        brand = brand or ""
+        cats = cats or []
         cats_json = json.dumps(cats, ensure_ascii=False)
-        
-        # price_final = precio con promo aplicada; price = precio de lista del catalog_system
-        vea_price = None
-        if v:
-            vea_price = v.get("price_final")
-            if vea_price is None:
-                vea_price = v.get("price")
-        vea_avail = 1 if v and v.get("available") else 0
-        vea_link = v.get("link") if v else None
-        vea_qty = v.get("unit_multiplier", 1) if v else 1
-        vea_unit_price = (vea_price / vea_qty) if vea_price and vea_qty > 0 else None
-        vea_discount = v.get("discount") if v else None
-        
-        coto_price = c.get("price") if c else None
-        # Texto de la oferta: "-25%Dto", "3x2", "70% 2da", "1 Pago 20%".
-        # El carrito decide que hacer con cada formato.
-        coto_discount = c.get("discount") if c else None
 
-        # Jumbo: igual que VEA. `price` es el precio de LISTA y `price_final`
-        # el precio con la promo aplicada (Jumbo_promotions.py).
-        jumbo_price = None
-        if j:
-            jumbo_price = j.get("price_final")
-            if jumbo_price is None:
-                jumbo_price = j.get("price")
-        jumbo_avail = 1 if j and j.get("available") else 0
-        jumbo_qty = j.get("unit_multiplier", 1) if j else 1
-        jumbo_unit_price = (jumbo_price / jumbo_qty) if jumbo_price and jumbo_qty > 0 else None
-        jumbo_discount = j.get("discount") if j else None
-        jumbo_link = j.get("link") if j else None
-
-        # Carrefour: a diferencia de VEA/Jumbo, el descuento real ya viene en
-        # `price` (es el precio que muestra la web); `list_price` es el tachado
-        # y `discount` el "-7%" calculado. Las promos condicionales (Tarjeta
-        # Carrefour, 2do al 70%) NO cambian el precio: van en `promociones`.
-        cf = carrefour_data.get(ean)
-        carrefour_price = cf.get("price") if cf else None
-        carrefour_avail = 1 if cf and cf.get("available") else 0
-        carrefour_qty = cf.get("unit_multiplier", 1) if cf else 1
-        carrefour_unit_price = (carrefour_price / carrefour_qty
-                                if carrefour_price and carrefour_qty > 0 else None)
-        carrefour_discount = cf.get("discount") if cf else None
-        carrefour_link = cf.get("link") if cf else None
-
-        # Atomo: el listado ya trae el precio exacto (verificado contra el
-        # JSON-LD de la ficha, 10/10). SIN precio tachado y SIN descuento: el
-        # sitio no publica contra que precio compara, asi que no hay % que sacar.
-        # El scraper ya deja price=None cuando no hay stock.
-        at = atomo_data.get(ean)
-        atomo_price = at.get("price") if at else None
-        atomo_avail = 1 if at and at.get("available") else 0
-        atomo_qty = at.get("unit_multiplier", 1) if at else 1
-        atomo_unit_price = (atomo_price / atomo_qty
-                            if atomo_price and atomo_qty > 0 else None)
-        atomo_discount = at.get("discount") if at else None
-        atomo_link = at.get("link") if at else None
-
-        coto_avail = 1 if c and c.get("available") else 0
-        coto_qty = c.get("unit_multiplier", 1) if c else 1
-        coto_unit_price = (coto_price / coto_qty) if coto_price and coto_qty > 0 else None
-        
-        coto_link = None
-        if c:
-            record_id = c.get("record_id")
-            if record_id:
-                coto_link = f"https://www.coto.com.ar/productos/_/R-{record_id}"
-        
-        # --- CUARENTENA ---
-        # Solo se puede concluir "sin stock" si AMBAS fuentes trajeron datos.
-        # Con una caida, ese juicio seria falso y mandaria todo a cuarentena.
         quarantine = 0
         quarantine_reason = None
-        
-        # "Sin stock en ambos super" se escribio cuando solo habia dos supers.
-        # Hoy hay cuatro, y la condicion seguia mirando VEA y COTO: un producto
-        # agotado en los dos pero disponible en Jumbo o Carrefour quedaba en
-        # cuarentena igual (1694 productos). Ahora se exige que NINGUN super
-        # que respondio lo tenga, que es lo que el motivo dice.
-        #
-        # OJO: solo se mira un super si respondio hoy; si no, se ignora. Si no
-        # respondio ninguno, no se puede concluir nada.
-        estados = []
-        if vea_ok:
-            estados.append(vea_avail)
-        if coto_ok:
-            estados.append(coto_avail)
-        if jumbo_ok:
-            estados.append(jumbo_avail)
-        if carrefour_ok:
-            estados.append(carrefour_avail)
-        if atomo_ok:
-            estados.append(atomo_avail)
+
+        # "Sin stock" solo se concluye con las tiendas que respondieron hoy.
+        estados = [ofertas[sid]["available"] if sid in ofertas else 0
+                   for sid in [td.id for td in tiendas] if ok.get(sid)]
         if estados and not any(estados):
             quarantine = 1
             quarantine_reason = "Sin stock en ningún súper"
-            
-        if vea_avail and vea_price is not None and vea_price < 100:
-            quarantine = 1
-            quarantine_reason = f"Precio VEA irrisorio (${vea_price})"
 
-        # Diferencia extrema: antes comparaba solo VEA contra COTO. Con cuatro
-        # supers se comparan TODOS los pares: si alguno difiere mas de 6x, hay
-        # un error de EAN o de unidad en alguno.
-        con_precio = [(sid, pr) for sid, pr, av in (
-            ("vea", vea_price, vea_avail), ("coto", coto_price, coto_avail),
-            ("jumbo", jumbo_price, jumbo_avail),
-            ("carrefour", carrefour_price, carrefour_avail),
-            ("atomo", atomo_price, atomo_avail))
-            if av and pr]
+        vea_oferta = ofertas.get("vea") or {}
+        if vea_oferta.get("available") and vea_oferta.get("price") is not None and vea_oferta["price"] < 100:
+            quarantine = 1
+            quarantine_reason = f"Precio VEA irrisorio (${vea_oferta['price']})"
+
+        # Diferencia extrema entre todos los supers que respondieron.
+        con_precio = [(sid, o["price"]) for sid, o in ofertas.items()
+                      if sid in ok and ok[sid] and o["available"] and o["price"]]
         if len(con_precio) >= 2:
             barato = min(con_precio, key=lambda x: x[1])
             caro = max(con_precio, key=lambda x: x[1])
@@ -519,18 +487,14 @@ def main():
                                          f"{barato[0]} ${barato[1]:,.0f} vs "
                                          f"{caro[0]} ${caro[1]:,.0f})")
 
-        # 🚨 DETECTOR DE EAN CRUZADO
-        # Compara las primeras palabras IGNORANDO EL ORDEN: VEA y COTO a veces
-        # las escriben al reves ("Aceituna Verde" vs "Aceitunas Verdes"). Mirar
-        # solo las 2 primeras en orden marcaba miles de productos validos.
+        # DETECTOR DE EAN CRUZADO: se mantiene solo VEA vs COTO, que es el par
+        # para el que fue calibrado. No se aplica nombre-distinto a Fravega.
+        v = items.get("vea")
+        c = items.get("coto")
         if v and c:
             import unicodedata
 
             def _palabras(nombre):
-                # Sin acentos, sin plurales simples: "aceitunas" == "aceituna".
-                # TODO el nombre, no las 4 primeras palabras: VEA pone la marca
-                # al final y COTO al principio, asi que cortar en 4 hacia que
-                # dos productos iguales nunca compartieran nada.
                 s = unicodedata.normalize("NFKD", nombre.lower())
                 s = "".join(ch for ch in s if not unicodedata.combining(ch))
                 out = []
@@ -543,60 +507,29 @@ def main():
                 return set(out)
 
             def _medidas(nombre):
-                # Numeros y medidas ("500 ml", "3 un", "370 gr"): dos productos
-                # pueden llamarse distinto y ser el mismo si comparten la medida.
                 s = unicodedata.normalize("NFKD", nombre.lower())
                 s = "".join(ch for ch in s if not unicodedata.combining(ch))
                 return set(re.findall(r"\d+(?:[.,]\d+)?", s.replace(",", ".")))
 
             words_vea = _palabras(v.get("name", ""))
             words_coto = _palabras(c.get("name", ""))
-
-            # CRITERIO: se marca "posible error de EAN" solo si los nombres son
-            # realmente incompatibles. Tres casos, de mas confiable a menos:
-            #
-            #   2+ palabras en comun                 -> es el mismo producto
-            #   1 palabra + la misma medida           -> es el mismo producto
-            #   1 palabra sola (normalmente la marca)  -> DUDA, se deja marcado
-            #   ninguna palabra                       -> DUDA, se deja marcado
-            #
-            # Los casos dudosos NO son un error: son "sin confirmar". El
-            # validador semanal contra SEPA es el que los resuelve con datos.
             letras = {w for w in (words_vea & words_coto) if not w.isdigit()}
             misma_medida = bool(_medidas(v.get("name", "")) & _medidas(c.get("name", "")))
             coinciden = len(letras) >= 2 or (len(letras) == 1 and misma_medida)
-
             if words_vea and words_coto and not coinciden:
-                # ¿La persona ya revisó este EAN? (sección 60)
-                # 'igual'     -> es el mismo producto, no se marca más
-                # 'distinto'  -> es otro producto: es un EAN cruzado CONFIRMADO
-                # Cualquier otro valor (o nada) -> se marca como duda, como antes.
                 revisado = EAN_REVISADOS.get(ean)
-                if revisado == "igual":
-                    pass
-                elif revisado == "distinto":
+                if revisado == "distinto":
                     quarantine = 1
                     quarantine_reason = "EAN cruzado (confirmado a mano)"
-                else:
+                elif revisado != "igual":
                     quarantine = 1
                     quarantine_reason = "Sin confirmar (nombres distintos entre supers)"
-                
-        rows_to_upsert.append((
-            ean, name, brand, cats_json,
-            vea_price, vea_unit_price, vea_link, vea_avail,
-            coto_price, coto_unit_price, coto_link, coto_avail,
-            ahora, quarantine, quarantine_reason, vea_discount,
-            coto_discount,
-            jumbo_price, jumbo_unit_price, jumbo_link, jumbo_avail, jumbo_discount,
-            carrefour_price, carrefour_unit_price, carrefour_link, carrefour_avail,
-            carrefour_discount,
-            atomo_price, atomo_unit_price, atomo_link, atomo_avail,
-            atomo_discount
-        ))
-        
-    # Una fuente caida no puede borrar lo que ya estaba guardado: las filas de
-    # store_prices se insertan solo para los supers que SI trajeron datos, asi
-    # que el super caido conserva sus precios anteriores sin hacer nada.
+
+        rows.append({
+            "ean": ean, "name": name, "brand": brand, "cats_json": cats_json,
+            "quarantine": quarantine, "quarantine_reason": quarantine_reason,
+            "ofertas": ofertas,
+        })
 
     con.executemany("""
         INSERT INTO products (ean, name, brand, cats, updated_at, quarantine, quarantine_reason)
@@ -605,111 +538,43 @@ def main():
             name=excluded.name, brand=excluded.brand, cats=excluded.cats,
             updated_at=excluded.updated_at,
             quarantine=excluded.quarantine, quarantine_reason=excluded.quarantine_reason
-    """, [(r[0], r[1], r[2], r[3], r[12], r[13], r[14]) for r in rows_to_upsert])
+    """, [(r["ean"], r["name"], r["brand"], r["cats_json"], ahora,
+           r["quarantine"], r["quarantine_reason"]) for r in rows])
 
-    # Precios por super: una fila por (producto, super).
-    # Si una fuente fallo, SUS filas no se tocan: se filtra por store_id.
+    # Precios por super: se insertan solo para los supers que SI trajeron datos.
     filas_precio = []
-    if vea_ok:
-        for r in rows_to_upsert:
-            ean, _n, _b, _c, vea_price, vea_unit, vea_link, vea_avail, *_ = r
-            if vea_price is not None or vea_link is not None:
-                filas_precio.append((ean, "vea", vea_price, vea_unit, vea_link,
-                                     vea_avail, r[15], ahora))
-    if coto_ok:
-        for r in rows_to_upsert:
-            # El tuple se desarma ENTERO: si falta un campo, los siguientes se
-            # corren de lugar y el descuento se lee de la columna equivocada.
-            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
-             coto_price, coto_unit, coto_link, coto_avail,
-             _ahora, _cuarentena, _motivo, _vea_dto, coto_dto, *_jumbo) = r
-            if coto_price is not None or coto_link is not None:
-                filas_precio.append((ean, "coto", coto_price, coto_unit, coto_link,
-                                     coto_avail, coto_dto, ahora))
-    if jumbo_ok:
-        for r in rows_to_upsert:
-            # El tuple se desarma ENTERO (ver nota de COTO arriba): son 26 campos.
-            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
-             _cp, _cu, _cl, _ca,
-             _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
-             jumbo_price, jumbo_unit, jumbo_link, jumbo_avail, jumbo_dto,
-             *_carrefour) = r
-            if jumbo_price is not None or jumbo_link is not None:
-                filas_precio.append((ean, "jumbo", jumbo_price, jumbo_unit, jumbo_link,
-                                     jumbo_avail, jumbo_dto, ahora))
-    if carrefour_ok:
-        for r in rows_to_upsert:
-            # Atomo va DESPUES de Carrefour: se usa `*_` para el resto, si no
-            # el desempaquetado se rompe cada vez que se agrega un super.
-            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
-             _cp, _cu, _cl, _ca,
-             _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
-             _jp, _ju, _jl, _ja, _jd,
-             cf_price, cf_unit, cf_link, cf_avail, cf_dto, *_resto) = r
-            if cf_price is not None or cf_link is not None:
-                filas_precio.append((ean, "carrefour", cf_price, cf_unit, cf_link,
-                                     cf_avail, cf_dto, ahora))
-    if atomo_ok:
-        for r in rows_to_upsert:
-            # Atomo: 31 campos. Se desempaqueta ENTERO igual que los otros: si
-            # falta un campo los siguientes se corren y el descuento se lee de
-            # la columna equivocada (bug que ya tuvimos con COTO).
-            (ean, _n, _b, _c, _vp, _vu, _vl, _va,
-             _cp, _cu, _cl, _ca,
-             _ahora, _cuarentena, _motivo, _vea_dto, _coto_dto,
-             _jp, _ju, _jl, _ja, _jd,
-             _cf_p, _cf_u, _cf_l, _cf_a, _cf_d,
-             at_price, at_unit, at_link, at_avail, at_dto, *_resto) = r
-            if at_price is not None or at_link is not None:
-                filas_precio.append((ean, "atomo", at_price, at_unit, at_link,
-                                     at_avail, at_dto, ahora))
-
-    # Un super que respondio y NO trajo un producto significa que ese producto
-    # ya no esta disponible ahi: sus filas anteriores hay que marcarlas. Si no,
-    # quedan vivas con el precio y el stock de ayer para siempre.
-    # OJO: solo se toca un super si su fuente respondio bien ese dia.
-    #
-    # Se limpia TAMBIEN el descuento: una fila muerta con "-35%" es peor que
-    # una sin precio, porque si el producto vuelve a stock en otro super el
-    # cartel de oferta viejo sigue ahi.
-    for sid, ok in (("vea", vea_ok), ("coto", coto_ok), ("jumbo", jumbo_ok),
-                    ("carrefour", carrefour_ok), ("atomo", atomo_ok)):
-        if not ok:
+    for td in tiendas:
+        if not ok.get(td.id):
             continue
-        traidos = {f[0] for f in filas_precio if f[1] == sid}
+        for r in rows:
+            o = r["ofertas"].get(td.id)
+            if o and (o["price"] is not None or o["link"] is not None):
+                filas_precio.append((r["ean"], td.id, o["price"], o["unit_price"],
+                                     o["link"], o["available"], o["discount"],
+                                     ahora, o["sku"]))
+
+    # Un super que respondio y no trajo un producto: sus filas previas quedan
+    # disponibles=0. Solo se toca un super que respondio bien hoy.
+    for td in tiendas:
+        if not ok.get(td.id):
+            continue
+        traidos = {f[0] for f in filas_precio if f[1] == td.id}
         if not traidos:
             continue
-        # `NOT IN (?,?,...)` revienta con "too many SQL variables" cuando el
-        # super trae miles de productos (VEA llegaba a 23k tras recuperar el
-        # granel). Una tabla temporal no tiene ese limite.
         con.execute("CREATE TEMP TABLE IF NOT EXISTS traidos (ean TEXT PRIMARY KEY)")
         con.execute("DELETE FROM traidos")
         con.executemany("INSERT OR IGNORE INTO traidos VALUES (?)",
                         [(e,) for e in traidos])
-        # Los manuales NO estan en `traidos` porque nunca vienen de un JSONL.
-        # Sin esta excepcion, cada actualizacion les ponia available = 0 y el
-        # producto desaparecia de la pagina el dia que se cargo.
         con.execute(
             "UPDATE store_prices SET available = 0, discount = NULL, updated_at = ? "
             "WHERE store_id = ? AND available = 1 "
             "AND ean NOT IN (SELECT ean FROM traidos) "
             "AND ean NOT IN (SELECT ean FROM manual_products)",
-            (ahora, sid),
+            (ahora, td.id),
         )
     con.execute("DROP TABLE IF EXISTS temp.traidos")
 
     if filas_precio:
-        # SKU por (super, ean). Hoy solO Atomo lo trae en el JSONL (`id`, que es
-        # el data-id-product del sitio). Se resuelve aca con un dict en vez de
-        # agregar un campo mas a cada tuple: los tuples se desempaquetan por
-        # POSICION y ya se rompieron antes al agregar un super.
-        skus = {}
-        for ean, at in (atomo_data or {}).items():
-            if at.get("id"):
-                skus[(ean, "atomo")] = str(at["id"])
-        filas_precio = [
-            f + (skus.get((f[0], f[1])),) for f in filas_precio
-        ]
         con.executemany("""
             INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at, sku)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -720,41 +585,29 @@ def main():
                 sku=COALESCE(excluded.sku, store_prices.sku)
         """, filas_precio)
 
-    # Barrido final: una fila SIN STOCK no debe conservar precio ni descuento.
-    # Su precio no sirve para comparar (no se puede comprar) y hacia dos cosas
-    # malas: inflaba el conteo de "comparables" y ensuciaba el historial de
-    # precios con valores que ya no existen.
-    #
-    # OJO CON EL ORDEN: esto va DESPUES del INSERT. Si se hace antes, el INSERT
-    # vuelve a escribir el precio de las filas sin stock y el barrido no sirve
-    # de nada (paso el 1/12/2026: 18.406 filas quedaron con precio muerto).
-    # Se aplica solo a los supers que respondieron bien hoy.
-    for sid, ok in (("vea", vea_ok), ("coto", coto_ok), ("jumbo", jumbo_ok),
-                    ("carrefour", carrefour_ok), ("atomo", atomo_ok)):
-        if ok:
+    # Barrido final: una fila sin stock no conserva precio ni descuento.
+    for td in tiendas:
+        if ok.get(td.id):
             con.execute(
                 "UPDATE store_prices SET price = NULL, unit_price = NULL, discount = NULL "
                 "WHERE store_id = ? AND available = 0 AND price IS NOT NULL",
-                (sid,),
+                (td.id,),
             )
 
-    
-    # 🚩 PRODUCTOS QUE SALIERON DEL CATÁLOGO.
-    # Antes de flaggearlos, se reconsultan contra VEA: puede que el scrape no los
-    # haya traído (sin stock al momento, cambio de categoría) y sigan existiendo
-    # con otro precio. Si VEA los conoce, se usan esos datos en lugar del dato viejo.
-    #
-    # Si VEA fallo, "salio del catalogo" es mentira: no hay nada que comparar.
-    # Se saltea el bloque entero para no flaggear todo el catalogo de una vez.
-    # Los MANUALES quedan afuera: por definicion no vienen de ningun scraper, y
-    # si entraran aca se los marcaria "ya no existe en VEA" y quedarian con
-    # quarantine = 1 (o sea, ocultos de la pagina).
-    vigentes = {r[0] for r in rows_to_upsert}
-    desaparecidos = [] if not vea_ok else [
-        ean for (ean,) in con.execute(
-            "SELECT DISTINCT ean FROM store_prices WHERE available = 1"
-        ).fetchall()
-        if ean not in vigentes and ean not in MANUALES
+    # PRODUCTOS QUE SALIERON DEL CATALOGO. Solo se considera desaparecido si
+    # TODAS las tiendas que antes lo tenian respondieron hoy. Si una tienda
+    # fallo, sus exclusivos no se marcan por error. Ademas, los productos que
+    # hoy estan en cualquier tienda (incluida Fravega) estan vigentes.
+    vigentes = {r["ean"] for r in rows}
+    prev_by_ean = {}
+    for ean, sid in con.execute(
+        "SELECT DISTINCT ean, store_id FROM store_prices WHERE available = 1"
+    ).fetchall():
+        prev_by_ean.setdefault(ean, set()).add(sid)
+    ok_sids = {td.id for td in tiendas if ok.get(td.id)}
+    desaparecidos = [] if not ok.get("vea") else [
+        ean for ean, sids in prev_by_ean.items()
+        if ean not in vigentes and ean not in MANUALES and sids <= ok_sids
     ]
 
     recuperados = {}
@@ -767,7 +620,6 @@ def main():
     for ean in desaparecidos:
         info = recuperados.get(ean)
         if info and not info["available"]:
-            # Existe en VEA pero sin stock: se guarda el precio real y se flaggea.
             con.execute(
                 "INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at) "
                 "VALUES (?, 'vea', ?, ?, NULL, 0, NULL, ?) "
@@ -782,7 +634,6 @@ def main():
             )
             fantasma += 1
         elif info:
-            # Existe y tiene stock: vuelve a la lista sin flag.
             con.execute(
                 "INSERT INTO store_prices (ean, store_id, price, unit_price, link, available, discount, updated_at) "
                 "VALUES (?, 'vea', ?, ?, ?, 1, NULL, ?) "
@@ -799,17 +650,14 @@ def main():
                  json.dumps(info["cats"], ensure_ascii=False), ean),
             )
         else:
-            # VEA ya no lo conoce: se flaggea sin tocar el precio viejo.
-            # El stock de COTO solo se pisa si COTO trajo datos de verdad.
-            con.execute(
-                "UPDATE store_prices SET available = 0 "
-                "WHERE ean = ? AND store_id IN ('vea'"
-                + (", 'coto'" if coto_ok else "")
-                + (", 'jumbo'" if jumbo_ok else "")
-                + (", 'carrefour'" if carrefour_ok else "")
-                + (", 'atomo'" if atomo_ok else "") + ")",
-                (ean,),
-            )
+            sids = prev_by_ean.get(ean) or set()
+            if sids:
+                ph = ",".join("?" for _ in sids)
+                con.execute(
+                    f"UPDATE store_prices SET available = 0 "
+                    f"WHERE ean = ? AND store_id IN ({ph})",
+                    (ean, *sorted(sids)),
+                )
             con.execute(
                 "UPDATE products SET quarantine = 1, "
                 "quarantine_reason = 'Flag: ya no existe en VEA' WHERE ean = ?",
@@ -817,37 +665,19 @@ def main():
             )
             fantasma += 1
 
-    # 📈 GUARDAR HISTORIAL (una fila por ean+super, CON LA FECHA REAL del dato)
-    # Con una fuente caida, el punto de hoy quedaria con ese super en NULL y el
-    # grafico "Ver mas" mostraria una caida que nunca existio.
-    #
-    # CAMBIO DE LA SECCION 58: antes todo se sellaba con `hoy`. En la corrida #15
-    # atomo fallo y sus precios viejos (del 11) quedaron fechados como del 13,
-    # asi que el paquete decia "atomo al dia" con datos de hace tres dias.
-    # Ahora cada super sella con SU fecha (FECHAS), y se limpia solo la fecha de
-    # cada super que si trajo datos, no un `date = hoy` global.
-    if vea_ok and coto_ok:
-        historial_rows = []
-        for fila in filas_precio:
-            # Los primeros 8 campos son ean, store, price, unit, link, avail,
-            # desc, ts. El 9no es el SKU (se agrego despues): se ignora aca.
-            # Se toma por POSICION y no con `*` para que agregar un campo mas
-            # adelante no rompa este desempaquetado.
-            ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila[:8]
-            if avail != 1:
-                continue
-            fecha_super = FECHAS.get(store_id) or hoy_utc
-            historial_rows.append((ean, fecha_super, store_id, price,
-                                   unit_price, avail))
-
-        # Se borra SOLO la fecha que se va a volver a escribir, por super.
-        # Antes era `DELETE ... WHERE date = date('now')`: si un super sellaba
-        # con su fecha real, ese dia no se pisaba y quedaban filas duplicadas.
-        por_fecha_super = sorted({(r[1], r[2]) for r in historial_rows})
-        for fecha, sid in por_fecha_super:
-            con.execute("DELETE FROM price_history WHERE date = ? AND store_id = ?",
-                        (fecha, sid))
-
+    # HISTORIAL: cada super con SU fecha real. Si un super fallo no se escribe.
+    historial_rows = []
+    for fila in filas_precio:
+        ean, store_id, price, unit_price, _link, avail, _desc, _ts = fila[:8]
+        if avail != 1:
+            continue
+        fecha_super = FECHAS.get(store_id) or hoy_utc
+        historial_rows.append((ean, fecha_super, store_id, price, unit_price, avail))
+    por_fecha_super = sorted({(r[1], r[2]) for r in historial_rows})
+    for fecha, sid in por_fecha_super:
+        con.execute("DELETE FROM price_history WHERE date = ? AND store_id = ?",
+                    (fecha, sid))
+    if historial_rows:
         con.executemany("""
             INSERT INTO price_history (ean, date, store_id, price, unit_price, available)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -855,7 +685,6 @@ def main():
                 price=excluded.price, unit_price=excluded.unit_price,
                 available=excluded.available
         """, historial_rows)
-
         selladas = {}
         for r in historial_rows:
             selladas[r[1]] = selladas.get(r[1], 0) + 1
@@ -864,11 +693,6 @@ def main():
 
     con.commit()
 
-    # ALERTAS DEL PAQUETE (seccion 71): en Actions la base nace de cero y no
-    # hay usuarios ni campanitas. El paquete de mama sube sus alertas al
-    # Worker, que las deja en `alertas_usuarios.json`; aca se pasan a la base
-    # como si se hubieran marcado en la web. Sin esto, en la corrida diaria
-    # `avisos_diarios.py` no tiene a quien avisar.
     try:
         from importar_alertas import importar as _importar_alertas
         _importar_alertas(con, Path(__file__).resolve().parent.parent
@@ -883,11 +707,8 @@ def main():
             GROUP BY ean HAVING COUNT(*) >= 2)
     """).fetchone()[0]
     baneados = con.execute("SELECT COUNT(*) FROM products WHERE quarantine=1").fetchone()[0]
-    
     print(f"[OK] Carga finalizada. Comparables: {comp} | Baneados: {baneados} | "
           f"Fuera de catálogo: {fantasma} | Recuperados de VEA: {len(recuperados)}")
-    if not (vea_ok and coto_ok):
-        print("[AVISO] No se guardo el historial de hoy: faltaron datos de una fuente.")
     con.close()
 
 if __name__ == "__main__":

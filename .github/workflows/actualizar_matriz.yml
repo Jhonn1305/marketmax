@@ -1,4 +1,4 @@
-# Matriz manual: 5 scrapers en paralelo, un solo job publicador serializado.
+# Matriz: scrapers en paralelo, un solo job publicador serializado.
 # El job publicador baja los JSONL como artifacts y corre una sola db/load.py.
 name: Actualizar precios (matriz por tienda)
 'on':
@@ -18,7 +18,7 @@ env:
   ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
 jobs:
   scrape:
-    timeout-minutes: 35
+    timeout-minutes: 50
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,6 +34,8 @@ jobs:
           archivo: CARREFOUR/carrefour_catalogo_v1.jsonl
         - tienda: atomo
           archivo: ATOMO/atomo_catalogo_v1.jsonl
+        - tienda: fravega
+          archivo: FRAVEGA/fravega_catalogo_v1.jsonl
     steps:
     - name: Bajar el repo
       uses: actions/checkout@v4

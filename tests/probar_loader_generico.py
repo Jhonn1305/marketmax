@@ -1,0 +1,45 @@
+"""Pruebas livianas del loader generico por tienda."""
+import sqlite3
+import sys
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE / "db"))
+sys.path.insert(0, str(BASE / "utils"))
+
+import load as L
+from esquema import crear
+
+
+def main():
+    td = {t.id: t for t in L.TIENDAS}
+    vea = L.normalizar_oferta(td["vea"], {
+        "price": 100, "price_final": 80, "available": True,
+        "link": "https://example.test/vea", "unit_multiplier": 2, "discount": "x"})
+    assert vea == {"price": 80, "unit_price": 40.0,
+                   "link": "https://example.test/vea", "available": 1,
+                   "discount": "x", "sku": None}
+    coto = L.normalizar_oferta(td["coto"], {
+        "price": 50, "available": False, "record_id": "123", "record_id_x": 1})
+    assert coto["link"] == "https://www.coto.com.ar/productos/_/R-123"
+    assert coto["available"] == 0
+    fv = L.normalizar_oferta(td["fravega"], {
+        "price": 5000, "available": True, "link": "https://fravega.test/p",
+        "sku": "22015062"})
+    assert fv["sku"] == "22015062" and fv["price"] == 5000
+    assert L.normalizar_oferta(td["fravega"], None) is None
+
+    cfg = L.config_tiendas()
+    assert L.tienda_publica(td["fravega"], cfg) is True
+    con = sqlite3.connect(":memory:")
+    crear(con)
+    L.sincronizar_tiendas(con, cfg)
+    rows = con.execute("SELECT id, activo FROM stores ORDER BY orden").fetchall()
+    assert [r[0] for r in rows] == ["vea", "coto", "jumbo", "carrefour", "atomo", "fravega"]
+    assert all(r[1] == 1 for r in rows)
+    con.close()
+    print("OK loader generico: normalizacion, config, stores")
+
+
+if __name__ == "__main__":
+    main()

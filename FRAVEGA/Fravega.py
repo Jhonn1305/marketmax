@@ -29,6 +29,7 @@ BASE = Path(__file__).resolve().parent.parent
 ENDPOINT = "https://www.fravega.com/api/v2"
 PLANTILLA = BASE / "FRAVEGA" / "getitems-presentation.json"
 DEFAULT_OUT = BASE / "sombra" / "fravega" / "datos.json.gz"
+DEFAULT_JSONL = BASE / "FRAVEGA" / "fravega_catalogo_v1.jsonl"
 SIZE = 100
 MAX_WINDOW = 1000
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -207,11 +208,47 @@ def _candidato(codes: dict) -> dict:
     }
 
 
+def escribir_jsonl(cand: dict, ruta: Path) -> int:
+    """Exporta solo EAN validos al JSONL que consume `db/load.py`."""
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
+    with ruta.open("w", encoding="utf-8") as fh:
+        for p in cand.get("productos") or []:
+            ean = str(p.get("ean") or "")
+            if (not ean.isdigit() or len(ean) not in (8, 12, 13, 14)
+                    or 978 <= int(ean[:3]) <= 979):
+                continue
+            of = ((cand.get("precios") or {}).get(ean) or {}).get("fravega") or {}
+            cats = p.get("cats") or "[]"
+            try:
+                cats = json.loads(cats) if isinstance(cats, str) else cats
+            except Exception:
+                cats = []
+            row = {
+                "ean": ean,
+                "name": p.get("name"),
+                "brand": p.get("brand"),
+                "cats": cats,
+                "price": of.get("price"),
+                "available": bool(of.get("available")),
+                "link": of.get("link"),
+                "discount": of.get("discount"),
+                "unit_multiplier": 1,
+                "sku": of.get("sku"),
+                "scraped_at": cand.get("fecha_datos"),
+                "image_url": p.get("image_url"),
+            }
+            fh.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+            n += 1
+    return n
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default=str(DEFAULT_OUT))
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--rango", help="precio minimo,maximo (para prueba)")
+    ap.add_argument("--jsonl", help="salida normalizada (default FRAVEGA/fravega_catalogo_v1.jsonl)")
     a = ap.parse_args()
     bands = BANDS
     if a.rango:
@@ -245,6 +282,10 @@ def main() -> int:
         salida.write_bytes(gzip.compress(crudo, compresslevel=6, mtime=0))
     else:
         salida.write_bytes(crudo)
+    ruta_jsonl = Path(a.jsonl) if a.jsonl else (None if a.rango else DEFAULT_JSONL)
+    if ruta_jsonl:
+        cand["_fravega_meta"]["jsonl"] = str(ruta_jsonl)
+        cand["_fravega_meta"]["jsonl_productos"] = escribir_jsonl(cand, ruta_jsonl)
     print(json.dumps({"ok": True, "salida": str(salida),
                       "bytes": salida.stat().st_size, **cand["_fravega_meta"]},
                      ensure_ascii=False))

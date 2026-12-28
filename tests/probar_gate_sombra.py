@@ -28,8 +28,9 @@ def datos_sinteticos(n=600, sid="vea", hoy=None):
 def main():
     cfg = cargar_config()
     assert [t["id"] for t in cfg["tiendas"] if t.get("modo") == "publicado"] == [
-        "vea", "coto", "jumbo", "carrefour", "atomo"]
-    assert next(t for t in cfg["tiendas"] if t["id"] == "fravega")["modo"] == "sombra"
+        "vea", "coto", "jumbo", "carrefour", "atomo", "fravega"]
+    fravega = next(t for t in cfg["tiendas"] if t["id"] == "fravega")
+    assert fravega["modo"] == "publicado" and fravega["politica_ean"] == "solo_validos"
     ok = validar(datos_sinteticos(), "vea", cfg)
     assert ok["ok"] is True, ok["problemas"]
     mixed = datos_sinteticos()
@@ -37,6 +38,18 @@ def main():
     mixed["precios"][first]["coto"] = {"available": True, "price": 1, "link": "x"}
     mal = validar(mixed, "vea", cfg)
     assert mal["ok"] is False and any("no aislado" in p for p in mal["problemas"])
+    # Fravega solo publica los EAN validos: 1 oferta con EAN invalido se filtra
+    # antes de medir, pero queda reportada en las metricas crudas.
+    fv = datos_sinteticos(sid="fravega")
+    fv["precios"]["1234567890"] = {"fravega": {"available": True, "price": 10,
+                                              "link": "https://example.test/x"}}
+    fv["productos"].append({"ean": "1234567890", "name": "Invalido", "brand": "X"})
+    res_fv = validar(fv, "fravega", cfg)
+    assert res_fv["ok"] is True, res_fv["problemas"]
+    assert res_fv["metricas"]["ofertas"] == 600
+    assert res_fv["metricas"]["ofertas_raw"] == 601
+    assert res_fv["metricas"]["filtradas_fuera"] == 1
+    assert res_fv["metricas"]["ean_validos"] == 1.0
 
     with tempfile.TemporaryDirectory() as td:
         out = Path(td)
