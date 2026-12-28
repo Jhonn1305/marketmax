@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import random
 import re
 import sys
@@ -81,9 +82,10 @@ def _post(filters: dict, page: int, size: int = SIZE) -> dict:
         "Content-Type": "application/json", "User-Agent": UA,
         "Origin": "https://www.fravega.com", "Referer": "https://www.fravega.com/l/",
     }
+    endpoint = os.environ.get("FRAVEGA_PROXY_URL", "").strip() or ENDPOINT
     for intento in range(4):
         try:
-            req = urllib.request.Request(ENDPOINT, data=data, headers=headers)
+            req = urllib.request.Request(endpoint, data=data, headers=headers)
             with urllib.request.urlopen(req, timeout=60) as r:
                 d = json.loads(r.read().decode("utf-8", "replace"))
             if d.get("errors"):

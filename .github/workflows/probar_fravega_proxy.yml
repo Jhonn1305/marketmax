@@ -1,0 +1,28 @@
+name: Probar proxy Fravega en GitHub-hosted (temporal)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Consulta GraphQL via Worker
+        env:
+          FRAVEGA_PROXY_URL: ${{ secrets.FRAVEGA_PROXY_URL }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "FRAVEGA")
+          import Fravega
+          d = Fravega._post({"price": {"min": 0, "max": 10000}}, 0, 1)
+          items = (d.get("data") or {}).get("items") or {}
+          print({"total": items.get("total"), "n": len(items.get("results") or [])})
+          assert int(items.get("total") or 0) > 0
+          PY
