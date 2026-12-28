@@ -96,6 +96,9 @@ jobs:
       env:
         PYTHONIOENCODING: utf-8
       run: 'D:\Python\python.exe -u utils\gate_sombra.py --tienda fravega'
+    - name: Registrar reporte Fravega local
+      shell: cmd
+      run: 'D:\Python\python.exe -u utils\reporte_tienda_local.py --tienda fravega --pasos FRAVEGA/Fravega.py,utils/gate_sombra.py'
     - name: Preparar artefacto Fravega
       shell: cmd
       run: |
@@ -113,7 +116,9 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: reporte-tienda-fravega
-        path: logs/sombra/fravega-*.json
+        path: |
+          logs/sombra/fravega-*.json
+          logs/tiendas/fravega-*.json
         if-no-files-found: warn
         retention-days: 1
   publicar:
