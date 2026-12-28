@@ -30,13 +30,13 @@ def main():
     assert L.normalizar_oferta(td["fravega"], None) is None
 
     cfg = L.config_tiendas()
-    assert L.tienda_publica(td["fravega"], cfg) is False
+    assert L.tienda_publica(td["fravega"], cfg) is True
     con = sqlite3.connect(":memory:")
     crear(con)
     L.sincronizar_tiendas(con, cfg)
     rows = con.execute("SELECT id, activo FROM stores ORDER BY orden").fetchall()
     assert [r[0] for r in rows] == ["vea", "coto", "jumbo", "carrefour", "atomo", "fravega"]
-    assert [r[0] for r in rows if r[1]] == ["vea", "coto", "jumbo", "carrefour", "atomo"]
+    assert [r[0] for r in rows if r[1]] == ["vea", "coto", "jumbo", "carrefour", "atomo", "fravega"]
     con.close()
     print("OK loader generico: normalizacion, config, stores")
 

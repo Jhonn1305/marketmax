@@ -18,7 +18,7 @@ env:
   ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
 jobs:
   scrape:
-    timeout-minutes: 35
+    timeout-minutes: 50
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,6 +34,8 @@ jobs:
           archivo: CARREFOUR/carrefour_catalogo_v1.jsonl
         - tienda: atomo
           archivo: ATOMO/atomo_catalogo_v1.jsonl
+        - tienda: fravega
+          archivo: FRAVEGA/fravega_catalogo_v1.jsonl
     steps:
     - name: Bajar el repo
       uses: actions/checkout@v4
@@ -60,6 +62,8 @@ jobs:
       run: python utils/preparar_entorno.py
     - name: Scraping de ${{ matrix.tienda }}
       continue-on-error: true
+      env:
+        FRAVEGA_PROXY_URL: ${{ secrets.FRAVEGA_PROXY_URL }}
       run: python -u utils/job_tienda.py --tienda ${{ matrix.tienda }}
     - name: Preparar artefacto de catalogo
       if: always()

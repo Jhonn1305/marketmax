@@ -32,6 +32,7 @@ MINIMOS = {
     "jumbo": (BASE / "JUMBO" / "jumbo_catalogo_v1.jsonl", 2000),
     "carrefour": (BASE / "CARREFOUR" / "carrefour_catalogo_v1.jsonl", 3000),
     "atomo": (BASE / "ATOMO" / "atomo_catalogo_v1.jsonl", 500),
+    "fravega": (BASE / "FRAVEGA" / "fravega_catalogo_v1.jsonl", 5000),
 }
 
 # Para las etapas de promociones: no tienen un minimo fijo (depende de la fecha),
