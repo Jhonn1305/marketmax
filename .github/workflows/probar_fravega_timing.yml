@@ -1,0 +1,89 @@
+name: Banco Fravega Cloudflare (temporal)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rampa secuencial controlada
+        env:
+          FRAVEGA_PROBE_URL: ${{ secrets.FRAVEGA_PROBE_URL }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'PY'
+          import json, os, sys, time, urllib.error, urllib.request
+          from datetime import datetime, timezone
+          sys.path.insert(0, "FRAVEGA")
+          import Fravega
+
+          BODY = json.dumps({
+              "query": Fravega.QUERY,
+              "variables": {
+                  "filters": {"price": {"min": 0, "max": 10000}},
+                  "presentationFilters": Fravega.PRESENTATION,
+                  "pagination": {"size": 100, "from": 0},
+                  "sorting": "TOTAL_SALES_IN_LAST_30_DAYS",
+              },
+          }).encode()
+          HEADERS = {
+              "Content-Type": "application/json", "Accept": "application/json",
+              "User-Agent": Fravega.UA, "Origin": "https://www.fravega.com",
+              "Referer": "https://www.fravega.com/l/",
+          }
+          PROBE = os.environ["FRAVEGA_PROBE_URL"].strip()
+          RING = "https://www.fravega.com/api/v2"
+
+          def one(url, label, i=0):
+              t0 = time.time()
+              try:
+                  req = urllib.request.Request(url, data=BODY, headers=HEADERS, method="POST")
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      raw = r.read()
+                      return {"label": label, "i": i, "status": r.status, "ms": round((time.time()-t0)*1000),
+                              "colo": r.headers.get("X-Probe-Colo"), "server": r.headers.get("server"),
+                              "body": raw[:160].decode("utf-8", "replace")}
+              except urllib.error.HTTPError as e:
+                  raw = e.read()
+                  return {"label": label, "i": i, "status": e.code, "ms": round((time.time()-t0)*1000),
+                          "colo": e.headers.get("X-Probe-Colo"), "server": e.headers.get("server"),
+                          "body": raw[:160].decode("utf-8", "replace")}
+              except Exception as e:
+                  return {"label": label, "i": i, "status": 0, "ms": round((time.time()-t0)*1000),
+                          "error": repr(e)[:200]}
+
+          res = {"inicio": datetime.now(timezone.utc).isoformat(), "direct": one(RING, "github-direct"), "ramp": []}
+          print("direct", {k:res["direct"].get(k) for k in ("status","ms","body")})
+          first = one(PROBE, "probe", 1)
+          res["ramp"].append(first)
+          print("probe#1", {k:first.get(k) for k in ("status","ms","colo","body")})
+          if first.get("status") == 200:
+              for i in range(2, 401):
+                  time.sleep(0.5)
+                  x = one(PROBE, "probe", i)
+                  res["ramp"].append(x)
+                  if i % 25 == 0 or x.get("status") != 200:
+                      print("probe", i, x.get("status"), x.get("ms"), x.get("colo"), x.get("body","")[:80])
+                  if x.get("status") != 200:
+                      break
+          res["fin"] = datetime.now(timezone.utc).isoformat()
+          ok = sum(1 for x in res["ramp"] if x.get("status") == 200)
+          fail = next((x for x in res["ramp"] if x.get("status") != 200), None)
+          res["resumen"] = {"ok_200": ok, "total": len(res["ramp"]), "primer_fallo": fail}
+          print("RESUMEN", json.dumps(res["resumen"], ensure_ascii=False))
+          open("/tmp/fravega-banco.json", "w", encoding="utf-8").write(json.dumps(res, ensure_ascii=False, indent=1))
+          PY
+      - name: Subir reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fravega-banco
+          path: /tmp/fravega-banco.json
+          if-no-files-found: warn
+          retention-days: 3
