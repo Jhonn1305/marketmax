@@ -80,9 +80,45 @@ jobs:
         path: logs/tiendas/
         if-no-files-found: warn
         retention-days: 1
+  fravega_local:
+    timeout-minutes: 45
+    runs-on: [self-hosted, Windows, X64, mm-fravega-local]
+    steps:
+    - name: Bajar el repo
+      uses: actions/checkout@v4
+    - name: Scrape Fravega local
+      shell: cmd
+      env:
+        PYTHONIOENCODING: utf-8
+      run: 'D:\Python\python.exe -u FRAVEGA\Fravega.py --workers 4'
+    - name: Gate Fravega
+      shell: cmd
+      env:
+        PYTHONIOENCODING: utf-8
+      run: 'D:\Python\python.exe -u utils\gate_sombra.py --tienda fravega'
+    - name: Preparar artefacto Fravega
+      shell: cmd
+      run: |
+        if not exist _matriz\FRAVEGA mkdir _matriz\FRAVEGA
+        copy /Y FRAVEGA\fravega_catalogo_v1.jsonl _matriz\FRAVEGA\fravega_catalogo_v1.jsonl
+    - name: Subir catalogo Fravega
+      uses: actions/upload-artifact@v4
+      with:
+        name: catalogo-tienda-fravega
+        path: _matriz/
+        if-no-files-found: error
+        retention-days: 1
+    - name: Subir gate Fravega
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: reporte-tienda-fravega
+        path: logs/sombra/fravega-*.json
+        if-no-files-found: warn
+        retention-days: 1
   publicar:
-    needs: scrape
-    if: ${{ !cancelled() }}
+    needs: [scrape, fravega_local]
+    if: ${{ !cancelled() && needs.fravega_local.result == 'success' }}
     timeout-minutes: 90
     runs-on: ubuntu-latest
     steps:
