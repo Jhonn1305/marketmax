@@ -28,9 +28,9 @@ def datos_sinteticos(n=600, sid="vea", hoy=None):
 def main():
     cfg = cargar_config()
     assert [t["id"] for t in cfg["tiendas"] if t.get("modo") == "publicado"] == [
-        "vea", "coto", "jumbo", "carrefour", "atomo", "fravega"]
+        "vea", "coto", "jumbo", "carrefour", "atomo"]
     fravega = next(t for t in cfg["tiendas"] if t["id"] == "fravega")
-    assert fravega["modo"] == "publicado" and fravega["politica_ean"] == "solo_validos"
+    assert fravega["modo"] == "sombra" and fravega["politica_ean"] == "solo_validos"
     ok = validar(datos_sinteticos(), "vea", cfg)
     assert ok["ok"] is True, ok["problemas"]
     mixed = datos_sinteticos()

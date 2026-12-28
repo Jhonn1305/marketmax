@@ -73,7 +73,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[50-Fravega-detalle-y-piloto-EAN]] — spike de detalle (0/300) y solapamiento real EAN de Fravega.
 - [[51-UPCitemdb-prueba-muestra-5-tiendas]] — prueba ground truth con 30 productos de las 5 tiendas; falta key DEV para 300.
 - [[52-Credenciales-API-Credential-Manager]] — almacenamiento de API keys: entorno, archivo o Windows Credential Manager.
-- [[53-Loader-generico-y-Fravega-publica]] — loader por tienda, Fravega pública solo EAN válidos, gate y matrix.
+- [[53-Loader-generico-y-Fravega-en-sombra]] — loader por tienda, gate EAN válidos y Fravega en sombra por 403 de CI.
 
 ## Regla de mantenimiento
 

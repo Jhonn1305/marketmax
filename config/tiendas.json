@@ -5,7 +5,7 @@
     "min_ofertas": 500,
     "min_ean_validos": 0.95,
     "min_nombres": 0.95,
-    "min_links": 0.70,
+    "min_links": 0.7,
     "min_precios_validos": 0.99,
     "max_precio": 20000000,
     "max_antiguedad_dias": 3
@@ -18,7 +18,10 @@
       "orden": 10,
       "activo": true,
       "modo": "publicado",
-      "etapas": ["vea_catalogo", "vea_promos"]
+      "etapas": [
+        "vea_catalogo",
+        "vea_promos"
+      ]
     },
     {
       "id": "coto",
@@ -27,7 +30,9 @@
       "orden": 20,
       "activo": true,
       "modo": "publicado",
-      "etapas": ["coto"]
+      "etapas": [
+        "coto"
+      ]
     },
     {
       "id": "jumbo",
@@ -36,7 +41,10 @@
       "orden": 30,
       "activo": true,
       "modo": "publicado",
-      "etapas": ["jumbo_catalogo", "jumbo_promos"]
+      "etapas": [
+        "jumbo_catalogo",
+        "jumbo_promos"
+      ]
     },
     {
       "id": "carrefour",
@@ -45,7 +53,9 @@
       "orden": 40,
       "activo": true,
       "modo": "publicado",
-      "etapas": ["carrefour"]
+      "etapas": [
+        "carrefour"
+      ]
     },
     {
       "id": "atomo",
@@ -54,7 +64,9 @@
       "orden": 50,
       "activo": true,
       "modo": "publicado",
-      "etapas": ["atomo"]
+      "etapas": [
+        "atomo"
+      ]
     },
     {
       "id": "fravega",
@@ -62,9 +74,11 @@
       "color": "#b71c1c",
       "orden": 60,
       "activo": true,
-      "modo": "publicado",
+      "modo": "sombra",
       "politica_ean": "solo_validos",
-      "etapas": ["fravega"]
+      "etapas": [
+        "fravega"
+      ]
     }
   ]
 }

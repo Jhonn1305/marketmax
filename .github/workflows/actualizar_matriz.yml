@@ -18,7 +18,7 @@ env:
   ATOMO_WORKER_TOKEN: ${{ secrets.ATOMO_WORKER_TOKEN }}
 jobs:
   scrape:
-    timeout-minutes: 50
+    timeout-minutes: 35
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,8 +34,6 @@ jobs:
           archivo: CARREFOUR/carrefour_catalogo_v1.jsonl
         - tienda: atomo
           archivo: ATOMO/atomo_catalogo_v1.jsonl
-        - tienda: fravega
-          archivo: FRAVEGA/fravega_catalogo_v1.jsonl
     steps:
     - name: Bajar el repo
       uses: actions/checkout@v4
