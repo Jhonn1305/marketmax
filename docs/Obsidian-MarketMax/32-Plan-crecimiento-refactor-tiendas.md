@@ -1,5 +1,7 @@
 # 32 — Plan de crecimiento: refactor, tamaños y orden de ingreso
 
+> **Actualizado 28/12/2026:** orden vigente en [[54-Plan-corregido-y-conteos-EAN]]: Fravega funcionando → Mercado Libre → Cúspide; no agregar otras; radar y Rust después. Los conteos de “Ofertas” no son EAN válidos.
+
 > Planificación al 2026-12-25. **No se agregó ninguna tienda ni se cambió la app.** Base: [[30-Regionalidad-tiendas-ComparaYa]] y [[31-Capacidad-y-pausas]].
 
 ## Qué es refactor
