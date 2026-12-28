@@ -18,6 +18,8 @@ Objetivo: medir cuándo y por qué falla Cloudflare, sin tocar producción.
 | GitHub → probe Worker | 403 en request 1; tres runs, colos de entrada IAD, SEA y MSP |
 | PC local → mismo probe Worker | **400/400 requests 200**, 587.5s, primer fallo: ninguno |
 | PC local → probe Worker con Durable Object `locationHint: sam` | 403 en request 1 |
+| PC local → Worker EZE (`/traza`: `colo=EZE`, `loc=AR`) | query 200; 400/400 secuenciales 200 |
+| PC local → Worker EZE, scrape completo 4 workers | 2 bandas OK y luego `JSONDecodeError` (respuesta vacía tras reintentos) |
 | PC local directo a Fravega (corrida anterior) | scrape completo OK: 93.905 EAN válidos |
 | Matriz productiva con Worker (6 workers) | 403 a los 377s |
 | Test aislado con Worker (4 workers) | 403 inmediato |
@@ -26,6 +28,10 @@ Objetivo: medir cuándo y por qué falla Cloudflare, sin tocar producción.
 
 - No es token, auth ni aislamiento: la misma URL, payload y token dan 200 desde
   PC y 403 desde GitHub.
+- El Worker ejecutando en EZE/AR (`/traza` confirmó `colo=EZE`, `loc=AR`) pasó
+  una query y 400 repeticiones de la misma query, pero **falló el scrape
+  completo**: completó 0–10.000 y 10.000–20.000 y después devolvió respuesta no
+  JSON/vacía tras 4 intentos.
 - En 400 requests secuenciales desde PC vía Cloudflare no apareció ningún
   límite de volumen. Si hay un umbral, es >400 en ese camino.
 - Desde GitHub el fallo es inmediato, no por acumulación. El resultado depende
@@ -49,8 +55,12 @@ PC mientras GitHub recibía 403; no era un bloqueo temporal del Worker.
 - Workflow temporal eliminado.
 - Worker de alertas y producción sin cambios: Fravega sombra, 5 tiendas.
 
-## Conclusión
+## Conclusión actualizada
 
-Cloudflare directo no es una salida confiable para Fravega desde GitHub. Para
-probar sin PC: Oracle Always Free São Paulo o Vercel `gru1` (otra IP de
-egreso); medir primero 1 request y luego rampa. No garantizado.
+Cloudflare no es una salida confiable para Fravega: falla desde GitHub en
+request 1 y también falla el scrape completo desde PC con Worker en EZE/AR.
+Pasar una query o 400 repeticiones de la misma query no alcanza como prueba.
+
+Para probar sin PC: Oracle Always Free São Paulo o Vercel `gru1` (otra IP de
+egreso); medir primero 1 request, rampa y recién después scrape completo.
+No garantizado.
