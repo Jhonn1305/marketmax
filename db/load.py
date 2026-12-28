@@ -428,6 +428,7 @@ def main():
         all_eans |= set(d.keys())
 
     rows = []
+    descartadas_fravega = 0
     for ean in all_eans:
         items = {td.id: (datos.get(td.id) or {}).get(ean) for td in tiendas}
         ofertas = {}
@@ -457,6 +458,19 @@ def main():
         brand = brand or ""
         cats = cats or []
         cats_json = json.dumps(cats, ensure_ascii=False)
+
+        # Fravega publica a veces un GTIN cruzado (ej. EAN de galletitas con el
+        # precio/nombre de un colchón). Si su oferta es >6x la más barata de
+        # las otras tiendas, es un dato de origen inválido: se descarta la
+        # oferta para no ensuciar precio, badge, descuento ni link.
+        fv = ofertas.get("fravega")
+        otros = [o["price"] for sid, o in ofertas.items()
+                 if sid != "fravega" and sid in ok and ok[sid]
+                 and o["available"] and o["price"] is not None]
+        if (fv and fv.get("available") and fv.get("price") is not None
+                and otros and fv["price"] > 6 * min(otros)):
+            ofertas.pop("fravega", None)
+            descartadas_fravega += 1
 
         quarantine = 0
         quarantine_reason = None
@@ -530,6 +544,8 @@ def main():
             "quarantine": quarantine, "quarantine_reason": quarantine_reason,
             "ofertas": ofertas,
         })
+    if descartadas_fravega:
+        print(f"[FRAVEGA] {descartadas_fravega} oferta(s) descartada(s) por precio atipico contra otras tiendas")
 
     con.executemany("""
         INSERT INTO products (ean, name, brand, cats, updated_at, quarantine, quarantine_reason)
