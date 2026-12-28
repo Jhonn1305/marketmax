@@ -1,5 +1,9 @@
 # 59 — Descuentos numéricos como %Dto y caso Folios
 
+> **Corrección (nota 60):** la conclusión de que Folios era el mismo producto
+> era errónea. Las imágenes muestran empaques distintos. El corte Fravega pasó
+> a 3x y la oferta se descarta. Ver [[60-Folios-EAN-cruzado-y-acceso-directo]].
+
 ## Etiqueta de descuento
 
 `etqNormalizada()` en `app/public/index.html` (y `index-copia.html`) ahora:
