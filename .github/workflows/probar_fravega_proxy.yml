@@ -19,9 +19,14 @@ jobs:
         run: |
           python - <<'PY'
           import sys
+          import os
+          import urllib.parse
           import urllib.error
           sys.path.insert(0, "FRAVEGA")
           import Fravega
+          _v = os.environ.get("FRAVEGA_PROXY_URL", "")
+          _u = urllib.parse.urlparse(_v)
+          print("proxy env", len(_v), _u.scheme, _u.netloc, len(_u.path), _u.path.count("/"))
           try:
               d = Fravega._post({"price": {"min": 0, "max": 10000}}, 0, 1)
           except urllib.error.HTTPError as e:
