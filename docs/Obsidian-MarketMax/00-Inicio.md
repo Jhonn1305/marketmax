@@ -79,6 +79,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[56-Banco-prueba-Fravega-Cloudflare]] — medición: GitHub 403 desde request 1; PC vía Worker 400/400 OK; DO sam 403.
 - [[57-Fravega-local-activa-en-app]] — runner local permanente, release con Fravega 93.903 productos y 6 tiendas.
 - [[58-Fix-EAN-cruzado-Fravega-Traviata]] — Fravega declaró GTIN de galletitas en un colchón; se descartan ofertas >6x.
+- [[59-Descuentos-Dto-y-Folios]] — descuentos numéricos como `23%Dto` (app 1.5.4); Folios es mismo EAN, Fravega más caro.
 
 ## Regla de mantenimiento
 

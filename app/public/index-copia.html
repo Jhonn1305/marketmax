@@ -8169,6 +8169,14 @@ function nombreSuper(id) {
 function etqNormalizada(etq) {
   if (etq == null) return '';
   const s = String(etq).trim();
+  if (!s) return '';
+  // Numeros sueltos (ej. "23" de Fravega) son % de descuento, no diferencia.
+  const num = s.match(/^-?\s*(\d+(?:[.,]\d+)?)$/);
+  if (num) {
+    const v = Number(num[1].replace(',', '.'));
+    if (!isFinite(v) || v === 0) return '';
+    return `${num[1].replace(',', '.')}%Dto`;
+  }
   // "-30%", "30%", "30 %", "60%Dto", "-35%dto" -> "X%Dto"
   const m = s.match(/^-?\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:dto\.?)?$/i);
   if (m) return `${m[1].replace(',', '.')}%Dto`;
