@@ -77,6 +77,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[54-Plan-corregido-y-conteos-EAN]] — orden Fravega → Mercado Libre → Cúspide → radar → Rust; conteos EAN por tienda.
 - [[55-Fravega-runner-vs-cloudflare]] — runner local OK (93.905), Cloudflare falla scrape completo; rollback y limpieza.
 - [[56-Banco-prueba-Fravega-Cloudflare]] — medición: GitHub 403 desde request 1; PC vía Worker 400/400 OK; DO sam 403.
+- [[57-Fravega-local-activa-en-app]] — runner local permanente, release con Fravega 93.903 productos y 6 tiendas.
 
 ## Regla de mantenimiento
 
