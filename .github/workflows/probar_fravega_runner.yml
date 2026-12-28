@@ -1,0 +1,27 @@
+name: Probar Fravega en runner local (temporal)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  fravega:
+    runs-on: [self-hosted, Windows, X64, mm-test-mendoza]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scrape Fravega
+        env:
+          PYTHONIOENCODING: utf-8
+        run: 'D:\Python\python.exe -u FRAVEGA\Fravega.py'
+      - name: Gate Fravega
+        env:
+          PYTHONIOENCODING: utf-8
+        run: 'D:\Python\python.exe -u utils\gate_sombra.py --tienda fravega'
+      - name: Subir JSONL y gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: fravega-runner-test
+          path: |
+            FRAVEGA/fravega_catalogo_v1.jsonl
+            logs/sombra/fravega-*.json
+          retention-days: 1
