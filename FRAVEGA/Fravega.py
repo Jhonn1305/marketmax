@@ -96,7 +96,7 @@ def _post(filters: dict, page: int, size: int = SIZE) -> dict:
                 time.sleep((2 ** intento) + random.random())
                 continue
             raise
-        except (urllib.error.URLError, TimeoutError, RuntimeError):
+        except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError):
             if intento < 3:
                 time.sleep((2 ** intento) + random.random())
                 continue

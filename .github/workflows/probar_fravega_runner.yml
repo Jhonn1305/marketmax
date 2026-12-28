@@ -13,7 +13,7 @@ jobs:
         shell: cmd
         env:
           PYTHONIOENCODING: utf-8
-        run: 'D:\Python\python.exe -u FRAVEGA\Fravega.py'
+        run: 'D:\Python\python.exe -u FRAVEGA\Fravega.py --workers 4'
       - name: Gate Fravega
         shell: cmd
         env:
