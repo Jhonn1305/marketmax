@@ -459,16 +459,16 @@ def main():
         cats = cats or []
         cats_json = json.dumps(cats, ensure_ascii=False)
 
-        # Fravega publica a veces un GTIN cruzado (ej. EAN de galletitas con el
-        # precio/nombre de un colchón). Si su oferta es >6x la más barata de
-        # las otras tiendas, es un dato de origen inválido: se descarta la
-        # oferta para no ensuciar precio, badge, descuento ni link.
+        # Fravega publica a veces un GTIN cruzado (galletitas/colchón, Folios
+        # Extra Cristal sobre EAN de Extra Transparente). Si su oferta supera
+        # 3x la más barata de las otras tiendas, se descarta para no ensuciar
+        # precio, badge, descuento ni link.
         fv = ofertas.get("fravega")
         otros = [o["price"] for sid, o in ofertas.items()
                  if sid != "fravega" and sid in ok and ok[sid]
                  and o["available"] and o["price"] is not None]
         if (fv and fv.get("available") and fv.get("price") is not None
-                and otros and fv["price"] > 6 * min(otros)):
+                and otros and fv["price"] > 3 * min(otros)):
             ofertas.pop("fravega", None)
             descartadas_fravega += 1
 
