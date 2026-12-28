@@ -1,0 +1,109 @@
+======================================================================
+CADENA 2026-12-28 11:27:23 | 11 etapas
+======================================================================
+  1. vea_catalogo
+  2. vea_promos   (depende de vea_catalogo)
+  3. coto
+  4. jumbo_catalogo
+  5. jumbo_promos   (depende de jumbo_catalogo)
+  6. carrefour
+  7. atomo
+  8. fravega
+  9. carga
+  10. informe   (depende de carga)
+  11. visor   (depende de carga)
+
+
+[1/11] VEA_CATALOGO  (VEA/VEA.py)
+        ~20 min restantes despues de esta etapa
+    ==> OK en 95.0s
+
+[2/11] VEA_PROMOS  (VEA/VEA_promotions.py)
+        ~18 min restantes despues de esta etapa
+    ==> OK en 14.7s
+
+[3/11] COTO  (COTO/COTO.py)
+        ~16 min restantes despues de esta etapa
+    ==> OK en 22.6s
+
+[4/11] JUMBO_CATALOGO  (JUMBO/Jumbo.py)
+        ~14 min restantes despues de esta etapa
+    ==> OK en 77.4s
+
+[5/11] JUMBO_PROMOS  (JUMBO/Jumbo_promotions.py)
+        ~12 min restantes despues de esta etapa
+    ==> OK en 20.6s
+
+[6/11] CARREFOUR  (CARREFOUR/Carrefour.py)
+        ~10 min restantes despues de esta etapa
+    ==> OK en 425.2s
+
+[7/11] ATOMO  (ATOMO/Atomo.py)
+        ~8 min restantes despues de esta etapa
+    ==> OK en 72.4s
+
+[8/11] FRAVEGA  (FRAVEGA/Fravega.py)
+        ~6 min restantes despues de esta etapa
+    ==> FALLO (codigo 1) en 0.5s
+      File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 630, in http_response
+        response = self.parent.error(
+                   ^^^^^^^^^^^^^^^^^^
+      File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 559, in error
+        return self._call_chain(*args)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+      File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
+        result = func(*args)
+                 ^^^^^^^^^^^
+      File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
+        raise HTTPError(req.full_url, code, msg, hdrs, fp)
+    urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+[9/11] CARGA  (db/load.py)
+        ~4 min restantes despues de esta etapa
+    ==> OK en 8.4s
+
+[10/11] INFORME  (utils/informe.py)
+        ~2 min restantes despues de esta etapa
+    ==> OK en 0.5s
+
+[11/11] VISOR  (utils/generar_invalidos.py)
+        ~0 min restantes despues de esta etapa
+    ==> OK en 0.7s
+
+--- REINTENTO 1: fravega ---
+[x] fravega: se agotaron los 1 intentos
+
+--- REINTENTO 2: fravega ---
+[x] fravega: se agotaron los 1 intentos
+
+--- REINTENTO 3: fravega ---
+[x] fravega: se agotaron los 1 intentos
+
+======================================================================
+RESUMEN
+======================================================================
+  vea_catalogo       OK          95.0s  (1 intento/s)
+  vea_promos         OK          14.7s  (1 intento/s)
+  coto               OK          22.6s  (1 intento/s)
+  jumbo_catalogo     OK          77.4s  (1 intento/s)
+  jumbo_promos       OK          20.6s  (1 intento/s)
+  carrefour          OK         425.2s  (1 intento/s)
+  atomo              OK          72.4s  (1 intento/s)
+  fravega            FALLO     codigo=1  (1 intento/s)
+  carga              OK           8.4s  (1 intento/s)
+  informe            OK           0.5s  (1 intento/s)
+  visor              OK           0.7s  (1 intento/s)
+
+TOTAL 738.0s (12.3 min)
+
+--- cola de Atomo ---
+  cola de Átomo · hoy 2026-12-28
+    datos actuales: 3358 productos, fecha 2026-12-28
+    frescos: SÍ
+    intentos en 24 h: 0/12
+    bloqueos seguidos: 0/3
+    próximo intento: cuando toque
+Diagnostico: cadena_20261228_112723.json
+
+[AVISO] Alguna etapa fallo. Los catalogos que ya estaban NO se tocaron;
+        la proxima corrida reanuda solo lo que quedo pendiente.
