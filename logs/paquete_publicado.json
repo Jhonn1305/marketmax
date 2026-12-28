@@ -1,14 +1,15 @@
 {
  "publicado": true,
  "fecha_datos": "2026-12-28",
- "productos": 51186,
+ "productos": 143499,
  "supers": [
   "vea",
   "coto",
   "jumbo",
   "carrefour",
-  "atomo"
+  "atomo",
+  "fravega"
  ],
- "bytes": 6732826,
- "catalogo_version": "2026-12-28-d22342377c"
+ "bytes": 16691895,
+ "catalogo_version": "2026-12-28-a6d1b4651a"
 }
