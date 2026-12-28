@@ -19,9 +19,14 @@ jobs:
         run: |
           python - <<'PY'
           import sys
+          import urllib.error
           sys.path.insert(0, "FRAVEGA")
           import Fravega
-          d = Fravega._post({"price": {"min": 0, "max": 10000}}, 0, 1)
+          try:
+              d = Fravega._post({"price": {"min": 0, "max": 10000}}, 0, 1)
+          except urllib.error.HTTPError as e:
+              print("proxy HTTP", e.code, e.read()[:500])
+              raise
           items = (d.get("data") or {}).get("items") or {}
           print({"total": items.get("total"), "n": len(items.get("results") or [])})
           assert int(items.get("total") or 0) > 0
