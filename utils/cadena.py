@@ -56,6 +56,9 @@ ETAPAS = [
     # scraper avisa y deja el avance en atomo_parcial.jsonl para --continuar.
     # La cola horaria (utils/cola_atomo.py) es la que insiste fuera de la cadena.
     ("atomo", "ATOMO/Atomo.py", 1, (), "atomo"),
+    # Fravega es sombra: job_tienda la pide con --solo, pero la cadena diaria
+    # la excluye (ver filtro de etapas sombra en main).
+    ("fravega", "FRAVEGA/Fravega.py", 0, (), None),
     ("carga", "db/load.py", 1, (), None),
     # Ultima etapa: changelog del dia contra la corrida anterior + control de
     # integridad. Si algun super trajo poco, esta etapa devuelve 1 y la cadena
@@ -237,6 +240,17 @@ def main():
     plan = [Etapa(*e) for e in ETAPAS]
     if args.solo:
         plan = [e for e in plan if e.nombre == args.solo]
+    else:
+        # Las tiendas en modo sombra no entran en la actualizacion publica.
+        # Solo corren cuando se piden explicitamente con --solo <etapa>.
+        try:
+            from tiendas import cargar_tiendas
+            sombra = {str(etapa) for t in cargar_tiendas()
+                      if (t.get("modo") or "publicado") != "publicado"
+                      for etapa in (t.get("etapas") or [])}
+        except Exception:
+            sombra = {"fravega"}
+        plan = [e for e in plan if e.nombre not in sombra]
 
     salteadas_por_retomar = []
     if args.retomar and not args.solo:
@@ -386,4 +400,3 @@ def main():
     return 0
 if __name__ == "__main__":
     sys.exit(main())
-

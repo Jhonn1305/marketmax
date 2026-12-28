@@ -156,7 +156,11 @@ def main() -> int:
     except KeyError as e:
         print(e, file=sys.stderr)
         return 2
-    ruta = Path(a.datos) if a.datos else (BASE / "sombra" / a.tienda / "datos.json")
+    if a.datos:
+        ruta = Path(a.datos)
+    else:
+        carpeta = BASE / "sombra" / a.tienda
+        ruta = (carpeta / "datos.json.gz") if (carpeta / "datos.json.gz").exists() else (carpeta / "datos.json")
     if not ruta.exists():
         print(f"no existe el candidato: {ruta}", file=sys.stderr)
         return 2

@@ -155,3 +155,6 @@ graphify-out/
 
 # Runtime Node del servidor de catálogo SQLite (se instala con npm ci en catalog/)
 catalog/node_modules/
+
+# Candidato Fravega/tuplas en sombra: datos grandes, no se versionan
+sombra/

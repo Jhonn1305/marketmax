@@ -69,6 +69,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[46-Fix-tarjetas-respuesta-tardia-1.5.2]] — segundo caso del bug de tarjetas al volver de lista.
 - [[47-Fase-2-matriz-actions]] — matriz de scraping diaria en Actions con publicador serializado.
 - [[48-App-consumo-shards-1.5.3]] — la app arma SQLite local desde base + shards por tienda.
+- [[49-Fravega-sombra-scraper-y-gate]] — scraper GraphQL Fravega, candidato en sombra y gate que bloquea por EAN.
 
 ## Regla de mantenimiento
 

@@ -1,0 +1,47 @@
+name: Fravega en sombra
+
+# Manual, aislado. No toca la DB publica ni los releases de datos.
+# Genera sombra/fravega/datos.json.gz y corre el gate; si el gate falla,
+# el job queda rojo y Fravega sigue en sombra.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: fravega-sombra
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sombra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Bajar el repo
+        uses: actions/checkout@v4
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scrape Fravega sombra
+        run: python -u FRAVEGA/Fravega.py --workers 4
+      - name: Gate de calidad
+        id: gate
+        continue-on-error: true
+        run: python -u utils/gate_sombra.py --tienda fravega
+      - name: Subir candidato y reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fravega-sombra-${{ github.run_id }}
+          path: |
+            sombra/fravega/
+            logs/sombra/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Falla si el gate no aprobo
+        if: steps.gate.outcome != 'success'
+        run: |
+          echo "::error::Gate Fravega no aprobado; sigue en sombra (no publicar)"
+          exit 1

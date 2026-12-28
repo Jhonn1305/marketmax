@@ -15,7 +15,9 @@ import cadena
 
 def main():
     ts = cargar_tiendas()
-    assert [t["id"] for t in ts] == ["vea", "coto", "jumbo", "carrefour", "atomo"]
+    assert [t["id"] for t in ts[:5]] == ["vea", "coto", "jumbo", "carrefour", "atomo"]
+    assert [t["id"] for t in ts[5:]] == ["fravega"]
+    assert ts[-1]["modo"] == "sombra"
     etapas_validas = {e[0] for e in cadena.ETAPAS}
     for t in ts:
         assert t.get("activo") is True
@@ -39,10 +41,10 @@ def main():
     r = subprocess.run([sys.executable, str(BASE / "utils" / "job_tienda.py"), "--listar"],
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0 and "carrefour" in r.stdout and "atomo" in r.stdout
-    r = subprocess.run([sys.executable, str(BASE / "utils" / "job_tienda.py"), "--tienda", "fravega"],
+    r = subprocess.run([sys.executable, str(BASE / "utils" / "job_tienda.py"), "--tienda", "inexistente"],
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 2
-    assert [t["id"] for t in tiendas_publicadas()] == [t["id"] for t in ts]
+    assert [t["id"] for t in tiendas_publicadas()] == [t["id"] for t in ts[:5]]
     r = subprocess.run([sys.executable, str(BASE / "utils" / "matriz_tiendas.py"), "--dry-run"],
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0 and "carrefour" in r.stdout and "paralelo 2" in r.stdout
