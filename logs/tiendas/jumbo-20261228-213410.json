@@ -1,0 +1,19 @@
+{
+ "tienda": "jumbo",
+ "inicio": "2026-12-28T21:32:56+00:00",
+ "fin": "2026-12-28T21:34:10+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "cadena:jumbo_catalogo",
+   "rc": 0,
+   "segundos": 59.6
+  },
+  {
+   "script": "cadena:jumbo_promos",
+   "rc": 0,
+   "segundos": 14.3
+  }
+ ]
+}
