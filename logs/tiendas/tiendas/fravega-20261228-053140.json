@@ -1,0 +1,59 @@
+{
+ "ok": true,
+ "tienda": "fravega",
+ "metricas": {
+  "productos": 93907,
+  "ofertas": 93907,
+  "politica_ean": "solo_validos",
+  "ofertas_raw": 174598,
+  "ean_validos_raw": 0.5378,
+  "filtradas_fuera": 80691,
+  "ean_validos": 1.0,
+  "nombres": 1.0,
+  "links": 1.0,
+  "precios_validos": 0.9999,
+  "fecha": "2026-12-28",
+  "antiguedad_dias": 0,
+  "otras_tiendas": 0,
+  "muestras_mal_precio": [
+   {
+    "ean": "6952024514633",
+    "price": 99999999
+   },
+   {
+    "ean": "6952024514619",
+    "price": 99999999
+   },
+   {
+    "ean": "7794536317031",
+    "price": 999999999
+   },
+   {
+    "ean": "7798331911289",
+    "price": 999999999
+   },
+   {
+    "ean": "6925582197938",
+    "price": 999999999
+   }
+  ]
+ },
+ "umbrales": {
+  "min_productos": 500,
+  "min_ofertas": 500,
+  "min_ean_validos": 0.95,
+  "min_nombres": 0.95,
+  "min_links": 0.7,
+  "min_precios_validos": 0.99,
+  "max_precio": 20000000,
+  "max_antiguedad_dias": 3
+ },
+ "problemas": [],
+ "modo_actual": "publicado",
+ "fecha_control": "2026-12-28T08:31:40+00:00",
+ "datos": {
+  "archivo": "D:\\Juan\\ChatsDeepseek\\actions-runner-marketmax\\_work\\marketmax\\marketmax\\sombra\\fravega\\datos.json.gz",
+  "bytes": 28864415,
+  "sha256": "abb5ba918628e3858f41973f823c2845b34cffab046f777ac9d983bbccee20bb"
+ }
+}
