@@ -428,7 +428,7 @@ def main():
         all_eans |= set(d.keys())
 
     rows = []
-    descartadas_fravega = 0
+    separadas_fravega = []
     for ean in all_eans:
         items = {td.id: (datos.get(td.id) or {}).get(ean) for td in tiendas}
         ofertas = {}
@@ -460,17 +460,30 @@ def main():
         cats_json = json.dumps(cats, ensure_ascii=False)
 
         # Fravega publica a veces un GTIN cruzado (galletitas/colchón, Folios
-        # Extra Cristal sobre EAN de Extra Transparente). Si su oferta supera
-        # 3x la más barata de las otras tiendas, se descarta para no ensuciar
-        # precio, badge, descuento ni link.
+        # Extra Cristal sobre EAN de Extra Transparente, clarificador 1 kg
+        # sobre bidón 5 L). Si su oferta es >3x la más barata de las otras
+        # tiendas (o >3x más barata que todas), no se mezcla ni se borra: se
+        # separa como producto propio FRV-<ean>-<sku> para conservarla.
+        fv_item = items.get("fravega") or {}
         fv = ofertas.get("fravega")
         otros = [o["price"] for sid, o in ofertas.items()
                  if sid != "fravega" and sid in ok and ok[sid]
                  and o["available"] and o["price"] is not None]
-        if (fv and fv.get("available") and fv.get("price") is not None
-                and otros and fv["price"] > 3 * min(otros)):
+        if (fv and fv.get("available") and fv.get("price") is not None and otros
+                and (fv["price"] > 3 * min(otros)
+                     or fv["price"] * 3 < min(otros))):
             ofertas.pop("fravega", None)
-            descartadas_fravega += 1
+            sku_fv = str(fv.get("sku") or fv_item.get("sku") or ean)
+            nombre_fv = " ".join(str(fv_item.get("name") or f"Fravega {sku_fv}").split())
+            cats_fv = fv_item.get("cats") or []
+            separadas_fravega.append({
+                "ean": f"FRV-{ean}-{sku_fv}",
+                "name": nombre_fv or f"Fravega {sku_fv}",
+                "brand": " ".join(str(fv_item.get("brand") or "").split()),
+                "cats_json": json.dumps(cats_fv, ensure_ascii=False),
+                "quarantine": 0, "quarantine_reason": None,
+                "ofertas": {"fravega": fv},
+            })
 
         quarantine = 0
         quarantine_reason = None
@@ -544,8 +557,9 @@ def main():
             "quarantine": quarantine, "quarantine_reason": quarantine_reason,
             "ofertas": ofertas,
         })
-    if descartadas_fravega:
-        print(f"[FRAVEGA] {descartadas_fravega} oferta(s) descartada(s) por precio atipico contra otras tiendas")
+    rows.extend(separadas_fravega)
+    if separadas_fravega:
+        print(f"[FRAVEGA] {len(separadas_fravega)} oferta(s) separada(s) por EAN cruzado contra otras tiendas")
 
     con.executemany("""
         INSERT INTO products (ean, name, brand, cats, updated_at, quarantine, quarantine_reason)
