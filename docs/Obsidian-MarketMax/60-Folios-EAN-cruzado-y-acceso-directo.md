@@ -1,5 +1,9 @@
 # 60 — Folios: EAN cruzado confirmado, umbral 3x y accesos directos
 
+> **Actualización (nota 61):** la oferta Fravega ya no se descarta; se separa
+> como producto `FRV-<ean>-<sku>` para conservar el producto que Fravega sí
+> tiene. Ver [[61-Separar-EAN-cruzado-Fravega-HTH]].
+
 ## Corrección de la conclusión anterior
 
 La nota 59 decía que Folios era el mismo producto. Estaba mal: las imágenes
