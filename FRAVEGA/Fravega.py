@@ -248,7 +248,7 @@ def escribir_jsonl(cand: dict, ruta: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default=str(DEFAULT_OUT))
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--rango", help="precio minimo,maximo (para prueba)")
     ap.add_argument("--jsonl", help="salida normalizada (default FRAVEGA/fravega_catalogo_v1.jsonl)")
     a = ap.parse_args()

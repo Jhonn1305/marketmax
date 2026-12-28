@@ -75,6 +75,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[52-Credenciales-API-Credential-Manager]] — almacenamiento de API keys: entorno, archivo o Windows Credential Manager.
 - [[53-Loader-generico-y-Fravega-en-sombra]] — loader por tienda, gate EAN válidos y Fravega en sombra por 403 de CI.
 - [[54-Plan-corregido-y-conteos-EAN]] — orden Fravega → Mercado Libre → Cúspide → radar → Rust; conteos EAN por tienda.
+- [[55-Fravega-runner-vs-cloudflare]] — runner local OK (93.905), Cloudflare falla scrape completo; rollback y limpieza.
 
 ## Regla de mantenimiento
 

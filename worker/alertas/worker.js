@@ -635,45 +635,6 @@ export default {
           return json({ ok: false, error: String(e && e.message ? e.message : e) }, 502);
         }
       }
-      // PROXY FRAVEGA (solo POST /api/v2). La IP de GitHub Actions recibe 403
-      // de Fravega; la salida de Cloudflare si pasa. Token en la ruta y secreto
-      // FRAVEGA_PROXY_TOKEN en el Worker -> no es un proxy abierto.
-      if (url.pathname.startsWith("/proxy-fravega/")) {
-        const tokenEsperado = env.FRAVEGA_PROXY_TOKEN || "";
-        if (!tokenEsperado) {
-          return json({ ok: false, error: "proxy fravega no configurado" }, 404);
-        }
-        const resto = url.pathname.slice("/proxy-fravega/".length);
-        if (!resto.startsWith(tokenEsperado)) return new Response("", { status: 403 });
-        const ruta = resto.slice(tokenEsperado.length);
-        if (ruta !== "/api/v2") return new Response("", { status: 400 });
-        if (request.method !== "POST") return new Response("", { status: 405 });
-        const cuerpo = await request.text();
-        if (cuerpo.length > 200000) return new Response("", { status: 413 });
-        try {
-          const r = await fetch("https://www.fravega.com/api/v2", {
-            method: "POST",
-            headers: {
-              "Content-Type": request.headers.get("Content-Type") || "application/json",
-              "Accept": "application/json",
-              "User-Agent": request.headers.get("User-Agent")
-                || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-              "Origin": "https://www.fravega.com",
-              "Referer": "https://www.fravega.com/l/",
-            },
-            body: cuerpo,
-          });
-          return new Response(r.body, {
-            status: r.status,
-            headers: {
-              "Content-Type": r.headers.get("content-type") || "application/json",
-              "Cache-Control": "no-store",
-            },
-          });
-        } catch (e) {
-          return new Response("", { status: 502 });
-        }
-      }
       // PROXY DE ATOMO (seccion 81): "Atomo sin la PC".
       // La salida de Cloudflare pasa el bloqueo de IP de atomoconviene (medido
       // 4/4, seccion 80), asi que el Worker hace el fetch y devuelve el HTML.
