@@ -72,6 +72,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[49-Fravega-sombra-scraper-y-gate]] — scraper GraphQL Fravega, candidato en sombra y gate que bloquea por EAN.
 - [[50-Fravega-detalle-y-piloto-EAN]] — spike de detalle (0/300) y solapamiento real EAN de Fravega.
 - [[51-UPCitemdb-prueba-muestra-5-tiendas]] — prueba ground truth con 30 productos de las 5 tiendas; falta key DEV para 300.
+- [[52-Credenciales-API-Credential-Manager]] — almacenamiento de API keys: entorno, archivo o Windows Credential Manager.
 
 ## Regla de mantenimiento
 

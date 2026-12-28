@@ -30,6 +30,35 @@ DEFAULT_DB = BASE / "db" / "marketmax.db"
 API = "https://api.upcitemdb.com/prod/"
 EAN_RE = re.compile(r"^\d{8,14}$")
 
+sys.path.insert(0, str(BASE / "utils"))
+try:
+    from credential_store import read_secret
+except Exception:
+    def read_secret(_servicio):
+        return None
+
+
+def resolver_key() -> tuple[str, str]:
+    """Orden: entorno, archivo por variable, Windows Credential Manager."""
+    v = os.environ.get("UPCITEMDB_KEY", "").strip()
+    if v:
+        return v, "env"
+    ruta = os.environ.get("UPCITEMDB_KEY_FILE", "").strip()
+    if ruta:
+        try:
+            v = Path(ruta).expanduser().read_text(encoding="utf-8").strip()
+            if v:
+                return v, "file"
+        except Exception:
+            pass
+    try:
+        v = (read_secret("upcitemdb") or "").strip()
+        if v:
+            return v, "credential-manager"
+    except Exception:
+        pass
+    return "", "none"
+
 
 def _ean_norm(s) -> str:
     s = re.sub(r"\D", "", str(s or ""))
@@ -97,10 +126,10 @@ def main() -> int:
     con.close()
     random.Random(a.seed).shuffle(filas)
     muestra = filas[:a.n]
-    key = os.environ.get("UPCITEMDB_KEY", "")
+    key, key_source = resolver_key()
     pausa = a.sleep if a.sleep is not None else (6.5 if key else 11.0)
     cli = Cliente(key, pausa)
-    print(f"[upcitemdb] {'DEV' if key else 'trial'} n={len(muestra)} pausa={pausa}s", flush=True)
+    print(f"[upcitemdb] {'DEV' if key else 'trial'} ({key_source}) n={len(muestra)} pausa={pausa}s", flush=True)
     salida = []
     t0 = time.time()
     for i, (ean, nombre, marca) in enumerate(muestra, 1):
@@ -139,7 +168,8 @@ def main() -> int:
               f"total={res['search_total']}", flush=True)
     reporte = {
         "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "modo": "DEV" if key else "trial", "n": len(muestra), "seed": a.seed,
+        "modo": "DEV" if key else "trial", "key_source": key_source,
+        "n": len(muestra), "seed": a.seed,
         "segundos": round(time.time() - t0, 1),
         "lookup_encontrado": sum(r["lookup"] for r in salida),
         "lookup_exacto": sum(r["lookup_exact"] for r in salida),
