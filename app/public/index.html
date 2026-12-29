@@ -10780,9 +10780,22 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
     dlg.querySelector('.mm-focus-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) {
       if (e.target === dlg) { dlg.close(); return; }
+      var card = e.target.closest ? e.target.closest('.mm-card[data-card-ean]') : null;
+      if (card && !e.target.closest('a,button,input,select,textarea,summary,label')) {
+        var cardEan = card.getAttribute('data-card-ean');
+        if (cardEan) window.mm2Detalle(cardEan);
+        return;
+      }
       var b = e.target.closest ? e.target.closest('[data-mm-focus-page]') : null;
       if (!b || b.disabled) return;
       mmFocusIr(b.getAttribute('data-mm-focus-page'));
+    });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var card = e.target.closest ? e.target.closest('.mm-card[data-card-ean]') : null;
+      if (!card || e.target.closest('a,button,input,select,textarea,summary,label')) return;
+      e.preventDefault();
+      window.mm2Detalle(card.getAttribute('data-card-ean'));
     });
     dlg.addEventListener('input', function (e) {
       var el = e.target.closest ? e.target.closest('[data-mm-focus-ctl]') : null;
