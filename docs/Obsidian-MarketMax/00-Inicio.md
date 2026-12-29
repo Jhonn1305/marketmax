@@ -82,6 +82,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[59-Descuentos-Dto-y-Folios]] — descuentos numéricos como `23%Dto` (app 1.5.4); Folios corregido en nota 60.
 - [[60-Folios-EAN-cruzado-y-acceso-directo]] — Folios es otro producto (imágenes); corte Fravega 3x; accesos a 1.5.4.
 - [[61-Separar-EAN-cruzado-Fravega-HTH]] — no borrar: separar ofertas Fravega en producto FRV; caso HTH 5 L vs 1 kg.
+- [[62-Matching-por-nombre-Fravega-cable-clavos]] — matching Fravega por nombre, sin umbral de precio; cable/clavos separados.
 
 ## Regla de mantenimiento
 

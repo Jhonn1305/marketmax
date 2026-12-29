@@ -1,5 +1,8 @@
 # 61 — Separar EAN cruzado Fravega en vez de borrar (HTH)
 
+> **Actualización (nota 62):** el criterio de precio 3x fue reemplazado por
+> matching de nombre. Ver [[62-Matching-por-nombre-Fravega-cable-clavos]].
+
 ## Caso HTH
 
 EAN `7792955012056`:
