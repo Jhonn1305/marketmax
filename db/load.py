@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -72,6 +73,11 @@ from tiendas import cargar_tiendas  # noqa: E402
 # `db/esquema.py` (INSERT OR IGNORE), que es lo que corre en cada arranque.
 # Se deja aca solo como referencia de lo que se scrapea.
 SUPERS_ACTIVOS = ("vea", "coto", "jumbo", "carrefour", "atomo")
+
+# Casos confirmados por imagen/inspección donde Fravega reutiliza el EAN de
+# otro producto y los nombres comparten demasiadas palabras como para que el
+# heurístico general los separe (Folios Extra Cristal vs Extra Transparente).
+CONFLICTOS_FRAVEGA_CONFIRMADOS = {"7796893002049"}
 
 
 @dataclass(frozen=True)
@@ -350,6 +356,35 @@ def normalizar_oferta(td: TiendaDef, item: dict | None) -> dict | None:
     }
 
 
+def palabras_nombre(nombre) -> set:
+    s = unicodedata.normalize("NFKD", str(nombre or "").lower())
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    out = []
+    for w in s.split():
+        w = w.strip(",.-()")
+        if len(w) > 3 and w.endswith("s"):
+            w = w[:-1]
+        if w:
+            out.append(w)
+    return set(out)
+
+
+def medidas_nombre(nombre) -> set:
+    s = unicodedata.normalize("NFKD", str(nombre or "").lower())
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    return set(re.findall(r"\d+(?:[.,]\d+)?", s.replace(",", ".")))
+
+
+def nombres_compatibles(a, b) -> bool:
+    wa = palabras_nombre(a)
+    wb = palabras_nombre(b)
+    if not wa or not wb:
+        return True
+    letras = {w for w in (wa & wb) if not w.isdigit()}
+    misma_medida = bool(medidas_nombre(a) & medidas_nombre(b))
+    return len(letras) >= 2 or (len(letras) == 1 and misma_medida)
+
+
 def ean_de_item(td: TiendaDef, item: dict) -> str | None:
     if td.id == "vea":
         return clave_vea(item)
@@ -459,22 +494,24 @@ def main():
         cats = cats or []
         cats_json = json.dumps(cats, ensure_ascii=False)
 
-        # Fravega publica a veces un GTIN cruzado (galletitas/colchón, Folios
-        # Extra Cristal sobre EAN de Extra Transparente, clarificador 1 kg
-        # sobre bidón 5 L). Si su oferta es >3x la más barata de las otras
-        # tiendas (o >3x más barata que todas), no se mezcla ni se borra: se
-        # separa como producto propio FRV-<ean>-<sku> para conservarla.
+        # Fravega publica a veces un GTIN cruzado (galletitas/colchón,
+        # clarificador 1 kg sobre bidón 5 L, cable sobre rollo de clavos).
+        # La decisión es por NOMBRE: si el título Fravega no es compatible con
+        # ningún otro título del EAN, se separa como FRV-<ean>-<sku>. No se usa
+        # el precio como criterio para no partir ofertas legítimas caras/baratas.
         fv_item = items.get("fravega") or {}
         fv = ofertas.get("fravega")
-        otros = [o["price"] for sid, o in ofertas.items()
-                 if sid != "fravega" and sid in ok and ok[sid]
-                 and o["available"] and o["price"] is not None]
-        if (fv and fv.get("available") and fv.get("price") is not None and otros
-                and (fv["price"] > 3 * min(otros)
-                     or fv["price"] * 3 < min(otros))):
+        nombres_otros = [str((items.get(sid) or {}).get("name") or "").strip()
+                         for sid, o in ofertas.items() if sid != "fravega"]
+        nombres_otros = [n for n in nombres_otros if n]
+        nombre_fv = " ".join(str(fv_item.get("name") or "").split())
+        incompatible = False
+        if nombre_fv and nombres_otros:
+            incompatible = not any(nombres_compatibles(nombre_fv, n) for n in nombres_otros)
+        if (fv and fv.get("available") and fv.get("price") is not None
+                and (ean in CONFLICTOS_FRAVEGA_CONFIRMADOS or incompatible)):
             ofertas.pop("fravega", None)
             sku_fv = str(fv.get("sku") or fv_item.get("sku") or ean)
-            nombre_fv = " ".join(str(fv_item.get("name") or f"Fravega {sku_fv}").split())
             cats_fv = fv_item.get("cats") or []
             separadas_fravega.append({
                 "ean": f"FRV-{ean}-{sku_fv}",

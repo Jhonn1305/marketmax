@@ -31,6 +31,16 @@ def main():
 
     cfg = L.config_tiendas()
     assert L.tienda_publica(td["fravega"], cfg) is True
+    assert L.nombres_compatibles(
+        "Cable puente Iael 400 AMP P/Diesel 3 mts",
+        "Rollo Bobina De 250 Clavos 2.8 X 50 Mm Clavadora Neumatica 5.08 cm 5 cm") is False
+    assert L.nombres_compatibles(
+        "Clarificador Hth CLOROTEC Clásico Bidón 5 L",
+        "Clarificador Clásico 5 Lt Hth Clorotec") is True
+    assert L.nombres_compatibles(
+        "Clarificador Hth CLOROTEC Clásico Bidón 5 L",
+        "Clarificador 1 kg") is False
+    assert "7796893002049" in L.CONFLICTOS_FRAVEGA_CONFIRMADOS
     con = sqlite3.connect(":memory:")
     crear(con)
     L.sincronizar_tiendas(con, cfg)
