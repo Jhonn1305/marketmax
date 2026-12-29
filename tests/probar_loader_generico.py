@@ -40,6 +40,15 @@ def main():
     assert L.nombres_compatibles(
         "Clarificador Hth CLOROTEC Clásico Bidón 5 L",
         "Clarificador 1 kg") is False
+    assert L.nombres_compatibles(
+        "Copa versalles Cristar p/ agua y vino 300 cc",
+        "Copa Versalles Peldar 296 Ml Agua Caja X 24") is False
+    assert L.nombres_compatibles(
+        "Copa De Agua Vidrio 293ml Versalles",
+        "Copa Versalles Peldar 296 Ml Agua Caja X 24") is False
+    assert L.nombres_compatibles(
+        "Copa Versalles Peldar 296 Ml Agua Caja X 24",
+        "Copa Versalles 296 ml agua x24") is True
     assert "7796893002049" in L.CONFLICTOS_FRAVEGA_CONFIRMADOS
     con = sqlite3.connect(":memory:")
     crear(con)

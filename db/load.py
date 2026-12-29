@@ -375,7 +375,46 @@ def medidas_nombre(nombre) -> set:
     return set(re.findall(r"\d+(?:[.,]\d+)?", s.replace(",", ".")))
 
 
+def firma_medidas(nombre) -> dict:
+    """Medidas comparables: volumen ml, peso g, largo mm y cantidad de pack."""
+    s = unicodedata.normalize("NFKD", str(nombre or "").lower())
+    s = "".join(ch for ch in s if not unicodedata.combining(ch)).replace("cm³", "cm3")
+    vol, masa, largo, pack = set(), set(), set(), set()
+    for val, unit in re.findall(r"(\d+(?:[.,]\d+)?)\s*(ml|cc|cm3|litros?|litro|lts|lt|l)\b", s):
+        v = float(val.replace(",", "."))
+        vol.add(round(v if unit in ("ml", "cc", "cm3") else v * 1000, 3))
+    for val, unit in re.findall(r"(\d+(?:[.,]\d+)?)\s*(mg|kilos?|kgs?|kg|gramos?|grs?|gr|g)\b", s):
+        v = float(val.replace(",", "."))
+        masa.add(round(v * (1000 if unit.startswith("k") else 0.001 if unit == "mg" else 1), 3))
+    for val, unit in re.findall(r"(\d+(?:[.,]\d+)?)\s*(milimetros?|mm|centimetros?|cm|metros?|mts?|mt|m)\b", s):
+        v = float(val.replace(",", "."))
+        factor = 1 if unit in ("mm", "milimetros", "milimetro") else 10 if unit in ("cm", "centimetros", "centimetro") else 1000
+        largo.add(round(v * factor, 3))
+    for m in re.finditer(r"\b(?:caja|pack|set|combo|bulto)\s*(?:x|de)?\s*(\d+)\b", s):
+        pack.add(int(m.group(1)))
+    for m in re.finditer(r"\bx\s*(\d+)\s*(?:unidades?|unid\.?|uds?\.?|u|pcs|piezas?)\b", s):
+        pack.add(int(m.group(1)))
+    for m in re.finditer(r"\b(\d+)\s*(?:unidades?|unid\.?|uds?\.?|pcs|piezas?)\b", s):
+        pack.add(int(m.group(1)))
+    for m in re.finditer(r"\bx\s*(\d+)\b(?!\s*(?:ml|cc|cm3|mm|cm|mts?|mt|m|kg|kgs?|g|gr|grs?|l|lt|lts|litros?)\b)", s):
+        pack.add(int(m.group(1)))
+    return {"vol": vol, "masa": masa, "largo": largo, "pack": pack}
+
+
+def medidas_compatibles(a, b) -> bool:
+    fa, fb = firma_medidas(a), firma_medidas(b)
+    for k in ("vol", "masa", "largo"):
+        if fa[k] and fb[k] and not (fa[k] & fb[k]):
+            return False
+    if fa["pack"] or fb["pack"]:
+        if (fa["pack"] or {1}) != (fb["pack"] or {1}):
+            return False
+    return True
+
+
 def nombres_compatibles(a, b) -> bool:
+    if not medidas_compatibles(a, b):
+        return False
     wa = palabras_nombre(a)
     wb = palabras_nombre(b)
     if not wa or not wb:
