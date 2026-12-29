@@ -1,39 +1,39 @@
 {
- "fecha": "2026-12-28",
+ "fecha": "2026-12-29",
  "catalogo": {
   "vea": {
-   "filas": 46342,
-   "stock": 6474,
-   "promo": 1419,
-   "verduleria": 232
+   "filas": 46426,
+   "stock": 6439,
+   "promo": 1406,
+   "verduleria": 229
   },
   "coto": {
    "filas": 96670,
    "stock": 39328,
    "promo": 28242,
-   "verduleria": 422
+   "verduleria": 424
   },
   "jumbo": {
-   "filas": 15664,
-   "stock": 15664,
-   "promo": 5861,
-   "verduleria": 451
+   "filas": 15581,
+   "stock": 15581,
+   "promo": 5836,
+   "verduleria": 448
   },
   "carrefour": {
-   "filas": 20413,
-   "stock": 7078,
-   "promo": 3912,
+   "filas": 20355,
+   "stock": 7011,
+   "promo": 3900,
    "verduleria": 44
   },
   "atomo": {
-   "filas": 3340,
-   "stock": 3309,
+   "filas": 3329,
+   "stock": 3298,
    "promo": 0
   },
   "fravega": {
-   "filas": 93711,
-   "stock": 93711,
-   "promo": 83127
+   "filas": 93723,
+   "stock": 93723,
+   "promo": 83196
   }
  }
 }

@@ -1,0 +1,14 @@
+{
+ "tienda": "carrefour",
+ "inicio": "2026-12-29T00:47:06+00:00",
+ "fin": "2026-12-29T00:54:20+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "cadena:carrefour",
+   "rc": 0,
+   "segundos": 434.4
+  }
+ ]
+}
