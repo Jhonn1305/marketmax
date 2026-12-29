@@ -49,6 +49,12 @@ def main():
     assert L.nombres_compatibles(
         "Copa Versalles Peldar 296 Ml Agua Caja X 24",
         "Copa Versalles 296 ml agua x24") is True
+    assert L.nombres_compatibles(
+        "Separadores Nº3 Rivadavia 8 Unidades",
+        "Separadores de Materias N°3 Colores Surtidos 8 Hojas Rivadavia") is True
+    assert L.nombres_compatibles(
+        "Separadores Nº3 Rivadavia 8 Unidades",
+        "Separador De Materia Escolar Colores 8 Hojas Rivadavia Colores Surtidos Rivadavia") is True
     assert "7796893002049" in L.CONFLICTOS_FRAVEGA_CONFIRMADOS
     con = sqlite3.connect(":memory:")
     crear(con)

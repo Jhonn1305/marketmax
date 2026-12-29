@@ -392,9 +392,9 @@ def firma_medidas(nombre) -> dict:
         largo.add(round(v * factor, 3))
     for m in re.finditer(r"\b(?:caja|pack|set|combo|bulto)\s*(?:x|de)?\s*(\d+)\b", s):
         pack.add(int(m.group(1)))
-    for m in re.finditer(r"\bx\s*(\d+)\s*(?:unidades?|unid\.?|uds?\.?|u|pcs|piezas?)\b", s):
+    for m in re.finditer(r"\bx\s*(\d+)\s*(?:unidades?|unid\.?|uds?\.?|u|pcs|piezas?|hojas?)\b", s):
         pack.add(int(m.group(1)))
-    for m in re.finditer(r"\b(\d+)\s*(?:unidades?|unid\.?|uds?\.?|pcs|piezas?)\b", s):
+    for m in re.finditer(r"\b(\d+)\s*(?:unidades?|unid\.?|uds?\.?|pcs|piezas?|hojas?)\b", s):
         pack.add(int(m.group(1)))
     for m in re.finditer(r"\bx\s*(\d+)\b(?!\s*(?:ml|cc|cm3|mm|cm|mts?|mt|m|kg|kgs?|g|gr|grs?|l|lt|lts|litros?)\b)", s):
         pack.add(int(m.group(1)))
