@@ -83,6 +83,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[60-Folios-EAN-cruzado-y-acceso-directo]] — Folios es otro producto (imágenes); corte Fravega 3x; accesos a 1.5.4.
 - [[61-Separar-EAN-cruzado-Fravega-HTH]] — no borrar: separar ofertas Fravega en producto FRV; caso HTH 5 L vs 1 kg.
 - [[62-Matching-por-nombre-Fravega-cable-clavos]] — matching Fravega por nombre, sin umbral de precio; cable/clavos separados.
+- [[63-Matcher-medidas-pack-Copa-Versalles]] — matching por volumen/peso/largo/pack; Copa 300 cc vs caja x24 296 ml.
 
 ## Regla de mantenimiento
 

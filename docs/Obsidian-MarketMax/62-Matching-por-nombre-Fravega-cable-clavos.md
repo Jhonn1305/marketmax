@@ -1,5 +1,8 @@
 # 62 — Matching por nombre: Cable Iael vs Rollo de clavos
 
+> **Actualización (nota 63):** el matcher ahora también compara volumen, peso,
+> largo y pack. Ver [[63-Matcher-medidas-pack-Copa-Versalles]].
+
 ## Caso
 
 EAN `7798160620512`:
