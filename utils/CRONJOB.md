@@ -16,7 +16,7 @@ la llamada HTTP a la hora exacta.
 ```
 TÍTULO:    MarketMax actualizacion diaria
 
-URL:       https://api.github.com/repos/Jhonn1305/marketmax/actions/workflows/447551753/dispatches
+URL:       https://api.github.com/repos/Jhonn1305/marketmax/actions/workflows/469126491/dispatches
 
 MÉTODO:    POST
 
@@ -134,7 +134,7 @@ gitignored. Ojo: es la API key de cron-job.org, NO un token de GitHub).
 
 | Campo | Valor |
 |---|---|
-| URL | `https://api.github.com/repos/Jhonn1305/marketmax/actions/workflows/447551753/dispatches` |
+| URL | `https://api.github.com/repos/Jhonn1305/marketmax/actions/workflows/469126491/dispatches` |
 | Metodo | POST |
 | Horario | **11:17 UTC** todos los dias (= 08:17 Mendoza) |
 | Headers | Accept, Authorization (Bearer <token de git>), Content-Type, X-GitHub-Api-Version |
@@ -147,3 +147,19 @@ siguiente disparo previsto: 17/12 11:17 UTC. Si hay que recrearlo:
 GET  https://api.cron-job.org/jobs            (Authorization: Bearer <cron_job_token>)
 PUT  https://api.cron-job.org/jobs            body {"job": {...}}
 ```
+
+## 30/12/2026: redirigido a la matriz
+
+El job `9098274` seguía apuntando al workflow viejo `actualizar.yml`
+(`447551753`). Ese workflow usa `cadena.py`; ahora que Fravega está publicada,
+`cadena.py` también la incluye y en Ubuntu da **HTTP 403**. El fallo diario de
+Telegram (`fravega: HTTP Error 403`) venía de ahí.
+
+Se actualizó solo la URL del job a `actualizar_matriz.yml` (`469126491`):
+
+- mismo horario: 11:17 UTC;
+- mismo método/headers/body: `POST` con `{"ref":"master"}`;
+- jobId `9098274`; URL verificada por `GET /jobs/9098274`.
+
+El workflow viejo `actualizar.yml` queda solo como dispatch manual y no debe
+usarse para la actualización diaria; la matriz incluye el job local de Fravega.

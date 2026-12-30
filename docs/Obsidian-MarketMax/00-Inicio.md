@@ -86,6 +86,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[63-Matcher-medidas-pack-Copa-Versalles]] — matching por volumen/peso/largo/pack; Copa 300 cc vs caja x24 296 ml.
 - [[64-Separadores-Rivadavia-mismo-producto]] — mismo EAN/modelo/pack; empaque viejo vs nuevo; no separar.
 - [[65-Pantalla-completa-click-abre-detalle]] — click/Enter en tarjeta de pantalla completa abre detalle; app 1.5.5.
+- [[66-Telegram-fravega-403-cron-job-viejo]] — cron-job.org apuntaba a `actualizar.yml`; redirigido a la matriz.
 
 ## Regla de mantenimiento
 
