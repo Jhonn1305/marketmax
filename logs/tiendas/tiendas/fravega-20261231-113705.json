@@ -1,0 +1,19 @@
+{
+ "tienda": "fravega",
+ "inicio": "2026-12-31T11:37:05+00:00",
+ "fin": "2026-12-31T11:37:05+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "FRAVEGA/Fravega.py",
+   "rc": 0,
+   "segundos": 0
+  },
+  {
+   "script": "utils/gate_sombra.py",
+   "rc": 0,
+   "segundos": 0
+  }
+ ]
+}
