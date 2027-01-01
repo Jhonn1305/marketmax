@@ -1,7 +1,7 @@
 {
  "publicado": true,
  "fecha_datos": "2027-01-01",
- "productos": 154320,
+ "productos": 154604,
  "supers": [
   "vea",
   "coto",
@@ -10,6 +10,6 @@
   "atomo",
   "fravega"
  ],
- "bytes": 19750431,
- "catalogo_version": "2027-01-01-11894bd94b"
+ "bytes": 19871492,
+ "catalogo_version": "2027-01-01-c3fccee065"
 }
