@@ -134,6 +134,7 @@ def armar_datos(con):
     # Los scrapers pueden dejar `image_url` en su JSONL. Si todavía no lo
     # hacen, el catálogo simplemente no trae imagen y la tarjeta usa su emoji.
     imagenes = {}
+    imagenes_coto = {}
     imagenes_ref = {}
     try:
         imagenes_fallback = json.loads(
@@ -161,7 +162,12 @@ def armar_datos(con):
                         primera = d["images"][0]
                         img = primera.get("imageUrl") if isinstance(primera, dict) else primera
                     if ean and isinstance(img, str) and img.startswith(("http://", "https://")):
-                        imagenes.setdefault(ean, img)
+                        # Coto a veces bloquea su CDN estático para IPs de casa.
+                        # Preferir otra tienda cuando existe la misma foto.
+                        if "static.cotodigital3.com.ar" in img:
+                            imagenes_coto.setdefault(ean, img)
+                        else:
+                            imagenes.setdefault(ean, img)
                     # VEA usa un EAN interno en el JSONL para pesados, pero
                     # store_prices usa el RefId. Mapear los dos.
                     refid = str(d.get("refid") or "")
@@ -169,11 +175,13 @@ def armar_datos(con):
                         imagenes_ref.setdefault(refid, img)
         except OSError:
             pass
-    if imagenes:
+    if imagenes or imagenes_coto:
         for p in productos:
             ean = str(p["ean"])
-            p["image_url"] = imagenes.get(ean) or imagenes_ref.get(ean)
-        print(f"  imágenes remotas: {len(imagenes):,} URLs")
+            p["image_url"] = (imagenes.get(ean) or imagenes_ref.get(ean)
+                              or imagenes_coto.get(ean))
+        print(f"  imágenes remotas: {len(imagenes):,} no-Coto + "
+              f"{len(imagenes_coto):,} Coto")
 
     # --- precios por super ---
     precios = {}

@@ -10348,6 +10348,7 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
 
   function mmImgReintentar(img, src) {
     if (!img || !img.isConnected) { mmImgTerminar(img, false); return false; }
+    if (img.classList.contains('ok') || (img.complete && img.naturalWidth > 0)) return false;
     if (img.getAttribute('data-mm-retry') === '1') return false;
     if (img.__mmTimer) { clearTimeout(img.__mmTimer); img.__mmTimer = null; }
     img.__mmLoading = false;
@@ -10398,10 +10399,15 @@ setTimeout(() => { try { revisarRecordatorioRespaldo(); } catch (e) {} }, 2500);
       }, { once: true });
       img.__mmTimer = setTimeout(function () {
         if (!img.__mmLoading) return;
+        if (img.classList.contains('ok') || (img.complete && img.naturalWidth > 0)) {
+          img.classList.add('ok');
+          mmImgTerminar(img, true);
+          return;
+        }
         if (img.getAttribute('data-mm-retry') !== '1' && mmImgReintentar(img, src)) return;
         try { img.remove(); } catch (e) {}
         mmImgTerminar(img, false);
-      }, 18000);
+      }, 45000);
       img.src = src;
     }
   }

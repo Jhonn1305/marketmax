@@ -88,6 +88,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[65-Pantalla-completa-click-abre-detalle]] — click/Enter en tarjeta de pantalla completa abre detalle; app 1.5.5.
 - [[66-Telegram-fravega-403-cron-job-viejo]] — cron-job.org apuntaba a `actualizar.yml`; redirigido a la matriz.
 - [[67-Telegram-403-fantasma-y-un-mensaje-diario]] — diagnóstico viejo reenviado; schedule tarde eliminado; dedupe por chat/día.
+- [[68-Imagenes-tarjetas-Coto-y-timeout]] — prioridad no-Coto, timeout 45s, no quitar imagen ya cargada.
 
 ## Regla de mantenimiento
 
