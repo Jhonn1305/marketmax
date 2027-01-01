@@ -87,6 +87,7 @@ MarketMax es un comparador de precios de supermercados argentinos. Compara **VEA
 - [[64-Separadores-Rivadavia-mismo-producto]] — mismo EAN/modelo/pack; empaque viejo vs nuevo; no separar.
 - [[65-Pantalla-completa-click-abre-detalle]] — click/Enter en tarjeta de pantalla completa abre detalle; app 1.5.5.
 - [[66-Telegram-fravega-403-cron-job-viejo]] — cron-job.org apuntaba a `actualizar.yml`; redirigido a la matriz.
+- [[67-Telegram-403-fantasma-y-un-mensaje-diario]] — diagnóstico viejo reenviado; schedule tarde eliminado; dedupe por chat/día.
 
 ## Regla de mantenimiento
 

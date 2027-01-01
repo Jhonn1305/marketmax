@@ -163,3 +163,14 @@ Se actualizó solo la URL del job a `actualizar_matriz.yml` (`469126491`):
 
 El workflow viejo `actualizar.yml` queda solo como dispatch manual y no debe
 usarse para la actualización diaria; la matriz incluye el job local de Fravega.
+
+## 1/1/2027: un solo mensaje matinal
+
+El `schedule` de GitHub de `actualizar_matriz.yml` se eliminó: disparaba otra
+corrida a la tarde y duplicaba mensajes. Ahora la matriz se dispara solo por
+cron-job.org (11:17 UTC) o a mano.
+
+`enviar_telegram.py` y `avisar_roturas.py` comparten
+`logs/telegram_envio_diario.json` (por chat y fecha). El primer envío exitoso
+del día marca el chat; los siguientes se saltean. `avisar_roturas.py` además
+solo lee diagnósticos de HOY. Ver nota 67.

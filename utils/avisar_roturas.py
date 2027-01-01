@@ -26,7 +26,8 @@ LOGS = BASE / "logs"
 MEMORIA = LOGS / "ultima_corrida.json"
 
 sys.path.insert(0, str(BASE / "utils"))
-from enviar_telegram import enviar, escapar, leer_config, ocultar  # noqa: E402
+from enviar_telegram import (enviar, escapar, leer_config, ocultar,
+                             ya_enviado, marcar_enviado)  # noqa: E402
 from verificar_catalogo import (  # noqa: E402
     MINIMOS, MIN_VERDULERIA, contar, contar_verduleria)
 
@@ -88,13 +89,13 @@ def comparar(antes, ahora):
 
 def etapas_fallidas():
     """Lee el diagnostico de HOY y devuelve las etapas que fallaron."""
-    hoy = LOGS / f"cadena_{date.today().isoformat()}.json"
-    if not hoy.exists():
-        # fin de carrera: el archivo puede llamarse con otro formato de fecha
-        candidatos = sorted(LOGS.glob("cadena_*.json"))
-        if not candidatos:
-            return []
-        hoy = candidatos[-1]
+    hoy = date.today()
+    prefijos = (f"cadena_{hoy.isoformat()}", f"cadena_{hoy.strftime('%Y%m%d')}")
+    candidatos = [p for p in LOGS.glob("cadena_*.json")
+                  if p.name.startswith(prefijos)]
+    if not candidatos:
+        return []
+    hoy = max(candidatos, key=lambda p: p.stat().st_mtime)
     try:
         info = json.loads(hoy.read_text(encoding="utf-8"))
     except (ValueError, OSError):
@@ -155,8 +156,13 @@ def main():
         print(texto)
         return 0  # no es un fallo de la actualizacion
 
+    if ya_enviado(date.today().isoformat(), chat):
+        print("[roturas] ya se envió un mensaje hoy; se saltea")
+        return 0
+
     ok, detalle = enviar(token, chat, texto)
     if ok:
+        marcar_enviado(date.today().isoformat(), chat)
         print("[roturas] aviso mandado por Telegram")
         return 0
     print(ocultar(f"[roturas] no se pudo mandar: {detalle}", token))

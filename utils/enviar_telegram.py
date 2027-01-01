@@ -258,6 +258,34 @@ def registrar_con_novedad(fecha):
                       "ultimo_con_novedad": fecha})
 
 
+# Un solo aviso diario por chat, aunque se dispare la matriz más de una vez.
+ENVIO_DIARIO = BASE / "logs" / "telegram_envio_diario.json"
+
+
+def _leer_envio_diario():
+    try:
+        d = json.loads(ENVIO_DIARIO.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ya_enviado(fecha, chat_id):
+    return str(chat_id) in (_leer_envio_diario().get(str(fecha)) or [])
+
+
+def marcar_enviado(fecha, chat_id):
+    enviados = set(_leer_envio_diario().get(str(fecha)) or [])
+    enviados.add(str(chat_id))
+    try:
+        ENVIO_DIARIO.parent.mkdir(exist_ok=True)
+        ENVIO_DIARIO.write_text(
+            json.dumps({str(fecha): sorted(enviados)}, ensure_ascii=False),
+            encoding="utf-8")
+    except OSError:
+        pass
+
+
 def ocultar(texto, token):
     """Saca el token de cualquier mensaje antes de imprimirlo.
 
@@ -406,6 +434,9 @@ def main():
             return 0
         fallos = 0
         for c in chats:
+            if ya_enviado(fecha, c["chat_id"]):
+                print(f"chat {c['chat_id']} ({c['titulo']}): ya enviado hoy -> se saltea")
+                continue
             suyos = [x for x in avisos
                      if c["user_id"] is None or x["user_id"] == c["user_id"]]
             if suyos:
@@ -418,6 +449,8 @@ def main():
             ok, r = enviar(token, c["chat_id"], texto)
             print(f"chat {c['chat_id']} ({c['titulo']}): {len(suyos)} aviso(s) -> "
                   + ("enviado" if ok else f"FALLO {r}"))
+            if ok:
+                marcar_enviado(fecha, c["chat_id"])
             if not ok:
                 fallos += 1
         if avisos:
@@ -425,6 +458,10 @@ def main():
         else:
             registrar_sin_novedad(fecha)
         return 1 if fallos else 0
+
+    if ya_enviado(fecha, chat):
+        print(f"chat {chat}: ya enviado hoy -> se saltea")
+        return 0
 
     if not avisos:
         # SIN NOVEDADES TAMBIÉN SE AVISA (por pedido del 11/12).
@@ -450,6 +487,7 @@ def main():
         if ok:
             print("mensaje enviado al grupo (sin novedades)")
             registrar_sin_novedad(fecha)
+            marcar_enviado(fecha, chat)
             return 0
         print(f"[ERROR] Telegram respondio: {r}")
         return 1
@@ -465,6 +503,7 @@ def main():
     if ok:
         print("mensaje enviado al grupo")
         registrar_con_novedad(fecha)
+        marcar_enviado(fecha, chat)
         return 0
     print(f"[ERROR] Telegram respondio: {r}")
     return 1
