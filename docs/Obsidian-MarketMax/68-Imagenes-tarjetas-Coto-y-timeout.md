@@ -46,3 +46,17 @@ tarjeta usa el emoji/placeholder, no un ícono roto.
 ## App 1.5.6
 
 Se reconstruyó y publicó con el loader de imágenes actualizado.
+
+- Cliente: 120.667.679 B, SHA-256
+  `96e6204bde161c2baa1356d8346629bead1c046bd8db3de696a39158593189f1`.
+- Developer: 122.596.816 B, SHA-256
+  `140c5a7813aa29aee8c4e1d7a801d15cb8062eceb9c4b01232184de8e9c48284`.
+- Publicado en Release de app `datos-2026-12-21`; accesos directos a 1.5.6.
+
+## Verificación final
+
+- Corrida de datos `53169423642`: **success**; release `datos-2027-01-01`
+  actualizado 17:24 UTC.
+- DB final: los 6 ejemplos tienen URL no-Coto (Fravega, Carrefour o Jumbo).
+- Playwright en tarjetas: los 6 cargan con `mm-card-img ok` y
+  `naturalWidth > 0`.
