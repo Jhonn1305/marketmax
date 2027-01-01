@@ -1,0 +1,14 @@
+{
+ "tienda": "coto",
+ "inicio": "2027-01-01T15:19:12+00:00",
+ "fin": "2027-01-01T15:19:35+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "cadena:coto",
+   "rc": 0,
+   "segundos": 22.3
+  }
+ ]
+}

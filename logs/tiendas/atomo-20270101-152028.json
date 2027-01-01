@@ -1,0 +1,14 @@
+{
+ "tienda": "atomo",
+ "inicio": "2027-01-01T15:19:14+00:00",
+ "fin": "2027-01-01T15:20:28+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "cadena:atomo",
+   "rc": 0,
+   "segundos": 74.1
+  }
+ ]
+}
