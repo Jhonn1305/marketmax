@@ -1,0 +1,19 @@
+{
+ "tienda": "vea",
+ "inicio": "2027-01-02T11:17:31+00:00",
+ "fin": "2027-01-02T11:19:08+00:00",
+ "ok": true,
+ "con_carga": false,
+ "pasos": [
+  {
+   "script": "cadena:vea_catalogo",
+   "rc": 0,
+   "segundos": 83.6
+  },
+  {
+   "script": "cadena:vea_promos",
+   "rc": 0,
+   "segundos": 13.5
+  }
+ ]
+}
